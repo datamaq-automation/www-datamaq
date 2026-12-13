@@ -66,7 +66,7 @@
                         <p class="tw:text-xs tw:text-dm-text-muted tw:mt-1">{{ campaign.form.subtitle }}</p>
                     </div>
                     <form action="/contact" method="POST" id="form-planos"
-                          data-lead-event="conversion_form_planos" data-lead-event-label="form_planos"
+                          data-lead-event="generate_lead_industrial" data-lead-event-label="form_planos"
                           class="tw:space-y-3.5" novalidate="" aria-busy="false" data-component="contact-form" data-lead-source="landing_planos_electricos" data-localidad="Zona Norte GBA">
                         <input type="hidden" name="service_interest" value="planos-electricos">
                         <input type="hidden" name="utm_source" value="google_ads">
@@ -309,10 +309,32 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Service",
-  "name": {{ campaign.hero_title | tojson }},
-  "provider": { "@id": "{{ config.BASE_URL.rstrip('/') }}/#organization" },
-  "description": {{ seo.description | tojson }}
+  "@graph": [
+    {
+      "@type": "Service",
+      "name": {{ campaign.hero_title | tojson }},
+      "provider": { "@id": "{{ config.BASE_URL.rstrip('/') }}/#organization" },
+      "areaServed": "Zona Norte GBA, Pilar, Garín, Tigre, Campana, San Martín",
+      "description": {{ seo.description | tojson }}
+    }
+    {% if campaign.faqs %},
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {% for faq in campaign.faqs %}
+        {
+          "@type": "Question",
+          "name": {{ faq.question | tojson }},
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": {{ faq.answer | tojson }}
+          }
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+      ]
+    }
+    {% endif %}
+  ]
 }
 </script>
 {{ breadcrumb_macro.breadcrumb_jsonld([{'name': 'Inicio', 'url': config.BASE_URL ~ '/'}, {'name': campaign.hero_title, 'url': seo.canonical_url}]) }}

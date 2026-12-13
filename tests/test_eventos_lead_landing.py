@@ -23,7 +23,7 @@ LANDINGS = [
     ("/landing/calidad-energia", "generate_lead_industrial", "form_calidad_energia"),
     ("/landing/eficiencia-energetica", "generate_lead_industrial", "form_eficiencia_energetica"),
     ("/landing/montaje-electromecanico-bt", "generate_lead_industrial", "form_obras_montaje"),
-    ("/landing/planos-electricos", "conversion_form_planos", "form_planos"),
+    ("/landing/planos-electricos", "generate_lead_industrial", "form_planos"),
     ("/landing/telemetria-industrial", "generate_lead_industrial", "form_telemetria_industrial"),
     ("/landing/adquisicion-datos-produccion", "generate_lead_industrial", "form_adquisicion_datos_produccion"),
     (
