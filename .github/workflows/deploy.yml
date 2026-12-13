@@ -1,10 +1,10 @@
 name: CD Deploy
 
-# Despliegue manual desde 2026-11-21: decisions/2026-11-21_deploys-manuales-por-devops.md
-# (repo padre). DevOps despliega en datamaq-vps con confirmación del dueño. Los jobs
-# quedan listos: para automatizar de nuevo (p. ej. al restablecer el pago de Actions),
-# se reabre esa decisión y se vuelve a agregar `push: branches: [main]` con su paths-ignore.
+# CD automático al mergear a main (protegida por PR + CI en verde) y ejecución manual.
+# Recomendación: activar Required reviewers en el Environment `production` de GitHub.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

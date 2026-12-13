@@ -44,8 +44,8 @@ Reglas:
 | Workflow | Se dispara con | Qué hace |
 |---|---|---|
 | `ci-pr.yml` | PR hacia `develop` y `main` (CI-2) | Quality gate (contenido, CSS, ruff, pyright, cobertura ≥ 85 %) |
-| `deploy-staging.yml` | `workflow_dispatch` (manual) | Quality gate + deploy a `www-dev` |
-| `deploy.yml` | `workflow_dispatch` desde `main` (manual; ya no se dispara con push) | Quality gate + deploy a producción |
+| `deploy-staging.yml` | `push` a `develop` y `workflow_dispatch` | Quality gate + deploy a `www-dev` (si `STAGING_ENABLED=true`) |
+| `deploy.yml` | `push` a `main` y `workflow_dispatch` | Quality gate + deploy a producción |
 
 Los PR a `develop` y a `main` disparan CI en runners estándar `ubuntu-latest` de GitHub Actions (`ci-pr.yml`). Los PRs de contribuyentes externos/forks requieren aprobación del mantenedor para ejecutar workflows. El push directo a `develop` no dispara CI: `develop` se valida con el gauntlet local antes de cada push, y el PR a `develop` es el punto donde corre el check.
 
