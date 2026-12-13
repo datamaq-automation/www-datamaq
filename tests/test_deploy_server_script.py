@@ -93,23 +93,21 @@ def test_deploy_server_script_syntax() -> None:
     assert result.returncode == 0, f"Error de sintaxis en deploy-server.sh: {result.stderr}"
 
 
-def test_deploy_yml_dispara_solo_con_workflow_dispatch() -> None:
-    """Desde 2026-11-21 el deploy es manual: deploy.yml solo se dispara con workflow_dispatch."""
+def test_deploy_yml_dispara_en_push_main_y_workflow_dispatch() -> None:
+    """deploy.yml se dispara automáticamente con push a main y manualmente con workflow_dispatch."""
     content = DEPLOY_YML.read_text(encoding="utf-8")
 
-    assert _triggers_activos(content) == {"workflow_dispatch"}
+    assert _triggers_activos(content) == {"push", "workflow_dispatch"}
 
 
 def test_push_comentado_no_cuenta_como_trigger() -> None:
-    """Un push comentado no es trigger; un push activo sí, y el test de arriba lo rechazaría."""
+    """Si push queda comentado, el test anterior detecta que solo quedó workflow_dispatch."""
     content = DEPLOY_YML.read_text(encoding="utf-8")
-    base = "on:\n  workflow_dispatch:"
+    base = "on:\n  push:\n    branches: [main]\n  workflow_dispatch:"
     assert base in content, "el bloque on: cambió; actualizar el mutante"
     comentado = content.replace(base, "on:\n  # push:\n  #   branches: [main]\n  workflow_dispatch:")
-    activo = content.replace(base, "on:\n  push:\n    branches: [main]\n  workflow_dispatch:")
 
     assert _triggers_activos(comentado) == {"workflow_dispatch"}
-    assert _triggers_activos(activo) != {"workflow_dispatch"}
 
 
 def test_deploy_yml_guard_exige_ejecutar_desde_main() -> None:
