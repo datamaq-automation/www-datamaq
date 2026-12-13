@@ -1,0 +1,82 @@
+terms:
+  title: "Términos y condiciones"
+  last_updated: "2026-12-11"
+  introduction: "Estos términos y condiciones regulan el uso del sitio web datamaq.com.ar (en adelante, \"el Sitio\"), propiedad de DataMaq. Al acceder y navegar por el Sitio, aceptás estos términos en su totalidad. Si no estás de acuerdo, te pedimos que no utilices el Sitio."
+  sections:
+    - title: "1. Información general y actividades"
+      paragraphs:
+        - "DataMaq brinda servicios especializados bajo el encuadre de sus actividades económicas registradas ante el ARCA (ex AFIP): Actividades profesionales, científicas y técnicas NCP (Código 749009); Instalación de maquinaria y equipos industriales (Código 332000); y Servicios de consultores en informática y suministros de programas de informática (Código 620100)."
+        - "Estas actividades se instrumentan a través de la provisión y el desarrollo de software a medida, la consultoría informática para la integración y explotación de datos, la instalación física de instrumentación y equipos IoT para adquisición de datos en planta, y las correspondientes capacitaciones aplicadas."
+        - "Responsable del Sitio y titular de la actividad: Bustos Agustín Leonardo, monotributista, CUIT 20-36528392-4 (nombre comercial DataMaq)."
+        - "La información publicada en el Sitio es referencial y puede variar según alcance, tablero, señales disponibles, conectividad, sistema destino y condiciones de implementación."
+    - title: "2. Uso del sitio"
+      paragraphs:
+        - "El usuario se compromete a utilizar el Sitio de manera lícita, respetando la legislación vigente y los derechos de terceros. Está prohibido el uso del Sitio para actividades fraudulentas, malintencionadas o que puedan dañar la imagen de DataMaq."
+    - title: "3. Formulario de contacto y datos personales"
+      paragraphs:
+        - "El tratamiento de los datos personales que recibe el Sitio, incluidos los que envíes por el formulario de contacto, se describe en la Política de privacidad (datamaq.com.ar/privacidad)."
+    - title: "4. Cookies y tecnologías similares"
+      paragraphs:
+        - "El uso de cookies y del almacenamiento en tu navegador se describe en la Política de privacidad (datamaq.com.ar/privacidad). Podés cambiar tu elección sobre las cookies en cualquier momento con el botón Gestionar consentimiento del pie de página."
+    - title: "5. Propiedad intelectual"
+      paragraphs:
+        - "El código fuente del software del Sitio está licenciado bajo la GNU Affero General Public License, versión 3 o posterior (AGPL-3.0-or-later). Su uso, copia, modificación y distribución se rigen por esa licencia. Podés solicitar el código fuente correspondiente escribiendo a info@datamaq.com.ar."
+        - "Los textos, cursos, imágenes y logotipos del Sitio y la marca DataMaq no están incluidos en esa licencia: todos los derechos reservados. Queda prohibida su reproducción, distribución o modificación sin autorización expresa."
+        - "Los componentes y las marcas de terceros conservan sus propias licencias y pertenecen a sus titulares."
+    - title: "6. Limitación de responsabilidad"
+      paragraphs:
+        - "DataMaq no garantiza la disponibilidad ininterrumpida del Sitio ni la exactitud absoluta de la información publicada. La contratación de servicios se formaliza mediante propuesta escrita y acuerdo de partes."
+    - title: "7. Modificaciones"
+      paragraphs:
+        - "DataMaq se reserva el derecho de modificar estos términos en cualquier momento. Las modificaciones entrarán en vigor desde su publicación en el Sitio."
+    - title: "8. Contacto"
+      paragraphs:
+        - "Para consultas sobre estos términos, podés escribirnos a info@datamaq.com.ar o contactarnos a través de los canales disponibles en el Sitio."
+
+privacy:
+  title: "Política de privacidad"
+  last_updated: "2026-12-04"
+  introduction: "Esta política explica qué datos personales recibe DataMaq a través del sitio datamaq.com.ar, para qué los usa, qué proveedores intervienen, cómo se conservan y cómo podés ejercer tus derechos."
+  sections:
+    - title: "1. Responsable del tratamiento"
+      paragraphs:
+        - "Bustos Agustín Leonardo, monotributista, CUIT 20-36528392-4 (nombre comercial DataMaq). Contacto: info@datamaq.com.ar."
+    - title: "2. Datos que recibimos"
+      paragraphs:
+        - "A través de los formularios del sitio: los datos que completes (por ejemplo nombre, email, teléfono, empresa, cargo, ubicación, distribuidora, potencia, servicio de interés y tu mensaje)."
+        - "Junto con cada formulario enviado: la página desde la que escribís, el origen de la visita, parámetros de campaña (UTM e identificadores de clic como gclid) y datos del navegador."
+        - "Cuando hacés clic en el botón de WhatsApp, o hacés clic o copiás nuestro email o teléfono, registramos el evento con la página, el origen de la visita, los parámetros de campaña y datos del navegador, hayas aceptado o no las cookies."
+        - "Tu dirección IP se usa para proteger el sitio contra abusos y envíos automáticos. No se guarda junto con tu consulta en nuestra base de datos; puede figurar en registros técnicos del servidor y de los proveedores que se detallan abajo."
+    - title: "3. Finalidad"
+      paragraphs:
+        - "Responder tu consulta, coordinar servicios y elaborar cotizaciones."
+        - "Medir de dónde provienen las consultas (atribución de campañas) y cómo se usa el sitio, para mejorarlo."
+        - "Proteger los formularios contra envíos automáticos."
+    - title: "4. Destinatarios y proveedores"
+      paragraphs:
+        - "No vendemos tus datos. Para que el sitio funcione y para responderte intervienen los proveedores siguientes, que reciben datos en la medida que se indica."
+        - "DonWeb: aloja el servidor y la base de datos del sitio."
+        - "Cloudflare: todo el tráfico del sitio pasa por su red, por lo que recibe tu dirección IP y los datos de cada solicitud. Su servicio Turnstile, que distingue personas de programas automáticos, se carga en las páginas del sitio sin esperar tu consentimiento y recibe tu IP y datos del navegador."
+        - "Telegram: recibimos allí los avisos internos. El de un formulario incluye los datos de contacto, el mensaje, la página y el origen de la visita; el de un clic incluye la página, el origen de la visita y el tipo de dispositivo y navegador. No depende del consentimiento de cookies."
+        - "Correo electrónico: cada formulario enviado genera un aviso, con tus datos de contacto y tu mensaje, a una casilla propia de DataMaq. Sale de nuestro servidor a través del servidor de correo saliente de DonWeb (Dattaweb)."
+        - "Google (Analytics y Ads): si aceptás las cookies, tu navegador carga sus etiquetas, que reciben datos de navegación y de conversiones para medir las visitas y las campañas."
+        - "Microsoft Clarity: si aceptás las cookies, registra cómo usás las páginas (clics, desplazamientos y recorrido) para detectar problemas de uso."
+        - "jsDelivr: las lecciones de los cursos descargan desde su red la librería que muestra fórmulas, por lo que recibe tu dirección IP y datos del navegador."
+        - "WhatsApp: si elegís escribirnos por ese medio, la conversación se rige por las condiciones de WhatsApp."
+        - "También podemos entregar datos cuando una obligación legal lo exija."
+    - title: "5. Conservación"
+      paragraphs:
+        - "Las consultas y los registros de clics quedan guardados en nuestra base de datos. Hoy no tenemos un borrado automático ni un plazo fijo de eliminación para ellos, ni para las copias que quedan en el correo y en Telegram."
+        - "Las claves técnicas que evitan registrar dos veces un mismo envío se borran automáticamente; el plazo habitual es de 30 días."
+        - "Los registros técnicos del servidor, que pueden incluir tu dirección IP, se borran automáticamente: los del servidor web a los 30 días aproximadamente y los de la aplicación en unas cinco semanas como máximo."
+        - "Hacemos copias de respaldo diarias y cifradas de la base de datos. Las del servidor se conservan pocos días y la copia externa se borra pasados 30 días."
+        - "Podés pedir que eliminemos tus datos como se indica en la sección 6. Un dato eliminado puede persistir en las copias de respaldo hasta que venzan, aproximadamente un mes."
+        - "Los proveedores de la sección 4 conservan lo que reciben según sus propias políticas."
+    - title: "6. Tus derechos"
+      paragraphs:
+        - "Podés pedir acceso, rectificación o supresión de tus datos escribiendo a info@datamaq.com.ar."
+    - title: "7. Cookies y almacenamiento en tu navegador"
+      paragraphs:
+        - "Las herramientas de Google y Microsoft Clarity se cargan en tu navegador solo si aceptás el aviso de cookies, y pueden crear sus propias cookies."
+        - "El sitio guarda en tu navegador tu elección sobre las cookies, el origen de la visita y los datos de campaña mientras dura la sesión, y el avance en los cursos. Si aceptás las cookies, el origen de la visita se conserva además hasta 30 días."
+        - "Podés cambiar tu elección con el botón Gestionar consentimiento del pie de página. Las cookies ya creadas se eliminan desde la configuración de tu navegador."

@@ -1,0 +1,52 @@
+id: "ia-mcp-skills-productividad"
+slug: "ia-mcp-skills-productividad"
+title: "Uso de Gemini, Claude y ChatGPT con MCP y Skills Locales"
+seo_title: "Curso: Gemini, Claude y ChatGPT con MCP y Skills | DataMaq"
+meta_description: "Conectá Gemini, Claude y ChatGPT con herramientas locales vía Model Context Protocol (MCP) y skills para tu productividad técnica sin gastar tokens de más."
+description_short: "Aprendé a conectar los modelos líderes (Gemini, Claude y ChatGPT) con herramientas locales mediante Model Context Protocol (MCP) y skills de optimización para potenciar tu productividad técnica sin gastar tokens de más."
+description_long: "Este curso práctico está diseñado para profesionales, ingenieros y equipos técnicos de PyMEs que utilizan modelos de lenguaje comerciales (Google Gemini, Anthropic Claude y OpenAI ChatGPT) y buscan integrarlos con sus herramientas locales, bases de datos y repositorios de código. Aprenderás el estándar abierto Model Context Protocol (MCP), cómo configurar servidores locales seguros, cómo crear y ejecutar Skills determinísticos en tu propia máquina y cómo implementar flujos de trabajo de alta precisión que absorben el trabajo pesado en hardware local a cero costo de tokens. Al finalizar, contarás con un entorno de asistencia técnica configurado y listo para acelerar tu desarrollo y análisis operativo."
+duration: "3 lecciones · cerca de 35 minutos de lectura"
+level: "Inicial"
+language: "Español"
+price: 0.0
+# Sin imagen propia del curso todavía: diseñarla es tarea del dueño.
+og_image: "/static/og-default.webp"
+og_image_width: 1200
+og_image_height: 630
+instructor_id: "agustin-bustos"
+academic_only: false
+sections:
+  - id: "sec-mcp-a"
+    title: "Sección A: Ecosistema MCP y Herramientas Locales"
+    description: "Protocolo MCP, arquitectura de conexión y fundamentos de herramientas locales."
+    chapters:
+      - id: "chap-mcp-1"
+        title: "Cap 1: Conectando LLMs con el Mundo Real vía MCP"
+        description: "Qué es el Model Context Protocol, por qué supera al chat convencional y cómo conectar modelos comerciales a herramientas locales."
+        items:
+          - type: "lesson"
+            id: "les-mcp-1-1"
+            slug: "introduccion-mcp-conexion-llms"
+            title: "1.1 Model Context Protocol (MCP): Conectando LLMs con el mundo real"
+            duration: "12 min"
+            content_file: "leccion-1-introduccion-mcp.md"
+      - id: "chap-mcp-2"
+        title: "Cap 2: Skills Locales y Poda de Contexto"
+        description: "Diseño de habilidades modulares, ejecución de scripts locales y técnicas de optimización de tokens."
+        items:
+          - type: "lesson"
+            id: "les-mcp-2-1"
+            slug: "skills-locales-optimizacion-contexto"
+            title: "2.1 Skills locales: ejecución determinística y optimización de contexto"
+            duration: "12 min"
+            content_file: "leccion-2-skills-locales.md"
+      - id: "chap-mcp-3"
+        title: "Cap 3: Configuración Práctica en Clientes y Flujo de Trabajo"
+        description: "Guía paso a paso para configurar Claude Desktop, Gemini CLI y ChatGPT con servidores MCP locales."
+        items:
+          - type: "lesson"
+            id: "les-mcp-3-1"
+            slug: "configuracion-practica-claude-gemini-chatgpt"
+            title: "3.1 Puesta en marcha práctica con Gemini, Claude y ChatGPT"
+            duration: "11 min"
+            content_file: "leccion-3-configuracion-practica.md"

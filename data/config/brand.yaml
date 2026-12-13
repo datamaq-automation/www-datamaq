@@ -1,0 +1,26 @@
+baseOperativa: "Garín (GBA Norte)"
+brandAriaLabel: "DataMaq, inicio"
+brandName: "DataMaq"
+contactEmail: "info@datamaq.com.ar"
+technician:
+  name: "Agustin Bustos"
+  photo:
+    alt: "Fotografía profesional de Agustín Bustos, técnico electromecánico y consultor en eficiencia energética DataMaq"
+    height: 100
+    src: "/static/media/tecnico-a-cargo.webp"
+    width: 100
+  role: "Mantenimiento Electromecánico & Instrumentación Industrial · Docente ISFT 199"
+  linkedin_url: "https://www.linkedin.com/in/agustin-bustos"
+  bio: "Técnico Universitario con trayectoria en mantenimiento electromecánico, tableros CCM, variadores VFD e instrumentación industrial en Baja Tensión. Docente en el Instituto Superior de Formación Técnica N° 199 (Tigre). Posgrado en Eficiencia Energética (ITBA). Especialista en telemetría IoT Powermeter, sub-metering y optimización de potencia contratada."
+footerDescription: "DataMaq: mantenimiento electromecánico, instrumentación industrial en Baja Tensión, sub-metering y telemetría energética IoT en Zona Norte GBA."
+whatsappUrl: "https://wa.me/541156297160"
+# Datos estructurados (JSON-LD). D49 (2026-11-28): negocio de ÁREA DE SERVICIO. La base
+# operativa es el domicilio personal del dueño: NO se publican calle, código postal ni
+# coordenadas, solo la localidad y la región. tests/test_d49_sin_domicilio.py lo vigila.
+address:
+  addressLocality: "Garín"
+  addressRegion: "Buenos Aires"
+  addressCountry: "AR"
+openingHours: "Mo-Fr 08:00-18:00" 
+sameAs:
+  - "https://www.linkedin.com/in/agustin-bustos"

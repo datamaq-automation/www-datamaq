@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% import 'partials/head.html' as seo_macro %}
+{% import 'partials/components/header.html' as header_macro %}
+{% import 'partials/components/footer.html' as footer_macro %}
+{% import 'partials/components/dock.html' as dock_macro %}
+{% import 'partials/components/cookie_banner.html' as cookie_banner_macro %}
+
+{% block head %}
+{{ seo_macro.head_seo(request=request, seo_data=seo, brand=brand) }}
+{% endblock %}
+
+{% block header %}
+{{ header_macro.header() }}
+{% endblock %}
+
+{% block main_content %}
+<section class="c-cursos-hero">
+    <div class="tw:container tw:mx-auto tw:px-4 tw:py-12 tw:text-center">
+        <span class="c-cursos-hero__badge">{{ cases.badge }}</span>
+        <h1 class="c-cursos-hero__title">{{ caso.title }}</h1>
+        <p class="c-cursos-hero__subtitle">{{ caso.industry }} · {{ caso.location }}</p>
+    </div>
+</section>
+
+<section class="c-curso-detail-section">
+    <div class="tw:container tw:mx-auto tw:px-4 tw:pb-24">
+        <div class="c-curso-detail__grid">
+            <article class="c-curso-detail__content">
+                <h2>El problema</h2>
+                <p>{{ caso.problem }}</p>
+
+                <h2>La solución</h2>
+                <p>{{ caso.solution }}</p>
+
+                {% if caso.results %}
+                <h2>Resultados</h2>
+                <ul>
+                    {% for result in caso.results %}
+                    <li>{{ result }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                {% if caso.content %}
+                <div class="c-curso-detail__body">
+                    {{ caso.content | safe }}
+                </div>
+                {% endif %}
+
+                <!-- Bloque de Silo SEO: Servicios de Ingeniería y Diagnóstico en Planta -->
+                <div class="tw:mt-10 tw:pt-8 tw:border-t tw:border-slate-700/60">
+                    <h3 class="tw:text-lg tw:font-bold tw:text-white tw:mb-2">Servicios Técnicos de Planta en Zona Norte GBA</h3>
+                    <p class="tw:text-slate-300 tw:text-sm tw:mb-4">DataMaq ejecuta diagnósticos en carga, obras electromecánicas y telemetría bonificada al 100%:</p>
+                    <div class="tw:grid tw:grid-cols-1 sm:tw:grid-cols-2 tw:gap-3">
+                        <a href="/landing/calidad-energia" class="tw:p-3 tw:bg-slate-800/80 hover:tw:bg-slate-700/80 tw:border tw:border-slate-700 tw:rounded-lg tw:transition-colors tw:block">
+                            <span class="tw:font-semibold tw:text-cyan-400 tw:text-sm tw:block">↗ Auditoría de Armónicos IEEE 519</span>
+                            <span class="tw:text-xs tw:text-slate-400">Diagnóstico de perturbaciones y recategorización CSC (Res. ENRE 303/2025).</span>
+                        </a>
+                        <a href="/landing/telemetria-industrial" class="tw:p-3 tw:bg-slate-800/80 hover:tw:bg-slate-700/80 tw:border tw:border-slate-700 tw:rounded-lg tw:transition-colors tw:block">
+                            <span class="tw:font-semibold tw:text-cyan-400 tw:text-sm tw:block">↗ Telemetría Industrial IoT</span>
+                            <span class="tw:text-xs tw:text-slate-400">Monitoreo Modbus RS485 en tiempo real 100% bonificado sin tocar PLCs.</span>
+                        </a>
+                        <a href="/landing/montaje-electromecanico-bt" class="tw:p-3 tw:bg-slate-800/80 hover:tw:bg-slate-700/80 tw:border tw:border-slate-700 tw:rounded-lg tw:transition-colors tw:block">
+                            <span class="tw:font-semibold tw:text-cyan-400 tw:text-sm tw:block">↗ Montaje Electromecánico en Baja Tensión</span>
+                            <span class="tw:text-xs tw:text-slate-400">Adecuación de tableros TGBT y conexionado de transformadores TI.</span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <aside class="c-curso-detail__sidebar">
+                <div class="c-curso-card">
+                    <div class="c-curso-card__content">
+                        <h3 class="c-curso-card__title">{{ cases.detail_sidebar_title }}</h3>
+                        {% if cases.detail_sidebar_text %}
+                        <p class="c-curso-card__description">{{ cases.detail_sidebar_text }}</p>
+                        {% endif %}
+                        <a href="/contact" class="c-curso-card__cta">{{ cases.detail_sidebar_cta }}</a>
+                    </div>
+                </div>
+
+                <div class="c-curso-card tw:mt-6">
+                    <div class="c-curso-card__content">
+                        <h3 class="c-curso-card__title">Servicios de Planta</h3>
+                        <p class="c-curso-card__description">Relevamientos periciales y obras en Zona Norte sin cargo de software:</p>
+                        <ul class="tw:space-y-2 tw:text-xs tw:text-slate-300 tw:mb-2">
+                            <li><a href="/landing/calidad-energia" class="tw:text-cyan-400 hover:tw:underline tw:font-medium">↗ Armónicos IEEE 519 &amp; CSC 303</a></li>
+                            <li><a href="/landing/telemetria-industrial" class="tw:text-cyan-400 hover:tw:underline tw:font-medium">↗ Telemetría Industrial IoT</a></li>
+                            <li><a href="/landing/montaje-electromecanico-bt" class="tw:text-cyan-400 hover:tw:underline tw:font-medium">↗ Tableros TGBT en Baja Tensión</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": {{ caso.title | tojson }},
+      "description": {{ caso.summary | tojson }},
+      "url": {{ seo.canonical_url | tojson }},
+      "image": {{ seo.og_image | absoluta | tojson }},
+      {% if caso.published_at %}"datePublished": {{ caso.published_at | tojson }},{% endif %}
+      {% if date_modified %}"dateModified": {{ date_modified | tojson }},{% endif %}
+      "author": {
+        "@id": "{{ config.BASE_URL.rstrip('/') }}/#organization",
+        "name": {{ brand.brandName | tojson }},
+        "url": "{{ config.BASE_URL.rstrip('/') }}/"
+      },
+      "publisher": {
+        "@id": "{{ config.BASE_URL.rstrip('/') }}/#organization",
+        "name": {{ brand.brandName | tojson }},
+        "logo": {{ request.url_for('static', path='favicon.svg') | canonica | tojson }}
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Inicio",
+          "item": {{ request.url_for('root') | canonica | tojson }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Casos",
+          "item": {{ request.url_for('listado_casos') | canonica | tojson }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": {{ caso.title | tojson }},
+          "item": {{ seo.canonical_url | tojson }}
+        }
+      ]
+    }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block dock %}
+{{ dock_macro.dock([{'href': '/', 'icon_name': 'house-door-fill', 'label': 'Inicio'}, {'href': '/casos', 'icon_name': 'journal-bookmark-fill', 'label': 'Casos'}, {'href': '/cursos', 'icon_name': 'journal-bookmark-fill', 'label': 'Cursos'}, {'href': '/contact', 'icon_name': 'telephone-forward-fill', 'label': 'Contacto'}]) }}
+{% endblock %}
+
+{% block footer %}
+{{ footer_macro.footer(brand, content.legal.text, footer, content.cookie_banner) }}
+{% endblock %}
+
+{% block cookie_banner %}
+{{ cookie_banner_macro.cookie_banner(content.cookie_banner) }}
+{% endblock %}

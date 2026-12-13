@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% import 'partials/head.html' as seo_macro %}
+{% import 'partials/components/header.html' as header_macro %}
+{% import 'partials/components/footer.html' as footer_macro %}
+{% import 'partials/components/planes.html' as planes_macro %}
+{% import 'partials/components/faq_item.html' as faq_macro %}
+{% import 'partials/components/section_wrapper.html' as section_macro %}
+{% import 'partials/components/contact_section.html' as contact_section_macro %}
+{% import 'partials/components/contact_form.html' as contact_macro %}
+{% import 'partials/components/whatsapp_fab.html' as whatsapp_macro %}
+{% import 'partials/components/cookie_banner.html' as cookie_banner_macro %}
+
+{% block head %}
+{{ seo_macro.head_seo(request=request, seo_data=seo, brand=brand) }}
+{% endblock %}
+
+{% block header %}
+{{ header_macro.header(content.navbar.links) }}
+{% endblock %}
+
+{% block main_content %}
+<section class="c-contact-hero" aria-labelledby="pricing-hero-title">
+    <div class="tw:container tw:mx-auto tw:px-4 tw:py-8 tw:lg:py-12">
+        <span class="c-home-eyebrow">{{ pricing.eyebrow }}</span>
+        <h1 id="pricing-hero-title" class="c-contact-hero__title">{{ pricing.title }}</h1>
+        <p class="c-contact-hero__subtitle">{{ pricing.subtitle }}</p>
+    </div>
+</section>
+
+{{ planes_macro.planes(pricing, config.WHATSAPP_PHONE, planes, show_header=False) }}
+
+{% call section_macro.section_wrapper('faq', content.faq.title, content.faq.eyebrow, None, 'c-home-faq') %}
+<div data-v-c938c92c="" data-v-236fef00="" class="c-home-faq__stack">
+{% for item in content.faq.questions %}
+{{ faq_macro.faq_item(item.question, item.answer, loop.first, loop.index) }}
+{% endfor %}
+</div>
+{% endcall %}
+
+{% call contact_section_macro.contact_section(content.contact) %}
+{{ contact_macro.contact_form(content.contact) }}
+{% endcall %}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Inicio",
+      "item": {{ request.url_for('root') | canonica | tojson }}
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Planes y Precios",
+      "item": {{ seo.canonical_url | tojson }}
+    }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block fab %}
+{{ whatsapp_macro.whatsapp_fab(config.WHATSAPP_PHONE, config.WHATSAPP_MESSAGE) }}
+{% endblock %}
+
+{% block footer %}
+{{ footer_macro.footer(brand, content.legal.text, footer, content.cookie_banner) }}
+{% endblock %}
+
+{% block cookie_banner %}
+{{ cookie_banner_macro.cookie_banner(content.cookie_banner) }}
+{% endblock %}

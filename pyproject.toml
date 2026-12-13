@@ -1,0 +1,66 @@
+[project]
+name = "www-datamaq"
+version = "1.0.0"
+license = "AGPL-3.0-or-later"
+requires-python = ">=3.12"
+classifiers = [
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Programming Language :: Python :: 3.12",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+cache_dir = "tmp/.pytest_cache"
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["tests/*"]
+data_file = "tmp/.coverage"
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+cache-dir = "tmp/.ruff_cache"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "S", "TRY400"]
+ignore = [
+    "N815",  # Pydantic model fields must match YAML keys (camelCase)
+    "E402",  # Imports in tests are intentionally grouped near usage
+    "E501",  # Line length: cosmetic, pre-existing in data_service and routes
+    "E741",  # Ambiguous variable name 'l' in logger.py
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    "E402",  # Already covered by global ignore, explicit for clarity
+    "S101",  # assert es el idioma de pytest
+    "S105",  # credenciales ficticias en fixtures
+    "S106",
+    "S108",  # rutas temporales en fixtures
+    "S110",  # try/except tolerante al recorrer archivos en tests de arquitectura
+    "S112",
+    "S603",  # subprocess con argumentos fijos en tests
+    "S607",
+    "S701",  # Jinja2 sin autoescape en tests de plantillas aisladas
+]
+# Herramientas de build/validación locales: sin entrada de usuarios, no se despliegan.
+"scripts/*" = ["S105", "S108", "S112", "S310", "S603", "S607"]
+"docs/*" = ["S"]  # Ejemplos y utilidades de documentación, fuera de la app
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pyright]
+include = ["src", "scripts", "tests"]
+typeCheckingMode = "standard"
+reportUnknownVariableType = true
+reportUnknownMemberType = false
+

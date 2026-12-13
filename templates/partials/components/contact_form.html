@@ -1,0 +1,67 @@
+{% macro contact_form(data) %}
+<ol class="c-contact__stepper" aria-label="Pasos del formulario">
+    {% for step in data.steps %}
+    <li class="c-contact__stepper-item {{ 'is-active' if loop.first else '' }}">
+        <button type="button" class="c-contact__stepper-trigger" {% if loop.first %}aria-current="step"{% endif %} aria-label="Andá al paso {{ loop.index }}: {{ step.title }}" data-step-index="{{ loop.index0 }}">
+            <span class="c-contact__stepper-dot" aria-hidden="true"><span>{{ loop.index }}</span></span>
+            <span class="c-contact__stepper-label">{{ step.title }}</span>
+        </button>
+    </li>
+    {% endfor %}
+</ol>
+<div class="c-contact__progress" role="progressbar" aria-label="Progreso del formulario" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
+    <div class="c-contact__progress-track">
+        <div class="c-contact__progress-fill" style="width: 33%;"></div>
+    </div>
+    <p class="c-contact__progress-text">{{ data.progress_text }}</p>
+    <p class="c-contact__privacy-note">{{ data.privacy_note }}</p>
+</div>
+<form class="tw:grid tw:grid-cols-1 tw:gap-4" novalidate="" aria-busy="false">
+    <!-- Campo señuelo Honeypot anti-spam (invisible para usuarios reales) -->
+    <div class="tw:hidden" aria-hidden="true" style="display: none !important;">
+        <label for="website_url_hp">Dejá este campo vacío</label>
+        <input id="website_url_hp" name="website_url_hp" type="text" tabindex="-1" autocomplete="off" value="">
+    </div>
+    <div>
+        {% for step in data.steps %}
+        <div class="c-contact__step-panel {{ 'is-hidden' if not loop.first else '' }}">
+            <h3 class="c-contact__step-title">{{ loop.index }}. {{ step.title }}</h3>
+            {% for field in step.fields %}
+            <div>
+                <label class="c-contact__label" for="{{ field.id }}">{{ field.label }}</label>
+                {% if field.type == 'textarea' %}
+                <textarea id="{{ field.id }}" name="{{ field.id }}" class="c-contact__input tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none" rows="4" aria-describedby="{{ field.id }}-helper"></textarea>
+                {% elif field.type == 'select' %}
+                <select id="{{ field.id }}" name="{{ field.id }}" class="c-contact__input tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none" aria-invalid="false" aria-describedby="{{ field.id }}-helper">
+                    {% for option in field.options %}
+                    <option value="{{ option.value }}">{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+                {% elif field.id in ('phone', 'telefono') or field.autocomplete == 'tel' %}
+                <input id="{{ field.id }}" name="{{ field.id }}" type="tel" inputmode="tel" class="c-contact__input tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none" autocomplete="tel" maxlength="80" aria-invalid="false" aria-describedby="{{ field.id }}-helper">
+                {% elif field.id == 'email' or field.autocomplete == 'email' %}
+                <input id="{{ field.id }}" name="{{ field.id }}" type="email" class="c-contact__input tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none" autocomplete="email" maxlength="80" aria-invalid="false" aria-describedby="{{ field.id }}-helper">
+                {% elif field.id in ('name', 'nombre') or field.autocomplete == 'name' %}
+                <input id="{{ field.id }}" name="{{ field.id }}" type="text" class="c-contact__input tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none" autocomplete="name" maxlength="80" aria-invalid="false" aria-describedby="{{ field.id }}-helper">
+                {% else %}
+                <input id="{{ field.id }}" name="{{ field.id }}" type="{{ field.type or 'text' }}" class="c-contact__input tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none" autocomplete="{{ field.autocomplete }}" maxlength="80" aria-invalid="false" aria-describedby="{{ field.id }}-helper">
+                {% endif %}
+                <small id="{{ field.id }}-helper" class="c-contact__helper">{{ data.optional_text }}</small>
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+    <!-- Widget Cloudflare Turnstile Anti-bot (Issue #44) -->
+    <div class="cf-turnstile tw:mt-4 tw:mb-2" data-sitekey="{{ (settings.turnstile_site_key or config.TURNSTILE_SITE_KEY) or '1x00000000000000000000AA' }}" data-theme="dark"></div>
+    <div class="c-contact__actions tw:flex tw:items-center tw:gap-3">
+        <button type="button" class="c-contact__btn c-contact__btn--prev tw:btn tw:btn-outline tw:text-sm tw:hidden tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none" aria-label="Volver al paso anterior">← Volver</button>
+        <button type="button" class="tw:btn tw:btn-primary c-contact__btn c-contact__btn--primary c-contact__btn--next tw:text-sm tw:font-bold tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"> Continuar → </button>
+    </div>
+</form>
+<article class="c-contact__email-card" aria-label="Contacto alternativo por e-mail">
+    <p class="c-contact__email-label">{{ data.alt_email.label }}</p>
+    <p class="c-contact__email-title">{{ data.alt_email.title }}</p>
+    <a class="c-contact__email-link js-email-protect" href="#" data-u="info" data-d="datamaq.com.ar" aria-label="Escribir correo a DataMaq"><span class="js-email-display">info [en] datamaq.com.ar</span></a>
+</article>
+{% endmacro %}

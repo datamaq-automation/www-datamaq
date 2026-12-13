@@ -1,0 +1,67 @@
+slug: "bajada-datos-maquinas-plc-pc-local-on-premise"
+title: "Cómo bajar datos de máquinas y PLC a una PC local o servidor on-premise sin parar la línea"
+seo_title: "Bajada de datos de máquinas y PLC a PC local | DataMaq"
+meta_description: "Cómo bajar contadores de piezas, estados marcha/parada y variables de PLC o sensores a una PC local, servidor on-premise o ERP sin parar la línea."
+category: "Automatización & Retrofit IoT"
+reading_time: "5 min de lectura"
+summary: "Arquitectura on-premise para capturar contadores de piezas, estados de marcha/parada, tiempos de ciclo y variables de proceso desde inyectoras, extrusoras, empaquetadoras y PLC hacia una PC local, base SQL o ERP sin depender de la nube."
+problem: "La planta necesita registrar producción real por turno, microparadas y ciclos en su propia PC local o ERP, pero las máquinas tienen PLC antiguos, no tienen salida Ethernet o el área de sistemas exige que los datos no salgan de la red interna."
+solution: "Despliegue de pasarela de adquisición industrial en paralelo a señales existentes (Modbus RS485/TCP, OPC-UA, 4-20 mA o contactos secos) con buffer local anti-cortes y escritura directa a PC local, servidor on-premise (PostgreSQL, SQL Server, MySQL, CSV) o API REST del ERP."
+key_takeaways:
+  - "Los datos quedan 100% en tu red local (PC de planta o servidor on-premise), sin depender de conexión a internet."
+  - "Buffer local en memoria no volátil: si se corta la red o se reinicia la PC, no se pierden golpes, piezas ni paradas."
+  - "Captura no invasiva por Modbus RS485/TCP, OPC-UA, lazos 4-20 mA o sensores independientes sin tocar el programa del PLC."
+  - "Exportación directa a tablas SQL, archivos CSV o endpoints API REST del ERP para eliminar los partes en papel."
+published_at: "2026-12-07"
+og_image: "/static/media/hero-energy.svg"
+content: |
+  Bajar datos de máquinas y PLC a una PC local o servidor on-premise consiste en leer contadores de piezas, estados de marcha/parada, tiempos de ciclo y variables de proceso desde el tablero o puerto de comunicaciones de cada equipo y almacenarlos directamente en la red interna de la planta (base SQL, CSV o ERP), sin modificar la lógica del PLC ni detener la producción.
+
+  ---
+
+  ## 1. Por qué muchas plantas eligen arquitectura on-premise (PC local o servidor propio)
+
+  En plantas con líneas continuas o discretas —inyectoras, extrusoras, empaquetadoras, prensas o líneas de llenado—, subir datos a una nube externa no siempre es la mejor opción:
+
+  * **Continuidad ante cortes de internet:** la producción sigue registrándose aunque se caiga el enlace WAN.
+  * **Seguridad y política de IT:** los datos de volumen producido, recetas y tiempos de ciclo permanecen dentro de la VLAN industrial o del servidor de la empresa.
+  * **Integración directa con el ERP o planillas internas:** una base local (PostgreSQL, SQL Server, MySQL) o un archivo CSV estructurado permite que el ERP o tablero interno consulte los turnos al instante.
+
+  ---
+
+  ## 2. Cómo capturar los datos sin cambiar el PLC ni parar la línea
+
+  Según la antigüedad y apertura de cada máquina, existen cuatro vías de captura no invasiva:
+
+  1. **Modbus RTU (RS485) o Modbus TCP:** lectura en modo solo lectura de registros de contadores, alarmas y estados del PLC o variador de frecuencia.
+  2. **OPC-UA / Ethernet industrial:** en PLC modernos que ya exponen tags de diagnóstico en red.
+  3. **Contactos secos y salidas de 24 V:** conexión en paralelo a relés de marcha, fin de ciclo o falla para registrar disponibilidad y microparadas sin tocar el código del PLC.
+  4. **Sensores dedicados e interfaces 4-20 mA / pulsos:** fotocélulas, sensores inductivos o transmisores instalados en la salida de máquina cuando el equipo no expone ninguna señal útil.
+
+  ---
+
+  ## 3. El componente crítico: buffer local anti-pérdida de datos
+
+  El error más frecuente al conectar máquinas directo a una PC de oficina es asumir que la PC y la red estarán encendidas el 100% del tiempo. Si la PC se reinicia por actualizaciones o se desconecta un switch, los registros de ese intervalo se pierden.
+
+  Una arquitectura confiable en piso de planta intercala una pasarela con **buffer local en memoria no volátil** y reloj sincronizado (timestamp):
+
+  * Cada evento (pulso de pieza, cambio de marcha a parada, temperatura) se guarda primero con fecha y hora exacta en el buffer.
+  * Cuando la PC local o el servidor SQL responde, la pasarela vacía la cola en orden cronológico y confirma la escritura.
+
+  ---
+
+  ## 4. Formatos de entrega hacia PC local, SQL o ERP
+
+  * **Base de datos SQL on-premise:** tablas normalizadas (`maquina_id`, `timestamp`, `estado`, `conteo_acumulado`, `ciclos_minuto`) listas para Power BI, Grafana local o consultas del ERP.
+  * **API REST / Webhook interno:** envío automático de cierres de turno o lotes producidos al servidor de gestión de la empresa.
+  * **Exportación CSV / JSON en carpeta compartida:** alternativa liviana para plantas que procesan partes diarios en PC de supervisión.
+
+  ---
+
+  ## Recursos relacionados
+
+  * [Servicio de adquisición de datos de producción y bajada a PC local / ERP](/landing/adquisicion-datos-produccion)
+  * [Servicio de telemetría industrial y retrofit IoT](/landing/telemetria-industrial)
+  * [Cómo medir OEE real con telemetría sin tocar el PLC de la máquina](/guias/medir-oee-real-sin-tocar-el-plc)
+  * [Modbus RS485 vs 4-20 mA: cómo elegir la interfaz para digitalizar una máquina existente](/guias/modbus-rs485-vs-4-20ma-elegir-interfaz)

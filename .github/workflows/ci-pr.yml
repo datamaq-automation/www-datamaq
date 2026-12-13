@@ -1,0 +1,61 @@
+name: CI PR
+
+# Gate de calidad para Pull Requests hacia develop y main (CI-2, datamaq#241).
+# Decisión: decisions/2026-11-27_ci-obligatorio-en-develop-y-gate-de-merge.md (repo padre),
+# que enmienda decisions/2026-10-27_ci-solo-en-pr-a-main.md (repo padre).
+# No despliega nada: el deploy a producción es manual (decisions/2026-11-21_deploys-manuales-por-devops.md).
+on:
+  pull_request:
+    branches: [develop, main]
+
+# Un solo run vivo por PR (o por ref): un push nuevo cancela el run anterior.
+concurrency:
+  group: ci-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    name: Quality gate (contenido, CSS, ruff, pyright, cobertura >= 85%)
+    # Runner autoalojado en la estación del dueño (decisions/2026-11-21_ci-en-runner-autoalojado.md):
+    # Actions quedó bloqueado por facturación. Solo este job de tests; los deploy no cambian.
+    runs-on: [ubuntu-latest]
+    # Guarda anti-fork: el runner es la estación del dueño; un PR desde un fork no ejecuta código
+    # en ella. Con el job salteado el check queda "skipped" (decisions/2026-11-28_ci-app-datamaq-runner-propio-y-guarda-forks.md).
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Verificar política de PR (CI-8)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 scripts/verificar_politica_pr.py
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar dependencias Python
+        run: pip install --break-system-packages -r requirements.txt -r requirements-dev.txt
+
+      - name: Instalar dependencias Node
+        run: npm ci
+
+      - name: Ejecutar quality gate (CI)
+        run: ./scripts/quality_gate.sh

@@ -1,0 +1,30 @@
+# Plantillas de texto de las páginas generadas por geografía (las de industria están en
+# plantillas_industria.yaml). Se completan con: {marca}, {provincia}, {municipio}, {localidad} y
+# {localidad_y_municipio} ("Garín, Escobar", o solo "Tigre" si coincide con el municipio).
+# `encabezado` es el H1 de la página y `bajada` el texto que va debajo
+# (hub de provincia o municipio, o hero de localidad).
+# title y description: copy corto aprobado por el dueño en D17 (#82,
+# decisions/2026-11-28_copy-seo-titles-descriptions-cortos.md del repo padre).
+# Reescribir estos textos es copy: lo aprueba el dueño.
+
+provincia:
+  title: "Datos de producción y telemetría en {provincia} | {marca}"
+  description: "Bajada de datos de máquinas y PLC a PC local o ERP, retrofit sin parar la línea y calidad eléctrica en {provincia}."
+  encabezado: "Adquisición de datos, retrofit y telemetría en {provincia}"
+  bajada: "Seleccioná tu municipio para ver la cobertura en {provincia}."
+
+municipio:
+  # Distinto del title de la localidad homónima (Campana, Pilar, San Martín, Tigre).
+  title: "Datos y retrofit en {municipio}, {provincia} | {marca}"
+  description: "Bajada de datos de producción a PC local o ERP, retrofit de PLC y auditorías eléctricas en {municipio}, {provincia}."
+  encabezado: "Datos de producción y telemetría en {municipio}"
+  bajada: "Seleccioná tu localidad en {municipio}, {provincia} para ver la cobertura."
+
+localidad:
+  title: "Datos y telemetría en {localidad} | {marca}"
+  # Nombre largo: con la plantilla general el title supera los 62 caracteres.
+  title_por_slug:
+    parque-industrial-pilar: "Datos y retrofit IoT en {localidad} | {marca}"
+  description: "Bajada de datos de máquinas y PLC a PC local o ERP, retrofit sin parada de línea y calidad de red en {localidad}."
+  encabezado: "Datos de producción y telemetría en {localidad}"
+  bajada: "Adquisición de datos de máquinas (contadores, marcha/parada) a PC local o ERP sin cambiar PLC, y auditorías IEEE 519 / CSC en {localidad_y_municipio}."

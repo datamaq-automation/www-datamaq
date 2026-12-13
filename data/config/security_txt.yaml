@@ -1,0 +1,13 @@
+# security.txt de datamaq.com.ar (RFC 9116): lo genera la app en /.well-known/security.txt.
+# Issue www-datamaq#100.
+#
+# expires: RFC 9116 §2.5.5 pide una fecha a futuro y recomienda menos de un año.
+# tests/test_security_txt.py falla 30 días antes del vencimiento: renovar acá
+# (6 meses más) y revisar que el contacto siga atendido.
+
+contact:
+  - "mailto:info@datamaq.com.ar"
+expires: "2027-05-28T00:00:00Z"
+preferred_languages:
+  - "es"
+  - "en"

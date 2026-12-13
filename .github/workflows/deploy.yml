@@ -1,0 +1,89 @@
+name: CD Deploy
+
+# Despliegue manual desde 2026-11-21: decisions/2026-11-21_deploys-manuales-por-devops.md
+# (repo padre). DevOps despliega en datamaq-vps con confirmación del dueño. Los jobs
+# quedan listos: para automatizar de nuevo (p. ej. al restablecer el pago de Actions),
+# se reabre esa decisión y se vuelve a agregar `push: branches: [main]` con su paths-ignore.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (contenido, CSS, ruff, cobertura >= 85%)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar dependencias Python
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Instalar dependencias Node
+        run: npm ci
+
+      - name: Ejecutar quality gate (CI)
+        run: ./scripts/quality_gate.sh
+
+
+  deploy:
+    name: Deploy al VPS
+    runs-on: ubuntu-latest
+    needs: test
+    environment: production
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      # Guardia: el deploy a producción solo puede correr desde main. Un
+      # workflow_dispatch lanzado desde otra rama (develop, etc.) falla acá, antes
+      # de tocar SSH o el VPS.
+      - name: Verificar que el deploy sea desde main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "Error: el deploy a producción solo se permite desde main (ref: ${{ github.ref }})."
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
+          log-public-key: false
+
+      - name: Add known hosts
+        env:
+          DEPLOY_SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          DEPLOY_SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -p "$DEPLOY_SSH_PORT" -H "$DEPLOY_SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Deploy to VPS
+        env:
+          DEPLOY_SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          DEPLOY_SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
+          DEPLOY_SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+          DEPLOY_REMOTE_DIR: ${{ vars.DEPLOY_REMOTE_DIR || '/var/www/www-datamaq' }}
+          DEPLOY_SERVICE_NAME: ${{ vars.DEPLOY_SERVICE_NAME || 'datamaq.service' }}
+          DEPLOY_HEALTH_URL: http://127.0.0.1:8001/
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+        run: ./scripts/deploy-server.sh
+

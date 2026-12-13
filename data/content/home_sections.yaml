@@ -1,0 +1,309 @@
+hero:
+  badge: "Adquisición de Datos de Producción, Retrofit IoT e Ingeniería Electromecánica · GBA Norte"
+  title: "Adquisición de datos de producción, retrofit sin cambiar PLC e ingeniería electromecánica para tu planta"
+  subtitle: "Conectamos líneas y máquinas (inyectoras, extrusoras, empaquetadoras, PLC y sensores) a tu PC local, servidor on-premise o ERP con contadores de piezas y estados marcha/parada sin parar la línea. Además, ejecutamos montaje electromecánico en baja tensión, optimización de potencia contratada (ENRE 303) y auditorías de calidad de red en Garín, Pilar, Escobar, Tigre, Campana y San Martín."
+  primaryCta:
+    href: "https://wa.me/541156297160?text=Hola%20Agust%C3%ADn%2C%20necesito%20asesoramiento%20t%C3%A9cnico%20%2F%20cotizaci%C3%B3n%20para%20mi%20planta."
+    label: "Consultar por WhatsApp (+54 11 5629 7160)"
+  secondaryCta:
+    href: "#casos"
+    label: "Ver Casos Reales"
+  responseNote: "Base operativa: Garín (GBA Norte). Atención directa por Agustín Bustos."
+  benefits:
+    - title: "Idioma de las máquinas"
+      text: "Montaje y mantenimiento electromecánico en tableros de baja tensión, adecuación de alimentadores y puesta en marcha de instrumental Powermeter (SmartPlus, Gateway y Automate) en campo."
+    - title: "Idioma de los datos"
+      text: "Telemetría en tiempo real y Servidor FastMCP (para Claude en Web y Desktop) bonificados al 100% de cortesía con tus obras o auditorías, sin costos de software ni abonos mensuales."
+    - title: "Idioma del dinero"
+      text: "Reducción de sobrecostos tarifarios. Optimización de capacidad contratada CSC (ENRE 303/2025) y eliminación de excesos de demanda evitables."
+  image:
+    alt: "Diagrama esquemático de gestión energética, telemetría y montaje electromecánico industrial en tableros TGBT"
+    height: 700
+    src: "/static/media/hero-energy.svg"
+    width: 900
+
+proof_strip:
+  items:
+    - label: "Ingeniería de datos: de la planta a la oficina"
+      text: "Hablo tres idiomas: el de las máquinas, el de los datos y el del dinero. Conecto SmartPlus, Gateway y Automate en el tablero y llevo la información procesada directo al software de gestión que ya usás."
+    - label: "Presencia en Zona Norte & Seguridad"
+      text: "Obras e intervenciones en planta ejecutadas directamente por el titular, con documentación de seguridad laboral vigente según requerimiento de ingreso a planta."
+    - label: "Telemetría y FastMCP 100% Bonificados"
+      text: "Con cada obra de montaje eléctrico, auditoría de potencia o mantenimiento, entregamos la plataforma de telemetría y el servidor FastMCP bonificados de cortesía al 100% (sin abonos ni licencias de software)."
+
+services:
+  eyebrow: "Servicios de Ingeniería Aplicada"
+  title: "Obras electromecánicas, gestión energética y digitalización con telemetría e IA bonificadas"
+  description: "Servicios de ingeniería aplicada, montaje electromecánico en baja tensión, adquisición de datos de planta y gestión energética: montaje en baja tensión, optimización tarifaria (ENRE 303/2025), auditorías de calidad de red y retrofit IoT. Con cada proyecto, incluimos la plataforma de telemetría y el servidor FastMCP bonificados de cortesía al 100% (sin abonos ni licencias de software)."
+  cards:
+    - id: "calidad-energia"
+      title: "Obras de Montaje Eléctrico, Tableros TGBT y Telemetría Energética"
+      description: "Montaje y mantenimiento de tableros de baja tensión (TGBT, TS y CCM). Instalación y puesta en marcha de analizadores Powermeter SmartPlus y transformadores de intensidad (TI). Incluye plataforma de telemetría y servidor FastMCP bonificados al 100% de cortesía, sin abonos."
+      problem: "Pagás de más por potencia contratada ociosa o sufrís recargos por excesos de demanda, sin saber exactamente cómo se distribuye el consumo en tu planta o predio."
+      key_points:
+        - "Montaje y mantenimiento electromecánico de tableros de baja tensión y cableado de potencia llave en mano. No ejecuto obras de media tensión"
+        - "Instalación y puesta en marcha de medidores SmartPlus y conexionado de transformadores de intensidad (TI)"
+        - "Sub-metering por sector, línea productiva o nave industrial con trazabilidad en tiempo real"
+        - "Telemetría en tiempo real y FastMCP 100% bonificados de cortesía (sin licencias de software)"
+      proof: "Implementado en plantas papeleras y textiles en el marco de las Redes de Aprendizaje: medición de energía IoT y diagnósticos con especialización en sector papelero-textil."
+      caso_slug: "redes-de-aprendizaje-eficiencia-energetica"
+      modality: "on_site"
+      cta: "Solicitar Cotización de Montaje y Tableros"
+    - id: "retrofit-iot"
+      title: "Adquisición de Datos de Producción, Retrofit IoT & Bajada a PC Local / ERP"
+      description: "Bajada de datos de producción de inyectoras, extrusoras, empaquetadoras, PLC y sensores a una PC local, servidor on-premise (SQL/CSV) o ERP, con contadores de piezas, estados marcha/parada y buffer local anti-cortes, sin cambiar el PLC ni parar la línea."
+      problem: "Tus máquinas producen a ciegas o con partes en papel: no tenés registro automático de piezas, ciclos ni microparadas en tu PC o ERP, y cambiar el PLC o frenar la línea es inviable."
+      key_points:
+        - "Bajada directa a PC local, base SQL on-premise o API REST / OPC-UA hacia tu ERP"
+        - "Contadores de piezas, estados marcha/parada, tiempos de ciclo, temperatura y pesaje"
+        - "Retrofit no invasivo por Modbus RS485/TCP, 4-20mA o señales de tablero sin cambiar el PLC"
+        - "Buffer local ante cortes de red y telemetría / FastMCP bonificados cuando el proyecto lo requiere"
+      proof: "Implementado en plantas industriales y cooperativas en el marco de programas de vinculación tecnológica (FITBA - UNPAZ): digitalización de procesos, telemetría y monitoreo en líneas críticas."
+      caso_slug: "cooperativa-empaques-eficiencia-vision-40"
+      modality: "on_site"
+      cta: "Digitalizar y Automatizar con IoT"
+    - id: "consultoria-gestion-energia"
+      title: "Consultoría en Gestión de la Energía & Auditorías de Calidad de Red"
+      description: "Auditoría energética en planta, medición de calidad de red (armónicos THD bajo estándar IEEE 519) y optimización de potencia convenida (CSC según ENRE 303/2025). Línea de base e indicadores de desempeño (metodología alineada a ISO 50001 / ISO 50006, sin certificación) e informe técnico de ingeniería."
+      problem: "No sabés si tu potencia contratada es la correcta, sufrís disparos o armónicos en variadores y no tenés un informe de ingeniería que respalde decisiones de inversión en eficiencia."
+      key_points:
+        - "Auditoría y medición en carga con SmartPlus: curvas de demanda, armónicos (IEEE 519) y desbalance de fases"
+        - "Línea de base e Indicador de Desempeño Energético (EnPIs) con metodología alineada a ISO 50001 / ISO 50006 (sin certificación)"
+        - "Optimización y recontratación de Capacidad Convenida CSC para eliminar sobrecostos tarifarios"
+        - "Telemetría continua y servidor FastMCP bonificados al 100% de cortesía con el servicio"
+      proof: "Diagnósticos y medición en plantas papeleras y textiles en el marco de las Redes de Aprendizaje en Eficiencia Energética (UNPAZ, IPAC, GIZ) con especialización sectorial."
+      caso_slug: "redes-de-aprendizaje-eficiencia-energetica"
+      modality: "on_site"
+      cta: "Pedir Auditoría Energética y de Calidad de Red"
+    - id: "gestion-mantenimiento"
+      title: "Gestión del Mantenimiento para Plantas Gráficas y Papeleras"
+      description: "Armado del plan de mantenimiento de tus máquinas en GBA Norte, como trabajo con entregable. Sin abono mensual ni guardia."
+      problem: "¿Atendés las fallas cuando la máquina ya paró y no tenés escrito qué revisar, cada cuánto ni qué repuestos conviene tener?"
+      key_points:
+        - "Inventario de máquinas y definición de su criticidad"
+        - "Plan de mantenimiento preventivo con frecuencias y planillas de registro"
+        - "Listado de repuestos recomendados"
+        - "Una revisión posterior del plan, ya en uso"
+      modality: "on_site"
+      cta: "Pedir evaluación inicial online"
+      cta_href: "/contact"
+
+planes:
+  eyebrow: "Propuesta Comercial y Servicios"
+  title: "Servicios de Ingeniería en Campo con Telemetría e IA Bonificadas"
+  subtitle: "Instalación de hardware llave en mano, consultoría de potencia y planos eléctricos con telemetría en vivo y Asistente de IA (Servidor MCP) 100% bonificados de cortesía. Financiación en cuotas vía Pactar Digital."
+  note: "Todos los servicios y obras se prestan bajo protocolos de seguridad eléctrica y documentación de seguridad laboral vigente para ingreso a planta. Factura formal B2B. Hardware con provisión transparente directo de fábrica (Powermeter SAS). Telemetría y conector MCP incluidos de cortesía sin costo de software ni abonos mensuales. Diagnóstico inicial a cotizar (deducible al 100% de la obra) y financiación con Pactar Digital (sin ticket mínimo)."
+  plans: []
+
+pricing:
+  eyebrow: "Propuesta Comercial y Tarifas"
+  title: "Servicios de Ingeniería en Campo con Telemetría e IA Bonificadas"
+  subtitle: "Instalación de hardware Powermeter (SmartPlus, Gateway, Automate) y consultoría energética cotizadas a medida, con telemetría en vivo y Asistente de IA bonificados al 100% de cortesía. Financiación digital con Pactar Digital."
+  seo_title: "Servicios de Ingeniería Eléctrica, Hardware Powermeter y Telemetría con IA Bonificada | DataMaq"
+  seo_description: "Instalación de hardware Powermeter y consultoría en gestión de energía en Zona Norte. Telemetría en vivo y Asistente de IA bonificados de cortesía con cada obra."
+  note: "Todos los servicios y obras se prestan bajo protocolos de seguridad eléctrica y documentación de seguridad laboral vigente para ingreso a planta. Factura formal B2B. Hardware con provisión transparente directo de fábrica (Powermeter SAS). Telemetría y conector MCP incluidos de cortesía sin costo de software ni abonos mensuales. Diagnóstico inicial a cotizar (deducible al 100% de la obra) y financiación con Pactar Digital (sin ticket mínimo)."
+
+process:
+  eyebrow: "Proceso"
+  title: "Cómo trabajamos con tu planta o predio"
+  description: "Un proceso ágil y transparente desde el relevamiento inicial hasta la integración con tu sistema de gestión."
+  steps:
+    - title: "1. Relevamiento & Auditoría"
+      text: "Coordinamos una visita técnica a tu planta en Zona Norte para relevar acometida, potencia contratada, consumo y maquinaria. El costo de diagnóstico inicial se descuenta al 100% de la obra si aprobás la cotización."
+    - title: "2. Diagnóstico & Arquitectura de Integración"
+      text: "Entregamos la especificación técnica de conexionado de SmartPlus, Gateway y Automate y optimización de potencia contratada."
+    - title: "3. Instalación de Hardware: SmartPlus, Gateway & Automate"
+      text: "Montaje físico de analizadores SmartPlus para energía, Gateway para variables de proceso y Automate para control y corte de cargas, con conexionado de sensores."
+    - title: "4. Puesta en Marcha y Entrega Llave en Mano"
+      text: "Montaje físico en riel DIN, transformadores TI, calibración y enlace cloud. Formalizamos la entrega con Acta de Puesta en Marcha y verificación de telemetría viva en la plataforma DataMaq."
+
+profile:
+  eyebrow: "Quién está detrás"
+  title: "Ingeniería de datos: de la planta a la oficina."
+  description: "DataMaq es la operación técnica independiente de Agustín Bustos en ingeniería electromecánica, montaje industrial en baja tensión, adquisición de datos de planta y gestión energética. Creo que sin industria no hay desarrollo social. La verdadera reconversión técnica combina la robustez constructiva en tableros de baja tensión con la digitalización de lo existente, estructurando datos de telemetría y llevándolos directo a las decisiones operativas y financieras."
+  detail_label: "Normas de Referencia & Respaldo Técnico"
+  detail_copy: "Trabajo cada montaje, relevamiento y diagnóstico con apego a la reglamentación AEA 90364, con metodología de ingeniería, rigor analítico y cuidado de la seguridad de la información:"
+  bullets:
+    - "Metodología de gestión energética alineada a ISO 50001 / ISO 50006 (sin certificación): determinación de línea de base (EnB), indicadores de desempeño energético (EnPIs), ahorros energéticos medibles y balances unifilares para industrias."
+    - "Seguridad de la información, hardening de servidores, aislamiento de infraestructura de telemetría y estricta privacidad de datos industriales."
+    - "Y los enseño: docente en el ISFT 199 (Tigre) en la Tecnicatura Superior en Ciencias de Datos e Inteligencia Artificial. Capacito a equipos en datos, telemetría y automatización."
+  cta_label: "Hablá directo conmigo"
+  cta_href: "https://wa.me/541156297160?text=Hola%20Agust%C3%ADn%2C%20quiero%20hacerte%20una%20consulta%20t%C3%A9cnica%20sobre%20mi%20planta."
+
+cases:
+  badge: "Casos de aplicación"
+  title: "Pruebas de que los datos pagan"
+  subtitle: "Experiencias reales de diagnóstico, telemetría, inspección y puesta en marcha en plantas industriales del AMBA."
+  detail_sidebar_title: "¿Tenés un caso similar?"
+  detail_sidebar_text: "Cada planta es distinta. Contame tu problema y te digo cómo podemos ayudarte con el programa de asesoramiento."
+  detail_sidebar_cta: "Consultar"
+
+guias:
+  badge: "Base de Conocimiento y Guías Técnicas"
+  title: "Guías de Ingeniería de Datos y Eficiencia Energética"
+  subtitle: "Artículos técnicos, marcos regulatorios y procedimientos prácticos de telemetría IoT y optimización energética en Zona Norte del GBA."
+  detail_sidebar_title: "¿Necesitás aplicar esto en tu planta?"
+  detail_sidebar_text: "Coordinamos un relevamiento técnico en campo para diagnosticar tu tablero y medir tu consumo real."
+  detail_sidebar_cta: "Consultar por WhatsApp"
+
+courses:
+  badge: "Formación para la reconversión productiva"
+  title: "Cursos y formación para tu equipo"
+  subtitle: "Formación aplicada para que el equipo de mantenimiento maneje la tecnología, no la padezca. Los mismos cursos que usamos en planta: calidad de energía, telemetría, datos y electrónica. Gratuitos, de técnico a técnico."
+  meta_description: "Cursos gratuitos, de técnico a técnico, para equipos de mantenimiento: calidad de energía, telemetría, datos y electrónica."
+  assistance_cta_label: "Necesitás asistencia técnica"
+  assistance_cta_href: "/contact"
+
+faq:
+  eyebrow: "Ayuda"
+  title: "Preguntas frecuentes"
+  questions:
+    - question: "¿El software de telemetría tiene costo mensual obligatorio?"
+      answer: "No. La plataforma de telemetría en tiempo real y el servidor FastMCP (para Claude en la Web y Desktop) se entregan bonificados al 100% de cortesía con la contratación de nuestras obras de montaje eléctrico, auditorías de calidad de red o mantenimiento. No cobramos licencias de software ni abonos mensuales."
+    - question: "¿Tengo que instalar algún programa o software en mi computadora para usar la IA?"
+      answer: "No. La telemetría y el asistente de IA funcionan 100% en la nube y en tu navegador web habitual (claude.ai o en nuestra plataforma). No requiere instalar ejecutables, configurar redes locales ni lidiar con permisos de IT en tu fábrica. Para equipos de ingeniería avanzados, también soportamos Claude Desktop y herramientas de terminal."
+    - question: "¿Cómo se accede a la telemetría y al Asistente de IA?"
+      answer: "El alta se realiza junto con la puesta en marcha de tu equipo en planta. Podés consultar tu planta directamente desde tu navegador en claude.ai, desde tu celular o con Claude Desktop a través de nuestro conector oficial bonificado."
+    - question: "¿Cómo funciona la provisión y compra del hardware Powermeter?"
+      answer: "El hardware (SmartPlus, Gateway, Automate y transformadores TI) es adquirido directamente por el cliente a Powermeter SAS a precio de lista oficial de fábrica. DataMaq cotiza y factura exclusivamente los servicios profesionales de ingeniería, montaje físico, calibración, conexionado y puesta en marcha con enlace cloud."
+    - question: "¿Cómo se formaliza la entrega de la instalación?"
+      answer: "Cada obra se entrega bajo la modalidad 'Llave en Mano' con la firma de un Acta de Puesta en Marcha y verificación en vivo de la plataforma. El hardware adquirido por el cliente a Powermeter SAS cuenta con la garantía de su fabricante, y el ingreso a planta se coordina con la documentación de seguridad laboral vigente requerida."
+    - question: "¿La visita técnica de relevamiento inicial en planta tiene costo?"
+      answer: "La visita inicial de inspección y relevamiento preliminar es a cotizar según ubicación en concepto de viáticos y diagnóstico técnico, y se bonifica y descuenta al 100% de la factura final del proyecto si aprobás la cotización de la obra o consultoría."
+    - question: "¿Cuál es el impacto de la consultoría en la factura eléctrica?"
+      answer: "Optimizamos tu potencia contratada para eliminar sobrecostos por capacidad ociosa o recargos por excesos de demanda. El ahorro depende de tu caso específico: plantas con potencia sobrecontratada o picos evitables ven reducciones significativas en la factura eléctrica mes a mes."
+    - question: "¿Qué facilidades de pago y financiación ofrecen?"
+      answer: "Contamos con financiación ágil para la compra de equipamiento e instalación en cuotas a través de la plataforma fintech Pactar Digital (pagarés digitales para empresas, sin ticket mínimo de obra o hardware). Además, al contratar el montaje de equipos Powermeter en tablero accedés a un 20% de bonificación en la elaboración del plano unifilar."
+    - question: "¿Cuáles son los 3 dispositivos Powermeter que instalan y qué función cumple cada uno?"
+      answer: "Instalamos la suite completa de hardware Powermeter: (1) SmartPlus para medición y telemetría de energía, calidad de red y recontratación en tableros eléctricos; (2) Gateway para retrofit IoT y captura de variables de máquinas (temperatura, pesaje, PLCs, VFDs vía 4-20mA/Modbus); y (3) Automate como controlador lógico (PLC IoT) para automatizar procesos y control de demanda máxima (corte de cargas)."
+    - question: "¿Cómo ayuda Powermeter Automate a controlar la demanda máxima?"
+      answer: "Automate monitorea la potencia instantánea y, al detectar que la planta se aproxima al límite de potencia contratada, ejecuta desconexiones programadas de cargas no prioritarias (ej. compresores secundarios, climatización o iluminación), evitando penalidades por exceso de demanda en la factura."
+    - question: "¿Qué implica la recontratación de potencia eléctrica?"
+      answer: "Analizamos tus curvas de demanda real registradas con SmartPlus. Si tu potencia contratada es excesiva, pagás cargo fijo innecesario mes a mes; si es insuficiente, sufrís recargos por exceso de potencia. Optimizamos el valor exacto a contratar con la distribuidora para corregir ambos desfasajes."
+    - question: "¿Facturás como monotributista o necesito orden de compra?"
+      answer: "Facturación directa como monotributista (Factura C). Se trabaja con órdenes de compra por proyecto, relevamiento o contrato de servicio según los requerimientos administrativos de tu empresa."
+    - question: "¿Qué incluye la consultoría en gestión de la energía?"
+      answer: "Auditoría en campo con medición IoT (SmartPlus), línea de base e IDEn, optimización de la potencia contratada e informe ejecutivo de ROI. Trabajamos en el marco de las Redes de Aprendizaje (ISO 50001) con plantas papeleras y textiles."
+
+about:
+  title: "Sobre DataMaq"
+  paragraphs:
+    - "DataMaq nace de la convicción de que sin industria no hay desarrollo social. Nos dedicamos a la ingeniería de datos industriales: conectar las máquinas existentes, optimizar el uso de energía y traducir variables de planta en información clara dentro de los sistemas de gestión de las empresas."
+    - "No vendemos consultoría teórica ni imponemos software ajeno. Conectamos SmartPlus, Gateway y Automate en el tablero, estructuramos los datos y los integramos en la UI/UX que tu equipo ya utiliza todos los días. Trilingüe: máquinas, datos, dinero."
+  image:
+    alt: "Agustin Bustos, fundador de DataMaq"
+    height: 933
+    src: "/static/media/tecnico-a-cargo.webp"
+    width: 700
+
+contact:
+  title: "Conectá la producción, la energía y los tableros de tu planta. Arranquemos."
+  subtitle: "Escribime por WhatsApp o completá el formulario para proyectos de bajada de datos de máquinas a PC local/ERP, retrofit sin cambiar PLC u obras electromecánicas en GBA Norte / AMBA (no realizamos trabajos residenciales)."
+  seo_title: "Contacto: datos de producción, retrofit y energía | DataMaq"
+  meta_description: "Consultá por bajada de datos de producción a PC local o ERP, retrofit de máquinas sin cambiar PLC, tableros BT y auditorías en GBA Norte / AMBA."
+  cta: "Continuá"
+  alt_email:
+    label: "Contacto alternativo"
+    title: "Escribinos por e-mail"
+    email: "info@datamaq.com.ar"
+  progress_text: "Paso 1 de 3"
+  privacy_note: "Usamos tus datos como se describe en la Política de privacidad (datamaq.com.ar/privacidad)."
+  error_message: "Servicio temporalmente no disponible."
+  optional_text: "Opcional"
+  steps:
+    - title: "Identidad"
+      fields:
+        - id: "contacto-nombre"
+          label: "Nombre completo"
+          autocomplete: "name"
+        - id: "contacto-empresa"
+          label: "Empresa / Planta industrial"
+          autocomplete: "organization"
+        - id: "contacto-cargo"
+          label: "Cargo / Rol en la empresa"
+          autocomplete: "organization-title"
+    - title: "Proyecto"
+      fields:
+        - id: "contacto-servicio"
+          label: "¿En qué servicio o área necesitás asistencia?"
+          type: "select"
+          options:
+            - value: "adquisicion-datos-produccion"
+              label: "Bajada de Datos de Producción a PC Local / Servidor / ERP (Sin cambiar PLC)"
+            - value: "telemetria-industrial"
+              label: "Retrofit IoT / Lectura de PLC, Sensores, Pirómetros y Balanzas"
+            - value: "obras-montaje-tgbt"
+              label: "Montaje y Mantenimiento Electromecánico en Baja Tensión / Tableros TGBT"
+            - value: "auditoria-calidad-red-csc"
+              label: "Auditoría de Calidad de Red (IEEE 519) / Recategorización CSC"
+            - value: "gestion-mantenimiento"
+              label: "Gestión del Mantenimiento (inventario, plan preventivo y repuestos)"
+            - value: "smartplus-transformadores-ti"
+              label: "Instalación y Puesta en Marcha de Medidores SmartPlus / Transformadores de Intensidad"
+            - value: "otro"
+              label: "Otro proyecto / consulta técnica industrial"
+        - id: "contacto-tarifa"
+          label: "Categoría tarifaria / Suministro eléctrico"
+          type: "select"
+          options:
+            - value: "t3-bt"
+              label: "T3 Baja Tensión (Demanda > 50 kW)"
+            - value: "t3-mt"
+              label: "T3 Media Tensión (13.2 kV): medición sobre TI y TV existentes y operativos"
+            - value: "t2"
+              label: "T2 Mediana Demanda (10 kW a 50 kW)"
+            - value: "predio"
+              label: "Predio Industrial / Galpón Subdividido"
+            - value: "otro-industrial"
+              label: "Otra tarifa industrial / A verificar en factura"
+        - id: "contacto-comentario"
+          label: "¿En qué consiste tu proyecto o consulta en planta?"
+          type: "textarea"
+    - title: "Contacto"
+      fields:
+        - id: "contacto-email"
+          label: "Email corporativo / de contacto"
+          autocomplete: "email"
+        - id: "contacto-telefono"
+          label: "Teléfono / WhatsApp de contacto"
+          autocomplete: "tel"
+
+legal:
+  text: "La información publicada es referencial y puede actualizarse según alcance, tablero, señales disponibles, conectividad, sistema destino y condiciones de implementación."
+
+navbar:
+  links:
+    - href: "#servicios"
+      label: "Servicios"
+    - href: "#proceso"
+      label: "Proceso"
+    - href: "#perfil"
+      label: "Quién está detrás"
+    - href: "#casos"
+      label: "Casos"
+    - href: "#cursos"
+      label: "Cursos"
+    - href: "#faq"
+      label: "FAQ"
+    - href: "#contacto"
+      label: "Contacto"
+    - href: "https://app.datamaq.com.ar/"
+      label: "Ir a la App"
+
+cookie_banner:
+  title: "¿Te parece si usamos cookies?"
+  text: "Usamos cookies propias y de terceros para mejorar la experiencia, analizar el tráfico y mostrar contenido relevante. Podés aceptar, rechazar o leer más en nuestra política de privacidad."
+  accept_label: "Aceptar"
+  reject_label: "Rechazar"
+  more_info_label: "Ver más"
+  more_info_link: "/privacidad"
+
+assistance_modes:
+  on_site:
+    description: "Relevamiento, instalación e intervención directa en tu planta, tablero o línea de proceso."
+    icon: "geo-alt-fill"
+    label: "Visitas técnicas en campo"
+  remote:
+    description: "Supervisión de telemetría continua bonificada, análisis de datos y consultoría de ingeniería."
+    icon: "wifi"
+    label: "Supervisión continua & telemetría"

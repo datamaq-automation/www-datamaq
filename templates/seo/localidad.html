@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% import 'partials/head.html' as seo_macro %}
+{% import 'partials/components/header.html' as header_macro %}
+{% import 'partials/components/footer.html' as footer_macro %}
+{% import 'partials/components/service_card.html' as service_macro %}
+{% import 'partials/components/faq_item.html' as faq_macro %}
+{% import 'partials/components/contact_form.html' as contact_macro %}
+{% import 'partials/components/contact_section.html' as contact_section_macro %}
+{% import 'partials/components/proof_strip.html' as proof_strip_macro %}
+{% import 'partials/components/whatsapp_fab.html' as whatsapp_macro %}
+{% import 'partials/components/hero.html' as hero_macro %}
+{% import 'partials/components/section_wrapper.html' as section_macro %}
+{% import 'partials/components/cookie_banner.html' as cookie_banner_macro %}
+
+{# FAQ propia de la localidad cuando landing_content.yaml la define; si no, la genérica. #}
+{% set faq_items = landing_localidad.faq if landing_localidad and landing_localidad.faq else content.faq.questions %}
+
+{% block head %}
+{{ seo_macro.head_seo(request=request, seo_data=seo, brand=brand) }}
+{% endblock %}
+
+{% block header %}
+{{ header_macro.header(content.navbar.links) }}
+{% endblock %}
+
+{% block main_content %}
+{{ hero_macro.hero(request, content.hero, hero_title, hero_subtitle) }}
+
+{{ proof_strip_macro.proof_strip(content.proof_strip) }}
+
+<section class="c-context-section" aria-labelledby="contexto-localidad-title">
+    <div class="tw:container tw:mx-auto tw:px-4 tw:py-6 tw:lg:py-8">
+        {% if landing_localidad %}
+        <h2 id="contexto-localidad-title" class="c-context-section__title">{{ landing_localidad.title }}</h2>
+        {% for paragraph in landing_localidad.paragraphs %}
+        <p class="c-context-section__text">{{ paragraph }}</p>
+        {% endfor %}
+        {% if landing_localidad.bullets %}
+        <ul class="c-context-section__list">
+            {% for bullet in landing_localidad.bullets %}
+            <li>{{ bullet }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if landing_localidad.links %}
+        <ul class="c-context-section__list">
+            {% for link in landing_localidad.links %}
+            <li><a href="{{ link.url }}">{{ link.label }}</a></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% else %}
+        <h2 id="contexto-localidad-title" class="c-context-section__title">Cobertura técnica en {{ localidad_nombre }}</h2>
+        <p class="c-context-section__text">En {{ localidad_y_municipio }}, {{ provincia }}, implementamos telemetría IoT de energía, auditorías de calidad de red (IEEE 519) y optimización de potencia contratada T2/T3.</p>
+        {% endif %}
+    </div>
+</section>
+
+{% call section_macro.section_wrapper('servicios', content.services.title, content.services.eyebrow, content.services.description, 'c-home-services') %}
+
+<div data-v-236fef00="" class="c-home-services__grid">
+{% for card in content.services.cards %}
+{% set card_icon = 'lightning-charge-fill' if card.id == 'calidad-energia' else ('terminal-fill' if card.id == 'retrofit-iot' else ('bar-chart-line-fill' if card.id == 'consultoria-gestion-energia' else ('journal-bookmark-fill' if card.id == 'gestion-mantenimiento' else 'arrow-left-right'))) %}
+{% set card_cta_url = ('https://wa.me/' ~ config.WHATSAPP_PHONE ~ '?text=Hola%20Agust%C3%ADn%2C%20quisiera%20consultar%20por%20' ~ card.title | urlencode ~ '%20en%20' ~ localidad_nombre | urlencode) if config.WHATSAPP_PHONE else '/contact' %}
+{{ service_macro.service_card(card_icon, card.title, card.description, card.problem, card.key_points, card.proof, card.caso_slug, card.cta, card.cta_href or card_cta_url, card.modality, content.assistance_modes) }}
+{% endfor %}
+</div>
+
+{% endcall %}
+
+{% if casos %}
+<section id="casos" class="section-mobile c-home-casos" aria-labelledby="casos-title">
+    <div class="tw:container tw:mx-auto tw:px-4">
+        <div class="c-home-section-head">
+            <span class="c-home-eyebrow">{{ content.cases.badge }}</span>
+            <h2 id="casos-title" class="c-home-section-title">{{ content.cases.title }}</h2>
+            <p class="c-home-section-copy">{{ content.cases.subtitle }}</p>
+        </div>
+        <div class="c-home-casos__grid">
+            {% for caso in casos %}
+            <article class="c-home-caso-card c-home-panel">
+                <span class="c-home-eyebrow">{{ caso.industry }}</span>
+                <h3 class="c-home-caso-card__title">
+                    <a href="/casos/{{ caso.slug }}">{{ caso.title }}</a>
+                </h3>
+                <p class="c-home-caso-card__summary">{{ caso.summary }}</p>
+                <p class="c-home-caso-card__location">{{ caso.location }}</p>
+            </article>
+            {% endfor %}
+        </div>
+        <div class="c-home-section-cta">
+            <a href="/casos" class="tw:btn-outline">Ver todos los casos</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if guias %}
+<section id="guias" class="section-mobile c-home-casos" aria-labelledby="guias-title">
+    <div class="tw:container tw:mx-auto tw:px-4">
+        <div class="c-home-section-head">
+            <span class="c-home-eyebrow">{{ content.guias.badge }}</span>
+            <h2 id="guias-title" class="c-home-section-title">{{ content.guias.title }}</h2>
+            <p class="c-home-section-copy">{{ content.guias.subtitle }}</p>
+        </div>
+        <div class="c-home-casos__grid">
+            {% for guia in guias[:6] %}
+            <article class="c-home-caso-card c-home-panel">
+                <span class="c-home-eyebrow">{{ guia.category }}</span>
+                <h3 class="c-home-caso-card__title">
+                    <a href="/guias/{{ guia.slug }}">{{ guia.title }}</a>
+                </h3>
+                <p class="c-home-caso-card__summary">{{ guia.summary }}</p>
+                <p class="c-home-caso-card__location">{{ guia.reading_time }}</p>
+            </article>
+            {% endfor %}
+        </div>
+        <div class="c-home-section-cta">
+            <a href="/guias" class="tw:btn-outline">Ver todas las guías</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% call section_macro.section_wrapper('faq', content.faq.title, content.faq.eyebrow, None, 'c-home-faq') %}
+
+<div data-v-c938c92c="" data-v-236fef00="" class="c-home-faq__stack">
+{% for item in faq_items %}
+{{ faq_macro.faq_item(item.question, item.answer, loop.first, loop.index) }}
+{% endfor %}
+</div>
+
+{% endcall %}
+
+{% call contact_section_macro.contact_section(content.contact) %}
+{{ contact_macro.contact_form(content.contact) }}
+{% endcall %}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {% for item in faq_items %}
+    {
+      "@type": "Question",
+      "name": {{ item.question | tojson }},
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": {{ item.answer | tojson }}
+      }
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": {{ hero_title | tojson }},
+  "description": {{ seo.description | tojson }},
+  "url": {{ seo.canonical_url | tojson }},
+  "provider": { "@id": {{ (config.BASE_URL.rstrip('/') ~ '/#organization') | tojson }} },
+  "areaServed": {
+    "@type": "City",
+    "name": {{ localidad_nombre | tojson }},
+    "containedInPlace": {
+      "@type": "AdministrativeArea",
+      "name": {{ municipio | tojson }},
+      "containedInPlace": { "@type": "State", "name": {{ provincia | tojson }}, "addressCountry": "AR" }
+    }
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Inicio",
+      "item": "{{ config.BASE_URL }}/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": {{ provincia | tojson }},
+      "item": "{{ config.BASE_URL }}/{{ provincia_slug }}"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": {{ municipio | tojson }},
+      "item": "{{ config.BASE_URL }}/{{ provincia_slug }}/{{ municipio_slug }}"
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "name": {{ localidad_nombre | tojson }},
+      "item": {{ seo.canonical_url | tojson }}
+    }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block fab %}
+{{ whatsapp_macro.whatsapp_fab(config.WHATSAPP_PHONE, config.WHATSAPP_MESSAGE) }}
+{% endblock %}
+
+{% block dock %}
+{# Dock inferior retirado para máxima legibilidad y área útil en móviles #}
+{% endblock %}
+
+{% block footer %}
+{{ footer_macro.footer(brand, content.legal.text, footer, content.cookie_banner) }}
+{% endblock %}
+
+{% block cookie_banner %}
+{{ cookie_banner_macro.cookie_banner(content.cookie_banner) }}
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="{{ url_for("static", path="js/app.js") }}?v={{ static_version() }}"></script>
+{% endblock %}

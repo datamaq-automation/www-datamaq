@@ -1,0 +1,201 @@
+{% macro head_seo(request, seo_data, brand, page_type='website', robots='index,follow', ofertas=None) %}
+    <meta charset='UTF-8'>
+    <link rel='icon' href='{{ request.url_for('static', path='favicon.svg') }}' type='image/svg+xml'>
+    <link rel='manifest' href='{{ request.url_for('static', path='manifest.json') }}'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>{{ seo_data.title }}</title>
+
+    {# Sin preconnect a Google Fonts: el sitio usa fuentes del sistema (sin @font-face). #}
+    {# Solo dns-prefetch, sin preconnect: estos tags cargan recién al aceptar las cookies; abrir
+       la conexión TLS al cargar la página la desperdicia en quien rechaza. #}
+    {% if not (config.DEBUG or config.IS_STAGING or config.NOINDEX_ALL) and (config.GOOGLE_ANALYTICS_ID or config.GOOGLE_ADS_ID) %}
+    <link rel='dns-prefetch' href='https://www.googletagmanager.com'>
+    <link rel='dns-prefetch' href='https://www.google-analytics.com'>
+    {% endif %}
+    {% if not (config.DEBUG or config.IS_STAGING or config.NOINDEX_ALL) and config.GOOGLE_ADS_ID %}
+    <link rel='dns-prefetch' href='https://googleads.g.doubleclick.net'>
+    <link rel='dns-prefetch' href='https://www.googleadservices.com'>
+    {% endif %}
+    {% if not (config.DEBUG or config.IS_STAGING or config.NOINDEX_ALL) and config.CLARITY_ID %}
+    <link rel='dns-prefetch' href='https://www.clarity.ms'>
+    {% endif %}
+
+    <!-- CSS Crítico Inline (Above The Fold) -->
+    {% include 'partials/critical_css.html' %}
+
+    <!-- CSS Principal de la Aplicación -->
+    <link rel="stylesheet" href="{{ request.url_for('static', path='css/index.css') }}?v={{ static_version() }}">
+
+    <script>
+        window.APP_CONFIG = {
+            gaId: '{{ '' if (config.DEBUG or config.IS_STAGING or config.NOINDEX_ALL) else (config.GOOGLE_ANALYTICS_ID or '') }}',
+            googleAdsId: '{{ '' if (config.DEBUG or config.IS_STAGING or config.NOINDEX_ALL) else (config.GOOGLE_ADS_ID or '') }}',
+            googleAdsConversionId: '{{ '' if (config.DEBUG or config.IS_STAGING or config.NOINDEX_ALL) else (config.GOOGLE_ADS_CONVERSION_ID or '') }}',
+            googleAdsWhatsappConversionId: '{{ '' if (config.DEBUG or config.IS_STAGING or config.NOINDEX_ALL) else (config.GOOGLE_ADS_WHATSAPP_CONVERSION_ID or '') }}',
+            clarityId: '{{ '' if (config.DEBUG or config.IS_STAGING or config.NOINDEX_ALL) else (config.CLARITY_ID or '') }}',
+            contactApiUrl: '{{ request.url_for("submit_contact") }}',
+            telemetryApiUrl: '{{ config.TELEMETRY_API_URL }}',
+            telemetryWsUrl: '{{ config.TELEMETRY_WS_URL }}',
+            debug: '{{ "true" if config.DEBUG else "false" }}' === 'true',
+            isStaging: {{ "true" if (config.IS_STAGING or config.NOINDEX_ALL) else "false" }}
+        };
+    </script>
+
+
+
+    <meta name='description' content='{{ seo_data.description }}'>
+    <meta name='robots' content='{% if config.NOINDEX_ALL or config.IS_STAGING %}noindex, nofollow{% else %}{{ seo_data.meta_robots or robots }}{% endif %}'>
+
+    <meta property='og:title' content='{{ seo_data.title }}'>
+    <meta property='og:description' content='{{ seo_data.description }}'>
+    <meta property='og:type' content='{{ page_type }}'>
+    <meta property='og:url' content='{{ seo_data.canonical_url }}'>
+    {# og:image siempre raster de 1200×630 (static/og/, scripts/build_og_images.py): las redes no muestran SVG y el WebP es irregular. #}
+    {% set og_imagen = seo_data.og_image | og_raster %}
+    <meta property='og:image' content='{{ og_imagen | con_version | absoluta }}'>
+    <meta property='og:image:type' content='{{ "image/png" if og_imagen.endswith(".png") else "image/jpeg" }}'>
+    <meta property='og:image:width' content='1200'>
+    <meta property='og:image:height' content='630'>
+    <meta property='og:image:alt' content='{{ seo_data.og_image_alt or seo_data.title }}'>
+    <meta property='og:site_name' content='{{ seo_data.site_name }}'>
+    <meta property='og:locale' content='es_AR'>
+
+    <meta name='twitter:card' content='summary_large_image'>
+    <meta name='twitter:title' content='{{ seo_data.title }}'>
+    <meta name='twitter:description' content='{{ seo_data.description }}'>
+    <meta name='twitter:image' content='{{ og_imagen | con_version | absoluta }}'>
+    <meta name='twitter:image:alt' content='{{ seo_data.og_image_alt or seo_data.title }}'>
+
+    <link rel='canonical' href='{{ seo_data.canonical_url }}'>
+    <link rel='alternate' hreflang='es_AR' href='{{ seo_data.canonical_url }}'>
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": ["Organization", "ProfessionalService"],
+                "@id": "{{ config.BASE_URL.rstrip('/') }}/#organization",
+                "name": {{ seo_data.site_name | tojson }},
+                "url": "{{ config.BASE_URL.rstrip('/') }}/",
+                "logo": {{ request.url_for('static', path='favicon.svg') | canonica | tojson }},
+                "telephone": "+{{ config.WHATSAPP_PHONE }}",
+                "email": {{ brand.contactEmail | tojson }},
+                {% if brand.address %}
+                "address": {
+                    "@type": "PostalAddress",
+                    "addressLocality": {{ brand.address.addressLocality | tojson }},
+                    "addressRegion": {{ brand.address.addressRegion | tojson }},
+                    "addressCountry": {{ brand.address.addressCountry | tojson }}
+                },
+                {% endif %}
+                {# Sin geo: área de servicio, sin publicar la ubicación del domicilio (D49). #}
+                {% if brand.openingHours %}"openingHours": {{ brand.openingHours | tojson }},{% endif %}
+                {% if brand.sameAs %}"sameAs": [{% for url in brand.sameAs %}{{ url | tojson }}{% if not loop.last %},{% endif %}{% endfor %}],{% endif %}
+                "knowsAbout": [
+                    "Adquisición de Datos de Producción Industrial",
+                    "Bajada de Datos de PLC y Máquinas a PC Local, SQL y ERP",
+                    "Monitoreo OEE, Contadores de Piezas y Estados Marcha/Parada",
+                    "Retrofit Industrial sin Cambiar PLC ni Parar la Línea",
+                    "Eficiencia Energética Industrial",
+                    "Auditoría de Armónicos IEEE 519-2022",
+                    "Optimización de Potencia Contratada (Res. ENRE 303/2025)",
+                    "Analizador de Redes Powermeter SmartPlus",
+                    "Powermeter Gateway IoT",
+                    "Powermeter Automate PLC",
+                    "Protocolo Modbus RS485 y 4-20mA",
+                    "Metodología de gestión energética alineada a ISO 50001 (sin certificación) e IDEn",
+                    "Montaje y Mantenimiento Electromecánico en Baja Tensión",
+                    "Sub-metering en Parques Industriales"
+                ],
+                "areaServed": [
+                    {"@type": "AdministrativeArea", "name": "Garín"},
+                    {"@type": "AdministrativeArea", "name": "Pilar"},
+                    {"@type": "AdministrativeArea", "name": "Escobar"},
+                    {"@type": "AdministrativeArea", "name": "Tigre"},
+                    {"@type": "AdministrativeArea", "name": "Campana"},
+                    {"@type": "AdministrativeArea", "name": "San Martín"},
+                    {"@type": "AdministrativeArea", "name": "Zona Norte GBA"},
+                    {"@type": "AdministrativeArea", "name": "Gran Buenos Aires"}
+                ],
+                "founder": {
+                    "@type": "Person",
+                    "name": {{ brand.technician.name | tojson }},
+                    "jobTitle": {{ brand.technician.role | tojson }},
+                    {% if brand.technician.linkedin_url %}"url": {{ brand.technician.linkedin_url | tojson }},
+                    "sameAs": [{{ brand.technician.linkedin_url | tojson }}],{% endif %}
+                    "description": {{ (brand.technician.bio or brand.technician.role) | tojson }},
+                    "knowsAbout": [
+                        "Ingeniería Electromecánica",
+                        "Calidad de Energía y Armónicos IEEE 519",
+                        "Optimización de Potencia Contratada (Res. ENRE 303/2025)",
+                        "Gestión de la Energía (metodología alineada a ISO 50001, sin certificación)",
+                        "Instrumentación Industrial y Protocolo Modbus RTU",
+                        "Docencia en Ciencia de Datos e IA (ISFT 199)"
+                    ]
+                },
+                {% if ofertas %}
+                {# Solo en el home: los servicios de data/content/home_sections.yaml (#117, un solo nodo). #}
+                "makesOffer": [
+                    {% for card in ofertas %}
+                    {"@type": "Offer", "itemOffered": {"@type": "Service", "name": {{ card.title | tojson }}, "description": {{ card.description | tojson }}}}{% if not loop.last %},{% endif %}
+                    {% endfor %}
+                ],
+                {% endif %}
+                "hasOfferCatalog": {
+                    "@type": "OfferCatalog",
+                    "name": "Servicios de Ingeniería y Telemetría DataMaq",
+                    "itemListElement": [
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Instalación de Powermeter SmartPlus: Auditoría & Telemetría Energética",
+                                "description": "Auditoría eléctrica, instalación de analizadores inteligentes SmartPlus en tableros y optimización de potencia contratada."
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Adquisición de Datos de Producción y Bajada a PC Local / ERP",
+                                "description": "Bajada de datos de inyectoras, extrusoras, empaquetadoras, PLC y sensores a PC local, servidor on-premise o ERP (contadores de piezas, marcha/parada, buffer local) sin cambiar el PLC ni parar la línea."
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Retrofit IoT & Automatización con Gateway y Automate",
+                                "description": "Captura de variables de proceso (temperatura, pesaje, VFD, contadores) hacia PC local o telemetría y control inteligente de demanda máxima."
+                            }
+                        },
+                        {
+                            "@type": "Offer",
+                            "itemOffered": {
+                                "@type": "Service",
+                                "name": "Consultoría en Gestión de la Energía & Recontratación de Potencia",
+                                "description": "Línea de base energética (metodología alineada a ISO 50001, sin certificación), auditoría de armónicos IEEE 519 y recontratación de potencia contratada."
+                            }
+                        }
+                    ]
+                },
+                "contactPoint": {
+                    "@type": "ContactPoint",
+                    "contactType": "Soporte técnico y ventas",
+                    "telephone": "+{{ config.WHATSAPP_PHONE }}",
+                    "email": {{ brand.contactEmail | tojson }},
+                    "areaServed": "Zona Norte GBA, Pilar, Garín, Tigre, Campana, San Martín",
+                    "availableLanguage": "Spanish"
+                }
+            },
+            {
+                "@type": "WebPage",
+                "name": {{ seo_data.title | tojson }},
+                "description": {{ seo_data.description | tojson }},
+                "url": {{ seo_data.canonical_url | tojson }}
+            }
+        ]
+    }
+    </script>
+{% endmacro %}

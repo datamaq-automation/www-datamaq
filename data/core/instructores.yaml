@@ -1,0 +1,11 @@
+instructores:
+  - id: "agustin-bustos"
+    name: "Agustin Bustos"
+    role: "Técnico Universitario · Docente ISFT 199"
+    photo: "/static/media/tecnico-a-cargo.webp"
+    photo_width: 1024
+    photo_height: 1024
+    bio: "Técnico Universitario en Mantenimiento Industrial y Docente en el ISFT 199 (Tigre). Posgrado en Eficiencia Energética (ITBA). Especialista en telemetría IoT Powermeter y diagnóstico de tableros eléctricos."
+    social_links:
+      linkedin: "https://www.linkedin.com/in/agustin-bustos"
+      github: "https://github.com/AgustinMadygraf"

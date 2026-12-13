@@ -1,0 +1,41 @@
+id: "entende-tu-factura-energia"
+slug: "entende-tu-factura-energia"
+title: "Entendé tu factura de energía"
+meta_description: "Qué se paga en tu factura de electricidad: energía, potencia contratada y demanda de 15 minutos, explicado sin jerga para quien decide el gasto."
+description_short: "Qué se paga en tu factura de electricidad, qué es la potencia contratada y la demanda de 15 minutos, explicado sin jerga técnica para quien decide el gasto."
+description_long: "Este curso es para dueños y gerentes de PyMEs industriales que quieren entender su factura de energía eléctrica sin ser técnicos. Vas a ver qué se paga en realidad (energía, con sus franjas horarias, y potencia) y cómo se decide la potencia contratada y por qué pagar de más por ella es un costo que se puede corregir. Cada lección termina con una acción concreta que podés hacer con tu propia factura. Es gratuito. Al final encontrarás una forma de revisar tu factura con ayuda profesional."
+duration: "2 lecciones · cerca de 20 minutos de lectura"
+level: "Inicial"
+language: "Español"
+price: 0.0
+# Sin imagen propia del curso todavía: diseñarla es tarea del dueño.
+og_image: "/static/og-default.webp"
+og_image_width: 1200
+og_image_height: 630
+instructor_id: "agustin-bustos"
+academic_only: false
+sections:
+  - id: "sec-efc-a"
+    title: "Sección A: Leer la factura"
+    description: "Qué se paga, qué es la potencia contratada y cómo se mide la demanda."
+    chapters:
+      - id: "chap-efc-1"
+        title: "Cap 1: Qué se paga en tu factura"
+        description: "Energía y potencia, franjas horarias, y las decisiones que cada concepto habilita."
+        items:
+          - type: "lesson"
+            id: "les-efc-1-1"
+            slug: "que-se-paga-en-tu-factura"
+            title: "1.1 Qué se paga en tu factura: energía, potencia y franjas horarias"
+            duration: "10 min"
+            content_file: "leccion-1-que-se-paga.md"
+      - id: "chap-efc-2"
+        title: "Cap 2: Potencia contratada y demanda de 15 minutos"
+        description: "Cómo se mide la demanda, qué es la potencia contratada y cuándo pagás de más."
+        items:
+          - type: "lesson"
+            id: "les-efc-2-1"
+            slug: "potencia-contratada-demanda-15-minutos"
+            title: "2.1 Potencia contratada y demanda de 15 minutos: cuándo pagás de más"
+            duration: "10 min"
+            content_file: "leccion-2-potencia-contratada.md"

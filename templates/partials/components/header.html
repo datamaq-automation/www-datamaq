@@ -1,0 +1,30 @@
+{% import 'partials/components/icon.html' as icon_macro %}
+{% macro header(nav_links=[]) %}
+<header data-v-236fef00="" class="c-home-header" role="banner">
+    <div data-v-236fef00="" class="tw:container tw:mx-auto tw:px-4 c-home-header__inner">
+        <a data-v-236fef00="" href="/" class="c-home-header__brand tw:flex tw:items-center tw:gap-2 tw:text-dm-text-0 tw:decoration-0" aria-label="DataMaq, inicio">
+            <span data-v-236fef00="" class="c-home-header__brand-icon" aria-hidden="true">
+                {{ icon_macro.bootstrap_icon('terminal-fill') }}
+            </span>
+            <span data-v-236fef00="" class="c-home-header__brand-copy">DataMaq</span>
+        </a>
+        <nav data-v-236fef00="" class="c-home-header__nav tw:hidden tw:lg:flex" aria-label="Navegación principal">
+            {% for link in nav_links %}
+            <a data-v-236fef00="" href="{{ link.href }}" class="c-home-header__nav-link">{{ link.label }}</a>
+            {% endfor %}
+            {% if not nav_links %}
+            <a data-v-236fef00="" href="/#servicios" class="c-home-header__nav-link">Servicios</a>
+            <a data-v-236fef00="" href="/cursos" class="c-home-header__nav-link">Cursos</a>
+            <a data-v-236fef00="" href="/#faq" class="c-home-header__nav-link">FAQ</a>
+            <a data-v-236fef00="" href="/contact" class="c-home-header__nav-link">Contacto</a>
+            {% endif %}
+        </nav>
+        <div data-v-236fef00="" class="c-home-header__actions">
+            <a data-v-236fef00="" href="/contact" class="c-home-header__icon-link tw:lg:hidden tw:min-h-[48px] tw:min-w-[48px] tw:inline-flex tw:items-center tw:justify-center tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange" aria-label="Contacto" title="Contacto">
+                {{ icon_macro.bootstrap_icon('telephone-forward-fill') }}
+            </a>
+            <a data-v-236fef00="" href="/contact" class="tw:btn-primary c-home-header__cta tw:hidden tw:lg:inline-flex tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange">Contacto</a>
+        </div>
+    </div>
+</header>
+{% endmacro %}

@@ -1,0 +1,98 @@
+# Catálogo de servicios de ingeniería técnica e instalaciones en campo DataMaq.
+# Modelo comercial: servicios de campo llave en mano, consultoría energética y planos unifilares.
+# La telemetría en tiempo real y el Asistente de IA (Servidor MCP para Claude en la Web y Desktop) se bonifican al 100% de cortesía.
+planes:
+  - id: "instalacion-hardware"
+    name: "Instalación de Hardware Powermeter en Tablero"
+    badge: "Obra Llave en Mano"
+    price: "A cotizar"
+    tagline: "Montaje físico de SmartPlus, Gateway y Automate con transformadores TI y enlace de red. Packs Cero Multas, Control de Picos y Fábrica 4.0."
+    featured: true
+    features:
+      - "Hardware por compra directa a Powermeter SAS a precio oficial de fábrica"
+      - "Packs por dolor: Cero Multas (SmartPlus), Control de Picos (Automate) y Fábrica 4.0 (Gateway)"
+      - "Telemetría en vivo y Asistente de IA (Servidor MCP para Claude en la Web y Desktop) bonificados al 100% de cortesía con el servicio, sin abonos de software."
+      - "Visita técnica inicial con costo de diagnóstico 100% deducible de la obra"
+      - "Documentación de seguridad laboral vigente para ingreso a planta y atención directa por Agustín Bustos"
+      - "Financiación en cuotas sin ticket mínimo con Pactar Digital"
+    cta_label: "Cotizar Instalación"
+    cta_whatsapp_text: "Hola Agustín, quiero cotizar la instalación de hardware Powermeter con financiación de Pactar Digital y relevamiento deducible."
+
+  - id: "consultoria-energia"
+    name: "Consultoría y Auditoría Energética"
+    badge: "Optimización de costos"
+    price: "A cotizar"
+    tagline: "Auditoría en carga, recontratación de potencia contratada (ENRE 303), análisis de armónicos (IEEE 519) e informe ejecutivo."
+    featured: false
+    features:
+      - "Recontratación de potencia exacta para optimizar sobrecostos o excesos (ENRE 303/2025)"
+      - "Auditoría de calidad de red y distorsión armónica (IEEE 519)"
+      - "Telemetría en vivo y Asistente de IA (Servidor MCP para Claude en la Web y Desktop) bonificados al 100% de cortesía con el servicio, sin abonos de software."
+      - "Análisis de impacto energético y financiero en tu planta"
+      - "Línea de base e IDEn con metodología alineada a ISO 50001 / Redes de Aprendizaje (sin certificación)"
+      - "Financiación ágil con Pactar Digital (pagarés digitales sin ticket mínimo)"
+    cta_label: "Pedir Consultoría"
+    cta_whatsapp_text: "Hola Agustín, quiero solicitar la auditoría asíncrona de nuestra factura eléctrica y optimización de potencia para mi planta. Adjunto PDF."
+
+  - id: "predios-submetering"
+    name: "Adecuación de Sub-medición y Prorrateo para Predios y Parques"
+    badge: "Sub-metering"
+    price: "A cotizar"
+    tagline: "Sub-medición para naves compartidas, parques de galpones y condominios comerciales con telemetría bonificada."
+    featured: false
+    features:
+      - "Sub-medición por usuario/inquilino y liquidación transparente de consumos"
+      - "Plataforma web multi-inquilino con aislamiento y trazabilidad de consumos"
+      - "Telemetría en vivo y Asistente de IA (Servidor MCP para Claude en la Web y Desktop) bonificados al 100% de cortesía con el servicio, sin abonos de software."
+      - "Adecuación de tableros y montaje financiable con Pactar Digital (sin ticket mínimo)"
+      - "Financiación disponible con Pactar Digital para obras de adecuación de sub-medición"
+    cta_label: "Consultar Predios"
+    cta_whatsapp_text: "Hola Agustín, necesito solucionar la sub-medición y prorrateo de consumos en un predio/nave industrial."
+
+  - id: "planos-electricos"
+    name: "Elaboración de Planos Eléctricos y Esquemas Unifilares AEA"
+    badge: "Ingeniería & AEA"
+    price: "A cotizar"
+    tagline: "Relevamiento presencial, esquemas unifilares en CAD y documentación Conforme a Obra según normativa AEA / ENRE entregados en formato PDF."
+    featured: false
+    features:
+      - "Entrega base en formato PDF listo para impresión y archivo técnico interno"
+      - "Esquemas unifilares de Tableros Generales (TGBT) y Tableros Seccionales"
+      - "Documentación técnica Conforme a Obra según reglamentación AEA 90364 / ENRE"
+      - "Telemetría en vivo y Asistente de IA (Servidor MCP para Claude en la Web y Desktop) bonificados al 100% de cortesía con el servicio, sin abonos de software."
+      - "Cálculo de protecciones, capacidad de transporte e informe de adecuación"
+      - "Adicionales opcionales: Archivos fuente editables (.DWG/.DXF) y firma y encomienda por profesional matriculado habilitado, según el caso"
+      - "20% OFF Combo Powermeter: Bonificación al contratar la instalación de equipos en tablero"
+      - "Financiación en cuotas con Pactar Digital (sin ticket mínimo)"
+    cta_label: "Cotizar Planos"
+    cta_whatsapp_text: "Hola Agustín, quiero solicitar la elaboración y relevamiento de planos eléctricos unifilares / Conforme a Obra para nuestra planta."
+
+  - id: "tele-peritaje-forense"
+    name: "Tele-Peritaje Forense Documental de Facturas"
+    badge: "Remoto 100%"
+    price: "A cotizar"
+    tagline: "Auditoría forense asíncrona de 12 facturas de energía eléctrica para detección de excesos de potencia, capacidad ociosa y fugas financieras en todo el país."
+    featured: false
+    features:
+      - "Auditoría de 12 períodos mensuales consecutivos de Edenor, Edesur o cooperativas provinciales"
+      - "Cálculo de sobrecostos por capacidad ociosa o excesos de potencia contratada (Res. ENRE 303/2025)"
+      - "Informe pericial ejecutivo en PDF con firma técnica e ingeniería de propuesta de ahorro"
+      - "100% asíncrono y remoto: sin desplazamiento físico a planta, con entrega según alcance"
+      - "Financiación disponible con Pactar Digital (sin ticket mínimo)"
+    cta_label: "Pedir Tele-Peritaje"
+    cta_whatsapp_text: "Hola Agustín, quiero solicitar un Tele-Peritaje Forense para las últimas 12 facturas eléctricas de nuestra planta."
+
+  - id: "capacitacion-in-company"
+    name: "Capacitaciones Corporativas In-Company Virtuales"
+    badge: "Corporativo"
+    price: "A cotizar"
+    tagline: "Masterclasses virtuales sincrónicas para áreas de Mantenimiento e Ingeniería dictadas por Agustín Bustos (Docente ISFT 199)."
+    featured: false
+    features:
+      - "Sesiones virtuales en vivo de 2 a 3 horas vía Zoom / Meet para tu equipo técnico"
+      - "Módulos a medida: Optimización de potencia ENRE 303, telemetría IoT Modbus o calidad de red IEEE 519"
+      - "Material didáctico, esquemas unifilares y grabaciones de alta definición incluidas"
+      - "Enfoque práctico de planta orientado a la eliminación de fallas y multas en tableros"
+      - "Financiación disponible con Pactar Digital (sin ticket mínimo)"
+    cta_label: "Cotizar Capacitación"
+    cta_whatsapp_text: "Hola Agustín, quiero consultar por una Capacitación In-Company Virtual para el equipo técnico de nuestra empresa."

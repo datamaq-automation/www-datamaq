@@ -1,0 +1,51 @@
+slug: "guia-calculo-potencia-contratada-t2-t3"
+title: "Potencia contratada T2 y T3 en Edenor y Edesur: cómo revisarla"
+seo_title: "Potencia contratada T2 y T3: guía de cálculo | DataMaq"
+meta_description: "Cómo leer la factura de Edenor o Edesur, ver si sobra o falta potencia contratada y qué hacer antes de pedir el cambio."
+category: "Gestión Tarifaria & Costos"
+reading_time: "5 min de lectura"
+summary: "Con las facturas de los últimos 12 meses se puede ver si la potencia contratada coincide con la demanda real de la planta."
+problem: "Si la potencia contratada es mayor que la demanda, se paga capacidad que no se usa. Si es menor, hay recargo por exceso."
+solution: "Revisión de facturas, medición de la demanda en el tablero cuando hace falta y preparación del pedido de cambio de potencia."
+key_takeaways:
+  - "La potencia contratada se paga todos los meses, haya o no consumo."
+  - "Superarla agrega un recargo sobre el excedente."
+  - "Desconectar cargas no críticas ayuda a no superar el valor contratado."
+  - "El cambio se pide por escrito a la distribuidora; conviene decidirlo con la demanda de 12 meses a la vista."
+published_at: "2026-08-27"
+og_image: "/static/media/hero-energy.svg"
+content: |
+  ## 1. Qué es la potencia contratada
+
+  Es la potencia en kW, medida como promedio de 15 minutos, que la distribuidora pone a disposición en cada punto de entrega. En Edenor y Edesur, T2 va de 10 a menos de 50 kW de demanda máxima; T3, de 50 kW en adelante. La factura tiene un cargo por los **kW contratados** y otro por la **potencia adquirida** (la máxima registrada en el mes).
+
+  Hay dos desvíos típicos:
+
+  1. **Sobra potencia:** con 150 kW contratados y una máxima de 70 kW, el cargo por potencia contratada se paga sobre 150 kW: 80 kW no se usan. (Ejemplo ilustrativo.)
+  2. **Falta potencia:** con 100 kW contratados y una máxima de 130 kW, hay 30 kW de exceso, que llevan un recargo del 50 % del cargo por kW. En T3, si el exceso supera la mitad de lo contratado, el recargo es del 100 %. (Ejemplo ilustrativo.)
+
+  ---
+
+  ## 2. ¿Cambia según la hora?
+
+  En Edenor y Edesur, no: la potencia contratada es una sola y sus cargos se aplican a cualquier hora. Lo que se cobra por franja (pico, resto y valle) es la energía.
+
+  En EDELAP, las grandes demandas (T3) sí contratan potencia en punta y fuera de punta por separado: hay que mirar la factura de cada distribuidora.
+
+  ---
+
+  ## 3. Cómo evitar el exceso
+
+  Un controlador (Powermeter Automate) puede seguir la demanda dentro de la ventana de 15 minutos y, al acercarse a un umbral acordado (por ejemplo, 92 % de lo contratado), desconectar cargas definidas como no críticas y reconectarlas después. Qué cargas se pueden cortar se define con la planta.
+
+  ---
+
+  ## 4. Antes de pedir el cambio
+
+  1. **Juntar 12 meses de facturas:** potencia contratada y adquirida de cada mes.
+  2. **Medir en el tablero** si la demanda varía mucho o si hay cambios de máquinas o turnos.
+  3. **Comunicar por escrito a la distribuidora** el nuevo valor. Cada valor contratado rige por ciclos de 12 meses, así que bajar de más puede terminar en recargos.
+
+  ---
+
+  *Basado en el Régimen Tarifario 2025-2030 de Edenor (Res. ENRE 304/2025) y Edesur (Res. ENRE 303/2025). Revisar la factura y el cuadro tarifario vigente.*

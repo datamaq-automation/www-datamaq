@@ -1,0 +1,33 @@
+# Huella geográfica indexable.
+# Solo localidades con demanda industrial real dentro del areaServed declarado
+# (Zona Norte GBA). Las localidades removidas se redirigen 301 al hub de su
+# municipio desde data/config/redirects.yaml.
+localidades:
+  buenos-aires:
+    escobar:
+      garin: "Garín"
+      belen-de-escobar: "Belén de Escobar"
+    tigre:
+      tigre: "Tigre"
+      don-torcuato: "Don Torcuato"
+      el-talar: "El Talar"
+      general-pacheco: "General Pacheco"
+    pilar:
+      pilar: "Pilar"
+      parque-industrial-pilar: "Parque Industrial Pilar"
+    campana:
+      campana: "Campana"
+    san-martin:
+      san-martin: "San Martín"
+
+# Nombres para mostrar (con tildes) de provincias y municipios. Las claves son
+# los slugs de `localidades`. Sin entrada, el nombre se arma desde el slug.
+nombres:
+  provincias:
+    buenos-aires: "Buenos Aires"
+  municipios:
+    escobar: "Escobar"
+    tigre: "Tigre"
+    pilar: "Pilar"
+    campana: "Campana"
+    san-martin: "San Martín"

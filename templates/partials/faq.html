@@ -1,0 +1,21 @@
+{# templates/partials/faq.html — Partial reutilizable de Preguntas Frecuentes accesibles (ISO 9241-210 / WCAG 2.1 AA) #}
+{% import 'partials/components/icon.html' as icon_macro %}
+
+{% macro faq_accordion(faqs, prefix="faq") %}
+<div class="c-home-faq__stack tw:space-y-4">
+    {% for item in faqs %}
+    {% set is_open = loop.first %}
+    <details class="c-home-faq__item tw:p-5 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-xl tw:group" {% if is_open %}open=""{% endif %}>
+        <summary id="{{ prefix }}-trigger-{{ loop.index }}" class="c-home-faq__summary tw:font-bold tw:text-white tw:cursor-pointer tw:flex tw:items-center tw:justify-between tw:list-none focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none" aria-expanded="{{ 'true' if is_open else 'false' }}" aria-controls="{{ prefix }}-answer-{{ loop.index }}">
+            <span>{{ item.question }}</span>
+            <span class="c-home-faq__toggle tw:transition-transform group-open:tw:rotate-180" aria-hidden="true">
+                {{ icon_macro.bootstrap_icon('chevron-down') }}
+            </span>
+        </summary>
+        <div id="{{ prefix }}-answer-{{ loop.index }}" role="region" aria-labelledby="{{ prefix }}-trigger-{{ loop.index }}" class="c-home-faq__answer tw:text-sm tw:text-dm-text-muted tw:mt-3 tw:leading-relaxed tw:pt-3 tw:border-t tw:border-dm-border-0">
+            <p>{{ item.answer }}</p>
+        </div>
+    </details>
+    {% endfor %}
+</div>
+{% endmacro %}

@@ -1,0 +1,323 @@
+calidad_energia:
+  slug: "calidad-energia"
+  badge: "Normativa IEEE 519-2022 · Res. ENRE 303/2025 · GBA Norte"
+  hero_title: "Auditorías de Calidad de Energía, Armónicos IEEE 519 y Recategorización CSC"
+  hero_subtitle: "Medición pericial de distorsión armónica total THD (tensión y corriente), transitorios y optimización de Capacidad de Suministro Contratada (Res. ENRE 303/2025). Telemetría bonificada al 100%."
+  seo_title: "Calidad de Energía, Armónicos IEEE 519 y CSC | DataMaq"
+  meta_description: "Medición pericial de armónicos THD, transitorios y optimización de Capacidad de Suministro Contratada (Res. ENRE 303/2025). Telemetría bonificada."
+  hero_pills:
+    - { icon: "bi-activity", label: "THD de Tensión y Corriente (IEEE 519)" }
+    - { icon: "bi-graph-up-arrow", label: "Optimización de Potencia Contratada (CSC)" }
+    - { icon: "bi-cpu", label: "Telemetría en tiempo real 100% bonificada" }
+  primary_cta_label: "Consultar por WhatsApp (+54 11 5629 7160)"
+  primary_cta_whatsapp_text: "Hola Agustín! Necesito cotizar una auditoría de calidad de energía y distorsión armónica en planta."
+  secondary_cta_label: "Solicitar Relevamiento en Planta"
+  secondary_cta_href: "#formulario"
+  benefits:
+    - title: "Diagnóstico Forense de Perturbaciones y Armónicos"
+      text: "Identificamos el origen de disparos intempestivos de protecciones electrónicas, sobrecalentamiento del conductor neutro y resonancias destructivas provocadas por variadores de velocidad (VFD), rectificadores y hornos de inducción."
+    - title: "Cumplimiento de Estándar IEEE 519-2022 y ENRE"
+      text: "Auditamos los límites de distorsión armónica total de tensión (THD_V < 5% o 8%) y de corriente (TDD) en el Punto de Acoplamiento Común (PCC), evitando intimaciones y multas por inyección de perturbaciones a la red de distribución."
+    - title: "Recategorización y Optimización de Potencia (CSC)"
+      text: "Bajo la Res. ENRE 303/2025, analizamos las curvas de demanda cuarto-horarias para renegociar la Capacidad de Suministro Contratada (CSC). Eliminamos sobrecostos fijos por potencia ociosa y recargos por excesos de demanda en T3 BT y MT."
+    - title: "Instrumental Pericial y Telemetría Bonificada"
+      text: "Medición con instrumental calibrado de alta velocidad y analizador inteligente Powermeter SmartPlus instalado en planta, con telemetría en tiempo real bonificada al 100% sin costos ni licencias mensuales de software."
+  form:
+    title: "Solicitá una Auditoría de Calidad de Energía"
+    subtitle: "Envianos los datos de tu planta para evaluar perturbaciones, contenido armónico o renegociar tu potencia contratada."
+    cta_button: "Solicitar Auditoría en Planta"
+  proof_items:
+    - title: "Peritajes en Plantas Industriales de Zona Norte"
+      description: "Mediciones de armónicos y optimización de potencia para plantas industriales en Garín, Pilar, Tigre, Campana y San Martín."
+    - title: "Dirección Técnica Especializada"
+      description: "Auditorías dirigidas por Agustín Bustos (Técnico Universitario, posgrado Eficiencia Energética ITBA, docente ISFT 199 Tigre)."
+    - title: "Ingreso Inmediato a Planta"
+      description: "Documentación de seguridad laboral y cobertura de accidentes personales vigente para ingreso a planta (según requerimiento)."
+  faqs:
+    - question: "¿Qué problemas ocasiona una alta distorsión armónica (THD) en planta?"
+      answer: "Provoca calentamiento excesivo en transformadores y conductores de neutro, envejecimiento acelerado y explosión de capacitores estándar, disparos erráticos en interruptores electrónicos y fallas de comunicación en PLCs y variadores."
+    - question: "¿Qué establece el estándar IEEE 519-2022?"
+      answer: "Fija los límites recomendados de distorsión armónica de tensión (THD_V típicamente menor al 5% o 8% según tensión del suministro) y de corriente (TDD) que un usuario industrial puede inyectar en el Punto de Acoplamiento Común (PCC) con la red pública."
+    - question: "¿En qué consiste la optimización de Capacidad de Suministro Contratada (CSC)?"
+      answer: "Bajo el régimen ENRE 303/2025, evaluamos el perfil de demanda real. Si la potencia convenida es excesiva, se reduce para bajar el cargo fijo mensual. Si hay picos que superan el límite contratado, especificamos automatismos de deslastre o adecuación contractual para evitar penalidades millonarias."
+    - question: "¿La auditoría incluye telemetría en tiempo real?"
+      answer: "Sí. Al realizar el diagnóstico instalamos un analizador inteligente Powermeter SmartPlus con telemetría bonificada al 100% de cortesía con la obra, sin abonos de software ni costos ocultos."
+    - question: "¿Qué costo tiene la visita inicial de peritaje?"
+      answer: "La visita técnica de peritaje inicial en Zona Norte del GBA es a cotizar y se bonifica y descuenta íntegramente (100%) tras la aprobación de la propuesta técnica."
+
+telemetria_industrial:
+  slug: "telemetria-industrial"
+  badge: "Retrofit IoT & Industria 4.0 · Zona Norte GBA"
+  hero_title: "Telemetría y Adquisición de Datos de Producción sin Cambiar sus PLC"
+  hero_subtitle: "Instalación de hardware Powermeter Gateway y Automate para digitalizar maquinaria existente. Base de datos 100% local. Telemetría en vivo y Asistente de IA (Servidor MCP para Claude en la Web y Desktop) bonificados al 100% de cortesía sin programas instalados."
+  seo_title: "Telemetría de Producción sin Cambiar sus PLC | DataMaq"
+  meta_description: "Powermeter Gateway y Automate para digitalizar maquinaria existente. Base de datos local, telemetría en vivo y asistente de IA bonificados al 100%."
+  hero_pills:
+    - { icon: "bi-check-circle-fill", label: "Telemetría e IA (Claude Web/Desktop) 100% bonificadas" }
+    - { icon: "bi-hdd-network", label: "Modbus RS485 / 4-20mA / 0-10V" }
+    - { icon: "bi-shield-check", label: "Soberanía de datos 100% local" }
+  primary_cta_label: "Consultar por WhatsApp (+54 11 5629 7160)"
+  primary_cta_whatsapp_text: "Hola! Me interesa digitalizar máquinas con telemetría industrial Powermeter sin cambiar mis PLCs."
+  secondary_cta_label: "Solicitar Relevamiento"
+  secondary_cta_href: "#formulario"
+  benefits:
+    - title: "Telemetría en Vivo y Asistente de IA Bonificados"
+      text: "Al instalar equipos Powermeter con DataMaq contás con telemetría en vivo y conector MCP oficial para consultar desde claude.ai en el navegador, celular o Claude Desktop bonificados de cortesía, sin programas instalados ni abonos mensuales de software."
+    - title: "Conectividad Universal para Maquinaria Existente"
+      text: "Powermeter Gateway captura señales analógicas (4-20mA, 0-10V, PT100/pirómetros) y protocolos industriales (Modbus RS485 / RTU / TCP) sin alterar los programas de sus PLCs."
+    - title: "Control Inteligente de Demanda y Procesos"
+      text: "Powermeter Automate actúa como PLC IoT para desconexión automática de cargas no prioritarias ante picos de demanda máxima, evitando costosos recargos de potencia contratada."
+  form:
+    title: "Solicitá un Relevamiento Técnico de Telemetría"
+    subtitle: "Completá este formulario simplificado y Agustín Bustos revisará la viabilidad de tus máquinas a la brevedad."
+    cta_button: "Solicitar Diagnóstico Express"
+  proof_items:
+    - title: "Vinculación Tecnológica e Industria 4.0"
+      description: "Sistemas de telemetría y adquisición de datos implementados en plantas cooperativas e industriales en el marco de programas de innovación tecnológica (FITBA / UNPAZ)."
+    - title: "Soberanía de Datos"
+      description: "Toda la información operativa reside en su propia red o base de datos local, accesible sin depender de servidores en el exterior."
+    - title: "Financiación Digital"
+      description: "Proyectos financiados en cuotas mediante pagarés digitales con Pactar Digital, sin ticket mínimo de acceso."
+  faqs:
+    - question: "¿Puedo exportar los datos para utilizarlos en mi propio software?"
+      answer: "Sí, todos los datos pueden ser exportados en CSV/Excel o ser consultados mediante nuestra API REST estándar."
+    - question: "¿Es necesario detener las máquinas o reprogramar los PLCs?"
+      answer: "No. El Powermeter Gateway se conecta en paralelo mediante sensores no invasivos (sensores de corriente de núcleo abierto, puertos Modbus RS485 o lazos de 4-20mA existentes) sin alterar el programa lógico ni interrumpir la producción."
+    - question: "¿Qué variables se pueden medir?"
+      answer: "Variables eléctricas (tensión, corriente, kW, kWh, cos φ, armónicos), temperatura (PT100, termocuplas, pirómetros), presión, caudal, nivel, velocidad de giro (VFD) y señales de estado de marcha/parada."
+    - question: "¿La telemetría o el Asistente de IA requieren abonos mensuales?"
+      answer: "No. La telemetría en vivo y el conector MCP oficial para Claude (en navegador web claude.ai y Desktop) se bonifican al 100% de cortesía con la contratación de nuestras instalaciones eléctricas o auditorías de potencia. No cobramos licencias de software ni abonos mensuales."
+
+adquisicion_datos_produccion:
+  slug: "adquisicion-datos-produccion"
+  badge: "Adquisición de Datos en Planta · GBA Norte / AMBA"
+  hero_title: "Bajada de Datos de Producción a PC Local, Servidor o ERP sin Cambiar sus PLC"
+  hero_subtitle: "Conectamos inyectoras, extrusoras, empaquetadoras, PLC y sensores de planta para registrar contadores de piezas, estados marcha/parada y tiempos de ciclo en tu PC local, SQL o ERP. Buffer local ante cortes de red, sin parar la línea y sin abonos de software."
+  seo_title: "Bajada de Datos de Producción a PC Local y ERP | DataMaq"
+  meta_description: "Adquisición de datos de inyectoras, extrusoras, empaquetadoras y PLC hacia PC local, servidor on-premise o ERP. Contadores y marcha/parada sin parar la línea."
+  hero_pills:
+    - { icon: "bi-pc-display", label: "Bajada directa a PC local / SQL / ERP" }
+    - { icon: "bi-cpu", label: "Sin cambiar el PLC ni parar la línea" }
+    - { icon: "bi-hdd-stack", label: "Buffer local ante cortes de red" }
+  primary_cta_label: "Consultar por WhatsApp (+54 11 5629 7160)"
+  primary_cta_whatsapp_text: "Hola! Quiero consultar por bajada de datos de producción de máquinas/PLC a PC local o ERP sin parar la línea."
+  secondary_cta_label: "Solicitar Relevamiento"
+  secondary_cta_href: "#formulario"
+  benefits:
+    - title: "Contadores de Piezas, Marcha/Parada y Tiempos de Ciclo"
+      text: "Capturamos golpes, metros, ciclos, microparadas y estados reales de funcionamiento desde sensores existentes, señales 24V/4-20mA o registros Modbus del PLC."
+    - title: "Bajada a PC Local, Servidor On-Premise o ERP"
+      text: "Los datos se almacenan en tu propia red industrial (base SQL, archivos CSV o API REST / OPC-UA hacia tu ERP) sin depender de internet ni de plataformas externas."
+    - title: "Buffer Local Anti-Pérdida de Datos"
+      text: "Si se corta la red o se reinicia la PC de planta, la pasarela de adquisición retiene los registros en memoria no volátil y sincroniza automáticamente al reconectar."
+    - title: "Retrofit No Invasivo Sin Parar la Producción"
+      text: "Trabajamos en paralelo sobre señales ya disponibles o sensores dedicados, sin modificar la lógica del PLC ni detener inyectoras, extrusoras o empaquetadoras."
+  form:
+    title: "Cotizá la Bajada de Datos de tus Máquinas"
+    subtitle: "Contanos qué máquinas o líneas querés conectar y adónde necesitás bajar los datos (PC local, SQL o ERP). Valor del proyecto: a cotizar."
+    cta_button: "Solicitar Relevamiento en Planta"
+  proof_items:
+    - title: "Captura en Líneas de Manufactura Continua y Discreta"
+      description: "Arquitecturas probadas para inyectoras de plástico, extrusoras, líneas de empaque, prensas y máquinas con PLC antiguos o sin puerto Ethernet."
+    - title: "Propiedad Total del Dato en Planta"
+      description: "Sin abonos mensuales por máquina ni licencias recurrentes: la infraestructura de adquisición y las tablas locales quedan bajo control de tu empresa."
+    - title: "Relevamiento y Financiación Ágil"
+      description: "Relevamiento técnico en planta a cotizar (bonificable con la obra) y opciones de financiación en cuotas mediante Pactar Digital."
+  faqs:
+    - question: "¿Necesito cambiar el PLC o detener la línea para bajar los datos?"
+      answer: "No. Se toman señales existentes (salidas digitales, sensores inductivos/ópticos, lazos 4-20 mA o lectura Modbus RS485/TCP en modo solo lectura) sin alterar el programa del PLC ni frenar la producción."
+    - question: "¿Dónde se guardan los datos de producción?"
+      answer: "Pueden bajar directamente a una PC local en planta, un servidor on-premise de tu empresa (PostgreSQL, SQL Server, MySQL o CSV) o integrarse vía API REST con tu sistema ERP."
+    - question: "¿Qué pasa si se corta la red o se apaga la PC receptora?"
+      answer: "El equipo de captura mantiene un buffer local con estampado de tiempo (timestamp) y reenvía los registros pendientes apenas se restablece la conexión con la PC o servidor."
+    - question: "¿Qué máquinas se pueden conectar?"
+      answer: "Inyectoras, extrusoras, empaquetadoras, líneas de llenado, prensas, hornos, chillers y cualquier máquina con PLC, contador o tablero de comando."
+
+planos_electricos:
+  slug: "planos-electricos"
+  badge: "Normativa AEA 90364 · Planos conforme a obra"
+  hero_title: "Planos Eléctricos Industriales & Esquemas Unifilares Conforme a Obra"
+  hero_subtitle: "Relevamiento presencial en planta, digitalización CAD y documentación reglamentaria según normativa AEA 90364 / ENRE para auditorías, habilitaciones y adecuación de tableros."
+  seo_title: "Planos Eléctricos y Unifilares Conforme a Obra | DataMaq"
+  meta_description: "Relevamiento en planta, digitalización CAD y documentación según AEA 90364 / ENRE para auditorías, habilitaciones y tableros."
+  primary_cta_label: "Cotizar Relevamiento en Planta"
+  primary_cta_whatsapp_text: "Hola Agustín, quiero cotizar la elaboración de planos eléctricos para nuestra planta."
+  secondary_cta_label: "Ver Precios y Entregables"
+  secondary_cta_href: "#pricing-grid"
+  benefits:
+    - title: "Inspecciones de ART y Municipalidad"
+      text: "Presentación de esquemas unifilares y tableros actualizados requeridos en auditorías de seguridad e higiene e inspecciones municipales."
+    - title: "Trámites ante Distribuidora (Edenor / Edesur)"
+      text: "Confección e informe de carpeta técnica Conforme a Obra. Cuando el trámite lo exige, la firma y encomienda las realiza un profesional matriculado habilitado, según el caso."
+    - title: "Adecuaciones de Tableros & Ampliaciones"
+      text: "Digitalización precisa en formato CAD de instalaciones existentes, tableros viejos o plantas sin documentación previa."
+    - title: "Base Técnica para Medición & Sub-metering"
+      text: "Relevamiento de capacidad de transporte y distribución de cargas necesario para la instalación de Powermeters y prorrateo de consumos."
+  form:
+    title: "Cotizá la Elaboración de Planos para tu Planta"
+    subtitle: "Completá el formulario para recibir una propuesta técnica a medida."
+    cta_button: "Enviar Solicitud de Cotización"
+  proof_items:
+    - title: "Relevamiento Presencial en Zona Norte GBA / CABA"
+      description: "Inspección directa en planta de tableros generales (TGBT), seccionales, conductores y protecciones."
+    - title: "Documentación AEA 90364 / ENRE"
+      description: "Pliegos técnicos redactados bajo estrictos estándares normativos de seguridad e ingeniería eléctrica."
+    - title: "Entrega Base en PDF + Opciones Editables"
+      description: "Entrega en PDF de alta resolución listo para imprimir, con opción a archivos fuente .DWG / .DXF."
+  faqs:
+    - question: "¿Qué formato tienen los entregables de los planos?"
+      answer: "La tarifa base incluye la entrega digital en PDF de alta resolución de los esquemas unifilares y plano Conforme a Obra. Si requerís los archivos vectoriales editables en AutoCAD (.DWG / .DXF), podés solicitar el adicional correspondiente."
+    - question: "¿Quién firma los planos?"
+      answer: "La documentación técnica es elaborada por Agustín Bustos y se entrega como base técnica para mantenimiento y orden de planta. Si el trámite ante Edenor, Edesur, Municipio o ART exige firma y encomienda, las realiza un profesional matriculado habilitado, según el caso; se cotiza como adicional."
+    - question: "¿Hay descuento si también instalo equipos Powermeter?"
+      answer: "Sí, contamos con un 20% OFF en la elaboración del plano unifilar al contratar en forma conjunta la obra de montaje de analizadores de energía o gateways IoT."
+    - question: "¿Cuánto demora la entrega de los planos?"
+      answer: "Tras realizar la visita presencial de relevamiento en planta, el borrador en PDF se entrega en el plazo acordado para su revisión con el equipo de mantenimiento."
+
+obras_montaje:
+  slug: "montaje-electromecanico-bt"
+  badge: "Ingeniería Electromecánica · Normativa AEA 90364 · GBA Norte"
+  hero_title: "Montaje y Mantenimiento Electromecánico en Baja Tensión"
+  hero_subtitle: "Montaje y mantenimiento de tableros de baja tensión (TGBT, TS y CCM), tendido de cables de potencia y puesta en marcha de medición. Incluye analizadores Powermeter y telemetría bonificada al 100%. No ejecuto obras de media tensión."
+  seo_title: "Montaje Electromecánico en Baja Tensión | DataMaq"
+  meta_description: "Montaje y mantenimiento de tableros de baja tensión, tendido de potencia y puesta en marcha de medición con Powermeter y telemetría bonificada."
+  hero_pills:
+    - { icon: "bi-building-gear", label: "Tableros TGBT, TS y CCM en Baja Tensión" }
+    - { icon: "bi-cpu", label: "Telemetría de potencia y corrientes 100% bonificada" }
+    - { icon: "bi-shield-check", label: "Normativa AEA 90364 y puesta en marcha en BT" }
+  primary_cta_label: "Consultar por WhatsApp (+54 11 5629 7160)"
+  primary_cta_whatsapp_text: "Hola Agustín! Necesito cotizar un montaje o mantenimiento electromecánico en baja tensión (tablero TGBT o CCM)."
+  secondary_cta_label: "Solicitar Relevamiento en Planta"
+  secondary_cta_href: "#formulario"
+  benefits:
+    - title: "Alcance Electromecánico en Baja Tensión"
+      text: "Montaje y mantenimiento de tableros generales de baja tensión (TGBT), tableros seccionales (TS) y centros de control de motores (CCM), tendido y conexionado de alimentadores de potencia y puesta en marcha de medición con conexionado de transformadores de intensidad (TI). No ejecuto obras de media tensión."
+    - title: "Cumplimiento Normativo AEA 90364"
+      text: "Ejecuto el montaje en persona, con instrumental propio y apego a la reglamentación AEA 90364 y a los protocolos de la distribuidora (Edenor / Edesur). El conexionado de los transformadores de intensidad (TI) se verifica en la puesta en marcha."
+    - title: "Puesta en Marcha con Telemetría Bonificada"
+      text: "Toda obra de montaje de tableros incluye la instalación de un analizador inteligente Powermeter SmartPlus en cabecera con telemetría en tiempo real de tensiones, corrientes de fase, potencias y armónicos, bonificado al 100% sin abono mensual de software para control de calidad operativo."
+    - title: "Diagnóstico Deducible y Financiación Digital"
+      text: "Visita inicial de peritaje en planta (a cotizar en Zona Norte del GBA) 100% deducible de la cotización final de obra, y financiación ágil en cuotas con Pactar Digital mediante pagarés digitales sin ticket mínimo de acceso."
+  form:
+    title: "Solicitá Cotización de Obra Electromecánica"
+    subtitle: "Completá el formulario para coordinar la inspección inicial en planta y elaborar la propuesta técnica llave en mano."
+    cta_button: "Solicitar Relevamiento y Cotización"
+  proof_items:
+    - title: "Trabajo en Plantas de Zona Norte"
+      description: "Montaje y puesta en marcha de medición en plantas de Garín, Pilar, Tigre, Campana y San Martín, con apego a las normas de seguridad."
+    - title: "Ejecución Directa del Titular"
+      description: "Montaje y dirección técnica presencial a cargo de Agustín Bustos (Técnico Universitario, posgrado Eficiencia Energética ITBA, docente ISFT 199 Tigre)."
+    - title: "Seguridad y Rápido Acceso a Planta"
+      description: "Documentación de seguridad laboral y cobertura de accidentes personales vigente para ingreso a planta (según requerimiento)."
+  faqs:
+    - question: "¿Qué alcance cubren las obras de montaje electromecánico de DataMaq?"
+      answer: "Montaje y mantenimiento electromecánico en baja tensión: tableros TGBT, TS y CCM, tendido y conexionado de alimentadores de potencia en bandejas o zanjas, y puesta en marcha de medición. No ejecuto obras de media tensión (celdas, subestaciones ni transformadores de potencia)."
+    - question: "¿Qué se verifica en la puesta en marcha?"
+      answer: "Verifico la secuencia de fases y la polaridad de los transformadores de corriente (TI), y dejo el equipo energizado y transmitiendo a la plataforma, con apego a AEA 90364."
+    - question: "¿La obra incluye los planos conformes a obra?"
+      answer: "Sí, entrego el informe de puesta en marcha junto con el esquema unifilar Conforme a Obra actualizado en PDF de alta resolución, con opción a plano CAD (.DWG). Si el trámite exige firma y encomienda, las realiza un profesional matriculado habilitado, según el caso."
+    - question: "¿Cómo funciona la telemetría bonificada de control de calidad?"
+      answer: "Instalo en la cabecera del TGBT un analizador Powermeter SmartPlus que transmite variables eléctricas en tiempo real (kW, V, I, THD) a la nube, bonificado al 100% sin costo de software ni licencias para monitorear el comportamiento del nuevo tablero."
+    - question: "¿Qué costo tiene la visita inicial de relevamiento?"
+      answer: "La visita técnica de peritaje en planta en Zona Norte del GBA es a cotizar y se deduce al 100% de la cotización final tras la aprobación de la obra."
+
+eficiencia_energetica:
+  slug: "eficiencia-energetica"
+  badge: "Metodología ISO 50001:2018 (sin certificación) e ISO 50006 · GBA Norte"
+  hero_title: "Consultoría en Eficiencia Energética y Gestión de la Energía ISO 50001 (sin certificación)"
+  hero_subtitle: "Auditorías energéticas en planta, cálculo de Línea de Base (EnB), Indicadores de Desempeño (EnPI) y SEC por unidad. Reducción directa de costos operativos con telemetría IoT y peritaje deducible."
+  seo_title: "Eficiencia Energética ISO 50001 (sin certificación) | DataMaq"
+  meta_description: "Auditorías energéticas en planta, Línea de Base (EnB), Indicadores (EnPI) y SEC por unidad, metodología ISO 50001 (sin certificación)."
+  hero_pills:
+    - icon: "bi-award"
+      label: "Metodología ISO 50001:2018 (sin certificación) e ISO 50006"
+    - icon: "bi-graph-up-arrow"
+      label: "Indicadores EnPI y Consumo Específico (SEC)"
+    - icon: "bi-cpu"
+      label: "Telemetría IoT y peritaje deducible al 100%"
+  primary_cta_label: "Consultar por WhatsApp (+54 11 5629 7160)"
+  primary_cta_whatsapp_text: "Hola Agustín! Necesito cotizar una auditoría de eficiencia energética alineada a ISO 50001 (sin certificación) para mi planta."
+  secondary_cta_label: "Solicitar Relevamiento en Planta"
+  secondary_cta_href: "#formulario"
+  benefits:
+    - title: "Línea de Base Energética (EnB) e Indicadores EnPI (ISO 50006)"
+      text: "Modelado estadístico y normalización de variables significativas (temperatura exterior, volumen de producción, horas de marcha). Establecemos la referencia rigurosa para aislar el ahorro real de las fluctuaciones de actividad industrial."
+    - title: "Consumo Específico de Energía (SEC) por Máquina y Turno"
+      text: "Identificamos consumos ocultos en modo 'standby' o marcha en vacío en compresores, chillers, inyectoras y hornos. Traducimos kWh a costo unitario por kilogramo o pieza producida para priorizar inversiones de mejora."
+    - title: "Telemetría Continua Bonificada con Powermeter SmartPlus y Gateway"
+      text: "En cada servicio instalamos hardware Powermeter IoT para telemetría continua de potencia y variables operativas (temperatura, presión, caudal), bonificando el acceso a plataforma en la nube sin costos de licencias."
+    - title: "Honorarios Profesionales a Cotizar y Peritaje Deducible"
+      text: "Esquema de honorarios según categoría de suministro (T2, T3 BT y T3 MT: a cotizar), visita inicial de peritaje en planta deducible al 100% de la obra, y financiamiento ágil con Pactar Digital."
+  form:
+    title: "Solicitá Diagnóstico de Eficiencia Energética"
+    subtitle: "Envianos los datos de tu planta para coordinar un relevamiento preliminar y evaluar oportunidades de optimización energética."
+    cta_button: "Solicitar Diagnóstico en Planta"
+  proof_items:
+    - title: "Peritaje y Dirección a Cargo de Agustín Bustos"
+      description: "Técnico Universitario, Posgrado en Eficiencia Energética (ITBA), Docente ISFT 199 Tigre en Ciencia de Datos e IA."
+    - title: "Cobertura Industrial en GBA Norte"
+      description: "Diagnósticos y relevamientos técnicos para plantas industriales en Zona Norte del GBA (Garín, Pilar, Tigre, Campana y San Martín)."
+    - title: "Ingreso Seguro con Póliza al Día"
+      description: "Documentación de seguridad laboral y cobertura de accidentes personales vigente para ingreso a planta (según requerimiento)."
+  faqs:
+    - question: "¿Qué aporta implementar un Sistema de Gestión de la Energía (ISO 50001, sin certificación)?"
+      answer: "Permite estructurar la mejora continua del desempeño energético, identificar pérdidas operativas sin grandes inversiones de capital y contar con trazabilidad auditada de consumos."
+    - question: "¿Cómo se definen los Indicadores de Desempeño Energético (EnPI)?"
+      answer: "Bajo los lineamientos de ISO 50006, relacionamos el consumo eléctrico o de gas con variables relevantes (toneladas procesadas, grado-día, etc.) para comparar períodos justamente sin distorsión por caída o aumento de producción."
+    - question: "¿Qué es el Consumo Específico de Energía (SEC)?"
+      answer: "Es el cociente entre la energía consumida y la producción obtenida (ej: kWh/ton o kWh/unidad). Permite detectar marcha en vacío, compresores trabajando con fugas o equipos degradados."
+    - question: "¿Cuánto cuesta y cómo se estructura el servicio?"
+      answer: "Operamos con honorarios profesionales a cotizar según categoría tarifaria (T2, T3 BT y T3 MT). La visita de relevamiento inicial es a cotizar y se descuenta íntegramente (100%) al contratar el servicio."
+    - question: "¿Se requiere instalar software complejo en los servidores de la planta?"
+      answer: "No. Con los dispositivos Powermeter IoT la información se transmite vía red celular o Wi-Fi directo a la nube de telemetría de DataMaq, accesible desde cualquier navegador sin instalación local ni licencias de software."
+
+electronica_industrial_grafica_papelera:
+  slug: "electronica-industrial-grafica-papelera"
+  badge: "Electrónica Industrial · Gráfica y Papelera · GBA Norte"
+  hero_title: "Electrónica Industrial y Automatización para Plantas Gráficas y Papeleras"
+  hero_subtitle: "Retrofit y automatización de máquinas, instalación y montaje, reparación de electrónica e investigación de mercado exterior para adquisición de maquinaria en Zona Norte GBA. Evaluación inicial 100% online para cotizar a medida."
+  seo_title: "Electrónica Industrial Gráfica y Papelera GBA Norte | DataMaq"
+  meta_description: "Retrofit, automatización, montaje, reparación electrónica e investigación de maquinaria exterior para industria gráfica y papelera en GBA Norte."
+  hero_pills:
+    - { icon: "bi-cpu", label: "Retrofit y automatización" }
+    - { icon: "bi-tools", label: "Instalación y montaje" }
+    - { icon: "bi-globe2", label: "Investigación maquinaria exterior" }
+    - { icon: "bi-motherboard", label: "Reparación de electrónica" }
+  primary_cta_label: "Solicitar evaluación inicial online"
+  primary_cta_whatsapp_text: "Hola! Quiero solicitar una evaluación inicial online para electrónica industrial o automatización en planta gráfica / papelera."
+  secondary_cta_label: "Escribir por correo"
+  secondary_cta_href: "mailto:info@datamaq.com.ar?subject=Evaluaci%C3%B3n%20inicial%20-%20Industria%20Gr%C3%A1fica%20y%20Papelera"
+  benefits:
+    - title: "Retrofit y Automatización de Máquinas"
+      text: "Modernización de tableros de comando, PLCs, variadores de frecuencia (VFD), lazos de control y sensórica en máquinas existentes sin recambio total de equipo."
+    - title: "Instalación y Montaje en Planta"
+      text: "Montaje electromecánico en baja tensión: tableros, cableado de potencia y comando, instrumentación de proceso y puesta en marcha en Zona Norte GBA."
+    - title: "Investigación de Mercado Exterior"
+      text: "Búsqueda y evaluación técnica de maquinaria en el exterior para adquisición industrial según requerimientos de capacidad, control y repuestos de tu planta."
+    - title: "Reparación de Electrónica Industrial"
+      text: "Diagnóstico y reparación de placas de control, etapas de potencia, fuentes industriales, variadores y módulos electrónicos de línea."
+    - title: "Gestión del Mantenimiento"
+      text: "Inventario y criticidad de máquinas, plan preventivo con frecuencias y planillas, repuestos recomendados y una revisión posterior del plan. Trabajo con entregable, sin abono mensual ni guardia."
+  form:
+    title: "Solicitá tu Evaluación Inicial Online"
+    subtitle: "Indicanos el tipo de máquina o proceso (offset, flexografía, hornos, guillotinas, troqueladoras, corrugadoras, rebobinadoras o confeccionadoras). Cotización a medida tras evaluación online."
+    cta_button: "Enviar Evaluación Online"
+  proof_items:
+    - title: "Experiencia en Plantas Gráficas y Papeleras"
+      description: "Experiencia comprobada en la industria gráfica (papel impreso) y la industria papelera."
+    - title: "Maquinaria y Procesos Cubiertos"
+      description: "Intervención técnica sobre offset, flexografía, hornos, guillotinas, troqueladoras, corrugadoras, rebobinadoras y confeccionadoras."
+    - title: "Evaluación Inicial 100% Online (A cotizar)"
+      description: "Relevamiento preliminar remoto por formulario, asistente chatbot o correo electrónico para definir alcance técnico y presupuesto sin tarifas fijas."
+  faqs:
+    - question: "¿Qué máquinas y procesos atienden en la industria gráfica y papelera?"
+      answer: "Trabajamos sobre impresoras offset y flexografía, hornos de secado, guillotinas, troqueladoras, corrugadoras, rebobinadoras y confeccionadoras, tanto en automatización como en electrónica y montaje."
+    - question: "¿Cómo es la evaluación inicial y cómo se cotiza?"
+      answer: "La evaluación inicial es 100% online mediante el formulario web, el asistente chatbot de la página o correo electrónico. Con esa información técnica definimos el alcance y elaboramos la cotización a medida."
+    - question: "¿En qué consiste la investigación de mercado exterior para adquisición de maquinaria?"
+      answer: "Analizamos alternativas de equipamiento en el exterior acorde al proceso productivo de tu planta, evaluando especificaciones técnicas, electrónica de control y compatibilidad antes de la compra."
+    - question: "¿Qué zona geográfica cubren para instalación, montaje y reparación?"
+      answer: "Atendemos plantas industriales en Zona Norte del GBA (Garín, Pilar, Escobar, Tigre, Campana y San Martín) y corredor norte."
+
+
+

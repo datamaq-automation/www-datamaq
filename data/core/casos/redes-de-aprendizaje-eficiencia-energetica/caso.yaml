@@ -1,0 +1,33 @@
+slug: redes-de-aprendizaje-eficiencia-energetica
+title: "Redes de Aprendizaje y Diagnósticos de Eficiencia Energética (UNPAZ, IPAC, GIZ)"
+seo_title: "Caso: Redes de Aprendizaje en Eficiencia Energética | DataMaq"
+meta_description: "Metodología internacional de Redes de Aprendizaje y diagnósticos energéticos IoT en plantas papeleras, textiles y recuperadas de Buenos Aires."
+industry: "Sistemas de Gestión de la Energía (SGEn)"
+location: "Provincia de Buenos Aires, Argentina"
+client: "Secretaría de Energía, GIZ, UNPAZ, IPAC y plantas participantes"
+summary: "Implementación de la metodología internacional de Redes de Aprendizaje y diagnósticos energéticos IoT en plantas papeleras, textiles y recuperadas de la provincia de Buenos Aires."
+problem: "Plantas de proceso continuo en el sector papelero, textil e industrial recuperado enfrentaban altos costos en tarifas eléctricas y gas sin medición desglosada por máquina ni personal capacitado para detectar pérdidas."
+solution: "En articulación con la UNPAZ, el IPAC y la GIZ, se coordinaron las Redes de Aprendizaje en Eficiencia Energética, instalando medición IoT en tableros principales, realizando diagnósticos energéticos y estableciendo Indicadores de Desempeño Energético (IDEn)."
+results:
+  - "Diagnóstico energético integral en plantas papeleras y textiles de proceso continuo participantes en las Redes de Aprendizaje."
+  - "Medición IoT de consumo activo, armónicos y demanda en tableros principales."
+  - "Construcción de líneas de base energética para evitar sanciones tarifarias y planificar ahorros."
+published_at: "2026-08-11"
+og_image: "/static/og-default.webp"
+content: |
+  ## Contexto e Iniciativa Institucional
+
+  Las Redes de Aprendizaje en Eficiencia Energética constituyen un modelo colaborativo internacional impulsado por la Secretaría de Energía de la Nación y la Cooperación Alemana (GIZ). En la provincia de Buenos Aires, esta metodología se desplegó junto a la Universidad Nacional de José C. Paz (UNPAZ) y el Instituto Provincial de Asociativismo y Cooperativismo (IPAC/IPAP).
+
+  El programa acompañó a empresas industriales recuperadas y PyMEs de proceso continuo en el sector papelero, textil e industrial en la implementación de Sistemas de Gestión de la Energía (SGEn) basados en la norma ISO 50001.
+
+  ## Trabajo en Campo e Ingesta IoT
+
+  Como docente, facilitador y consultor técnico del programa, Agustín Bustos intervino directamente en los tableros de distribución de las plantas participantes:
+
+  - **Instalación de Instrumentación IoT:** colocación de analizadores de redes en bornes principales para registrar demanda activa, calidad de onda y armónicos sin interrumpir la marcha.
+  - **Línea de Base e IDEn:** definición de Indicadores de Desempeño Energético (kWh/tonelada de papel o kWh/kilo de tela) para evaluar la eficiencia real de cada turno.
+
+  ## Resultados e Impacto Industrial
+
+  El trabajo colaborativo en red, con mediciones tomadas en campo, permitió construir líneas de base energética para planificar ahorros.

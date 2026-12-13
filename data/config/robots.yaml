@@ -1,0 +1,43 @@
+# robots.txt de datamaq.com.ar: lo genera la app desde este archivo.
+# Política mixta de crawlers de IA (D21): decisions/2026-11-28_politica-crawlers-ia-mixta.md
+# del repo padre. Cambiar qué bots van en cada grupo es decisión del dueño.
+#
+# Cada grupo se emite con sus Disallow primero y `Allow: /` al final. Google aplica
+# la regla más larga y urllib.robotparser la primera que coincide; con este orden
+# las dos interpretaciones coinciden.
+# Un bot que tiene su propio grupo IGNORA el grupo `*`: por eso las exclusiones
+# comunes se repiten en todos los grupos.
+
+disallow_comun:
+  - "/api/"
+  - "/dev/"
+
+grupos:
+  - nombre: "General: Googlebot, Bingbot y cualquier otro"
+    user_agents:
+      - "*"
+    disallow: []
+
+  - nombre: "Búsqueda y respuesta de IA: acceso completo"
+    user_agents:
+      - "OAI-SearchBot"
+      - "ChatGPT-User"
+      - "Claude-SearchBot"
+      - "Claude-User"
+      - "PerplexityBot"
+      - "Perplexity-User"
+    disallow: []
+
+  - nombre: "Entrenamiento de modelos de IA: sitio comercial sí, cursos no"
+    user_agents:
+      - "GPTBot"
+      - "ClaudeBot"
+      - "anthropic-ai"
+      - "Google-Extended"
+      - "CCBot"
+      - "Applebot-Extended"
+      - "Meta-ExternalAgent"
+      - "cohere-ai"
+    disallow:
+      - "/cursos"
+      - "/static/media/cursos/"

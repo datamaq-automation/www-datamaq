@@ -1,0 +1,38 @@
+slug: cooperativa-empaques-eficiencia-vision-40
+title: "Planta de Empaques: Monitoreo Energético IoT en Tiempo Real"
+seo_title: "Caso: Empaques y Monitoreo Energético IoT | DataMaq"
+meta_description: "Consumo y picos de demanda visibles en tiempo real en una planta de empaques sustentables del GBA Norte (Proyecto FITBA - UNPAZ)."
+industry: "Industria Gráfica y Empaque"
+location: "GBA Norte, Buenos Aires"
+client: "Cooperativa del sector de empaques y papel"
+summary: "Implementación de monitoreo de energía IoT en tiempo real en planta de reconversión productiva hacia empaques sustentables (Proyecto FITBA - UNPAZ)."
+problem: "Altos costos operativos por consumo eléctrico en maquinaria pesada de imprenta y falta de visibilidad en tiempo real de picos de demanda."
+solution: "En el marco del Fondo de Innovación Tecnológica de Buenos Aires (FITBA) junto a la UNPAZ, se desplegaron medidores IoT en tableros de potencia y un sistema de captura de datos operativos para hacer visible el consumo y organizar la operación."
+results:
+  - "Visualización en tiempo real del consumo eléctrico y picos de demanda en tableros principales."
+  - "Reprogramación operativa basada en datos para mitigar sobrecostos tarifarios."
+  - "Posicionamiento como planta modelo para la Red de Aprendizaje en Eficiencia Energética."
+published_at: "2026-08-11"
+og_image: "/static/og-default.webp"
+content: |
+  ## Contexto e Iniciativa de Reconversión
+
+  Una cooperativa del sector industrial ubicada en la Zona Norte del GBA llevó adelante un proceso de reconversión productiva y tecnológica orientado a la sustentabilidad y diversificación hacia la fabricación de empaques de papel sustentables.
+
+  Para abordar los costos energéticos y asegurar la eficiencia operativa, se articuló un proyecto de transferencia tecnológica junto al Fondo de Innovación Tecnológica de Buenos Aires (FITBA) y la Universidad Nacional de José C. Paz (UNPAZ).
+
+  ## Despliegue Técnico e Ingesta IoT
+
+  Se instaló un esquema de adquisición de datos en tiempo real mediante dispositivos IoT conectados a los tableros de alimentación de las líneas clave.
+
+  El sistema registra:
+
+  - Consumo activo, demanda y calidad de potencia por circuito.
+  - Detección automática de encendidos y picos de demanda puntual.
+  - Ingesta de métricas operativas para el seguimiento del proceso de producción.
+
+  ## Impacto Industrial y Red de Aprendizaje
+
+  La visibilidad en tiempo real permitió al equipo técnico y de producción reprogramar encendidos de maquinaria pesada, nivelando la curva de carga y evitando sobrecostos tarifarios.
+
+  La experiencia y los resultados obtenidos convirtieron a esta planta en una referencia dentro de las Redes de Aprendizaje en Eficiencia Energética impulsadas para PyMEs e industrias recuperadas de la provincia de Buenos Aires.

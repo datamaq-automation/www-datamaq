@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "partials/head.html" as seo_macro %}
+{% import "partials/components/header.html" as header_macro %}
+{% import "partials/components/footer.html" as footer_macro %}
+{% import "partials/components/whatsapp_fab.html" as whatsapp_macro %}
+{% import "partials/components/cookie_banner.html" as cookie_banner_macro %}
+
+{% block head %}
+{{ seo_macro.head_seo(request=request, seo_data=seo, brand=brand, robots=page_robots) }}
+{% endblock %}
+
+{% block header %}
+{{ header_macro.header() }}
+{% endblock %}
+
+{% block main_content %}
+<section class="tw:py-20 tw:min-h-[60vh] tw:flex tw:items-center tw:justify-center" aria-labelledby="error-title">
+    <div class="tw:container tw:mx-auto tw:px-4 tw:max-w-2xl tw:text-center">
+        <div class="tw:inline-flex tw:items-center tw:gap-2 tw:px-4 tw:py-1.5 tw:rounded-full tw:text-xs tw:font-bold tw:bg-red-900/30 tw:text-red-300 tw:border tw:border-red-700/40 tw:mb-4">
+            <i class="bi bi-tools"></i> Error 500
+        </div>
+        <h1 id="error-title" class="tw:text-3xl tw:md:text-4xl tw:font-extrabold tw:text-white tw:tracking-tight">
+            Inconveniente en el Servidor
+        </h1>
+        <p class="tw:text-sm tw:md:text-base tw:text-dm-text-muted tw:mt-3 tw:max-w-lg tw:mx-auto tw:leading-relaxed">
+            Estamos solucionando un problema técnico momentáneo. Si necesitás asistencia inmediata o coordinar un peritaje urgente en planta, escribinos directamente por WhatsApp.
+        </p>
+
+        <div class="tw:mt-8 tw:flex tw:flex-wrap tw:justify-center tw:gap-4">
+            <a class="tw:btn tw:btn-primary tw:text-sm tw:font-bold tw:flex tw:items-center tw:gap-2"
+               data-cta="pagina 500"
+               href="https://wa.me/{{ config.WHATSAPP_PHONE }}?text=Hola%20Agust%C3%ADn%2C%20ocurri%C3%B3%20un%20error%20en%20el%20sitio%20web%20y%20necesito%20contactarte."
+               target="_blank" rel="noopener noreferrer">
+                <i class="bi bi-whatsapp"></i> Hablar directo con Agustín Bustos
+            </a>
+            <a class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-2" href="/">
+                <i class="bi bi-arrow-clockwise"></i> Reintentar Inicio
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block fab %}
+{{ whatsapp_macro.whatsapp_fab(config.WHATSAPP_PHONE, config.WHATSAPP_MESSAGE) }}
+{% endblock %}
+
+{% block footer %}
+{{ footer_macro.footer(brand, content.legal.text, footer, content.cookie_banner) }}
+{% endblock %}
+
+{% block cookie_banner %}
+{{ cookie_banner_macro.cookie_banner(content.cookie_banner) }}
+{% endblock %}

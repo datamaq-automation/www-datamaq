@@ -1,0 +1,14 @@
+# Plantillas de texto de las páginas de industria (/industria/<slug>).
+# Se completan con: {marca} e {industria}. `encabezado` es el H1 y `bajada` el texto del hero.
+# Estaban en plantillas_geo.yaml; viven aparte para que el <lastmod> del sitemap de
+# /industria/* no cambie por ediciones de las páginas geográficas (issue #107).
+# title y description: copy corto aprobado por el dueño en D17 (#82).
+# Reescribir estos textos es copy: lo aprueba el dueño.
+
+industria:
+  title: "Datos y retrofit para {industria} | {marca}"
+  title_por_slug:
+    energia: "Telemetría y calidad eléctrica en energía | {marca}"
+  description: "Bajada de datos de máquinas a PC local o ERP, retrofit sin cambiar PLC y calidad eléctrica IEEE 519 para {industria}."
+  encabezado: "Datos de producción, retrofit y telemetría para {industria}"
+  bajada: "Adquisición de datos de máquinas y PLC hacia PC local o ERP, retrofit IoT sin parar la línea y auditorías de calidad de energía (IEEE 519) para la {industria}."

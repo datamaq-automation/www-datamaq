@@ -1,0 +1,85 @@
+slug: "armonicos-variadores-frecuencia-diagnostico"
+title: "Armónicos en plantas con variadores de frecuencia: cómo se diagnostican bajo IEEE 519"
+seo_title: "Armónicos en plantas con variadores: diagnóstico | DataMaq"
+meta_description: "Los variadores bajan el consumo activo pero inyectan armónicos. Cómo diagnosticar THD, sobrecargas en neutro y disparos erráticos."
+category: "Calidad de Red & Potencia"
+reading_time: "6 min de lectura"
+summary: "Los variadores de frecuencia bajan el consumo activo pero inyectan corrientes armónicas en la instalación. Guía de diagnóstico bajo estándar IEEE 519 para evitar sobrecalentamientos y disparos de protecciones."
+problem: "La presencia de armónicos de orden elevado genera sobrecalentamiento de transformadores y conductores neutros, disparos espurios de diferenciales y fallas en electrónica de control."
+solution: "Medición de espectro armónico y THD con analizador Powermeter SmartPlus en tablero general y seccionales críticos, y especificación de mitigación según orden dominante."
+key_takeaways:
+  - "Un variador de frecuencia es una carga no lineal que inyecta corrientes armónicas en la red."
+  - "El riesgo principal es el sobrecalentamiento térmico en transformadores, neutros y fallas en electrónica."
+  - "El diagnóstico mínimo es THD de tensión y de corriente, más el espectro por orden hasta el armónico 25."
+  - "Identificar el orden dominante (5°, 7° o triples) define si corresponde reactancia de línea o filtro sintonizado."
+published_at: "2026-09-02"
+og_image: "/static/media/medidor-energia.svg"
+content: |
+  ## 1. El variador resuelve un problema y crea otro
+
+  Un variador de frecuencia (VFD) es, casi siempre, una buena inversión: permite arrancar suave, regular velocidad según demanda real y reducir el consumo activo de bombas y ventiladores de forma significativa.
+
+  Pero un variador es una **carga no lineal**. Su etapa de entrada rectifica la tensión alterna en pulsos, y eso deforma la corriente que toma de la red. Esa deformación se descompone en **corrientes armónicas**: componentes de frecuencia múltiplo de los 50 Hz fundamentales, que circulan por la instalación sin producir trabajo útil.
+
+  Esa deformación de la corriente genera pérdidas adicionales por efecto Joule, distorsiona la onda de tensión en el punto de acoplamiento común (PCC) y exige dimensionar las protecciones considerando la distorsión real bajo estándar **IEEE 519-2022**.
+
+  ---
+
+  ## 2. Qué problemas operativos generan los armónicos
+
+  Las consecuencias en planta son concretas y costosas:
+
+  * Sobrecarga térmica en el transformador de la acometida y en cables conductores.
+  * Sobrecarga en el conductor neutro por suma de armónicos triples (3°, 9°, 15°).
+  * Actuación errática de protecciones diferenciales y termomagnéticas sin causa aparente.
+  * Fallas repetidas de fuentes conmutadas, PLCs y electrónica de control.
+
+  ---
+
+  ## 3. Qué se mide
+
+  El diagnóstico mínimo, con la planta en carga real, incluye:
+
+  * **THD de tensión (THDu):** cuánta distorsión hay en la tensión que entrega la red en tu tablero. Es la que afecta a todos los equipos conectados.
+  * **THD de corriente (THDi):** cuánta distorsión inyecta tu instalación. Es la que identifica al culpable.
+  * **Espectro por orden armónico:** la magnitud de cada componente, al menos hasta el orden 25. Acá se ve si domina el 5°, el 7°, el 11° o el 13°, que es lo que determina el tipo de mitigación.
+  * **Corriente de neutro y desbalance de fases:** cuantifica cuánto del problema proviene de cargas monofásicas no lineales.
+
+  La medición se hace con el analizador **Powermeter SmartPlus** sobre el tablero general y, cuando hay que aislar responsabilidades, también sobre el seccional que alimenta los variadores.
+
+  ---
+
+  ## 4. Leer el espectro
+
+  El orden armónico dominante dice mucho sobre la instalación:
+
+  * **5° y 7° dominantes:** rectificadores de 6 pulsos, que es la configuración de la enorme mayoría de los variadores industriales estándar.
+  * **11° y 13° dominantes:** rectificadores de 12 pulsos, típicos de equipamiento de mayor porte.
+  * **3° y múltiplos de 3 (triples):** cargas monofásicas no lineales —fuentes conmutadas, iluminación LED de baja calidad, UPS pequeñas— que se suman en el neutro. Este caso merece atención aparte, porque el neutro puede sobrecargarse aun con las fases equilibradas.
+
+  ---
+
+  ## 5. Qué mitigación corresponde
+
+  La medición define la especificación, no al revés:
+
+  * **THDi bajo (dentro de límites IEEE 519):** monitoreo preventivo continuo sin hardware adicional.
+  * **THDi moderado a alto:** incorporación de **reactancias de línea** en los variadores o filtros pasivos sintonizados para atenuar el 5° y 7° armónico.
+  * **Armónicos triples elevados en neutro:** redistribución de cargas monofásicas y verificación de sección de neutro.
+
+  ---
+
+  ## 6. El orden correcto de trabajo
+
+  1. Medir en carga durante un ciclo productivo completo: armónicos, corrientes por fase/neutro y curva de demanda en la misma campaña.
+  2. Comparar los niveles medidos contra los límites de distorsión IEEE 519-2022 en el punto de conexión.
+  3. Definir la solución técnica (reactancias, filtros o redistribución de cargas) en función del THDi y del orden dominante medidos.
+  4. Recién entonces pedir presupuestos de obra, con una especificación técnica que permita comparar ofertas equivalentes.
+
+  ---
+
+  ## Dónde seguir
+
+  * [Servicio de calidad de energía y armónicos IEEE 519](/landing/calidad-energia)
+  * [Checklist de auditoría energética en carga para T2 y T3](/guias/checklist-auditoria-energetica-en-carga-t2-t3)
+  * [Cobertura en Campana](/buenos-aires/campana/campana)

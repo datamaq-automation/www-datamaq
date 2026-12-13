@@ -1,0 +1,53 @@
+id: "opencode-profundizacion"
+slug: "opencode-profundizacion"
+title: "Profundización en OpenCode: Agentes de IA y Automatización Técnica"
+seo_title: "Curso: OpenCode, Agentes de IA y Automatización | DataMaq"
+# Igual a description_short sin el punto final: entra en el máximo de 160 caracteres (D17).
+meta_description: "Dominá OpenCode desde la terminal: modos Plan y Build, gobernanza con AGENTS.md, ejecución headless y pipelines de automatización continua para equipos técnicos"
+description_short: "Dominá OpenCode desde la terminal: modos Plan y Build, gobernanza con AGENTS.md, ejecución headless y pipelines de automatización continua para equipos técnicos."
+description_long: "Este curso avanzado y práctico está dirigido a desarrolladores, líderes técnicos y equipos de ingeniería que desean dominar OpenCode como su entorno principal de desarrollo asistido por IA. Aprenderás a operar la interfaz de terminal (TUI) con máxima fluidez, a separar con rigor analítico el Modo Plan del Modo Build, a redactar directivas de gobernanza inviolables en AGENTS.md para eliminar alucinaciones y a automatizar tareas repetitivas de mantenimiento, linting y pruebas mediante el modo headless en flujos de integración continua (CI/CD)."
+duration: "3 lecciones · cerca de 35 minutos de lectura"
+level: "Intermedio"
+language: "Español"
+price: 0.0
+# Sin imagen propia del curso todavía: diseñarla es tarea del dueño.
+og_image: "/static/og-default.webp"
+og_image_width: 1200
+og_image_height: 630
+instructor_id: "agustin-bustos"
+academic_only: false
+sections:
+  - id: "sec-opc-a"
+    title: "Sección A: Operación y Arquitectura de OpenCode"
+    description: "Flujo de trabajo en terminal, modos de razonamiento y gobernanza de agentes."
+    chapters:
+      - id: "chap-opc-1"
+        title: "Cap 1: Arquitectura de OpenCode: Modos Plan y Build"
+        description: "Separación estricta de responsabilidades entre análisis previo y ejecución de código en la terminal."
+        items:
+          - type: "lesson"
+            id: "les-opc-1-1"
+            slug: "arquitectura-opencode-modos-plan-build"
+            title: "1.1 Arquitectura de OpenCode: Modos Plan y Build en la terminal"
+            duration: "12 min"
+            content_file: "leccion-1-arquitectura-modos.md"
+      - id: "chap-opc-2"
+        title: "Cap 2: Gobernanza y Reglas de Proyecto con AGENTS.md"
+        description: "Cómo estructurar directivas maestras para controlar el comportamiento, arquitectura y seguridad del agente."
+        items:
+          - type: "lesson"
+            id: "les-opc-2-1"
+            slug: "gobernanza-proyecto-agents-md"
+            title: "2.1 Directivas de proyecto y AGENTS.md: gobernanza sin alucinaciones"
+            duration: "12 min"
+            content_file: "leccion-2-gobernanza-agents-md.md"
+      - id: "chap-opc-3"
+        title: "Cap 3: Modo Headless y Automatización en Pipelines"
+        description: "Ejecución sin interfaz gráfica, scripts de terminal e integración en flujos de CI/CD."
+        items:
+          - type: "lesson"
+            id: "les-opc-3-1"
+            slug: "modo-headless-automatizacion-cicd"
+            title: "3.1 Modo Headless, scripts y automatización de CI/CD"
+            duration: "11 min"
+            content_file: "leccion-3-headless-ci-cd.md"

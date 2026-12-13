@@ -1,0 +1,18 @@
+# Commits de data/ que NO cuentan para el <lastmod> del sitemap (issue #107).
+#
+# Search Central: lastmod es la fecha del último cambio significativo de la página
+# (contenido principal, datos estructurados o enlaces). Un commit que solo toca
+# title, meta description, formato o comentarios infla la fecha de todas las URLs
+# que comparten ese archivo, y Google deja de confiar en el lastmod.
+#
+# De acá en adelante, esos commits llevan el trailer `Sitemap-Lastmod: ignorar`
+# en el mensaje y no hace falta listarlos. Esta lista es para commits ya hechos.
+# Hash completo (40 caracteres).
+
+commits_ignorados:
+  - hash: "2bedbb79503b189e6a6baa51f8afae4ded598405"
+    motivo: "D17 (#82): solo seo_title, meta_description y comentarios en 21 archivos"
+  - hash: "d6a0d80d1f210c68d52e302287cb034fd5c0516e"
+    motivo: "og:image de 3 cursos: metadato para redes, no cambia el contenido de la página"
+  - hash: "63c054b43d14b787e04dd55b0844ed6376cc6de3"
+    motivo: "refactor: mueve a data/ textos de páginas geo con HTML idéntico byte a byte"

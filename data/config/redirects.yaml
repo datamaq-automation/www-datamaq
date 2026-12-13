@@ -1,0 +1,76 @@
+# Redirecciones 301 para URLs eliminadas en el pivote de posicionamiento
+# (Oil & Gas / Neuquén → Reconversión productiva 4.0 / AMBA)
+redirects:
+  "/casos/diagnostico-vfd-compresion": "/casos"
+  "/casos/medicion-aislacion-mt": "/casos"
+  "/industria/oil-gas.html": "/"
+  "/neuquen": "/"
+  "/neuquen/anelo": "/"
+  "/neuquen/anelo/anelo.html": "/"
+  "/neuquen/anelo/rincon-de-los-sauces.html": "/"
+  "/neuquen/confluencia": "/"
+  "/neuquen/confluencia/neuquen-capital.html": "/"
+  "/neuquen/confluencia/centenario.html": "/"
+  "/neuquen/confluencia/plaza-huincul.html": "/"
+  "/neuquen/confluencia/cutral-co.html": "/"
+
+  # Consolidación de la huella geográfica: de 30 a 10 localidades indexables.
+  # Cada localidad removida apunta al hub de su municipio, que sigue vigente.
+  "/buenos-aires/escobar/ingeniero-maschwitz.html": "/buenos-aires/escobar"
+  "/buenos-aires/escobar/loma-verde.html": "/buenos-aires/escobar"
+  "/buenos-aires/escobar/matheu.html": "/buenos-aires/escobar"
+  "/buenos-aires/escobar/maquinista-savio.html": "/buenos-aires/escobar"
+  "/buenos-aires/tigre/benavidez.html": "/buenos-aires/tigre"
+  "/buenos-aires/tigre/los-troncos-del-talar.html": "/buenos-aires/tigre"
+  "/buenos-aires/tigre/dique-lujan.html": "/buenos-aires/tigre"
+  "/buenos-aires/tigre/rincon-de-milberg.html": "/buenos-aires/tigre"
+  "/buenos-aires/tigre/villa-la-nata.html": "/buenos-aires/tigre"
+  "/buenos-aires/tigre/nordelta.html": "/buenos-aires/tigre"
+  "/buenos-aires/tigre/ricardo-rojas.html": "/buenos-aires/tigre"
+  "/buenos-aires/pilar/del-viso.html": "/buenos-aires/pilar"
+  "/buenos-aires/pilar/villa-rosa.html": "/buenos-aires/pilar"
+  "/buenos-aires/pilar/fatima.html": "/buenos-aires/pilar"
+  "/buenos-aires/campana/los-cardales.html": "/buenos-aires/campana"
+  "/buenos-aires/san-martin/villa-ballester.html": "/buenos-aires/san-martin"
+  "/buenos-aires/san-martin/villa-lynch.html": "/buenos-aires/san-martin"
+  "/buenos-aires/san-martin/jose-leon-suarez.html": "/buenos-aires/san-martin"
+
+  # San Pedro queda a ~180 km de la base operativa en Garín, fuera del
+  # areaServed declarado (Zona Norte GBA). Se retira la rama completa.
+  "/san-pedro": "/"
+  "/san-pedro/san-pedro": "/"
+  "/san-pedro/san-pedro/san-pedro.html": "/"
+  "/san-pedro/san-pedro/santa-lucia.html": "/"
+
+  # Las rutas /normativas y /guias/enre-544-2024-evitar-cortes-cos-phi* responden 410 Gone
+  # desde main_routes / guia_routes tras el retiro de contenido de factor de potencia.
+
+
+  # 404 que recibían bots verificados (Googlebot, Bingbot, OAI-SearchBot) según la
+  # auditoría de logs de Nginx de 11 días (2026-11). Un solo salto al equivalente vigente.
+  "/landing/calidad-de-energia": "/landing/calidad-energia"
+  "/contacto": "/contact"
+  "/course": "/cursos"
+  "/curos": "/cursos"
+  "/corse": "/cursos"
+  # Fichas de la tienda anterior: visita y relevamiento en planta → auditoría
+  # energética en planta; automatización a medida → retrofit con Gateway/Automate.
+  "/product/relevamiento-tecnico-y-visita-a-planta": "/landing/eficiencia-energetica"
+  "/product/solucion-de-automatizacion-a-medida": "/landing/telemetria-industrial"
+  "/shop": "/"
+  # Navegadores y bots piden /favicon.ico por convención; el ícono del sitio es SVG
+  # (declarado en <link rel="icon">). Issue #104.
+  "/favicon.ico": "/static/favicon.svg"
+
+  # Cursos retirados con reemplazo vigente. Los retirados sin equivalente
+  # (FastAPI, Rasa, aprendizaje automático, Python de datos, instalaciones)
+  # responden 410 desde course_routes, no 301 masivo a /cursos (soft-404).
+  "/cursos/opencode-intermedio": "/cursos/opencode-profundizacion"
+  "/cursos/opencode-avanzado": "/cursos/opencode-profundizacion"
+
+  # Activo OG legacy (.webp inexistente previo a #126 / fix de present_course).
+  "/static/media/cursos/og-lenguajes-electronicos-basico.webp": "/static/og/og-default.jpg"
+  "/static/media/cursos/og-fastapi-avanzado.webp": "/static/og/og-default.jpg"
+  "/static/og/og-fastapi-avanzado.jpg": "/static/og/og-default.jpg"
+  "/static/media/powermeter.svg": "/static/media/medidor-energia.svg"
+  "/static/og/powermeter.png": "/static/og/medidor-energia.png"

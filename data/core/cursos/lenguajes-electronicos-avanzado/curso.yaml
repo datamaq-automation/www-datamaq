@@ -1,0 +1,194 @@
+id: "lenguajes-electronicos-avanzado"
+slug: "lenguajes-electronicos-avanzado"
+title: "Lenguajes Electrónicos: Nivel Avanzado"
+description_short: "Control industrial con Arduino Uno en C/C++: control de temperatura, comunicación RS485 / Modbus RTU y captura de variables en Variadores de Velocidad (VFD)."
+description_long: "Este es el nivel culminante del vertical Lenguajes Electrónicos enfocado en automatización e instrumentación industrial real. Desarrollarás aplicaciones robustas sobre la placa Arduino Uno programada en C/C++ sin bloqueos de ejecución mediante temporización no bloqueante con millis() y Máquinas de Estados Finitos (FSM). En la primera parte abordarás el Control de Temperatura Industrial: adquisición con sensores NTC, PT100 y termocuplas K (MAX6675), implementación de algoritmos de control ON/OFF con histéresis regulable y fundamentos de control PID. En la segunda parte te adentrarás en las comunicaciones industriales: capa física RS485 con transceptores MAX485, arquitectura de red multipunto, y el protocolo estándar Modbus RTU (tramas de petición/respuesta, funciones 0x03 y 0x06, y cálculo de verificación CRC16). Como proyecto integrador final, construirás un concentrador de datos en C/C++ que lee en tiempo real la frecuencia, corriente y voltaje de un Variador de Velocidad (VFD) y permite su control de marcha/parada autónomo."
+duration: "24 horas de cursada"
+level: "Avanzado"
+language: "Español"
+price: 0.0
+instructor_id: "agustin-bustos"
+academic_only: true
+anio_escolar: 5
+sections:
+  # --- SECCIÓN A ---
+  - id: "sec-leng-av-a"
+    title: "Sección A: Control de Procesos y Programación Concurrente"
+    description: "Temporización no bloqueante con millis(), sensores de temperatura y algoritmos de control ON/OFF con histéresis y PID."
+    chapters:
+      - id: "chap-leng-av-1"
+        title: "Cap 1: Programación Concurrente en C/C++"
+        description: "Eliminación del bloqueo delay(), temporización con millis() y estructuras multitarea."
+        items:
+          - type: "lesson"
+            id: "les-leng-av-1-1"
+            slug: "temporizacion-no-bloqueante-millis"
+            title: "1.1 Temporización no bloqueante en C/C++: millis() y tareas concurrentes"
+            duration: "55 min"
+            content_file: "cap-1-1-temporizacion-no-bloqueante-millis.md"
+
+      - id: "chap-leng-av-2"
+        title: "Cap 2: Adquisición de Temperatura Industrial"
+        description: "Sensores industriales NTC, PT100 y lectura de termocuplas tipo K con amplificador MAX6675."
+        items:
+          - type: "lesson"
+            id: "les-leng-av-2-1"
+            slug: "lectura-sensores-temperatura"
+            title: "2.1 Adquisición y acondicionado de sensores de temperatura (NTC, PT100, MAX6675)"
+            duration: "60 min"
+            content_file: "cap-2-1-lectura-sensores-temperatura.md"
+
+      - id: "chap-leng-av-3"
+        title: "Cap 3: Algoritmos de Control y Máquinas de Estado"
+        description: "Control ON/OFF con histéresis programable, máquina de estados finitos (FSM) y fundamentos de PID."
+        items:
+          - type: "lesson"
+            id: "les-leng-av-3-1"
+            slug: "control-temperatura-histeresis-pid"
+            title: "3.1 Algoritmos de control: ON/OFF con histéresis, FSM y lazo PID"
+            duration: "55 min"
+            content_file: "cap-3-1-control-temperatura-histeresis-pid.md"
+
+      - id: "chap-eval-leng-av-a"
+        title: "Evaluación de la Sección A"
+        description: "Comprobá tus conocimientos de control de procesos, sensores y temporización no bloqueante."
+        items:
+          - type: "quiz"
+            id: "quiz-leng-av-a"
+            slug: "cuestionario-control-procesos-fsm"
+            title: "Cuestionario: Control de Procesos y Máquinas de Estado"
+            duration: "20 min"
+            questions:
+              - id: "q-leng-millis"
+                question: "¿Por qué se desaconseja el uso de delay() en la programación de sistemas de control industrial?"
+                type: "single_choice"
+                options:
+                  - "Porque delay() consume demasiada memoria Flash."
+                  - "Porque detiene la ejecución del microcontrolador impidiendo responder a sensores o comunicaciones durante la espera."
+                  - "Porque altera el voltaje de los pines digitales."
+                correct_option: 1
+                explanation: "delay() es una instrucción bloqueante; al usar millis() la CPU sigue ejecutando otras tareas mientras se verifica el tiempo transcurrido."
+              - id: "q-leng-histeresis"
+                question: "¿Cuál es la función principal de la histéresis en un control de temperatura ON/OFF?"
+                type: "single_choice"
+                options:
+                  - "Aumentar la velocidad de la comunicación serie."
+                  - "Evitar conmutaciones indeseadas y oscilaciones rápidas del relé/actuador cerca del punto de consigna (setpoint)."
+                  - "Convertir la señal analógica en digital."
+                correct_option: 1
+                explanation: "La histéresis crea una banda muerta (temperatura de encendido y apagado diferenciadas) para proteger los contactores y relés contra desgaste prematuro."
+              - id: "q-leng-max6675"
+                question: "El circuito integrado MAX6675 acondiciona la pequeña tensión generada por una termocupla tipo K y la entrega digitalizada mediante interfaz SPI."
+                type: "true_false"
+                options:
+                  - "Verdadero"
+                  - "Falso"
+                correct_option: 0
+                explanation: "El MAX6675 realiza la compensación de junta fría y digitaliza el valor de la termocupla entregándolo vía bus SPI."
+              - id: "q-leng-fsm"
+                question: "Una Máquina de Estados Finitos (FSM) permite organizar el comportamiento del sistema en estados discretos bien definidos y transiciones seguras."
+                type: "true_false"
+                options:
+                  - "Verdadero"
+                  - "Falso"
+                correct_option: 0
+                explanation: "Las FSM estructuran el programa mediante sentencias switch(estado) garantizando que el sistema solo ejecute acciones válidas para el estado actual."
+
+  # --- SECCIÓN B ---
+  - id: "sec-leng-av-b"
+    title: "Sección B: Comunicación Industrial RS485 y Telemetría VFD"
+    description: "Capa física RS485, protocolo Modbus RTU y captura de variables de un Variador de Velocidad (VFD)."
+    chapters:
+      - id: "chap-leng-av-4"
+        title: "Cap 4: Protocolo Industrial RS485 y Modbus RTU"
+        description: "Transceptores MAX485, transmisión diferencial, tramas Modbus RTU y comprobación de errores CRC16."
+        items:
+          - type: "lesson"
+            id: "les-leng-av-4-1"
+            slug: "fundamentos-rs485-transceptores"
+            title: "4.1 Capa física RS485: señal diferencial, bus industrial y transceptores MAX485"
+            duration: "60 min"
+            content_file: "cap-4-1-fundamentos-rs485-transceptores.md"
+          - type: "lesson"
+            id: "les-leng-av-4-2"
+            slug: "protocolo-modbus-rtu-tramas"
+            title: "4.2 Protocolo Modbus RTU: tramas, funciones 0x03/0x06 y cálculo de CRC16"
+            duration: "60 min"
+            content_file: "cap-4-2-protocolo-modbus-rtu-tramas.md"
+
+      - id: "chap-leng-av-5"
+        title: "Cap 5: Proyecto Integrador: Captura de Variables de Variador de Velocidad (VFD)"
+        description: "Adquisición de datos en tiempo real (frecuencia, corriente, voltaje) y control de marcha/parada de un VFD por RS485."
+        items:
+          - type: "lesson"
+            id: "les-leng-av-5-1"
+            slug: "adquisicion-variables-variador-vfd"
+            title: "5.1 Adquisición de variables operativas en el Variador de Velocidad (VFD)"
+            duration: "55 min"
+            content_file: "cap-5-1-adquisicion-variables-variador-vfd.md"
+          - type: "lesson"
+            id: "les-leng-av-5-2"
+            slug: "control-remoto-fsm-variador"
+            title: "5.2 Control remoto de velocidad, marcha y parada por comandos Modbus"
+            duration: "55 min"
+            content_file: "cap-5-2-control-remoto-fsm-variador.md"
+          - type: "lesson"
+            id: "les-leng-av-5-3"
+            slug: "puesta-en-marcha-sistema-industrial"
+            title: "5.3 Integración final del controlador industrial y puesta en marcha"
+            duration: "55 min"
+            content_file: "cap-5-3-puesta-en-marcha-sistema-industrial.md"
+
+      - id: "chap-eval-leng-av-final"
+        title: "Evaluación Final"
+        description: "Validá tus conocimientos de control industrial, RS485 Modbus RTU y variadores de frecuencia."
+        items:
+          - type: "quiz"
+            id: "quiz-leng-av-final"
+            slug: "evaluacion-proyecto-vfd-rs485"
+            title: "Cuestionario: Proyecto Integrador Control Industrial y Modbus RS485"
+            duration: "25 min"
+            questions:
+              - id: "q-leng-rs485-diferencial"
+                question: "¿Cuál es la principal ventaja de la transmisión diferencial en el estándar de comunicación industrial RS485?"
+                type: "single_choice"
+                options:
+                  - "Permite transmitir corriente en lugar de voltaje."
+                  - "Cancela el ruido electromagnético inducido en los cables A y B mediante la medición de la diferencia de voltaje."
+                  - "No requiere cables físicos para la transmisión."
+                correct_option: 1
+                explanation: "La señalización diferencial cancela las interferencias ruidosas comunes a ambos hilos, permitiendo tiradas de cable de hasta 1200 metros."
+              - id: "q-leng-modbus-03"
+                question: "En el protocolo Modbus RTU, ¿qué código de función se utiliza para leer registros de almacenamiento (Holding Registers) del esclavo?"
+                type: "single_choice"
+                options:
+                  - "0x01 (Read Coils)"
+                  - "0x03 (Read Holding Registers)"
+                  - "0x06 (Write Single Register)"
+                correct_option: 1
+                explanation: "El código de función 0x03 solicita la lectura de uno o varios registros de 16 bits (como la frecuencia o corriente leída del variador)."
+              - id: "q-leng-crc16"
+                question: "El campo de comprobación de errores CRC16 al final de una trama Modbus RTU garantiza que los datos recibidos no sufrieron corrupción en el bus."
+                type: "true_false"
+                options:
+                  - "Verdadero"
+                  - "Falso"
+                correct_option: 0
+                explanation: "El algoritmo CRC16 calcula un polinomio sobre los bytes de la trama; si el receptor no coincide en el cálculo, descarta la trama por error."
+              - id: "q-leng-vfd-variables"
+                question: "¿Qué datos típicos de operación de un motor eléctrico se obtienen al consultar los registros Modbus de un Variador de Velocidad (VFD)?"
+                type: "single_choice"
+                options:
+                  - "Solo el número de serie del equipo."
+                  - "Frecuencia de salida (Hz), corriente del motor (A), voltaje de bus DC y estado de fallas."
+                  - "Únicamente la temperatura del ambiente."
+                correct_option: 1
+                explanation: "Los variadores exponen sus variables operativas en registros Modbus, permitiendo telemetría en tiempo real de potencia, velocidad y diagnóstico de fallas."
+              - id: "q-leng-de-re"
+                question: "En un módulo transceptor MAX485, los pines DE (Data Enable) y RE (Receiver Enable) se unen a un pin digital para alternar entre modo transmisión y recepción."
+                type: "true_false"
+                options:
+                  - "Verdadero"
+                  - "Falso"
+                correct_option: 0
+                explanation: "Al ser un bus semidúplex (Half-Duplex), el pin de control habilita el driver en HIGH para transmitir y el receptor en LOW para recibir."
