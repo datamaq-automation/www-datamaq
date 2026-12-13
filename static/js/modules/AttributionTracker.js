@@ -97,9 +97,12 @@ export function getAttributionSource() {
     const utmCampaign = urlParams.get('utm_campaign');
     const utmTerm = urlParams.get('utm_term');
     const utmContent = urlParams.get('utm_content');
-    const gclid = urlParams.get('gclid') || urlParams.get('gbraid') || urlParams.get('wbraid');
+    const gclid = urlParams.get('gclid');
+    const gbraid = urlParams.get('gbraid');
+    const wbraid = urlParams.get('wbraid');
+    const hasGoogleClickId = Boolean(gclid || gbraid || wbraid);
 
-    const hasActiveCampaignParams = Boolean(gclid || utmSource || utmMedium || utmCampaign || utmTerm || utmContent);
+    const hasActiveCampaignParams = Boolean(hasGoogleClickId || utmSource || utmMedium || utmCampaign || utmTerm || utmContent);
 
     // 1. Si no hay parámetros nuevos de campaña en la URL, intentar recuperar atribución previa
     if (!hasActiveCampaignParams) {
@@ -122,7 +125,7 @@ export function getAttributionSource() {
     let source = '';
 
     // A. Google Ads (SEM / PPC)
-    if (gclid || utmMedium === 'cpc' || utmMedium === 'ppc' || utmSource === 'google_ads' || utmSource === 'adwords') {
+    if (hasGoogleClickId || utmMedium === 'cpc' || utmMedium === 'ppc' || utmSource === 'google_ads' || utmSource === 'adwords') {
         source = '🎯 Google Ads (SEM)';
         if (utmCampaign) {
             source += ` — Campaña: ${utmCampaign}`;
@@ -192,6 +195,8 @@ export function getAttributionSource() {
                 utmTerm: utmTerm || null,
                 utmContent: utmContent || null,
                 gclid: gclid || null,
+                gbraid: gbraid || null,
+                wbraid: wbraid || null,
             };
             localStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(record));
         } catch (_) {}

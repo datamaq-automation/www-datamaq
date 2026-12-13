@@ -426,7 +426,10 @@ async def terms(request: Request, contenido: ContenidoModel = Depends(get_conten
     seo: dict[str, Any] = {
         **base_seo,
         "title": f"{presented['legal_pages']['terms']['title']} | {presented['brand']['brandName']}",
-        "description": f"Términos y condiciones de uso del sitio web de {presented['brand']['brandName']}.",
+        "description": (
+            f"Términos y condiciones de uso del sitio web de {presented['brand']['brandName']}, "
+            "propiedad intelectual AGPL-3.0-or-later y alcances de contratación."
+        ),
         "canonical_url": canonical_url(request.url),
         "og_image_width": 1200,
         "og_image_height": 630,
