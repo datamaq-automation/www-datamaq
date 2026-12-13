@@ -263,7 +263,7 @@ def _quality_gate_runs_on(text: str) -> list[str] | None:
 
 
 def test_quality_gate_corre_en_runner_de_github() -> None:
-    """El job quality-gate corre en el runner propio (decisión 2026-11-21, ci-en-runner-autoalojado)."""
+    """El job quality-gate corre en runners estándar de GitHub Actions (ubuntu-latest)."""
     content = CI_PR_YML.read_text(encoding="utf-8")
 
     assert _quality_gate_runs_on(content) == ["ubuntu-latest"]

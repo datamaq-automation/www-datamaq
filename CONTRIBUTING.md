@@ -12,7 +12,7 @@ Decisiones: `decisions/2026-10-21_www-develop-y-staging-www-dev.md` y `decisions
 ## Flujo: develop → www-dev → release/AAAA-MM-DD → main
 
 1. **Ramas de trabajo** desde `develop`: `feat/issue-<N>-<slug>`, `fix/issue-<N>-<slug>`, `chore/issue-<N>-<slug>`. Nunca commitear directo a `develop` ni a `main`.
-2. **Pull request hacia `develop`**. Cada PR referencia su Issue con `Closes #<N>`. **El PR a `develop` dispara el CI (`ci-pr.yml`) en el runner `datamaq-ci`**: antes de pushear se corre el gauntlet local (`./scripts/quality_gate.sh`), y el PR se mergea solo con el check en verde (`gh pr checks`). Si la estación está apagada, el merge espera. Decisión: `decisions/2026-11-27_ci-obligatorio-en-develop-y-gate-de-merge.md` (repo padre).
+2. **Pull request hacia `develop`**. Cada PR referencia su Issue con `Closes #<N>`. **El PR a `develop` dispara el CI (`ci-pr.yml`) en runners estándar `ubuntu-latest` de GitHub Actions**: antes de pushear se corre el gauntlet local (`./scripts/quality_gate.sh`), y el PR se mergea solo con el check en verde (`gh pr checks`). Los PRs desde forks requieren aprobación previa del mantenedor antes de ejecutar CI.
 3. **Merge a `develop`**: no despliega staging automáticamente.
 4. **Revisión del copy en `www-dev`**. Antes de pedirle al dueño la aprobación del copy (o de cualquier texto que vea el cliente), la sesión:
    1. dispara `deploy-staging.yml` a mano (`workflow_dispatch` desde `develop`);
@@ -47,7 +47,7 @@ Reglas:
 | `deploy-staging.yml` | `workflow_dispatch` (manual) | Quality gate + deploy a `www-dev` |
 | `deploy.yml` | `workflow_dispatch` desde `main` (manual; ya no se dispara con push) | Quality gate + deploy a producción |
 
-Los PR a `develop` y a `main` disparan CI en `datamaq-ci` (`ci-pr.yml`, decisión `2026-11-27_ci-obligatorio-en-develop-y-gate-de-merge.md`, repo padre). El push directo a `develop` no dispara CI: `develop` se valida con el gauntlet local antes de cada push, y el PR a `develop` es el punto donde corre el check.
+Los PR a `develop` y a `main` disparan CI en runners estándar `ubuntu-latest` de GitHub Actions (`ci-pr.yml`). Los PRs de contribuyentes externos/forks requieren aprobación del mantenedor para ejecutar workflows. El push directo a `develop` no dispara CI: `develop` se valida con el gauntlet local antes de cada push, y el PR a `develop` es el punto donde corre el check.
 
 ## Gauntlet local antes de cada push
 
