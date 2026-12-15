@@ -4,7 +4,7 @@
 from pydantic import BaseModel, Field
 
 from src.application.dtos.lead_dto import ContactModel
-from src.application.dtos.seo_dto import SeoModel
+from src.application.dtos.seo_dto import LandingLinkModel, SeoModel
 
 
 class PhotoModel(BaseModel):
@@ -308,6 +308,9 @@ class CasoModel(BaseModel):
     """Title SEO completo (se usa tal cual). Si falta, se arma con el título + marca."""
     meta_description: str | None = None
     """Meta description SEO. Si falta, se usa el resumen o el subtítulo."""
+    related_title: str | None = None
+    """Título del bloque de enlaces a páginas relacionadas (p. ej. las industrias del foco)."""
+    related_links: list[LandingLinkModel] = Field(default_factory=list[LandingLinkModel])
 
 
 class CasosContainerModel(BaseModel):
