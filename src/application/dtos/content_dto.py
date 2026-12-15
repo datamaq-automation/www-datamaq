@@ -308,9 +308,6 @@ class CasoModel(BaseModel):
     """Title SEO completo (se usa tal cual). Si falta, se arma con el título + marca."""
     meta_description: str | None = None
     """Meta description SEO. Si falta, se usa el resumen o el subtítulo."""
-    related_title: str | None = None
-    """Título del bloque de enlaces a páginas relacionadas (p. ej. las industrias del foco)."""
-    related_links: list[LandingLinkModel] = Field(default_factory=list[LandingLinkModel])
 
 
 class CasosContainerModel(BaseModel):
@@ -348,6 +345,12 @@ class LandingFormModel(BaseModel):
     title: str
     subtitle: str
     cta_button: str = "Solicitar Diagnóstico Express"
+    empresa_placeholder: str | None = None
+    maquinas_label: str | None = None
+    maquinas: list[str] = Field(default_factory=list[str])
+    comentario_label: str | None = None
+    comentario_placeholder: str | None = None
+
 
 
 class LandingProofItemModel(BaseModel):
@@ -380,6 +383,12 @@ class LandingCampaignModel(BaseModel):
     """Title SEO completo (se usa tal cual). Si falta, se arma con el título + marca."""
     meta_description: str | None = None
     """Meta description SEO. Si falta, se usa el resumen o el subtítulo."""
+    related_title: str | None = None
+    """Título del bloque de enlaces a páginas relacionadas (p. ej. las industrias del foco)."""
+    related_links: list[LandingLinkModel] = Field(default_factory=list[LandingLinkModel])
+    procesos: list[LandingLinkModel] = Field(default_factory=list[LandingLinkModel])
+    """Máquinas y procesos atendidos: cada uno enlaza a la página de su industria."""
+
 
 
 class LandingCampaignsContainerModel(BaseModel):

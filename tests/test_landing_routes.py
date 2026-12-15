@@ -321,7 +321,7 @@ async def test_landing_electronica_industrial_grafica_papelera_200():
         assert response.status_code == 200
         text = response.text
         text_lower = text.lower()
-        assert "Electrónica Industrial y Automatización para Plantas Gráficas y Papeleras" in text
+        assert "Electrónica industrial y automatización para plantas gráficas y papeleras" in text
         assert 'data-landing="electronica-industrial-grafica-papelera"' in text
         assert 'data-lead-event="generate_lead_industrial"' in text
         assert "Zona Norte GBA" in text
@@ -330,10 +330,10 @@ async def test_landing_electronica_industrial_grafica_papelera_200():
         assert "https://datamaq.com.ar/landing/electronica-industrial-grafica-papelera" in text
         # 4 servicios y 8 líneas de maquinaria
         for term in [
-            "Retrofit y Automatización",
-            "Instalación y Montaje",
-            "Investigación de Mercado Exterior",
-            "Reparación de Electrónica Industrial",
+            "Retrofit y automatización",
+            "Instalación y montaje",
+            "Investigación de mercado exterior",
+            "Reparación de electrónica industrial",
             "Offset",
             "Flexografía",
             "Hornos",
@@ -345,7 +345,7 @@ async def test_landing_electronica_industrial_grafica_papelera_200():
         ]:
             assert term in text, f"Falta '{term}' en la landing"
         # CTA Opción B y veracidad (sin precios fijos ni capacitores)
-        assert "Evaluación Inicial 100% Online" in text
+        assert "Evaluación inicial 100 % online" in text
         assert "mailto:info@datamaq.com.ar" in text
         assert "bancos de capacitores" not in text_lower
         assert not re.search(r"\bars\b", text_lower)
