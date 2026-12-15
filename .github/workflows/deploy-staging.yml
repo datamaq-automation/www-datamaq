@@ -1,12 +1,12 @@
 name: CD Deploy Staging
 
-# Staging (www-dev) desde develop, a mano (workflow_dispatch). Producción sigue en
-# deploy.yml (solo main).
+# Staging (www-dev) desde develop: corre con cada push a develop (el merge de un PR
+# incluido; disparo reactivado por el PR #9) y también a mano (workflow_dispatch).
+# Producción sigue en deploy.yml (solo main, a mano y con aprobación del dueño).
 # Decisiones: decisions/2026-10-21_www-develop-y-staging-www-dev.md y
-# decisions/2026-10-27_ci-solo-en-pr-a-main.md (repo padre). No corre en cada push
-# a develop: se dispara una vez por tanda de cambios, antes de validar el copy en
-# www-dev o antes de un release. El deploy hace checkout de develop y el
-# health-check local verifica x-commit-sha contra el commit desplegado.
+# decisions/2026-12-14_release-www-desde-boton-de-github.md (repo padre). El deploy
+# hace checkout de develop y el health-check local verifica x-commit-sha contra el
+# commit desplegado.
 #
 # Inactivo hasta que el dueño active la variable del repo STAGING_ENABLED=true,
 # una vez que DevOps haya creado el servicio, la base datamaq_leads_dev y el .env
@@ -16,9 +16,6 @@ name: CD Deploy Staging
 #
 # No pasa los secrets de Cloudflare: el deploy de staging no purga la caché de producción.
 
-# Staging (www-dev) automático al mergear a develop y manual por workflow_dispatch.
-# Inactivo hasta que el dueño active la variable del repo STAGING_ENABLED=true
-# y cargue los secrets/variables de staging en GitHub.
 on:
   push:
     branches: [develop]
