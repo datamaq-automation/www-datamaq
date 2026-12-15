@@ -27,10 +27,22 @@ industrias:
         text: "Control de medida y posicionamiento del empujador, seguridad con barreras y freno, y reparación de la electrónica de comando."
       - title: "Troqueladoras"
         text: "Comando del ciclo, embrague y freno, sensores de seguridad y electrónica de potencia del equipo."
+    form:
+      subtitle: "Indicanos la máquina o el proceso (offset, flexografía, hornos y secadores, guillotinas o troqueladoras) y el problema que tenés. Cotización a medida tras la evaluación online."
+      empresa_placeholder: "Nombre de tu planta o empresa"
+      maquinas_label: "Máquina o proceso"
+      maquinas:
+        - "Offset"
+        - "Flexografía"
+        - "Hornos y secadores"
+        - "Guillotinas"
+        - "Troqueladoras"
+      comentario_label: "Máquina y problema"
+      comentario_placeholder: "Ej. Guillotina con falla en el control del empujador: se frena a mitad de ciclo y hay que reiniciarla."
     links:
-      - label: "Electrónica industrial para gráfica y papelera: servicios y evaluación inicial en línea"
+      - label: "Servicios y evaluación inicial en línea"
         url: "/landing/electronica-industrial-grafica-papelera"
-      - label: "Industria papelera: corrugadoras, rebobinadoras y confeccionadoras"
+      - label: "Industria papelera"
         url: "/industria/papelera"
     faq:
       - question: "¿Qué partes de una máquina gráfica se pueden modernizar sin cambiarla?"
@@ -76,14 +88,26 @@ industrias:
         text: "Control de tensión y de torque en el bobinado, accionamientos con variadores o servos, y sensores de diámetro y de empalme."
       - title: "Confeccionadoras"
         text: "Comando por PLC de la secuencia de plegado y pegado, sensores de posición y accionamientos de la máquina."
+    form:
+      subtitle: "Indicanos la máquina o el proceso (corrugadoras, rebobinadoras o confeccionadoras) y el problema que tenés. Cotización a medida tras la evaluación online."
+      empresa_placeholder: "Nombre de tu planta o empresa"
+      maquinas_label: "Máquina o proceso"
+      maquinas:
+        - "Corrugadoras"
+        - "Rebobinadoras"
+        - "Confeccionadoras"
+      comentario_label: "Máquina y problema"
+      comentario_placeholder: "Ej. Rebobinadora con variaciones de tensión de banda: la bobina sale floja en los extremos."
     links:
-      - label: "Electrónica industrial para gráfica y papelera: servicios y evaluación inicial en línea"
+      - label: "Servicios y evaluación inicial en línea"
         url: "/landing/electronica-industrial-grafica-papelera"
-      - label: "Industria gráfica: offset, flexografía, hornos, guillotinas y troqueladoras"
+      - label: "Industria gráfica"
         url: "/industria/grafica"
     faq:
       - question: "¿Qué máquinas de una planta de papel y cartón atienden?"
         answer: "Corrugadoras, rebobinadoras y confeccionadoras, en electrónica, control y montaje. Las troqueladoras se detallan en la página de industria gráfica."
+        link_label: "industria gráfica"
+        link_url: "/industria/grafica"
       - question: "¿Se puede modernizar una corrugadora o una rebobinadora sin reemplazarla?"
         answer: "En muchos casos sí: se actualizan tableros, PLC, variadores y el control de tensión y de sincronismo, y se conserva la mecánica. Qué conviene en tu máquina se define en la evaluación inicial."
       - question: "¿Pueden reparar la electrónica de una confeccionadora?"

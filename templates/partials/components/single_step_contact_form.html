@@ -1,4 +1,6 @@
-{% macro single_step_contact_form(title, subtitle, cta_button="Solicitar Diagnóstico Express", lead_source="landing_direct", lead_event="", lead_event_label="") %}
+{# texto: textos propios de una industria (ver LandingFormTextoModel); sin él, el texto general. #}
+{% macro single_step_contact_form(title, subtitle, cta_button="Solicitar Diagnóstico Express", lead_source="landing_direct", lead_event="", lead_event_label="", texto=None) %}
+{% set t = texto or {} %}
 <div class="tw:p-6 tw:md:p-8 tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-2xl tw:shadow-xl">
     <div class="tw:mb-6">
         <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-cyan-900/30 tw:text-cyan-300 tw:border tw:border-cyan-700/40">
@@ -39,30 +41,37 @@
                 <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-empresa">Empresa / Planta</label>
                 <input id="landing-empresa" name="empresa" type="text"
                        class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
-                       placeholder="Ej. Metalúrgica San Martín" autocomplete="organization" aria-describedby="landing-empresa-helper">
+                       placeholder="{{ t.empresa_placeholder or 'Ej. Metalúrgica San Martín' }}" autocomplete="organization" aria-describedby="landing-empresa-helper">
                 <small id="landing-empresa-helper" class="tw:sr-only">Nombre de tu empresa o planta</small>
             </div>
 
             <div>
-                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-maquinas">Tipo de Máquinas / Variables</label>
+                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-maquinas">{{ t.maquinas_label or 'Tipo de Máquinas / Variables' }}</label>
                 <select id="landing-maquinas" name="maquinas"
                         class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
                         aria-describedby="landing-maquinas-helper">
+                    {% if t.maquinas %}
+                    {% for maquina in t.maquinas %}
+                    <option value="{{ maquina }}">{{ maquina }}</option>
+                    {% endfor %}
+                    <option value="Otra máquina o proceso">Otra máquina o proceso</option>
+                    {% else %}
                     <option value="Pirómetros / Temperatura PT100">Pirómetros / Temperatura (PT100 / 4-20mA)</option>
                     <option value="Balanzas / Celdas de Carga">Balanzas / Celdas de Carga / Pesaje</option>
                     <option value="Variadores VFD / Motores">Variadores de Frecuencia (VFD) / Motores</option>
                     <option value="Tablero General / Energía">Tablero Eléctrico / Consumo Energético</option>
                     <option value="Varios / Otra Aplicación">Varios / Otra Aplicación de Planta</option>
+                    {% endif %}
                 </select>
                 <small id="landing-maquinas-helper" class="tw:sr-only">Seleccioná la variable o máquina a monitorear</small>
             </div>
         </div>
 
         <div>
-            <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-comentario">Detalle breve de lo que necesitás medir o resolver</label>
+            <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-comentario">{{ t.comentario_label or 'Detalle breve de lo que necesitás medir o resolver' }}</label>
             <textarea id="landing-comentario" name="comentario" rows="3"
                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
-                      placeholder="Ej. Necesitamos registrar temperatura de 4 hornos y conectar las lecturas a un tablero de control sin cambiar los PLCs actuales."
+                      placeholder="{{ t.comentario_placeholder or 'Ej. Necesitamos registrar temperatura de 4 hornos y conectar las lecturas a un tablero de control sin cambiar los PLCs actuales.' }}"
                       aria-describedby="landing-comentario-helper"></textarea>
             <small id="landing-comentario-helper" class="tw:sr-only">Detalle breve de tu consulta técnica</small>
         </div>
@@ -70,7 +79,7 @@
         <!-- Widget Cloudflare Turnstile Anti-bot (Issue #44) -->
         <div class="cf-turnstile tw:mt-4" data-sitekey="{{ (settings.turnstile_site_key or config.TURNSTILE_SITE_KEY) or '1x00000000000000000000AA' }}" data-theme="dark"></div>
 
-        <div class="c-contact__actions tw:mt-2">
+        <div class="c-contact__actions c-contact__actions--apilado tw:mt-2">
             <button type="submit" class="tw:w-full tw:btn tw:btn-primary c-contact__btn--next tw:text-center tw:text-sm tw:font-bold tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
                 <i class="bi bi-send-fill" aria-hidden="true"></i> {{ cta_button }}
             </button>

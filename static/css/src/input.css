@@ -297,6 +297,27 @@ img {
 @import "../HomePage.css";
 
 /* ==========================================================================
+   5b. AJUSTES DE UI (issue #261): páginas de industria del foco y FAQ
+   ========================================================================== */
+/* Títulos de sección más contenidos que los de la home (hay cuatro seguidos). */
+.c-industria-foco h2.c-home-section-title { font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.15; font-weight: 700; }
+.c-context-section__text + .c-context-section__text { margin-top: 1rem; }
+/* Enlaces a industrias relacionadas: tarjetas del mismo ancho, estilo neutro (sin relleno naranja). */
+.c-home-relacionado {
+    display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .75rem;
+    padding: 1rem 1.25rem; border-radius: 1rem; text-decoration: none; font-weight: 600;
+    color: var(--dm-text-0); border: 1px solid rgba(var(--dm-text-0-rgb), .18);
+    transition: border-color .2s, color .2s;
+}
+.c-home-relacionado:hover { border-color: rgb(var(--dm-accent-orange-rgb)); color: rgb(var(--dm-accent-orange-rgb)); }
+/* Pie del formulario: botón a todo el ancho y el enlace de WhatsApp debajo. */
+.c-contact__actions.c-contact__actions--apilado { flex-direction: column; align-items: stretch; }
+/* Ícono de las preguntas frecuentes: «+» cerrada y «−» abierta. */
+.c-home-faq__toggle .c-home-faq__icono--menos { display: none; }
+.c-home-faq__item[open] .c-home-faq__toggle .c-home-faq__icono--mas { display: none; }
+.c-home-faq__item[open] .c-home-faq__toggle .c-home-faq__icono--menos { display: inline-flex; }
+
+/* ==========================================================================
    6. SECCIÓN DE PLANES (movida desde el CSS crítico; no es above-the-fold)
    Las tarjetas (.c-home-plan-card*) viven en HomePage.css.
    ========================================================================== */
