@@ -352,7 +352,6 @@ class LandingFormModel(BaseModel):
     comentario_placeholder: str | None = None
 
 
-
 class LandingProofItemModel(BaseModel):
     title: str
     description: str
@@ -388,7 +387,6 @@ class LandingCampaignModel(BaseModel):
     related_links: list[LandingLinkModel] = Field(default_factory=list[LandingLinkModel])
     procesos: list[LandingLinkModel] = Field(default_factory=list[LandingLinkModel])
     """Máquinas y procesos atendidos: cada uno enlaza a la página de su industria."""
-
 
 
 class LandingCampaignsContainerModel(BaseModel):

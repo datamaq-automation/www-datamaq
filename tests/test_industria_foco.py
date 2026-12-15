@@ -243,7 +243,12 @@ async def test_la_landing_tiene_anclas_validas_y_enlaza_a_las_industrias() -> No
     assert 'id="faq"' in html
     main = re.search(r"<main[^>]*>(.*?)</main>", html, re.S)
     assert main
-    for proceso, destino in (("Offset", "grafica"), ("Troqueladoras", "grafica"), ("Corrugadoras", "papelera"), ("Confeccionadoras", "papelera")):
+    for proceso, destino in (
+        ("Offset", "grafica"),
+        ("Troqueladoras", "grafica"),
+        ("Corrugadoras", "papelera"),
+        ("Confeccionadoras", "papelera"),
+    ):
         assert re.search(rf'<a href="/industria/{destino}"[^>]*>{proceso}</a>', main.group(1)), proceso
     assert main.group(1).count('class="c-home-relacionado"') == 2
 
@@ -263,7 +268,11 @@ async def test_la_landing_usa_mayuscula_inicial_en_los_titulos() -> None:
     titulos = [re.sub(r"<[^>]+>|\s+", " ", t).strip() for t in re.findall(r"<h[12]\b[^>]*>(.*?)</h[12]>", html, re.S)]
     assert titulos
     for titulo in titulos:
-        mayusculas = [w for w in titulo.split()[1:] if w[:1].isupper() and not w.isupper() and w not in ("GBA", "Norte", "DataMaq")]
+        mayusculas = [
+            w
+            for w in titulo.split()[1:]
+            if w[:1].isupper() and not w.isupper() and w not in ("GBA", "Norte", "DataMaq")
+        ]
         assert mayusculas == [], titulo
 
 
