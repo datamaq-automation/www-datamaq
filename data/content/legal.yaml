@@ -35,7 +35,7 @@ terms:
 
 privacy:
   title: "Política de privacidad"
-  last_updated: "2026-12-04"
+  last_updated: "2026-12-14"
   introduction: "Esta política explica qué datos personales recibe DataMaq a través del sitio datamaq.com.ar, para qué los usa, qué proveedores intervienen, cómo se conservan y cómo podés ejercer tus derechos."
   sections:
     - title: "1. Responsable del tratamiento"
@@ -56,7 +56,7 @@ privacy:
       paragraphs:
         - "No vendemos tus datos. Para que el sitio funcione y para responderte intervienen los proveedores siguientes, que reciben datos en la medida que se indica."
         - "DonWeb: aloja el servidor y la base de datos del sitio."
-        - "Cloudflare: todo el tráfico del sitio pasa por su red, por lo que recibe tu dirección IP y los datos de cada solicitud. Su servicio Turnstile, que distingue personas de programas automáticos, se carga en las páginas del sitio sin esperar tu consentimiento y recibe tu IP y datos del navegador."
+        - "Cloudflare: todo el tráfico del sitio pasa por su red, por lo que recibe tu dirección IP y los datos de cada solicitud. Su servicio Turnstile, que distingue personas de programas automáticos, se carga en las páginas del sitio sin esperar tu consentimiento y recibe tu IP y datos del navegador. Su servicio Web Analytics, que usamos para medir las visitas y el rendimiento del sitio, también se carga sin esperar tu consentimiento, aunque rechaces las cookies: envía a Cloudflare la página que visitás y la de procedencia, tiempos de carga y respuesta, qué elementos de la página demoran o se desplazan, el tipo de dispositivo, el navegador, el sistema operativo y el país. Según Cloudflare, no usa cookies ni guarda datos en tu navegador."
         - "Telegram: recibimos allí los avisos internos. El de un formulario incluye los datos de contacto, el mensaje, la página y el origen de la visita; el de un clic incluye la página, el origen de la visita y el tipo de dispositivo y navegador. No depende del consentimiento de cookies."
         - "Correo electrónico: cada formulario enviado genera un aviso, con tus datos de contacto y tu mensaje, a una casilla propia de DataMaq. Sale de nuestro servidor a través del servidor de correo saliente de DonWeb (Dattaweb)."
         - "Google (Analytics y Ads): si aceptás las cookies, tu navegador carga sus etiquetas, que reciben datos de navegación y de conversiones para medir las visitas y las campañas."
