@@ -1,13 +1,46 @@
 industrias:
   grafica:
-    title: "Soluciones para la Industria Gráfica"
+    badge: "Electrónica industrial · Plantas gráficas · GBA Norte"
+    title: "Qué resolvemos en una planta gráfica"
     paragraphs:
-      - "La industria gráfica consume energía en prensas, rotativas, termofijadoras, cizallas, sistemas de secado y climatización. Medir el consumo por máquina y turno permite identificar desperdicios, planificar mantenimiento y calcular el costo real de cada tirada de impresión."
-      - "Instalamos analizadores Powermeter SmartPlus en tableros y Gateway en prensas para capturar variables de proceso y telemetría de energía en tiempo real."
-    bullets:
-      - "Medición de energía y demanda con Powermeter SmartPlus por equipo y turno"
-      - "Detección y control de picos durante arranques de prensas con Powermeter Automate"
-      - "Monitoreo continuo de potencia y consumo por máquina y tirada"
+      - "Una máquina gráfica combina mecánica pesada con electrónica que envejece: tableros de comando, variadores de frecuencia, PLC, sensores de registro y controladores de temperatura. Cuando una placa falla o el fabricante deja de dar repuestos, la máquina sigue siendo buena, pero su electrónica ya no."
+      - "Trabajamos sobre esa capa de electrónica y control: modernizamos lo que se puede conservar, reparamos lo que conviene reparar y montamos lo nuevo, sin recambio total del equipo. Atendemos plantas de GBA Norte y la primera evaluación es en línea."
+    servicios_titulo: "Servicios para plantas gráficas"
+    servicios:
+      - title: "Retrofit y automatización de máquinas gráficas"
+        text: "Actualización de tableros de comando, PLC, variadores y lazos de control de offset, flexografía y líneas de terminación, conservando la mecánica de la máquina."
+      - title: "Instalación y montaje en plantas gráficas"
+        text: "Montaje electromecánico en baja tensión: tableros, cableado de potencia y comando, instrumentación y puesta en marcha de la máquina."
+      - title: "Investigación de maquinaria gráfica en el exterior"
+        text: "Búsqueda y evaluación técnica de impresoras, guillotinas y troqueladoras de origen externo: especificaciones, electrónica de control, repuestos y compatibilidad antes de comprar."
+      - title: "Reparación de electrónica de máquinas gráficas"
+        text: "Diagnóstico y reparación de placas de control, fuentes, etapas de potencia, variadores y módulos de la máquina, cuando la reparación es viable."
+    procesos_titulo: "Máquinas y procesos gráficos que atendemos"
+    procesos:
+      - title: "Offset"
+        text: "Comando y accionamientos de la máquina: variadores, PLC, sensores de registro y de paso de hoja o de bobina, y tableros."
+      - title: "Flexografía"
+        text: "Accionamientos, control de tensión de banda, registro entre colores y sensórica de línea."
+      - title: "Hornos y secadores"
+        text: "Control de temperatura con controladores y termocuplas o PT100, y electrónica de potencia de resistencias o de encendido de quemadores."
+      - title: "Guillotinas"
+        text: "Control de medida y posicionamiento del empujador, seguridad con barreras y freno, y reparación de la electrónica de comando."
+      - title: "Troqueladoras"
+        text: "Comando del ciclo, embrague y freno, sensores de seguridad y electrónica de potencia del equipo."
+    links:
+      - label: "Electrónica industrial para gráfica y papelera: servicios y evaluación inicial en línea"
+        url: "/landing/electronica-industrial-grafica-papelera"
+      - label: "Industria papelera: corrugadoras, rebobinadoras y confeccionadoras"
+        url: "/industria/papelera"
+    faq:
+      - question: "¿Qué partes de una máquina gráfica se pueden modernizar sin cambiarla?"
+        answer: "Tableros de comando, PLC, variadores de frecuencia, controladores de temperatura y sensórica. La mecánica del offset, la flexografía o la guillotina se conserva; el alcance exacto se define tras la evaluación inicial."
+      - question: "¿Reparan placas y fuentes de impresoras y guillotinas?"
+        answer: "Diagnosticamos placas de control, fuentes, etapas de potencia y módulos de la máquina. Si la reparación no es viable, se evalúa una alternativa compatible antes de pensar en reemplazar el equipo."
+      - question: "¿Pueden ayudarnos a evaluar una máquina gráfica del exterior antes de comprarla?"
+        answer: "Sí: con la investigación de maquinaria en el exterior revisamos especificaciones, electrónica de control, disponibilidad de repuestos y compatibilidad con tu planta antes de la compra."
+      - question: "¿Cómo se pide una evaluación y cómo se cotiza?"
+        answer: "La evaluación inicial es en línea, por formulario, asistente o correo. Con los datos de la máquina se define el alcance y se cotiza a medida: no hay tarifa fija publicada."
 
   plastica:
     title: "Soluciones para la Industria Plástica"
@@ -20,14 +53,43 @@ industrias:
       - "Telemetría de temperatura en tiempo real y alerta de anomalías térmicas"
 
   papelera:
-    title: "Soluciones para la Industria Papelera"
+    badge: "Electrónica industrial · Plantas papeleras y cartoneras · GBA Norte"
+    title: "Qué resolvemos en una planta papelera o cartonera"
     paragraphs:
-      - "El proceso papelero y cartonero involucra pulperías, prensas, calderas, secadores y sistemas de tratamiento de efluentes. El monitoreo de energía y variables operativas permite controlar eficiencia térmica, evitar penalidades de potencia y planificar paradas de planta."
-      - "Asistimos a plantas cartoneras y papeleras con la instalación de medidores Powermeter SmartPlus y telemetría continua bonificada para control de consumos de proceso."
-    bullets:
-      - "Medición y telemetría en calderas, prensas y motores pesados con SmartPlus"
-      - "Auditoría de calidad de red y optimización de potencia contratada"
-      - "Control continuo de demanda máxima para evitar excesos de potencia"
+      - "Una línea de papel y cartón trabaja en continuo y con muchas secciones sincronizadas: motores con variadores, control de velocidad y de tensión entre rodillos, calentamiento y corte. La electrónica de esas secciones decide si la línea corre pareja o se detiene."
+      - "Intervenimos en el control y la electrónica de corrugadoras, rebobinadoras y confeccionadoras: modernizamos, reparamos y montamos, sin recambio total de equipos. Atendemos plantas de GBA Norte y la evaluación inicial es en línea."
+    servicios_titulo: "Servicios para plantas papeleras y cartoneras"
+    servicios:
+      - title: "Retrofit y automatización de máquinas papeleras"
+        text: "Actualización de tableros, PLC, variadores y lazos de sincronismo y de tensión en corrugadoras, rebobinadoras y confeccionadoras, conservando la mecánica."
+      - title: "Instalación y montaje en plantas papeleras"
+        text: "Tableros, cableado de potencia y comando, sensórica y puesta en marcha de máquinas y líneas, con montaje electromecánico en baja tensión."
+      - title: "Investigación de maquinaria papelera en el exterior"
+        text: "Evaluación técnica de corrugadoras, rebobinadoras y confeccionadoras de origen externo: capacidad, control, repuestos y compatibilidad con tu planta."
+      - title: "Reparación de electrónica de máquinas papeleras"
+        text: "Placas de control, fuentes, accionamientos y módulos de potencia: diagnóstico y reparación cuando es viable."
+    procesos_titulo: "Máquinas y procesos papeleros que atendemos"
+    procesos:
+      - title: "Corrugadoras"
+        text: "Sincronismo de velocidad entre secciones, accionamientos, control del calentamiento y comando del corte transversal."
+      - title: "Rebobinadoras"
+        text: "Control de tensión y de torque en el bobinado, accionamientos con variadores o servos, y sensores de diámetro y de empalme."
+      - title: "Confeccionadoras"
+        text: "Comando por PLC de la secuencia de plegado y pegado, sensores de posición y accionamientos de la máquina."
+    links:
+      - label: "Electrónica industrial para gráfica y papelera: servicios y evaluación inicial en línea"
+        url: "/landing/electronica-industrial-grafica-papelera"
+      - label: "Industria gráfica: offset, flexografía, hornos, guillotinas y troqueladoras"
+        url: "/industria/grafica"
+    faq:
+      - question: "¿Qué máquinas de una planta de papel y cartón atienden?"
+        answer: "Corrugadoras, rebobinadoras y confeccionadoras, en electrónica, control y montaje. Las troqueladoras se detallan en la página de industria gráfica."
+      - question: "¿Se puede modernizar una corrugadora o una rebobinadora sin reemplazarla?"
+        answer: "En muchos casos sí: se actualizan tableros, PLC, variadores y el control de tensión y de sincronismo, y se conserva la mecánica. Qué conviene en tu máquina se define en la evaluación inicial."
+      - question: "¿Pueden reparar la electrónica de una confeccionadora?"
+        answer: "Diagnosticamos y reparamos placas de control, fuentes, accionamientos y módulos de potencia. Si no es viable reparar, se evalúa una alternativa compatible."
+      - question: "¿Cómo pido una evaluación y cómo se cotiza?"
+        answer: "La evaluación inicial es en línea, por formulario, asistente o correo. Con el detalle de la máquina o de la falla se define el alcance y se cotiza a medida."
 
   metalurgica:
     title: "Soluciones para la Industria Metalúrgica"

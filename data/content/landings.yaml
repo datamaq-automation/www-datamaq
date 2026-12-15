@@ -318,6 +318,12 @@ electronica_industrial_grafica_papelera:
       answer: "Analizamos alternativas de equipamiento en el exterior acorde al proceso productivo de tu planta, evaluando especificaciones técnicas, electrónica de control y compatibilidad antes de la compra."
     - question: "¿Qué zona geográfica cubren para instalación, montaje y reparación?"
       answer: "Atendemos plantas industriales en Zona Norte del GBA (Garín, Pilar, Escobar, Tigre, Campana y San Martín) y corredor norte."
+  related_title: "Por industria"
+  related_links:
+    - label: "Electrónica industrial para plantas gráficas: offset, flexografía, hornos, guillotinas y troqueladoras"
+      url: "/industria/grafica"
+    - label: "Electrónica industrial para plantas papeleras y cartoneras: corrugadoras, rebobinadoras y confeccionadoras"
+      url: "/industria/papelera"
 
 
 

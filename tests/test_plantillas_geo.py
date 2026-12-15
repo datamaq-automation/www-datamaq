@@ -74,7 +74,41 @@ def _esperado_localidad(localidad: str, municipio: str, slug: str = "") -> dict[
     }
 
 
+# Industrias del foco comercial (decisions/2026-12-10_foco-electronica-industrial-grafica-papelera.md):
+# tienen textos propios por slug en data/seo/plantillas_industria.yaml.
+_FOCO_COMERCIAL = {
+    "grafica": {
+        "title": f"Electrónica industrial gráfica en GBA Norte | {MARCA}",
+        "description": (
+            "Retrofit y automatización de offset, flexografía, hornos, guillotinas y troqueladoras;"
+            " montaje y reparación de electrónica en plantas gráficas de GBA Norte."
+        ),
+        "encabezado": "Electrónica industrial y automatización para plantas gráficas",
+        "bajada": (
+            "Retrofit y automatización de máquinas, instalación y montaje, reparación de electrónica"
+            " e investigación de maquinaria en el exterior para plantas gráficas de GBA Norte."
+            " La evaluación inicial es en línea."
+        ),
+    },
+    "papelera": {
+        "title": f"Electrónica industrial papelera en GBA Norte | {MARCA}",
+        "description": (
+            "Retrofit y automatización de corrugadoras, rebobinadoras y confeccionadoras;"
+            " montaje y reparación de electrónica en plantas papeleras de GBA Norte."
+        ),
+        "encabezado": "Electrónica industrial y automatización para plantas papeleras y cartoneras",
+        "bajada": (
+            "Retrofit y automatización de máquinas, instalación y montaje, reparación de electrónica"
+            " e investigación de maquinaria en el exterior para plantas papeleras y cartoneras de GBA Norte."
+            " La evaluación inicial es en línea."
+        ),
+    },
+}
+
+
 def _esperado_industria(industria: str, slug: str = "") -> dict[str, str]:
+    if slug in _FOCO_COMERCIAL:
+        return _FOCO_COMERCIAL[slug]
     return {
         "title": (
             f"Telemetría y calidad eléctrica en energía | {MARCA}"

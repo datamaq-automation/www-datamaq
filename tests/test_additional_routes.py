@@ -217,8 +217,8 @@ async def test_industria_page_rendered():
 
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
-    assert "Industria Gráfica" in response.text
-    assert "Datos de producción" in response.text
+    assert "Electrónica industrial y automatización para plantas gráficas" in response.text
+    assert "Offset" in response.text
 
 
 @pytest.mark.asyncio  # type: ignore
