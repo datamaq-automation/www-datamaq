@@ -5,7 +5,7 @@ Este repo sigue **Git Flow simplificado** con tres ambientes:
 | Rama | Ambiente | Quién la despliega |
 |---|---|---|
 | `develop` | Staging `https://www-dev.datamaq.com.ar` (no público, sin analítica, `noindex`) | `deploy-staging.yml`, **a mano** (`workflow_dispatch`) |
-| `main` | Producción `https://datamaq.com.ar` | DevOps, a mano en `datamaq-vps`, con confirmación del dueño (no se dispara con push; ver `deploy.yml` abajo) |
+| `main` | Producción `https://datamaq.com.ar` | El dueño, con los botones de GitHub (`deploy.yml`, solo `workflow_dispatch`); DevOps como respaldo. Ver «Release a producción» |
 
 Decisiones: `decisions/2026-10-21_www-develop-y-staging-www-dev.md` y `decisions/2026-10-27_ci-solo-en-pr-a-main.md` (repo padre).
 
@@ -32,20 +32,34 @@ Decisiones: `decisions/2026-10-21_www-develop-y-staging-www-dev.md` y `decisions
    gh pr create --base main --head release/AAAA-MM-DD
    ```
 
-   Si el release necesita un arreglo, va a `develop` por su PR y se vuelve a crear la rama. En el cuerpo del PR, la política CI-8 puede pedir `Tamaño justificado: <motivo>` y, si el release junta tooling y producto, `Capas justificadas: <motivo>`. El PR dispara CI (`ci-pr.yml`) y se mergea solo en verde. Ese merge **no** despliega: el deploy a producción es manual, lo ejecuta DevOps en `datamaq-vps` con confirmación del dueño, y después se verifica (health, commit, migraciones). Decisión: `decisions/2026-11-21_deploys-manuales-por-devops.md` (repo padre).
+   Si el release necesita un arreglo, va a `develop` por su PR y se vuelve a crear la rama. En el cuerpo del PR, la política CI-8 puede pedir `Tamaño justificado: <motivo>` y, si el release junta tooling y producto, `Capas justificadas: <motivo>`. El PR dispara CI (`ci-pr.yml`) y se mergea solo en verde. Ese merge **no** despliega: el deploy a producción lo lanza el dueño desde GitHub (ver «Release a producción»).
 
 Reglas:
 - No hacer `force push` a `develop` ni a `main`.
 - No mergear un PR a `main` sin que el CI del PR esté en verde.
 - Staging no es público: no contiene IDs de GA4, Clarity ni Google Ads, así que sus visitas y formularios no llegan a métricas ni a leads reales.
 
+## Release a producción
+
+Producción sale de **tres botones de GitHub, todos del dueño**. Decisión: `decisions/2026-12-14_release-www-desde-boton-de-github.md` (repo padre), que modifica `decisions/2026-11-21_deploys-manuales-por-devops.md` para este repo.
+
+1. **Merge** del PR `release/AAAA-MM-DD` → `main`, con el CI del PR en verde (`gh pr checks`). La rama de release la crea una sesión desde `develop` actualizado (ver el paso 5 del flujo).
+2. **Actions → «CD Deploy» → Run workflow**, eligiendo `main`. Desde otra rama, el job `deploy` corta antes de tocar el VPS.
+3. **Review deployments → Approve** en el entorno `production`. Sin esa aprobación el job no accede a los secretos de despliegue.
+
+El job corre el quality gate, despliega con `scripts/deploy-server.sh` (health local, `x-commit-sha` y purga de Cloudflare) y después verifica desde afuera que `https://datamaq.com.ar/` responde con `x-commit-sha` igual al commit desplegado: hasta 6 intentos, cada 10 s. Si no coincide, el run falla con «desplegado; decidir rollback»: el código ya está en el VPS y hay que decidir si se revierte.
+
+**Respaldo:** si el workflow falla o hace falta un rollback, DevOps despliega o revierte a mano en `datamaq-vps`, con la confirmación del dueño para cada comando de escritura o de `sudo`.
+
+No se usa tag anotado como compuerta (a diferencia de `www-madypack`): GitHub no los crea desde la web. La trazabilidad la dan el run y la cabecera `x-commit-sha`.
+
 ## CI en la nube
 
 | Workflow | Se dispara con | Qué hace |
 |---|---|---|
 | `ci-pr.yml` | PR hacia `develop` y `main` (CI-2) | Quality gate (contenido, CSS, ruff, pyright, cobertura ≥ 85 %) |
-| `deploy-staging.yml` | `workflow_dispatch` (manual) | Quality gate + deploy a `www-dev` |
-| `deploy.yml` | `workflow_dispatch` desde `main` (manual; ya no se dispara con push) | Quality gate + deploy a producción |
+| `deploy-staging.yml` | `push` a `develop` y `workflow_dispatch` | Quality gate + deploy a `www-dev` (si `STAGING_ENABLED=true`) |
+| `deploy.yml` | Solo `workflow_dispatch` sobre `main`, con aprobación en `production` | Quality gate + deploy a producción + verificación de `x-commit-sha` desde afuera |
 
 Los PR a `develop` y a `main` disparan CI en runners estándar `ubuntu-latest` de GitHub Actions (`ci-pr.yml`). Los PRs de contribuyentes externos/forks requieren aprobación del mantenedor para ejecutar workflows. El push directo a `develop` no dispara CI: `develop` se valida con el gauntlet local antes de cada push, y el PR a `develop` es el punto donde corre el check.
 

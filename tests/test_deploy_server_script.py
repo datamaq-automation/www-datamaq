@@ -93,23 +93,76 @@ def test_deploy_server_script_syntax() -> None:
     assert result.returncode == 0, f"Error de sintaxis en deploy-server.sh: {result.stderr}"
 
 
-def test_deploy_yml_dispara_solo_con_workflow_dispatch() -> None:
-    """Desde 2026-11-21 el deploy es manual: deploy.yml solo se dispara con workflow_dispatch."""
+def test_deploy_yml_solo_se_dispara_a_mano() -> None:
+    """deploy.yml corre solo con workflow_dispatch: el dueño lo lanza sobre main y aprueba en production.
+
+    Decisión: decisions/2026-12-14_release-www-desde-boton-de-github.md (repo padre).
+    """
     content = DEPLOY_YML.read_text(encoding="utf-8")
 
     assert _triggers_activos(content) == {"workflow_dispatch"}
 
 
-def test_push_comentado_no_cuenta_como_trigger() -> None:
-    """Un push comentado no es trigger; un push activo sí, y el test de arriba lo rechazaría."""
+def test_push_a_main_reagregado_se_detecta() -> None:
+    """Si alguien vuelve a sumar push a main, el test anterior tiene que fallar."""
     content = DEPLOY_YML.read_text(encoding="utf-8")
     base = "on:\n  workflow_dispatch:"
     assert base in content, "el bloque on: cambió; actualizar el mutante"
-    comentado = content.replace(base, "on:\n  # push:\n  #   branches: [main]\n  workflow_dispatch:")
-    activo = content.replace(base, "on:\n  push:\n    branches: [main]\n  workflow_dispatch:")
+    mutante = content.replace(base, "on:\n  push:\n    branches: [main]\n  workflow_dispatch:")
 
-    assert _triggers_activos(comentado) == {"workflow_dispatch"}
-    assert _triggers_activos(activo) != {"workflow_dispatch"}
+    assert _triggers_activos(mutante) == {"push", "workflow_dispatch"}
+
+
+VERIFICACION_STEP = "Verificar x-commit-sha en producción"
+SHA_DESPLEGADO = "e215c01361aa000a78f0821ea5ba8c5119273d18"
+
+
+def _verificacion_run() -> str:
+    """`run` del step de verificación externa; tiene que ir después de 'Deploy to VPS'."""
+    steps: list[dict[str, Any]] = _parse_yaml(DEPLOY_YML.read_text(encoding="utf-8"))["jobs"]["deploy"]["steps"]
+    nombres = [str(step.get("name", "")) for step in steps]
+    assert nombres.index(VERIFICACION_STEP) > nombres.index("Deploy to VPS")
+    return str(steps[nombres.index(VERIFICACION_STEP)]["run"])
+
+
+def _correr_verificacion(tmp_path: Path, respuestas: list[str]) -> tuple[subprocess.CompletedProcess[str], int]:
+    """Ejecuta el `run` real con curl y sleep falsos. Cada respuesta es un x-commit-sha ('' = sin cabecera).
+
+    Devuelve el proceso y la cantidad de veces que se llamó a curl.
+    """
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (tmp_path / "respuestas").write_text("\n".join(respuestas) + "\n", encoding="utf-8")
+    (bin_dir / "curl").write_text(
+        "#!/bin/bash\n"
+        f'[ "${{*: -1}}" = "https://datamaq.com.ar/" ] || exit 2\n'
+        f'n=$(cat "{tmp_path}/llamadas" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" > "{tmp_path}/llamadas"\n'
+        f'sha=$(sed -n "${{n}}p" "{tmp_path}/respuestas")\n'
+        "printf 'HTTP/2 200\\r\\n'\n"
+        '[ -n "$sha" ] && printf \'X-Commit-Sha: %s\\r\\n\' "$sha"\n'
+        "printf '\\r\\n'\n",
+        encoding="utf-8",
+    )
+    (bin_dir / "sleep").write_text("#!/bin/bash\nexit 0\n", encoding="utf-8")
+    for exe in ("curl", "sleep"):
+        (bin_dir / exe).chmod(0o755)
+    entorno = {"PATH": f"{bin_dir}:/usr/bin:/bin", "GITHUB_SHA": SHA_DESPLEGADO}
+    res = subprocess.run(["bash", "-c", _verificacion_run()], capture_output=True, text=True, env=entorno, check=False)
+    llamadas = int((tmp_path / "llamadas").read_text(encoding="utf-8").strip())
+    return res, llamadas
+
+
+def test_verificacion_pasa_cuando_produccion_sirve_el_commit(tmp_path: Path) -> None:
+    res, llamadas = _correr_verificacion(tmp_path, ["8f095d2", "", SHA_DESPLEGADO[:7]])
+    assert res.returncode == 0, res.stderr
+    assert llamadas == 3
+
+
+def test_verificacion_falla_tras_seis_intentos_con_otro_commit(tmp_path: Path) -> None:
+    res, llamadas = _correr_verificacion(tmp_path, ["8f095d2"] * 6)
+    assert res.returncode == 1
+    assert llamadas == 6
+    assert "desplegado; decidir rollback" in res.stderr
 
 
 def test_deploy_yml_guard_exige_ejecutar_desde_main() -> None:

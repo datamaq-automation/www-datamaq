@@ -16,7 +16,12 @@ name: CD Deploy Staging
 #
 # No pasa los secrets de Cloudflare: el deploy de staging no purga la caché de producción.
 
+# Staging (www-dev) automático al mergear a develop y manual por workflow_dispatch.
+# Inactivo hasta que el dueño active la variable del repo STAGING_ENABLED=true
+# y cargue los secrets/variables de staging en GitHub.
 on:
+  push:
+    branches: [develop]
   workflow_dispatch:
 
 permissions:
