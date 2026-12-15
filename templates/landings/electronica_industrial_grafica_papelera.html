@@ -94,6 +94,20 @@
     </div>
 </section>
 
+{% if campaign.related_links %}
+<!-- Enlaces a las páginas de industria -->
+<section class="tw:py-10" aria-labelledby="industrias-relacionadas-title">
+    <div class="tw:container tw:mx-auto tw:px-4">
+        <h2 id="industrias-relacionadas-title" class="tw:text-2xl tw:font-bold tw:text-white">{{ campaign.related_title }}</h2>
+        <ul class="tw:mt-4 tw:space-y-2">
+            {% for link in campaign.related_links %}
+            <li><a href="{{ link.url }}" class="tw:text-cyan-400 tw:underline">{{ link.label }}</a></li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endif %}
+
 <!-- Maquinaria y Procesos + Respaldo Técnico -->
 <section class="tw:py-16">
     <div class="tw:container tw:mx-auto tw:px-4">

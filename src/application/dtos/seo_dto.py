@@ -28,6 +28,13 @@ class LandingLinkModel(BaseModel):
     url: str
 
 
+class LandingBloqueModel(BaseModel):
+    """Un bloque con título y texto propio (un servicio o un proceso de una industria)."""
+
+    title: str
+    text: str
+
+
 class LandingContentItemModel(BaseModel):
     title: str | None = None
     paragraphs: list[str] = Field(default_factory=list)
@@ -36,6 +43,14 @@ class LandingContentItemModel(BaseModel):
     # FAQ propia de la localidad o industria. Si viene vacía, la página cae en
     # el FAQ genérico de home_sections.yaml.
     faq: list[LandingFaqItemModel] = Field(default_factory=list[LandingFaqItemModel])
+    # Páginas de industria del foco comercial: si `servicios` viene con datos, la página
+    # se arma con estas secciones propias (templates/seo/industria_foco.html) y no con
+    # el bloque común de la home.
+    badge: str | None = None
+    servicios_titulo: str | None = None
+    servicios: list[LandingBloqueModel] = Field(default_factory=list[LandingBloqueModel])
+    procesos_titulo: str | None = None
+    procesos: list[LandingBloqueModel] = Field(default_factory=list[LandingBloqueModel])
 
 
 class LandingContentModel(BaseModel):
@@ -56,6 +71,8 @@ class PlantillaGeoModel(BaseModel):
     bajada: str
     title_por_slug: dict[str, str] = Field(default_factory=dict)
     """Title específico para un slug (p. ej. una industria cuyo nombre no encaja en la plantilla)."""
+    encabezado_por_slug: dict[str, str] = Field(default_factory=dict)
+    """H1 específico para un slug (p. ej. las industrias del foco comercial)."""
     bajada_por_slug: dict[str, str] = Field(default_factory=dict)
     """Bajada específica para un slug (p. ej. distritos de cooperativas o marco provincial OCEBA)."""
     description_por_slug: dict[str, str] = Field(default_factory=dict)

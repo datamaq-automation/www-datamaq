@@ -83,16 +83,17 @@ def resolver_titulo_y_descripcion(
 def renderizar_plantilla_geo(plantilla: PlantillaGeoModel, slug: str = "", **valores: str) -> dict[str, str]:
     """Completa los cuatro textos de una plantilla geo/industria con los valores dados.
 
-    Si `slug` tiene sobreescrituras en `title_por_slug`, `bajada_por_slug` o
-    `description_por_slug`, se aplican esas en lugar de la plantilla general.
+    Si `slug` tiene sobreescrituras en `title_por_slug`, `encabezado_por_slug`,
+    `bajada_por_slug` o `description_por_slug`, se aplican esas en lugar de la plantilla general.
     """
     title = plantilla.title_por_slug.get(slug, plantilla.title)
+    encabezado = plantilla.encabezado_por_slug.get(slug, plantilla.encabezado)
     bajada = plantilla.bajada_por_slug.get(slug, plantilla.bajada)
     description = plantilla.description_por_slug.get(slug, plantilla.description)
     return {
         "title": title.format(**valores),
         "description": description.format(**valores),
-        "encabezado": plantilla.encabezado.format(**valores),
+        "encabezado": encabezado.format(**valores),
         "bajada": bajada.format(**valores),
     }
 

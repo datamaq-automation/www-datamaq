@@ -1,0 +1,143 @@
+"""tests/test_industria_foco.py — /industria/grafica y /industria/papelera tienen contenido propio (issue #261).
+
+Decisión: decisions/2026-12-10_foco-electronica-industrial-grafica-papelera.md (repo padre).
+Antes eran casi duplicados de las otras páginas de industria (solo cambiaban 8 líneas del `<main>`)
+y Google ya descartaba variantes como «Rastreada: actualmente sin indexar».
+
+Métrica: de las líneas de texto del `<main>` de la página A, qué parte no aparece en la página B.
+Tiene que ser al menos el 50 % frente a cualquier otra industria y frente a la otra del par.
+"""
+
+import json
+import re
+from typing import Any
+
+import pytest
+from httpx import ASGITransport, AsyncClient
+
+from src.infrastructure.fastapi.app import app
+
+FOCO = ("grafica", "papelera")
+OTRAS = ("plastica", "metalurgica", "siderurgica", "cables", "energia")
+LANDING = "/landing/electronica-industrial-grafica-papelera"
+UMBRAL_PROPIO = 0.5
+MAX_TITLE = 60
+MAX_DESCRIPTION = 160
+
+
+def _lineas_del_main(html: str) -> list[str]:
+    """Líneas de texto visibles del `<main>`, sin scripts ni estilos, con espacios normalizados."""
+    main = re.search(r"<main[^>]*>(.*?)</main>", html, re.S)
+    assert main, "la página no tiene <main>"
+    texto = re.sub(r"<(script|style)\b.*?</\1>", "", main.group(1), flags=re.S)
+    texto = re.sub(r"<[^>]+>", "\n", texto)
+    lineas = (re.sub(r"\s+", " ", linea).strip() for linea in texto.split("\n"))
+    return [linea for linea in lineas if linea]
+
+
+def _proporcion_propia(a: list[str], b: list[str]) -> float:
+    """Fracción de las líneas de `a` que no están en `b`."""
+    otras = set(b)
+    return sum(1 for linea in a if linea not in otras) / len(a)
+
+
+def _grupo(patron: str, html: str) -> str:
+    """Primer grupo de `patron` en `html`, con los espacios normalizados."""
+    hallado = re.search(patron, html, re.S)
+    assert hallado, f"no se encontró {patron}"
+    return re.sub(r"\s+", " ", hallado.group(1)).strip()
+
+
+def _json_ld(html: str) -> list[dict[str, Any]]:
+    bloques: list[dict[str, Any]] = []
+    for crudo in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S):
+        bloques.append(json.loads(crudo))
+    return bloques
+
+
+async def _paginas() -> dict[str, str]:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
+        return {slug: (await ac.get(f"/industria/{slug}")).text for slug in (*FOCO, *OTRAS)}
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_el_texto_propio_es_al_menos_la_mitad_frente_a_cualquier_otra_industria() -> None:
+    paginas = await _paginas()
+    lineas = {slug: _lineas_del_main(html) for slug, html in paginas.items()}
+    for slug in FOCO:
+        for otra in (*OTRAS, *(f for f in FOCO if f != slug)):
+            propia = _proporcion_propia(lineas[slug], lineas[otra])
+            assert propia >= UMBRAL_PROPIO, f"/industria/{slug} vs /industria/{otra}: solo {propia:.0%} es propio"
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_cada_pagina_tiene_h1_title_y_description_propios() -> None:
+    paginas = await _paginas()
+    titulos = {slug: _grupo(r"<title>(.*?)</title>", html) for slug, html in paginas.items()}
+    descripciones = {slug: _grupo(r"<meta name='description' content='(.*?)'>", html) for slug, html in paginas.items()}
+    h1 = {slug: _grupo(r"<h1[^>]*>(.*?)</h1>", html) for slug, html in paginas.items()}
+    for slug in FOCO:
+        assert len(titulos[slug]) <= MAX_TITLE, titulos[slug]
+        assert len(descripciones[slug]) <= MAX_DESCRIPTION, descripciones[slug]
+        for otra in paginas:
+            if otra != slug:
+                assert titulos[slug] != titulos[otra]
+                assert descripciones[slug] != descripciones[otra]
+                assert h1[slug] != h1[otra]
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_las_dos_paginas_y_la_landing_se_enlazan_entre_si() -> None:
+    paginas = await _paginas()
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
+        landing = (await ac.get(LANDING)).text
+    for slug in FOCO:
+        assert f'href="{LANDING}"' in paginas[slug], f"/industria/{slug} no enlaza a la landing"
+        assert f'href="/industria/{slug}"' in landing, f"la landing no enlaza a /industria/{slug}"
+    assert 'href="/industria/papelera"' in paginas["grafica"]
+    assert 'href="/industria/grafica"' in paginas["papelera"]
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_cubren_los_procesos_del_foco_y_sus_servicios() -> None:
+    paginas = await _paginas()
+    esperados: dict[str, tuple[str, ...]] = {
+        "grafica": ("Offset", "Flexografía", "Hornos", "Guillotinas", "Troqueladoras"),
+        "papelera": ("Corrugadoras", "Rebobinadoras", "Confeccionadoras"),
+    }
+    for slug, procesos in esperados.items():
+        lineas = _lineas_del_main(paginas[slug])
+        for proceso in procesos:
+            assert any(linea.startswith(proceso) for linea in lineas), f"/industria/{slug}: falta {proceso}"
+        for servicio in (
+            "Retrofit y automatización",
+            "Instalación y montaje",
+            "maquinaria",
+            "Reparación de electrónica",
+        ):
+            assert any(servicio in linea for linea in lineas), f"/industria/{slug}: falta el servicio {servicio}"
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_no_ofrece_visita_ni_incluye_metricas() -> None:
+    """Decisión del foco: CTA de evaluación inicial en línea, sin visita; sin métricas ni casos no verificados."""
+    paginas = await _paginas()
+    for slug in FOCO:
+        texto = " ".join(_lineas_del_main(paginas[slug])).lower()
+        assert "visita" not in texto, f"/industria/{slug} ofrece una visita"
+        assert "evaluación inicial es en línea" in texto
+        assert not re.search(r"\d+\s?%\s", texto.replace("100% online", "")), f"/industria/{slug} tiene un porcentaje"
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_json_ld_tiene_un_service_con_area_servida_faq_y_breadcrumb() -> None:
+    paginas = await _paginas()
+    for slug in FOCO:
+        bloques = _json_ld(paginas[slug])
+        tipos = [b.get("@type") for b in bloques]
+        assert tipos.count("Service") == 1, f"/industria/{slug}: {tipos}"
+        assert "FAQPage" in tipos and "BreadcrumbList" in tipos, f"/industria/{slug}: {tipos}"
+        servicio = next(b for b in bloques if b.get("@type") == "Service")
+        assert "GBA Norte" in servicio["areaServed"]
+        faq = next(b for b in bloques if b.get("@type") == "FAQPage")
+        assert 3 <= len(faq["mainEntity"]) <= 4
