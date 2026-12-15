@@ -22,6 +22,16 @@ def test_nombra_los_proveedores_que_integra_el_codigo() -> None:
         assert proveedor in texto, proveedor
 
 
+def test_declara_cloudflare_web_analytics_sin_consentimiento() -> None:
+    """Cloudflare inyecta su beacon de Web Analytics antes del consentimiento (issue #261).
+
+    Decisión: decisions/2026-12-04_declarar-cloudflare-web-analytics.md (repo padre).
+    """
+    cloudflare = next(p for p in _texto_privacidad().split("\n") if p.startswith("Cloudflare:"))
+    assert "Web Analytics" in cloudflare
+    assert "aunque rechaces las cookies" in cloudflare
+
+
 def test_no_niega_terceros_ni_promete_plazos_que_no_se_ejecutan() -> None:
     texto = _texto_privacidad()
     for frase in ("No compartimos tus datos", "24 meses", "10 años", "12 meses", "anonimiz"):
