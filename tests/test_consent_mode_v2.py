@@ -37,6 +37,13 @@ globalThis.document = {
 """
 
 
+# Mismo comando que el inline de templates/partials/scripts.html, empujado como `arguments`.
+_INLINE_DEFAULT = (
+    "(function () { globalThis.dataLayer.push(arguments); })('consent', 'default', "
+    "{ ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });\n"
+)
+
+
 def _importar(ruta: Path, import_logger: str, stub_logger: str) -> str:
     return (
         f"const code = fs.readFileSync({json.dumps(str(ruta))}, 'utf8').replace({json.dumps(import_logger)},"
@@ -45,7 +52,17 @@ def _importar(ruta: Path, import_logger: str, stub_logger: str) -> str:
     )
 
 
-def _cargar_scripts(app_config: dict[str, Any], hostname: str = "datamaq.com.ar") -> list[Any]:
+def _cargar_scripts(
+    app_config: dict[str, Any],
+    hostname: str = "datamaq.com.ar",
+    inline_default: bool = False,
+    cargas: int = 1,
+) -> list[Any]:
+    """Ejecuta loadThirdPartyScripts `cargas` veces y devuelve dataLayer y scripts en orden.
+
+    Con `inline_default`, antes de cargar se replica el inline de partials/scripts.html
+    (`gtag('consent', 'default', …)` con objeto `arguments`, como en el navegador).
+    """
     script = (
         "import fs from 'node:fs';\n"
         f"const HOSTNAME = {json.dumps(hostname)}; const APP = {json.dumps(app_config)};\n"
@@ -65,7 +82,8 @@ def _cargar_scripts(app_config: dict[str, Any], hostname: str = "datamaq.com.ar"
         "globalThis.dataLayer.push = (a) => { globalThis.__orden.push(['dl', ...Array.from(a)]); return push0(a); };\n"
         "const app0 = document.head.appendChild;\n"
         "document.head.appendChild = (el) => { globalThis.__orden.push(['script', el.src]); return app0(el); };\n"
-        "m.loadThirdPartyScripts();",
+        + (_INLINE_DEFAULT if inline_default else "")
+        + "m.loadThirdPartyScripts();\n" * cargas,
     )
     res = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True)
     datos: dict[str, Any] = json.loads(res.stdout)
@@ -91,6 +109,37 @@ def test_consent_default_denied_antes_del_update_y_de_gtag() -> None:
     update = orden[i_update][3]
     assert all(default[s] == "denied" for s in SENALES), default
     assert all(update[s] == "granted" for s in SENALES), update
+
+
+def _consents(orden: list[Any]) -> list[str]:
+    return [e[2] for e in orden if e[0] == "dl" and len(e) > 2 and e[1] == "consent"]
+
+
+def test_con_default_inline_no_se_repite_el_default() -> None:
+    """Issue #261: el inline ya fijó el default; el módulo no emite otro (default tardío)."""
+    orden = _cargar_scripts(_APP_PROD, inline_default=True)
+    assert _consents(orden) == ["default", "update"], orden
+
+
+@pytest.mark.parametrize("inline_default", [True, False])  # type: ignore
+def test_nunca_hay_consent_default_despues_de_un_update(inline_default: bool) -> None:
+    """Issue #261: aunque la carga corra dos veces, ningún `default` sigue a un `update`."""
+    consents = _consents(_cargar_scripts(_APP_PROD, inline_default=inline_default, cargas=2))
+    assert consents.count("default") == 1, consents
+    assert consents[0] == "default", consents
+
+
+def test_sin_ga_id_carga_gtag_con_el_id_de_ads() -> None:
+    """Issue #261: con gaId vacío, gtag.js se carga con el ID de Ads y solo se configura Ads.
+
+    La etiqueta de Google de Ads incluye el destino GA4 (verificado en el gtag.js servido),
+    así que page_view y los eventos siguen llegando a GA4 sin `config` de un G-.
+    """
+    orden = _cargar_scripts({**_APP_PROD, "gaId": ""})
+    scripts = [e[1] for e in orden if e[0] == "script"]
+    configs = [e[2] for e in orden if e[0] == "dl" and e[1] == "config"]
+    assert scripts == ["https://www.googletagmanager.com/gtag/js?id=AW-123"]
+    assert configs == ["AW-123"]
 
 
 @pytest.mark.parametrize(  # type: ignore
