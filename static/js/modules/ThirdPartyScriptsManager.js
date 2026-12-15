@@ -112,6 +112,17 @@ const HOSTNAMES_LOCALES = Object.freeze(['localhost', '127.0.0.1']);
 export const esEntornoLocal = (hostname) => HOSTNAMES_LOCALES.includes(hostname);
 
 /**
+ * Indica si el dataLayer ya tiene un `gtag('consent', 'default', …)`.
+ * Las entradas de `gtag()` son objetos `arguments` (no arrays): se leen por índice.
+ * @param {ArrayLike<unknown>} dataLayer - Cola global de gtag.
+ * @returns {boolean} Verdadero si algún comando previo fijó el consentimiento por defecto.
+ */
+export const hayConsentDefault = (dataLayer) => Array.prototype.some.call(dataLayer, (entrada) => {
+    const comando = /** @type {{0?: unknown, 1?: unknown} | null} */ (entrada);
+    return typeof comando === 'object' && comando !== null && comando[0] === 'consent' && comando[1] === 'default';
+});
+
+/**
  * Carga de forma asíncrona los scripts de seguimiento autorizados.
  * Inicializa los shims globales de `dataLayer` y `gtag` para evitar excepciones de runtime.
  *
@@ -137,14 +148,18 @@ export const loadThirdPartyScripts = () => {
 
         // Google Consent Mode v2 (modo básico): ningún tag se carga antes del consentimiento.
         // El `default` en `denied` lo fija primero el inline de templates/partials/scripts.html,
-        // en todas las páginas y antes de app.js. Se repite acá (mismos valores) para que el
-        // módulo no dependa de ese partial: el `update` nunca puede quedar sin un default previo.
-        window.gtag('consent', 'default', {
-            'ad_storage': 'denied',
-            'analytics_storage': 'denied',
-            'ad_user_data': 'denied',
-            'ad_personalization': 'denied',
-        });
+        // en todas las páginas y antes de app.js. Acá solo se fija si falta, para que el
+        // `update` nunca quede sin un default previo. Repetirlo siempre emitía un `default`
+        // tardío (y después de un `update` si la carga corría dos veces), que Google marca como
+        // «modo de consentimiento en el orden incorrecto» (issue #261).
+        if (!hayConsentDefault(window.dataLayer)) {
+            window.gtag('consent', 'default', {
+                'ad_storage': 'denied',
+                'analytics_storage': 'denied',
+                'ad_user_data': 'denied',
+                'ad_personalization': 'denied',
+            });
+        }
         window.gtag('consent', 'update', {
             'ad_storage': 'granted',
             'analytics_storage': 'granted',
