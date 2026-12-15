@@ -1,10 +1,16 @@
 name: CD Deploy
 
-# CD automático al mergear a main (protegida por PR + CI en verde) y ejecución manual.
-# Recomendación: activar Required reviewers en el Environment `production` de GitHub.
+# Despliegue MANUAL a producción desde los botones de GitHub, solo sobre main:
+#   1. el dueño mergea el PR release/AAAA-MM-DD → main;
+#   2. Actions → «CD Deploy» → Run workflow sobre main;
+#   3. Review deployments → Approve en el entorno `production` (revisor obligatorio:
+#      sin esa aprobación el job deploy no accede a los secretos).
+# No se dispara con push a main: así un merge no deja un despliegue colgado esperando
+# aprobación. Después del deploy se verifica desde afuera que https://datamaq.com.ar/
+# sirve el commit desplegado (cabecera x-commit-sha). DevOps queda como respaldo y
+# para rollback. Sin compuerta de tag anotado: GitHub no los crea desde la web.
+# Decisión: decisions/2026-12-14_release-www-desde-boton-de-github.md (repo padre).
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -87,3 +93,24 @@ jobs:
           CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
         run: ./scripts/deploy-server.sh
 
+      # Verificación desde afuera (Cloudflare incluido): la cabecera x-commit-sha de
+      # producción tiene que ser el commit desplegado. Hasta 6 intentos, cada 10 s.
+      - name: Verificar x-commit-sha en producción
+        run: |
+          set -euo pipefail
+          esperado="${GITHUB_SHA:0:7}"
+          for intento in 1 2 3 4 5 6; do
+            sha="$(curl -sI --max-time 15 https://datamaq.com.ar/ \
+              | tr -d '\r' \
+              | awk -F': *' 'tolower($1) == "x-commit-sha" { print tolower($2) }' || true)"
+            if [ "${#sha}" -ge 7 ] && [ "${sha:0:7}" = "$esperado" ]; then
+              echo "Producción sirve el commit $esperado (intento $intento)."
+              exit 0
+            fi
+            echo "Intento $intento: x-commit-sha='${sha:-ausente}', esperado $esperado."
+            if [ "$intento" -lt 6 ]; then
+              sleep 10
+            fi
+          done
+          echo "desplegado; decidir rollback" >&2
+          exit 1
