@@ -141,3 +141,69 @@ async def test_json_ld_tiene_un_service_con_area_servida_faq_y_breadcrumb() -> N
         assert "GBA Norte" in servicio["areaServed"]
         faq = next(b for b in bloques if b.get("@type") == "FAQPage")
         assert 3 <= len(faq["mainEntity"]) <= 4
+
+
+async def _pagina(slug: str) -> str:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
+        return (await ac.get(f"/industria/{slug}")).text
+
+
+@pytest.mark.asyncio  # type: ignore
+@pytest.mark.parametrize("slug", FOCO)  # type: ignore
+async def test_todas_las_anclas_del_menu_existen_en_la_pagina(slug: str) -> None:
+    """Un `href="#x"` del header sin `id="x"` en la página no hace nada: tiene que apuntar a la home."""
+    html = await _pagina(slug)
+    header = re.search(r"<header.*?</header>", html, re.S)
+    assert header, "la página no tiene <header>"
+    anclas = re.findall(r'href="#([^"]+)"', header.group(0))
+    ids = set(re.findall(r'\bid="([^"]+)"', html))
+    assert [a for a in anclas if a not in ids] == []
+    assert 'href="/#servicios"' in header.group(0)
+
+
+@pytest.mark.asyncio  # type: ignore
+@pytest.mark.parametrize("slug", FOCO)  # type: ignore
+async def test_incluye_el_boton_flotante_de_whatsapp(slug: str) -> None:
+    """`whatsapp_click` es la conversión principal de Ads: la página tiene que llevar el botón."""
+    html = await _pagina(slug)
+    assert "c-whatsapp-fab" in html
+
+
+@pytest.mark.asyncio  # type: ignore
+@pytest.mark.parametrize("slug", FOCO)  # type: ignore
+async def test_los_titulos_de_seccion_usan_el_estilo_del_sitio(slug: str) -> None:
+    """Los `<h2>` de la página llevan el atributo con el que HomePage.css les da estilo."""
+    html = await _pagina(slug)
+    main = re.search(r"<main[^>]*>(.*?)</main>", html, re.S)
+    assert main
+    h2 = re.findall(r"<h2\b[^>]*>", main.group(1))
+    assert len(h2) >= 4
+    assert [h for h in h2 if "c-home-section-title" not in h] == []
+    assert [h for h in h2 if "data-v-236fef00" not in h] == []
+
+
+@pytest.mark.asyncio  # type: ignore
+@pytest.mark.parametrize("slug", FOCO)  # type: ignore
+async def test_el_formulario_usa_los_textos_de_la_industria(slug: str) -> None:
+    html = await _pagina(slug)
+    assert "Metalúrgica San Martín" not in html
+    assert "Pirómetros" not in html
+    assert "4 hornos" not in html
+    assert "Máquina y problema" in html
+    assert "Otra máquina o proceso" in html
+    procesos = {"grafica": "Troqueladoras", "papelera": "Rebobinadoras"}[slug]
+    assert f'<option value="{procesos}">' in html
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_la_faq_de_papelera_enlaza_a_la_pagina_grafica() -> None:
+    html = await _pagina("papelera")
+    assert '<a href="/industria/grafica">industria gráfica</a>' in html
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_el_formulario_de_la_landing_conserva_sus_opciones() -> None:
+    """La landing, sin textos propios, sigue ofreciendo las opciones de siempre (compatibilidad del lead)."""
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
+        html = (await ac.get(LANDING)).text
+    assert 'value="Pirómetros / Temperatura PT100"' in html

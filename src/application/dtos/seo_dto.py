@@ -19,6 +19,9 @@ class LandingFaqItemModel(BaseModel):
 
     question: str
     answer: str
+    link_label: str | None = None
+    """Fragmento de `answer` que se muestra como enlace a `link_url` (el texto de la respuesta no cambia)."""
+    link_url: str | None = None
 
 
 class LandingLinkModel(BaseModel):
@@ -35,6 +38,22 @@ class LandingBloqueModel(BaseModel):
     text: str
 
 
+class LandingFormTextoModel(BaseModel):
+    """Textos del formulario de evaluación inicial propios de una industria.
+
+    Lo que no se define cae en el texto general del formulario (single_step_contact_form.html).
+    El valor elegido en `maquinas` viaja dentro del comentario del lead (FormManager.js), sin
+    validación de valores en el servidor.
+    """
+
+    subtitle: str | None = None
+    empresa_placeholder: str | None = None
+    maquinas_label: str | None = None
+    maquinas: list[str] = Field(default_factory=list[str])
+    comentario_label: str | None = None
+    comentario_placeholder: str | None = None
+
+
 class LandingContentItemModel(BaseModel):
     title: str | None = None
     paragraphs: list[str] = Field(default_factory=list)
@@ -47,6 +66,7 @@ class LandingContentItemModel(BaseModel):
     # se arma con estas secciones propias (templates/seo/industria_foco.html) y no con
     # el bloque común de la home.
     badge: str | None = None
+    form: LandingFormTextoModel | None = None
     servicios_titulo: str | None = None
     servicios: list[LandingBloqueModel] = Field(default_factory=list[LandingBloqueModel])
     procesos_titulo: str | None = None
