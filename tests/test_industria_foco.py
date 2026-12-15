@@ -202,8 +202,83 @@ async def test_la_faq_de_papelera_enlaza_a_la_pagina_grafica() -> None:
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_el_formulario_de_la_landing_conserva_sus_opciones() -> None:
-    """La landing, sin textos propios, sigue ofreciendo las opciones de siempre (compatibilidad del lead)."""
+async def test_el_formulario_de_la_landing_usa_las_maquinas_de_las_dos_industrias() -> None:
+    """La landing de Ads ofrece las máquinas de las dos industrias, sin ejemplos de otra industria."""
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
         html = (await ac.get(LANDING)).text
+    assert 'value="Pirómetros / Temperatura PT100"' not in html
+    assert "Metalúrgica San Martín" not in html
+    assert '<option value="Troqueladoras">' in html and '<option value="Corrugadoras">' in html
+
+
+LANDING_PAGINAS = (LANDING, "/industria/grafica", "/industria/papelera")
+
+
+@pytest.mark.asyncio  # type: ignore
+@pytest.mark.parametrize("ruta", LANDING_PAGINAS)  # type: ignore
+async def test_sin_iconos_de_fuente_que_la_pagina_no_carga(ruta: str) -> None:
+    """La página no carga la CSS de Bootstrap Icons: un `<i class="bi …">` se ve como un cuadro vacío."""
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
+        html = (await ac.get(ruta)).text
+    main = re.search(r"<main[^>]*>(.*?)</main>", html, re.S)
+    assert main
+    assert re.findall(r"<i\b[^>]*\bbi\b[^>]*>", main.group(1)) == []
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_la_landing_no_nombra_un_chatbot_que_no_existe() -> None:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
+        html = (await ac.get(LANDING)).text
+    assert "chatbot" not in html.lower()
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_la_landing_tiene_anclas_validas_y_enlaza_a_las_industrias() -> None:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
+        html = (await ac.get(LANDING)).text
+    header = re.search(r"<header.*?</header>", html, re.S)
+    assert header
+    ids = set(re.findall(r'\bid="([^"]+)"', html))
+    assert [a for a in re.findall(r'href="#([^"]+)"', header.group(0)) if a not in ids] == []
+    assert 'id="faq"' in html
+    main = re.search(r"<main[^>]*>(.*?)</main>", html, re.S)
+    assert main
+    for proceso, destino in (
+        ("Offset", "grafica"),
+        ("Troqueladoras", "grafica"),
+        ("Corrugadoras", "papelera"),
+        ("Confeccionadoras", "papelera"),
+    ):
+        assert re.search(rf'<a href="/industria/{destino}"[^>]*>{proceso}</a>', main.group(1)), proceso
+    assert main.group(1).count('class="c-home-relacionado"') == 2
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_la_landing_no_repite_la_tarjeta_de_evaluacion() -> None:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
+        html = (await ac.get(LANDING)).text
+    assert "Completar Formulario Online" not in html
+    assert 'data-cta="inline-evaluacion-online"' not in html
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_la_landing_usa_mayuscula_inicial_en_los_titulos() -> None:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
+        html = (await ac.get(LANDING)).text
+    titulos = [re.sub(r"<[^>]+>|\s+", " ", t).strip() for t in re.findall(r"<h[12]\b[^>]*>(.*?)</h[12]>", html, re.S)]
+    assert titulos
+    for titulo in titulos:
+        mayusculas = [
+            w
+            for w in titulo.split()[1:]
+            if w[:1].isupper() and not w.isupper() and w not in ("GBA", "Norte", "DataMaq")
+        ]
+        assert mayusculas == [], titulo
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_las_otras_landings_conservan_las_opciones_del_formulario_general() -> None:
+    """Compatibilidad del lead: sin textos propios el formulario ofrece las opciones de siempre."""
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
+        html = (await ac.get("/landing/telemetria-industrial")).text
     assert 'value="Pirómetros / Temperatura PT100"' in html

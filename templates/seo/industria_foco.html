@@ -1,3 +1,4 @@
+{% import 'partials/components/icon.html' as icon_macro %}
 {% extends "base.html" %}
 {# Página de industria del foco comercial (gráfica y papelera). Todo el texto propio vive en
    data/seo/landing_content.yaml y data/seo/plantillas_industria.yaml; acá solo se maqueta.
@@ -29,7 +30,7 @@
             <div class="tw:lg:col-span-7 tw:space-y-6">
                 {% if landing_industria.badge %}
                 <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3.5 tw:py-1.5 tw:rounded-full tw:text-xs tw:font-bold tw:bg-cyan-900/40 tw:text-cyan-300 tw:border tw:border-cyan-700/50">
-                    <i class="bi bi-cpu-fill" aria-hidden="true"></i> {{ landing_industria.badge }}
+                    {{ icon_macro.bootstrap_icon('cpu-fill') }} {{ landing_industria.badge }}
                 </span>
                 {% endif %}
                 <h1 id="hero-title" class="tw:text-3xl tw:md:text-4xl tw:lg:text-5xl tw:font-extrabold tw:text-white tw:tracking-tight tw:leading-tight">{{ hero_title }}</h1>
@@ -39,7 +40,7 @@
                        data-cta="hero-evaluacion-online"
                        data-landing="{{ campaign.slug }}"
                        class="tw:btn tw:btn-primary tw:text-sm tw:font-bold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation">
-                        <i class="bi bi-send-fill" aria-hidden="true"></i> {{ campaign.primary_cta_label }}
+                        {{ icon_macro.bootstrap_icon('send-fill') }} {{ campaign.primary_cta_label }}
                     </a>
                 </div>
             </div>

@@ -306,9 +306,10 @@ img {
 .c-home-relacionado {
     display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .75rem;
     padding: 1rem 1.25rem; border-radius: 1rem; text-decoration: none; font-weight: 600;
-    color: var(--dm-text-0); border: 1px solid rgba(var(--dm-text-0-rgb), .18);
+    color: var(--dm-text-0); border: 1px solid rgba(var(--dm-text-0-rgb), .5);
     transition: border-color .2s, color .2s;
 }
+.c-home-relacionado--chip { justify-content: center; text-align: center; padding: .75rem; font-size: .8rem; border-radius: .75rem; }
 .c-home-relacionado:hover { border-color: rgb(var(--dm-accent-orange-rgb)); color: rgb(var(--dm-accent-orange-rgb)); }
 /* Pie del formulario: botón a todo el ancho y el enlace de WhatsApp debajo. */
 .c-contact__actions.c-contact__actions--apilado { flex-direction: column; align-items: stretch; }

@@ -45,8 +45,9 @@ html { scroll-behavior: smooth; }
     color: #ffffff !important;
     font-weight: 700;
 }
+/* Borde con contraste >= 3:1 contra el fondo (WCAG 1.4.11, componente de interfaz). */
 .tw\:btn-outline {
-    border: 1px solid var(--dm-border-1); color: var(--dm-text-0);
+    border: 1px solid rgba(var(--dm-text-0-rgb), .55); color: var(--dm-text-0);
     border-radius: .75rem; padding: .75rem 1.5rem; transition: all .2s;
     background-color: rgba(var(--dm-surface-0-rgb), .6);
 }
