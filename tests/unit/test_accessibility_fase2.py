@@ -26,7 +26,7 @@ def _get_elements(rel_path: str) -> list[tuple[str, dict[str, str]]]:
 
 def test_faq_item_partial_accessibility_attributes() -> None:
     """Valida atributos ARIA en macro faq_item."""
-    elements = _get_elements("templates/partials/components/faq_item.html")
+    elements = _get_elements("templates/sitio/partials/components/faq_item.html")
 
     summaries = [tag_attrs for tag, tag_attrs in elements if tag == "summary"]
     assert len(summaries) > 0
@@ -44,7 +44,7 @@ def test_faq_item_partial_accessibility_attributes() -> None:
 
 def test_faq_partial_accordion_accessibility() -> None:
     """Valida atributos ARIA en el partial general faq.html."""
-    elements = _get_elements("templates/partials/faq.html")
+    elements = _get_elements("templates/sitio/partials/faq.html")
 
     summaries = [tag_attrs for tag, tag_attrs in elements if tag == "summary"]
     assert len(summaries) > 0
@@ -63,10 +63,10 @@ def test_faq_partial_accordion_accessibility() -> None:
 def test_landing_pages_faq_accordions_aria() -> None:
     """Valida atributos ARIA en los acordeones de FAQ de las landing pages."""
     landings = [
-        "templates/landings/calidad_energia.html",
-        "templates/landings/obras_montaje.html",
-        "templates/landings/telemetria_industrial.html",
-        "templates/landings/planos_electricos.html",
+        "templates/sitio/landings/calidad_energia.html",
+        "templates/sitio/landings/obras_montaje.html",
+        "templates/sitio/landings/telemetria_industrial.html",
+        "templates/sitio/landings/planos_electricos.html",
     ]
 
     for landing in landings:
@@ -91,15 +91,15 @@ def test_landing_pages_faq_accordions_aria() -> None:
 def test_img_tags_have_explicit_dimensions_and_non_empty_alt() -> None:
     """Valida que todas las etiquetas img posean width, height y alt no vacío (CLS = 0)."""
     templates_with_img = [
-        "templates/cursos/detail.html",
-        "templates/cursos/list.html",
-        "templates/cursos/instructor.html",
-        "templates/partials/components/hero.html",
-        "templates/partials/components/profile.html",
-        "templates/landings/calidad_energia.html",
-        "templates/landings/obras_montaje.html",
-        "templates/landings/telemetria_industrial.html",
-        "templates/landings/planos_electricos.html",
+        "templates/sitio/cursos/detail.html",
+        "templates/sitio/cursos/list.html",
+        "templates/sitio/cursos/instructor.html",
+        "templates/sitio/partials/components/hero.html",
+        "templates/sitio/partials/components/profile.html",
+        "templates/sitio/landings/calidad_energia.html",
+        "templates/sitio/landings/obras_montaje.html",
+        "templates/sitio/landings/telemetria_industrial.html",
+        "templates/sitio/landings/planos_electricos.html",
     ]
 
     generic_alts = {"img", "imagen", "foto", "image", "diagrama"}

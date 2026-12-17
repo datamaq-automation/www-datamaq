@@ -39,7 +39,7 @@ _RE_TOOLING = re.compile(r"^(scripts|\.github|\.husky)/")
 _RE_PRODUCTO = re.compile(r"^(src|templates|static|data)/")
 _RE_BINARIO = re.compile(r"\.(png|jpe?g|gif|webp|ico|svg|woff2?|ttf|eot|pdf|zip|tar|gz|mp4|mp3)$", re.I)
 _EXCLUIDOS: frozenset[str] = frozenset(
-    {"package-lock.json", "static/css/index.css", "templates/partials/critical_css.html"}
+    {"package-lock.json", "static/css/index.css", "templates/sitio/partials/critical_css.html"}
 )
 _RE_OVR_TAM = re.compile(r"^tama[nñ]o justificado:\s*\S+", re.I | re.M)
 _RE_OVR_CAP = re.compile(r"^(?:capas justificadas|excepci[oó]n de capas):\s*\S+", re.I | re.M)

@@ -37,7 +37,7 @@ globalThis.document = {
 """
 
 
-# Mismo comando que el inline de templates/partials/scripts.html, empujado como `arguments`.
+# Mismo comando que el inline de templates/sitio/partials/scripts.html, empujado como `arguments`.
 _INLINE_DEFAULT = (
     "(function () { globalThis.dataLayer.push(arguments); })('consent', 'default', "
     "{ ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });\n"

@@ -64,7 +64,7 @@ def test_form_manager_no_loguea_payload() -> None:
 
 
 def test_head_sin_beacon_cloudflare() -> None:
-    head = (REPO_ROOT / "templates/partials/head.html").read_text(encoding="utf-8")
+    head = (REPO_ROOT / "templates/sitio/partials/head.html").read_text(encoding="utf-8")
     assert "beacon.min.js" not in head
     assert "cloudflareinsights.com" not in head
 

@@ -63,7 +63,7 @@ class LandingContentItemModel(BaseModel):
     # el FAQ genérico de home_sections.yaml.
     faq: list[LandingFaqItemModel] = Field(default_factory=list[LandingFaqItemModel])
     # Páginas de industria del foco comercial: si `servicios` viene con datos, la página
-    # se arma con estas secciones propias (templates/seo/industria_foco.html) y no con
+    # se arma con estas secciones propias (templates/sitio/seo/industria_foco.html) y no con
     # el bloque común de la home.
     badge: str | None = None
     form: LandingFormTextoModel | None = None

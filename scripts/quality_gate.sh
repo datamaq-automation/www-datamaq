@@ -33,7 +33,7 @@ fi
 if ! $FAST; then
   _time_step "Generar CSS crítico" $PYTHON scripts/build_critical_css.py
   # Sin _time_step: envuelto en `||` el set -e queda suspendido y el guard nunca corta.
-  if ! git diff --quiet templates/partials/critical_css.html; then echo "Error: CSS crítico modificado"; exit 1; fi
+  if ! git diff --quiet templates/sitio/partials/critical_css.html; then echo "Error: CSS crítico modificado"; exit 1; fi
 fi
 
 # 2️⃣ Compilación Tailwind (solo en modo full)
