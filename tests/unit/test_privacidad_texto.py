@@ -1,0 +1,57 @@
+"""tests/unit/test_privacidad_texto.py — La política de privacidad describe lo que el sitio hace (Issue #242).
+
+Decisión: decisions/2026-12-04_privacidad-www-describe-lo-que-se-hace.md (repo padre).
+"""
+
+from pathlib import Path
+
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+
+
+def _texto_privacidad() -> str:
+    datos = yaml.safe_load((REPO_ROOT / "data/content/legal.yaml").read_text(encoding="utf-8"))
+    secciones = datos["privacy"]["sections"]
+    return "\n".join(parrafo for seccion in secciones for parrafo in seccion["paragraphs"])
+
+
+def test_nombra_los_proveedores_que_integra_el_codigo() -> None:
+    texto = _texto_privacidad()
+    for proveedor in ("DonWeb", "Cloudflare", "Turnstile", "Telegram", "Google", "Clarity", "jsDelivr"):
+        assert proveedor in texto, proveedor
+
+
+def test_declara_cloudflare_web_analytics_sin_consentimiento() -> None:
+    """Cloudflare inyecta su beacon de Web Analytics antes del consentimiento (issue #261).
+
+    Decisión: decisions/2026-12-04_declarar-cloudflare-web-analytics.md (repo padre).
+    """
+    cloudflare = next(p for p in _texto_privacidad().split("\n") if p.startswith("Cloudflare:"))
+    assert "Web Analytics" in cloudflare
+    assert "aunque rechaces las cookies" in cloudflare
+
+
+def test_no_niega_terceros_ni_promete_plazos_que_no_se_ejecutan() -> None:
+    texto = _texto_privacidad()
+    for frase in ("No compartimos tus datos", "24 meses", "10 años", "12 meses", "anonimiz"):
+        assert frase not in texto, frase
+
+
+def test_terminos_y_aviso_de_cookies_remiten_a_privacidad() -> None:
+    legal = yaml.safe_load((REPO_ROOT / "data/content/legal.yaml").read_text(encoding="utf-8"))
+    secciones = {s["title"][0]: " ".join(s["paragraphs"]) for s in legal["terms"]["sections"]}
+    assert "datamaq.com.ar/privacidad" in secciones["3"]
+    assert "datamaq.com.ar/privacidad" in secciones["4"]
+    assert "Gestionar consentimiento" in secciones["4"]
+
+    home = yaml.safe_load((REPO_ROOT / "data/content/home_sections.yaml").read_text(encoding="utf-8"))
+    assert home["cookie_banner"]["more_info_link"] == "/privacidad"
+    assert "política de privacidad" in home["cookie_banner"]["text"]
+
+
+def test_el_formulario_no_promete_un_borrador_que_no_se_guarda() -> None:
+    home = yaml.safe_load((REPO_ROOT / "data/content/home_sections.yaml").read_text(encoding="utf-8"))
+    assert "borrador temporal" not in (REPO_ROOT / "data/content/home_sections.yaml").read_text(encoding="utf-8")
+    notas = [v["privacy_note"] for v in home.values() if isinstance(v, dict) and "privacy_note" in v]
+    assert notas == ["Usamos tus datos como se describe en la Política de privacidad (datamaq.com.ar/privacidad)."]
