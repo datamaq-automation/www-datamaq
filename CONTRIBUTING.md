@@ -70,6 +70,12 @@ Los PR a `develop` y a `main` disparan CI en runners estándar `ubuntu-latest` d
 npm run typecheck:js             # si tocaste static/js/
 ```
 
+Para que git corra el gauntlet rápido en cada push y bloquee el push directo a `main`, activá los hooks del repo una sola vez:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Staging: activación
 
 `deploy-staging.yml` no corre hasta que se active el repo:

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Hook pre-push de www-datamaq. Se activa con: git config core.hooksPath .githooks
+#  1. Bloquea el push directo a main (entra solo por PR; el release lo autoriza el dueño).
+#  2. Corre el gauntlet rápido (contenido, templates, ruff, pyright) antes de subir.
+# Para saltearlo en un caso justificado: SKIP_PRE_PUSH=1 git push
+set -euo pipefail
+
+[ "${SKIP_PRE_PUSH:-0}" = "1" ] && exit 0
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main)
+      echo "Error: push directo a main bloqueado; el release va por PR desde release/AAAA-MM-DD." >&2
+      exit 1
+      ;;
+  esac
+done
+
+cd "$(git rev-parse --show-toplevel)"
+./scripts/quality_gate.sh --fast
