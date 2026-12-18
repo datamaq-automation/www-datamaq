@@ -24,3 +24,11 @@ address:
 openingHours: "Mo-Fr 08:00-18:00" 
 sameAs:
   - "https://www.linkedin.com/in/agustin-bustos"
+# Foco comercial (decisions/2026-12-10): encabeza el JSON-LD. Textos ya publicados en el sitio.
+temasFoco:
+  - "Electrónica industrial para plantas gráficas y papeleras"
+  - "Retrofit y automatización de máquinas gráficas y papeleras"
+  - "Reparación de electrónica industrial: placas de control, etapas de potencia, fuentes, variadores y módulos de línea"
+servicioFoco:
+  name: "Electrónica industrial y automatización para plantas gráficas y papeleras"
+  description: "Retrofit y automatización de máquinas, instalación y montaje, reparación de electrónica e investigación de maquinaria en el exterior para plantas gráficas y papeleras de GBA Norte. La evaluación inicial es en línea."

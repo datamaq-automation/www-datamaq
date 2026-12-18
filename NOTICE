@@ -7,7 +7,7 @@ DataMaq quedan fuera de esa licencia (ver TRADEMARKS.md).
 Componentes de terceros
 =======================
 
-Bootstrap Icons (trazados SVG incluidos en templates/partials/components/icon.html)
+Bootstrap Icons (trazados SVG incluidos en templates/sitio/partials/components/icon.html)
   https://icons.getbootstrap.com/ - Licencia MIT
   Copyright (c) 2019-2024 The Bootstrap Authors
 

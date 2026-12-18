@@ -273,8 +273,8 @@ eficiencia_energetica:
 
 electronica_industrial_grafica_papelera:
   slug: "electronica-industrial-grafica-papelera"
-  badge: "Electrónica Industrial · Gráfica y Papelera · GBA Norte"
-  hero_title: "Electrónica Industrial y Automatización para Plantas Gráficas y Papeleras"
+  badge: "Electrónica industrial · Gráfica y papelera · GBA Norte"
+  hero_title: "Electrónica industrial y automatización para plantas gráficas y papeleras"
   hero_subtitle: "Retrofit y automatización de máquinas, instalación y montaje, reparación de electrónica e investigación de mercado exterior para adquisición de maquinaria en Zona Norte GBA. Evaluación inicial 100% online para cotizar a medida."
   seo_title: "Electrónica Industrial Gráfica y Papelera GBA Norte | DataMaq"
   meta_description: "Retrofit, automatización, montaje, reparación electrónica e investigación de maquinaria exterior para industria gráfica y papelera en GBA Norte."
@@ -288,36 +288,64 @@ electronica_industrial_grafica_papelera:
   secondary_cta_label: "Escribir por correo"
   secondary_cta_href: "mailto:info@datamaq.com.ar?subject=Evaluaci%C3%B3n%20inicial%20-%20Industria%20Gr%C3%A1fica%20y%20Papelera"
   benefits:
-    - title: "Retrofit y Automatización de Máquinas"
+    - title: "Retrofit y automatización de máquinas"
       text: "Modernización de tableros de comando, PLCs, variadores de frecuencia (VFD), lazos de control y sensórica en máquinas existentes sin recambio total de equipo."
-    - title: "Instalación y Montaje en Planta"
+    - title: "Instalación y montaje en planta"
       text: "Montaje electromecánico en baja tensión: tableros, cableado de potencia y comando, instrumentación de proceso y puesta en marcha en Zona Norte GBA."
-    - title: "Investigación de Mercado Exterior"
+    - title: "Investigación de mercado exterior"
       text: "Búsqueda y evaluación técnica de maquinaria en el exterior para adquisición industrial según requerimientos de capacidad, control y repuestos de tu planta."
-    - title: "Reparación de Electrónica Industrial"
+    - title: "Reparación de electrónica industrial"
       text: "Diagnóstico y reparación de placas de control, etapas de potencia, fuentes industriales, variadores y módulos electrónicos de línea."
-    - title: "Gestión del Mantenimiento"
+    - title: "Gestión del mantenimiento"
       text: "Inventario y criticidad de máquinas, plan preventivo con frecuencias y planillas, repuestos recomendados y una revisión posterior del plan. Trabajo con entregable, sin abono mensual ni guardia."
   form:
-    title: "Solicitá tu Evaluación Inicial Online"
+    title: "Solicitá tu evaluación inicial online"
     subtitle: "Indicanos el tipo de máquina o proceso (offset, flexografía, hornos, guillotinas, troqueladoras, corrugadoras, rebobinadoras o confeccionadoras). Cotización a medida tras evaluación online."
-    cta_button: "Enviar Evaluación Online"
+    cta_button: "Enviar evaluación online"
+    empresa_placeholder: "Nombre de tu planta o empresa"
+    maquinas_label: "Máquina o proceso"
+    maquinas:
+      - "Offset"
+      - "Flexografía"
+      - "Hornos y secadores"
+      - "Guillotinas"
+      - "Troqueladoras"
+      - "Corrugadoras"
+      - "Rebobinadoras"
+      - "Confeccionadoras"
+    comentario_label: "Máquina y problema"
+    comentario_placeholder: "Ej. Guillotina con falla en el control del empujador: se frena a mitad de ciclo y hay que reiniciarla."
   proof_items:
-    - title: "Experiencia en Plantas Gráficas y Papeleras"
+    - title: "Experiencia en plantas gráficas y papeleras"
       description: "Experiencia comprobada en la industria gráfica (papel impreso) y la industria papelera."
-    - title: "Maquinaria y Procesos Cubiertos"
+    - title: "Maquinaria y procesos cubiertos"
       description: "Intervención técnica sobre offset, flexografía, hornos, guillotinas, troqueladoras, corrugadoras, rebobinadoras y confeccionadoras."
-    - title: "Evaluación Inicial 100% Online (A cotizar)"
-      description: "Relevamiento preliminar remoto por formulario, asistente chatbot o correo electrónico para definir alcance técnico y presupuesto sin tarifas fijas."
+    - title: "Evaluación inicial 100 % online (a cotizar)"
+      description: "Relevamiento preliminar remoto por formulario o correo electrónico para definir alcance técnico y presupuesto sin tarifas fijas."
   faqs:
     - question: "¿Qué máquinas y procesos atienden en la industria gráfica y papelera?"
       answer: "Trabajamos sobre impresoras offset y flexografía, hornos de secado, guillotinas, troqueladoras, corrugadoras, rebobinadoras y confeccionadoras, tanto en automatización como en electrónica y montaje."
     - question: "¿Cómo es la evaluación inicial y cómo se cotiza?"
-      answer: "La evaluación inicial es 100% online mediante el formulario web, el asistente chatbot de la página o correo electrónico. Con esa información técnica definimos el alcance y elaboramos la cotización a medida."
+      answer: "La evaluación inicial es 100% online mediante el formulario web o por correo electrónico. Con esa información técnica definimos el alcance y elaboramos la cotización a medida."
     - question: "¿En qué consiste la investigación de mercado exterior para adquisición de maquinaria?"
       answer: "Analizamos alternativas de equipamiento en el exterior acorde al proceso productivo de tu planta, evaluando especificaciones técnicas, electrónica de control y compatibilidad antes de la compra."
     - question: "¿Qué zona geográfica cubren para instalación, montaje y reparación?"
       answer: "Atendemos plantas industriales en Zona Norte del GBA (Garín, Pilar, Escobar, Tigre, Campana y San Martín) y corredor norte."
+  procesos:
+    - { label: "Offset", url: "/industria/grafica" }
+    - { label: "Flexografía", url: "/industria/grafica" }
+    - { label: "Hornos y secadores", url: "/industria/grafica" }
+    - { label: "Guillotinas", url: "/industria/grafica" }
+    - { label: "Troqueladoras", url: "/industria/grafica" }
+    - { label: "Corrugadoras", url: "/industria/papelera" }
+    - { label: "Rebobinadoras", url: "/industria/papelera" }
+    - { label: "Confeccionadoras", url: "/industria/papelera" }
+  related_title: "Por industria"
+  related_links:
+    - label: "Electrónica industrial para plantas gráficas: offset, flexografía, hornos, guillotinas y troqueladoras"
+      url: "/industria/grafica"
+    - label: "Electrónica industrial para plantas papeleras y cartoneras: corrugadoras, rebobinadoras y confeccionadoras"
+      url: "/industria/papelera"
 
 
 

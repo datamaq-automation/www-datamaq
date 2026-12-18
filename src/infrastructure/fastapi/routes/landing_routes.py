@@ -7,11 +7,11 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
 from src.adapters.presenters.content_presenter import present_contenido, resolver_titulo_y_descripcion
-from src.application.data_service import DataService
-from src.application.dtos.content_dto import (
+from src.application.content.content_dto import (
     ContenidoModel,
     LandingCampaignModel,
 )
+from src.application.content.data_service import DataService
 from src.infrastructure.fastapi.dependencies import (
     get_contenido,
     get_cursos_service,

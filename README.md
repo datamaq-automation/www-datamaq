@@ -6,7 +6,7 @@ Sitio web y plataforma técnica de **DataMaq** (*"Ingeniería de datos: de la pl
 
 * **[src/](src)**: Código fuente organizado en capas limpias (`domain`, `application`, `adapters`, `infrastructure`).
 * **[data/](data)**: Archivos YAML y Markdown de contenido estático (servicios, cobertura, planes, cursos y lecciones).
-* **[templates/](templates)**: Plantillas Jinja2 para la interfaz de usuario.
+* **[templates/sitio/](templates/sitio)**: Plantillas Jinja2 para la interfaz de usuario.
 * **[static/](static)**: Hojas de estilo CSS (Critical CSS + Tailwind v4), JavaScript tipado con JSDoc y assets.
 * **[tests/](tests)**: Suite automatizada de pruebas unitarias y de integración.
 

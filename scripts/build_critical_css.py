@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Generador del partial de CSS crítico (templates/partials/critical_css.html).
+"""Generador del partial de CSS crítico (templates/sitio/partials/critical_css.html).
 
 Lee la fuente real ``static/css/src/critical.css``, resuelve inline sus imports
 relativos (``@import "./tokens.css";``) y emite el partial HTML autocontenido.
@@ -17,7 +17,7 @@ _IMPORT_RE = re.compile(r'^@import\s+["\']([^"\']+)["\']\s*;?\s*$', re.MULTILINE
 _CHARSET_RE = re.compile(r'^@charset\s+["\'][^"\']+["\']\s*;?\s*$', re.MULTILINE)
 
 _SRC_DIR = Path("static") / "css" / "src"
-_PARTIAL = Path("templates") / "partials" / "critical_css.html"
+_PARTIAL = Path("templates") / "sitio" / "partials" / "critical_css.html"
 
 
 def resolve_imports(css: str, base_dir: Path) -> str:
@@ -56,7 +56,7 @@ def build_critical_css(project_root: Path) -> str:
 
 
 def main() -> int:
-    """CLI: regenera ``templates/partials/critical_css.html``. Retorna 0 si ok, 1 si error."""
+    """CLI: regenera ``templates/sitio/partials/critical_css.html``. Retorna 0 si ok, 1 si error."""
     raiz = Path(__file__).resolve().parent.parent
     destino = raiz / _PARTIAL
     try:

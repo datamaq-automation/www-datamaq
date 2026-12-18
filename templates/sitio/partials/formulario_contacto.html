@@ -1,0 +1,86 @@
+{% import 'partials/components/icon.html' as icon_macro %}
+{# templates/partials/formulario_contacto.html — Formulario de contacto accesible (ISO 9241-210/220 & WCAG 2.1 AA) #}
+{% macro formulario_contacto(title="Solicitud de Diagnóstico y Cotización", subtitle="Completá tus datos para recibir un relevamiento técnico formal.", cta_button="Solicitar Cotización", lead_source="formulario_contacto") %}
+<div class="tw:p-6 tw:md:p-8 tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-2xl tw:shadow-xl">
+    <div class="tw:mb-6">
+        <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-cyan-900/30 tw:text-cyan-300 tw:border tw:border-cyan-700/40">
+            {{ icon_macro.bootstrap_icon('shield-check') }} Relevamiento Técnico Seguro
+        </span>
+        <h3 class="tw:text-xl tw:md:text-2xl tw:font-bold tw:text-white tw:mt-3">{{ title }}</h3>
+        <p class="tw:text-sm tw:text-dm-text-muted tw:mt-1">{{ subtitle }}</p>
+    </div>
+
+    <form class="tw:grid tw:grid-cols-1 tw:gap-4" novalidate="" aria-busy="false" data-component="contact-form" data-lead-source="{{ lead_source }}">
+        <!-- Campo señuelo Honeypot anti-spam (invisible para usuarios reales) -->
+        <div class="tw:hidden" aria-hidden="true" style="display: none !important;">
+            <label for="website_url_hp_fc">Dejá este campo vacío</label>
+            <input id="website_url_hp_fc" name="website_url_hp" type="text" tabindex="-1" autocomplete="off" value="">
+        </div>
+
+        <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4">
+            <div>
+                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="fc-nombre">Nombre y Apellido *</label>
+                <input id="fc-nombre" name="name" type="text" required
+                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                       placeholder="Ej. Martín Gómez" autocomplete="name" aria-describedby="fc-nombre-helper">
+                <small id="fc-nombre-helper" class="tw:sr-only">Ingresá tu nombre y apellido</small>
+            </div>
+
+            <div>
+                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="fc-telefono">Teléfono / WhatsApp *</label>
+                <input id="fc-telefono" name="phone" type="tel" inputmode="tel" required
+                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                       placeholder="Ej. +54 9 11 1234-5678" autocomplete="tel" aria-describedby="fc-telefono-helper">
+                <small id="fc-telefono-helper" class="tw:sr-only">Ingresá tu teléfono o WhatsApp con código de área</small>
+            </div>
+        </div>
+
+        <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4">
+            <div>
+                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="fc-email">Correo Electrónico *</label>
+                <input id="fc-email" name="email" type="email" required
+                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                       placeholder="Ej. martin@empresa.com.ar" autocomplete="email" aria-describedby="fc-email-helper">
+                <small id="fc-email-helper" class="tw:sr-only">Ingresá tu correo electrónico corporativo</small>
+            </div>
+
+            <div>
+                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="fc-empresa">Empresa / Planta</label>
+                <input id="fc-empresa" name="company" type="text"
+                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                       placeholder="Ej. Metalúrgica San Martín" autocomplete="organization" aria-describedby="fc-empresa-helper">
+                <small id="fc-empresa-helper" class="tw:sr-only">Nombre de tu empresa o planta industrial</small>
+            </div>
+        </div>
+
+        <div>
+            <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="fc-comentario">Detalle breve de la consulta o proyecto *</label>
+            <textarea id="fc-comentario" name="comment" rows="3" required
+                      class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                      placeholder="Ej. Necesitamos bajar contadores de piezas y marcha/parada de 6 inyectoras a una PC local o ERP sin cambiar los PLCs, o relevar tableros y demanda."
+                      aria-describedby="fc-comentario-helper"></textarea>
+            <small id="fc-comentario-helper" class="tw:sr-only">Describí brevemente tu requerimiento técnico</small>
+        </div>
+
+        <!-- Widget Cloudflare Turnstile Anti-bot (Issue #44) -->
+        <div class="cf-turnstile tw:mt-4" data-sitekey="{{ (settings.turnstile_site_key or config.TURNSTILE_SITE_KEY) or '1x00000000000000000000AA' }}" data-theme="dark"></div>
+
+        <div class="c-contact__actions tw:mt-2">
+            <button type="submit"
+                    class="tw:w-full tw:btn tw:btn-primary c-contact__btn--next tw:text-center tw:text-sm tw:font-bold tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                {{ icon_macro.bootstrap_icon('send-fill') }} {{ cta_button }}
+            </button>
+            <div class="tw:flex tw:flex-col tw:items-center tw:gap-1 tw:mt-3">
+                <a data-cta="formulario-whatsapp" href="https://wa.me/541156297160?text=Hola%20Agust%C3%ADn!%20Te%20env%C3%ADo%20mi%20consulta%20técnica%20por%20WhatsApp"
+                   target="_blank" rel="noopener noreferrer"
+                   class="tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:text-xs tw:font-semibold tw:text-emerald-400 hover:tw:underline tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange">
+                    {{ icon_macro.bootstrap_icon('whatsapp') }} Consulta directa por WhatsApp ↗
+                </a>
+                <p class="tw:text-xs tw:text-center tw:text-dm-text-muted tw:mt-1">
+                    Atención directa por Agustín Bustos. Datos confidenciales bajo Ley 25.326.
+                </p>
+            </div>
+        </div>
+    </form>
+</div>
+{% endmacro %}

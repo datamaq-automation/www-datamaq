@@ -25,7 +25,7 @@
 /**
  * @typedef {Object} ContactSubmitPayload
  * @description DTO de envío de prospectos/leads comerciales hacia el backend (POST /api/v1/leads).
- * Espejo del DTO Python `ContactSubmitPayload` en `src/application/dtos/lead_dto.py`.
+ * Espejo del DTO Python `ContactSubmitPayload` en `src/application/leads/lead_dto.py`.
  * @property {string} name - Nombre completo o de fantasía del contacto (2-120 chars).
  * @property {string | null} [firstName] - Nombre de pila.
  * @property {string | null} [lastName] - Apellido.
@@ -80,7 +80,7 @@
 /**
  * @typedef {Object} DirectContactPayload
  * @description DTO para notificación de interacciones directas con email/teléfono hacia el backend.
- * Espejo del DTO Python `DirectContactPayload` en `src/application/dtos/lead_dto.py`.
+ * Espejo del DTO Python `DirectContactPayload` en `src/application/leads/lead_dto.py`.
  * @property {DirectContactAction} action - Tipo de interacción efectuada.
  * @property {string | null} [targetValue] - Valor con el que se interactuó (ej. 'info@datamaq.com.ar', '+54 11 5629 7160').
  * @property {string | null} [pageLocation] - URL actual del usuario al interactuar.

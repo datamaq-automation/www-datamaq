@@ -9,14 +9,14 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from src.adapters.presenters.content_presenter import present_contenido, resolver_titulo_y_descripcion
-from src.application.dtos.content_dto import ContenidoModel
-from src.application.dtos.lead_dto import (
+from src.application.content.content_dto import ContenidoModel
+from src.application.leads.lead_dto import (
     ContactSubmitPayload,
     DirectContactPayload,
     WhatsAppClickPayload,
 )
-from src.application.gateways.notification_gateway import NotificationGateway
-from src.application.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
+from src.application.leads.notification_gateway import NotificationGateway
+from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.leads.entities import Lead
 from src.domain.leads.repositories import LeadRepository
 from src.domain.leads.value_objects import ContactInfo, LeadSubmissionResult

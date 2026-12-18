@@ -45,8 +45,9 @@ html { scroll-behavior: smooth; }
     color: #ffffff !important;
     font-weight: 700;
 }
+/* Borde con contraste >= 3:1 contra el fondo (WCAG 1.4.11, componente de interfaz). */
 .tw\:btn-outline {
-    border: 1px solid var(--dm-border-1); color: var(--dm-text-0);
+    border: 1px solid rgba(var(--dm-text-0-rgb), .55); color: var(--dm-text-0);
     border-radius: .75rem; padding: .75rem 1.5rem; transition: all .2s;
     background-color: rgba(var(--dm-surface-0-rgb), .6);
 }
@@ -89,6 +90,9 @@ html { scroll-behavior: smooth; }
     background: linear-gradient(90deg, rgba(var(--dm-bg-0-rgb), .85), transparent 65%), linear-gradient(rgba(var(--dm-line-blueprint-rgb), .12) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--dm-line-blueprint-rgb), .12) 1px, transparent 1px);
     background-size: auto, 56px 56px, 56px 56px; pointer-events: none;
 }
+/* El :before (gradiente + grilla) es absolute y sin z-index: sin esto se dibuja encima del
+   contenido y lo apaga (issue #261). El contenedor directo queda por encima. */
+.c-home-hero > .tw\:container { position: relative; z-index: 1; }
 .c-home-hero__copy, .c-home-hero__media-card {
     border: 1px solid var(--dm-border-0); border-radius: 1.25rem; background: rgba(var(--dm-surface-0-rgb), .92);
     box-shadow: 0 1rem 2.5rem rgba(var(--dm-shadow-rgb), .45);

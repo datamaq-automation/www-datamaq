@@ -10,12 +10,12 @@ from src.adapters.presenters.content_presenter import (
     renderizar_plantilla_geo,
     seo_de_plantilla,
 )
-from src.application.data_service import DataService
-from src.application.dtos.content_dto import (
+from src.application.content.content_dto import (
     ContenidoModel,
     IndustriaModel,
 )
-from src.application.dtos.seo_dto import LandingContentModel, PlantillasGeoModel
+from src.application.content.data_service import DataService
+from src.application.seo.seo_dto import LandingContentModel, PlantillasGeoModel
 from src.infrastructure.fastapi.dependencies import (
     get_contenido,
     get_cursos_service,
@@ -27,6 +27,9 @@ from src.infrastructure.fastapi.dependencies import (
 from src.infrastructure.fastapi.utils.seo import canonical_url
 
 router = APIRouter()
+
+# Slug de la landing del foco comercial (electrónica industrial gráfica y papelera).
+CAMPANIA_FOCO = "electronica-industrial-grafica-papelera"
 
 
 @router.api_route("/industria/{industria}", methods=["GET", "HEAD"])
@@ -68,6 +71,7 @@ async def pagina_industria(
         "servicios": servicios_data,
         "faq": content_data["faq"]["questions"],
         "industria_nombre": nombre_industria,
+        "industria_slug": industria,
         "seo": seo,
         "footer": presented.get("footer"),
         "hero_title": textos["encabezado"],
@@ -76,4 +80,11 @@ async def pagina_industria(
         "casos": cursos_service.get_casos(),
         "guias": cursos_service.get_guias(),
     }
-    return templates.TemplateResponse(request=request, name="index.html", context=context)
+    # Industrias del foco comercial: página propia, sin el bloque común de la home. Su
+    # formulario y sus CTA salen de la campaña del foco (evaluación inicial en línea).
+    campaign = cursos_service.get_landing_campaign(CAMPANIA_FOCO)
+    plantilla = "index.html"
+    if industria_content and industria_content.servicios and campaign:
+        plantilla = "seo/industria_foco.html"
+        context["campaign"] = campaign.model_dump()
+    return templates.TemplateResponse(request=request, name=plantilla, context=context)
