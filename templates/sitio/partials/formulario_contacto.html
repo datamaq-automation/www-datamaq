@@ -1,9 +1,10 @@
+{% import 'partials/components/icon.html' as icon_macro %}
 {# templates/partials/formulario_contacto.html — Formulario de contacto accesible (ISO 9241-210/220 & WCAG 2.1 AA) #}
 {% macro formulario_contacto(title="Solicitud de Diagnóstico y Cotización", subtitle="Completá tus datos para recibir un relevamiento técnico formal.", cta_button="Solicitar Cotización", lead_source="formulario_contacto") %}
 <div class="tw:p-6 tw:md:p-8 tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-2xl tw:shadow-xl">
     <div class="tw:mb-6">
         <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-cyan-900/30 tw:text-cyan-300 tw:border tw:border-cyan-700/40">
-            <i class="bi bi-shield-check" aria-hidden="true"></i> Relevamiento Técnico Seguro
+            {{ icon_macro.bootstrap_icon('shield-check') }} Relevamiento Técnico Seguro
         </span>
         <h3 class="tw:text-xl tw:md:text-2xl tw:font-bold tw:text-white tw:mt-3">{{ title }}</h3>
         <p class="tw:text-sm tw:text-dm-text-muted tw:mt-1">{{ subtitle }}</p>
@@ -67,13 +68,13 @@
         <div class="c-contact__actions tw:mt-2">
             <button type="submit"
                     class="tw:w-full tw:btn tw:btn-primary c-contact__btn--next tw:text-center tw:text-sm tw:font-bold tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
-                <i class="bi bi-send-fill" aria-hidden="true"></i> {{ cta_button }}
+                {{ icon_macro.bootstrap_icon('send-fill') }} {{ cta_button }}
             </button>
             <div class="tw:flex tw:flex-col tw:items-center tw:gap-1 tw:mt-3">
                 <a data-cta="formulario-whatsapp" href="https://wa.me/541156297160?text=Hola%20Agust%C3%ADn!%20Te%20env%C3%ADo%20mi%20consulta%20técnica%20por%20WhatsApp"
                    target="_blank" rel="noopener noreferrer"
                    class="tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:text-xs tw:font-semibold tw:text-emerald-400 hover:tw:underline tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange">
-                    <i class="bi bi-whatsapp" aria-hidden="true"></i> Consulta directa por WhatsApp ↗
+                    {{ icon_macro.bootstrap_icon('whatsapp') }} Consulta directa por WhatsApp ↗
                 </a>
                 <p class="tw:text-xs tw:text-center tw:text-dm-text-muted tw:mt-1">
                     Atención directa por Agustín Bustos. Datos confidenciales bajo Ley 25.326.

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import 'partials/components/icon.html' as icon_macro %}
 {% import "partials/head.html" as seo_macro %}
 {% import "partials/components/header.html" as header_macro %}
 {% import "partials/components/footer.html" as footer_macro %}
@@ -22,7 +23,7 @@
         <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-12 tw:gap-8 tw:items-center">
             <div class="tw:lg:col-span-7 tw:space-y-6">
                 <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3.5 tw:py-1.5 tw:rounded-full tw:text-xs tw:font-bold tw:bg-cyan-900/40 tw:text-cyan-300 tw:border tw:border-cyan-700/50">
-                    <i class="bi bi-cpu"></i> {{ campaign.badge }}
+                    {{ icon_macro.bootstrap_icon('cpu') }} {{ campaign.badge }}
                 </span>
                 <h1 class="tw:text-3xl tw:md:text-4xl tw:lg:text-5xl tw:font-extrabold tw:text-white tw:tracking-tight tw:leading-tight">
                     {{ campaign.hero_title }}
@@ -36,7 +37,7 @@
                 <div class="tw:flex tw:flex-wrap tw:gap-3 tw:pt-2">
                     {% for pill in campaign.hero_pills %}
                     <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:text-dm-text-0 tw:bg-dm-surface tw:px-3 tw:py-1.5 tw:rounded-lg tw:border tw:border-dm-border-0">
-                        <i class="bi {{ pill.icon }} tw:text-cyan-400"></i> {{ pill.label }}
+                        {{ icon_macro.bootstrap_icon(pill.icon|replace('bi-', ''), class='tw:text-cyan-400') }} {{ pill.label }}
                     </span>
                     {% endfor %}
                 </div>
@@ -45,7 +46,7 @@
                 <div class="tw:flex tw:flex-wrap tw:gap-4 tw:pt-2">
                     <a href="#formulario"
                        class="tw:btn tw:btn-primary tw:text-sm tw:font-bold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
-                        <i class="bi bi-send-fill" aria-hidden="true"></i> {{ campaign.form.cta_button }}
+                        {{ icon_macro.bootstrap_icon('send-fill') }} {{ campaign.form.cta_button }}
                     </a>
                     <a href="https://wa.me/{{ config.WHATSAPP_PHONE }}?text={{ campaign.primary_cta_whatsapp_text | urlencode }}"
                        target="_blank" rel="noopener noreferrer"
@@ -53,7 +54,7 @@
                        data-landing="telemetria-industrial"
                        onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_telemetria_industrial'});}"
                        class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
-                        <i class="bi bi-whatsapp" aria-hidden="true"></i> ¿Preferís consultar directo? Escribinos por WhatsApp ↗
+                        {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
                     </a>
                 </div>
             </div>
@@ -87,7 +88,7 @@
             {% for benefit in campaign.benefits %}
             <div class="tw:p-6 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-2xl tw:hover:border-cyan-500/40 tw:transition-all">
                 <div class="tw:w-10 tw:h-10 tw:rounded-xl tw:bg-cyan-900/30 tw:text-cyan-300 tw:flex tw:items-center tw:justify-center tw:mb-4 tw:text-lg">
-                    <i class="bi bi-cpu-fill"></i>
+                    {{ icon_macro.bootstrap_icon('cpu-fill') }}
                 </div>
                 <h3 class="tw:text-base tw:font-bold tw:text-white tw:mb-2">{{ benefit.title }}</h3>
                 <p class="tw:text-xs tw:text-dm-text-muted tw:leading-relaxed">{{ benefit.text }}</p>
@@ -116,7 +117,7 @@
 
             <div class="tw:lg:col-span-6 tw:p-8 tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-2xl tw:text-center tw:space-y-6">
                 <div class="tw:inline-flex tw:w-16 tw:h-16 tw:rounded-full tw:bg-cyan-900/40 tw:text-cyan-300 tw:items-center tw:justify-center tw:text-2xl">
-                    <i class="bi bi-diagram-3-fill"></i>
+                    {{ icon_macro.bootstrap_icon('diagram-3-fill') }}
                 </div>
                 <h3 class="tw:text-xl tw:font-bold tw:text-white">¿Tenés máquinas funcionando que no entregan datos?</h3>
                 <p class="tw:text-sm tw:text-dm-text-muted tw:max-w-md tw:mx-auto">
@@ -127,7 +128,7 @@
                    data-cta="inline"
                    data-landing="telemetria-industrial"
                    class="tw:btn tw:btn-primary tw:font-bold tw:text-sm tw:inline-flex tw:items-center tw:gap-2">
-                    <i class="bi bi-whatsapp"></i> Consultar Viabilidad por WhatsApp
+                    {{ icon_macro.bootstrap_icon('whatsapp') }} Consultar Viabilidad por WhatsApp
                 </a>
             </div>
         </div>
@@ -148,7 +149,7 @@
             <details class="tw:p-5 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-xl tw:group">
                 <summary id="faq-trigger-{{ loop.index }}" aria-expanded="false" aria-controls="faq-answer-{{ loop.index }}" class="tw:font-bold tw:text-white tw:cursor-pointer tw:flex tw:items-center tw:justify-between tw:list-none focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
                     <span>{{ faq.question }}</span>
-                    <i class="bi bi-chevron-down tw:text-dm-text-muted group-open:tw:rotate-180 tw:transition-transform" aria-hidden="true"></i>
+                    {{ icon_macro.bootstrap_icon('chevron-down', class='tw:text-dm-text-muted group-open:tw:rotate-180 tw:transition-transform') }}
                 </summary>
                 <div id="faq-answer-{{ loop.index }}" role="region" aria-labelledby="faq-trigger-{{ loop.index }}" class="tw:text-sm tw:text-dm-text-muted tw:mt-3 tw:leading-relaxed tw:pt-3 tw:border-t tw:border-dm-border-0">
                     <p>{{ faq.answer }}</p>

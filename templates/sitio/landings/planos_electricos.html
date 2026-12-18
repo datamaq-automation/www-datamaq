@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import 'partials/components/icon.html' as icon_macro %}
 {% import "partials/head.html" as seo_macro %}
 {% import "partials/components/header.html" as header_macro %}
 {% import "partials/components/footer.html" as footer_macro %}
@@ -21,7 +22,7 @@
         <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-12 tw:gap-8 tw:items-center">
             <div class="tw:lg:col-span-7 tw:space-y-6">
                 <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3.5 tw:py-1.5 tw:rounded-full tw:text-xs tw:font-bold tw:bg-blue-900/40 tw:text-blue-300 tw:border tw:border-blue-700/50">
-                    <i class="bi bi-patch-check"></i> {{ campaign.badge }}
+                    {{ icon_macro.bootstrap_icon('patch-check') }} {{ campaign.badge }}
                 </span>
                 <h1 class="tw:text-3xl tw:md:text-4xl tw:lg:text-5xl tw:font-extrabold tw:text-white tw:tracking-tight tw:leading-tight">
                     {{ campaign.hero_title }}
@@ -33,19 +34,19 @@
                 <!-- Badges de Confianza y Autoridad -->
                 <div class="tw:flex tw:flex-wrap tw:gap-3 tw:pt-2">
                     <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:text-dm-text-0 tw:bg-dm-surface tw:px-3 tw:py-1.5 tw:rounded-lg tw:border tw:border-dm-border-0">
-                        <i class="bi bi-file-earmark-check tw:text-dm-accent-orange"></i> Normativa AEA 90364
+                        {{ icon_macro.bootstrap_icon('file-earmark-check', class='tw:text-dm-accent-orange') }} Normativa AEA 90364
                     </span>
                     <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:text-dm-text-0 tw:bg-dm-surface tw:px-3 tw:py-1.5 tw:rounded-lg tw:border tw:border-dm-border-0">
-                        <i class="bi bi-award tw:text-dm-accent-orange"></i> Planos conforme a obra
+                        {{ icon_macro.bootstrap_icon('award', class='tw:text-dm-accent-orange') }} Planos conforme a obra
                     </span>
                     <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:text-dm-text-0 tw:bg-dm-surface tw:px-3 tw:py-1.5 tw:rounded-lg tw:border tw:border-dm-border-0">
-                        <i class="bi bi-geo-alt tw:text-dm-accent-orange"></i> Relevamiento Presencial ZN GBA / CABA
+                        {{ icon_macro.bootstrap_icon('geo-alt', class='tw:text-dm-accent-orange') }} Relevamiento Presencial ZN GBA / CABA
                     </span>
                 </div>
 
                 <div class="tw:flex tw:flex-wrap tw:gap-4 tw:pt-2">
                     <a href="#formulario" class="tw:btn tw:btn-primary tw:text-sm tw:font-bold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
-                        <i class="bi bi-pencil-square" aria-hidden="true"></i> Cotizar Relevamiento en Planta
+                        {{ icon_macro.bootstrap_icon('pencil-square') }} Cotizar Relevamiento en Planta
                     </a>
                     <a href="https://wa.me/{{ config.WHATSAPP_PHONE }}?text={{ campaign.primary_cta_whatsapp_text | urlencode }}"
                        target="_blank" rel="noopener noreferrer"
@@ -53,7 +54,7 @@
                        data-landing="planos-electricos"
                        onclick="if(window.gtag){gtag('event', 'conversion_whatsapp_planos', {'event_category': 'lead', 'event_label': 'whatsapp_planos'});}"
                        class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
-                        <i class="bi bi-whatsapp" aria-hidden="true"></i> ¿Preferís consultar directo? Escribinos por WhatsApp ↗
+                        {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
                     </a>
                 </div>
             </div>
@@ -137,7 +138,7 @@
                         <div class="cf-turnstile tw:mt-4 tw:mb-2" data-sitekey="{{ (settings.turnstile_site_key or config.TURNSTILE_SITE_KEY) or '1x00000000000000000000AA' }}" data-theme="dark"></div>
                         <div class="c-contact__actions tw:pt-2">
                             <button type="submit" class="tw:w-full tw:btn tw:btn-primary c-contact__btn--next tw:text-center tw:text-sm tw:font-bold tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
-                                <i class="bi bi-send-fill" aria-hidden="true"></i> {{ campaign.form.cta_button }}
+                                {{ icon_macro.bootstrap_icon('send-fill') }} {{ campaign.form.cta_button }}
                             </button>
                             <div class="tw:flex tw:flex-col tw:items-center tw:gap-1 tw:mt-3">
                                 <a data-cta="formulario-whatsapp"
@@ -146,7 +147,7 @@
                                    target="_blank" rel="noopener noreferrer"
                                    onclick="if(window.gtag){gtag('event', 'conversion_whatsapp_planos', {'event_category': 'lead', 'event_label': 'whatsapp_planos_form'});}"
                                    class="tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:text-xs tw:font-semibold tw:text-emerald-400 hover:tw:underline tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange">
-                                    <i class="bi bi-whatsapp" aria-hidden="true"></i> ¿Preferís consultar directo? Escribinos por WhatsApp ↗
+                                    {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
                                 </a>
                                 <p class="tw:text-xs tw:text-center tw:text-dm-text-muted tw:mt-1">
                                     Atención directa por Agustín Bustos. Relevamiento presencial en Zona Norte GBA / CABA.
@@ -168,7 +169,7 @@
             {% for benefit in campaign.benefits %}
             <div class="tw:bg-dm-surface tw:p-5 tw:rounded-xl tw:border tw:border-dm-border-0 tw:space-y-2">
                 <div class="tw:w-8 tw:h-8 tw:rounded-lg tw:bg-dm-accent-orange/10 tw:text-dm-accent-orange tw:flex tw:items-center tw:justify-center tw:font-bold tw:text-lg">
-                    <i class="bi bi-file-earmark-text"></i>
+                    {{ icon_macro.bootstrap_icon('file-earmark-text') }}
                 </div>
                 <h3 class="tw:text-base tw:font-bold tw:text-white">{{ benefit.title }}</h3>
                 <p class="tw:text-xs tw:text-dm-text-muted tw:leading-relaxed">{{ benefit.text }}</p>
@@ -229,14 +230,14 @@
             <!-- Highlights de Promoción y Financiación -->
             <div class="tw:p-6 tw:bg-dm-bg/50 tw:border-t tw:border-dm-border-0 tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4">
                 <div class="tw:flex tw:items-start tw:gap-3">
-                    <div class="tw:p-2 tw:bg-amber-500/10 tw:text-amber-400 tw:rounded-lg"><i class="bi bi-percent tw:text-xl"></i></div>
+                    <div class="tw:p-2 tw:bg-amber-500/10 tw:text-amber-400 tw:rounded-lg">{{ icon_macro.bootstrap_icon('percent', class='tw:text-xl') }}</div>
                     <div>
                         <h4 class="tw:text-xs tw:font-bold tw:text-white tw:uppercase">Combo Powermeter (20% OFF)</h4>
                         <p class="tw:text-xs tw:text-dm-text-muted">Obtené un 20% de bonificación en la elaboración del plano unifilar al contratar el montaje de equipos analizadores/IoT en tablero.</p>
                     </div>
                 </div>
                 <div class="tw:flex tw:items-start tw:gap-3">
-                    <div class="tw:p-2 tw:bg-blue-500/10 tw:text-blue-400 tw:rounded-lg"><i class="bi bi-credit-card tw:text-xl"></i></div>
+                    <div class="tw:p-2 tw:bg-blue-500/10 tw:text-blue-400 tw:rounded-lg">{{ icon_macro.bootstrap_icon('credit-card', class='tw:text-xl') }}</div>
                     <div>
                         <h4 class="tw:text-xs tw:font-bold tw:text-white tw:uppercase">Financiación Pactar Digital</h4>
                         <p class="tw:text-xs tw:text-dm-text-muted">Financiá la obra técnica e ingeniería en cuotas productivas mediante pagarés digitales sin ticket mínimo de acceso.</p>
@@ -295,7 +296,7 @@
             <details class="tw:p-5 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-xl tw:group">
                 <summary id="faq-trigger-{{ loop.index }}" aria-expanded="false" aria-controls="faq-answer-{{ loop.index }}" class="tw:font-bold tw:text-white tw:cursor-pointer tw:flex tw:items-center tw:justify-between tw:list-none focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
                     <span>{{ faq.question }}</span>
-                    <i class="bi bi-chevron-down tw:text-dm-text-muted group-open:tw:rotate-180 tw:transition-transform" aria-hidden="true"></i>
+                    {{ icon_macro.bootstrap_icon('chevron-down', class='tw:text-dm-text-muted group-open:tw:rotate-180 tw:transition-transform') }}
                 </summary>
                 <div id="faq-answer-{{ loop.index }}" role="region" aria-labelledby="faq-trigger-{{ loop.index }}" class="tw:text-sm tw:text-dm-text-muted tw:mt-3 tw:leading-relaxed tw:pt-3 tw:border-t tw:border-dm-border-0">
                     <p>{{ faq.answer }}</p>
