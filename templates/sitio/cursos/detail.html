@@ -1,4 +1,5 @@
 {% extends "cursos/base_curso.html" %}
+{% import 'partials/components/icon.html' as icon_macro %}
 {% import 'partials/head.html' as seo_macro %}
 {% import 'partials/components/header.html' as header_macro %}
 {% import 'partials/components/dock.html' as dock_macro %}
@@ -29,13 +30,13 @@
                 <h1 class="c-curso-detalle-header__title">{{ curso.title }}</h1>
                 <p class="c-curso-detalle-header__subtitle">{{ curso.description_short }}</p>
                 <p class="c-curso-detalle-header__courtesy" style="margin-top: 0.75rem; font-size: 0.95rem; color: var(--dm-text-muted);">
-                    <i class="bi bi-gift"></i> {{ courses.badge }}
+                    {{ icon_macro.bootstrap_icon('gift') }} {{ courses.badge }}
                 </p>
                 
                 <div class="c-curso-detalle-header__meta">
-                    <span class="c-curso-detalle-header__meta-item"><i class="bi bi-clock"></i> {{ curso.duration }}</span>
-                    <span class="c-curso-detalle-header__meta-item"><i class="bi bi-translate"></i> {{ curso.language }}</span>
-                    <span class="c-curso-detalle-header__meta-item"><i class="bi bi-tag-fill"></i> Acceso Gratuito y Libre</span>
+                    <span class="c-curso-detalle-header__meta-item">{{ icon_macro.bootstrap_icon('clock') }} {{ curso.duration }}</span>
+                    <span class="c-curso-detalle-header__meta-item">{{ icon_macro.bootstrap_icon('translate') }} {{ curso.language }}</span>
+                    <span class="c-curso-detalle-header__meta-item">{{ icon_macro.bootstrap_icon('tag-fill') }} Acceso Gratuito y Libre</span>
                 </div>
             </div>
             
@@ -94,7 +95,7 @@
                                                     <p class="c-curriculum-seccion__desc">{{ chapter.description }}</p>
                                                 {% endif %}
                                             </div>
-                                            <span class="c-curriculum-seccion__toggle-icon"><i class="bi bi-chevron-down"></i></span>
+                                            <span class="c-curriculum-seccion__toggle-icon">{{ icon_macro.bootstrap_icon('chevron-down') }}</span>
                                         </summary>
                                         
                                         <div class="c-curriculum-seccion__body">
@@ -104,11 +105,11 @@
                                                         <a href="{{ url_for('vista_leccion', curso_slug=curso.slug, leccion_slug=item.slug) }}" class="c-curriculum-leccion-link">
                                                             <span class="c-curriculum-leccion-title">
                                                                 {% if item.type == 'quiz' %}
-                                                                    <i class="bi bi-question-circle-fill"></i>
+                                                                    {{ icon_macro.bootstrap_icon('question-circle-fill') }}
                                                                 {% elif item.content_type == 'video' %}
-                                                                    <i class="bi bi-play-circle-fill"></i>
+                                                                    {{ icon_macro.bootstrap_icon('play-circle-fill') }}
                                                                 {% else %}
-                                                                    <i class="bi bi-file-text-fill"></i>
+                                                                    {{ icon_macro.bootstrap_icon('file-text-fill') }}
                                                                 {% endif %}
                                                                 {{ item.title }}
                                                             </span>

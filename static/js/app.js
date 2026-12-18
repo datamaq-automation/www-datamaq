@@ -203,9 +203,22 @@ document.addEventListener("DOMContentLoaded", () => {
         logger.error("[App] Fallo crítico al inicializar tracking WhatsApp:", e);
     }
 
+    // El footer llega abierto desde el servidor; en móvil se pliega a acordeón.
+    collapseFooterNavOnMobile();
+
     // 6. Sincronización de accesibilidad ARIA en acordeones de FAQs (ISO 9241-210 / WCAG 2.1 AA)
     initFaqAccordions();
 });
+
+/**
+ * Cierra los grupos de navegación del footer solo en pantallas angostas (menos de 576 px).
+ */
+export function collapseFooterNavOnMobile() {
+    if (!window.matchMedia('(max-width: 575.98px)').matches) return;
+    document.querySelectorAll('details.c-home-footer__nav-group').forEach((details) => {
+        details.removeAttribute('open');
+    });
+}
 
 /**
  * Inicializa y sincroniza dinámicamente el estado aria-expanded en acordeones y FAQs.
