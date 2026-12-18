@@ -1,5 +1,6 @@
 """tests/e2e/test_llms_txt.py"""
 
+import json
 import re
 from pathlib import Path
 
@@ -134,3 +135,25 @@ async def test_llms_cubre_landings_y_casos_y_solo_enlaza_urls_vivas(archivo: str
         for ruta in sorted(citadas):
             resp = await ac.get(ruta, follow_redirects=False)
             assert resp.status_code == 200, f"{archivo}: {ruta} respondió {resp.status_code}"
+
+
+def test_llms_txt_presenta_primero_el_foco_comercial() -> None:
+    """El H1 y los enlaces del foco van antes que la suite de hardware (#261)."""
+    texto = Path("static/llms.txt").read_text(encoding="utf-8")
+    assert "electrónica industrial" in texto.splitlines()[0].lower()
+    suite = texto.index("## Suite de Hardware Powermeter")
+    for ruta in ("/landing/electronica-industrial-grafica-papelera", "/industria/grafica", "/industria/papelera"):
+        assert texto.index(f"https://datamaq.com.ar{ruta})") < suite
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_jsonld_organization_declara_el_foco() -> None:
+    """El nodo Organization de la home encabeza con el foco comercial (#261)."""
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        html = (await ac.get("/")).text
+
+    bloques = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
+    nodos = [n for b in bloques for n in b.get("@graph", [])]
+    org = next(n for n in nodos if "Organization" in n.get("@type", []))
+    assert "gráficas y papeleras" in org["knowsAbout"][0]
+    assert "gráficas y papeleras" in org["hasOfferCatalog"]["itemListElement"][0]["itemOffered"]["name"]
