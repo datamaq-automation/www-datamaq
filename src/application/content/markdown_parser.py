@@ -1,4 +1,4 @@
-"""src/application/markdown_parser.py"""
+"""src/application/content/markdown_parser.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import html

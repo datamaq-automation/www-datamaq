@@ -1,4 +1,4 @@
-"""src/application/dtos/pricing_dto.py — DTOs de Pydantic para el motor de cálculo de pricing y presupuestos WBS."""
+"""src/application/content/pricing_dto.py — DTOs de Pydantic para el motor de cálculo de pricing y presupuestos WBS."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from pydantic import BaseModel, Field

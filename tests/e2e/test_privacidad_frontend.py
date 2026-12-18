@@ -7,7 +7,7 @@ import pytest
 import yaml
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
-from src.application.dtos.content_dto import ContenidoModel
+from src.application.content.content_dto import ContenidoModel
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_contenido
 from src.infrastructure.settings import config

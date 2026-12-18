@@ -12,10 +12,10 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.types import Scope
 
-from src.application.data_service import DataService
-from src.application.dtos.content_dto import ContenidoModel
-from src.application.dtos.seo_dto import LandingContentModel, PlantillasGeoModel
-from src.application.gateways.notification_gateway import NotificationGateway
+from src.application.content.content_dto import ContenidoModel
+from src.application.content.data_service import DataService
+from src.application.leads.notification_gateway import NotificationGateway
+from src.application.seo.seo_dto import LandingContentModel, PlantillasGeoModel
 from src.domain.leads.repositories import LeadRepository
 from src.infrastructure.fastapi.utils.seo import canonical_url, con_version, og_raster, url_absoluta
 from src.infrastructure.gateways.email_notification_gateway import EmailNotificationGateway
@@ -158,7 +158,7 @@ def get_notification_gateway() -> NotificationGateway:
 
 def get_outbox_processor():
     """Instancia el procesador de reintentos para alertas outbox (ISO 9001 §8.2.3)."""
-    from src.application.services.outbox_processor import OutboxNotificationProcessor
+    from src.application.leads.outbox_processor import OutboxNotificationProcessor
 
     return OutboxNotificationProcessor(
         repository=get_lead_repository(),

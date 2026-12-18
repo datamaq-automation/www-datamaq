@@ -1,4 +1,4 @@
-"""src/application/pricing_service.py — Servicio de cálculo de presupuestos modulares (WBS) y motor de pricing en ARS."""
+"""src/application/content/pricing_service.py — Servicio de cálculo de presupuestos modulares (WBS) y motor de pricing en ARS."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
@@ -7,7 +7,7 @@ from typing import Any, cast
 
 import yaml
 
-from src.application.dtos.pricing_dto import (
+from src.application.content.pricing_dto import (
     CalculoPaybackDTO,
     ConsultoriaCalculadaDTO,
     ItemDescuentoDTO,

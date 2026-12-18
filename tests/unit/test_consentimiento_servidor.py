@@ -11,8 +11,8 @@ from typing import Any
 
 import pytest
 
-from src.application.dtos.lead_dto import ContactSubmitPayload
-from src.application.use_cases.submit_lead import SubmitLeadUseCase
+from src.application.leads.lead_dto import ContactSubmitPayload
+from src.application.leads.use_cases.submit_lead import SubmitLeadUseCase
 from src.infrastructure.fastapi.routes.contact_routes import _build_lead_input  # type: ignore
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent

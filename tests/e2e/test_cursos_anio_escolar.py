@@ -12,8 +12,8 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 
-from src.application.data_service import DataService, agrupar_cursos_academicos_por_anio
-from src.application.dtos.course_dto import CourseModel
+from src.application.content.data_service import DataService, agrupar_cursos_academicos_por_anio
+from src.application.lms.course_dto import CourseModel
 from src.infrastructure.fastapi.app import app
 
 

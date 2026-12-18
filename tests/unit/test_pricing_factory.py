@@ -7,8 +7,8 @@ from unittest.mock import MagicMock, patch
 import httpx
 import pytest
 
-from src.application.dtos.pricing_dto import PresupuestoCalculadoDTO
-from src.application.pricing_service import PricingService
+from src.application.content.pricing_dto import PresupuestoCalculadoDTO
+from src.application.content.pricing_service import PricingService
 from src.infrastructure.gateways.pricing_factory import crear_pricing_service
 from src.infrastructure.settings import config
 

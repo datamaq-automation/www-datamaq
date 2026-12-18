@@ -1,4 +1,4 @@
-"""src/application/use_cases/submit_lead.py — Caso de uso para envío de un nuevo lead."""
+"""src/application/leads/use_cases/submit_lead.py — Caso de uso para envío de un nuevo lead."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging
@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
-from src.application.gateways.notification_gateway import NotificationGateway
+from src.application.leads.notification_gateway import NotificationGateway
 from src.domain.leads.entities import Lead
 from src.domain.leads.repositories import DuplicateSubmissionError, LeadRepository
 from src.domain.leads.value_objects import ContactInfo, LeadSubmissionResult

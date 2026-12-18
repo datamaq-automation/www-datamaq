@@ -1,4 +1,4 @@
-"""src/application/data_service.py"""
+"""src/application/content/data_service.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
@@ -6,7 +6,7 @@ from typing import Any, cast
 
 import yaml  # type: ignore
 
-from src.application.dtos.content_dto import (
+from src.application.content.content_dto import (
     CasoModel,
     CasosContainerModel,
     ContenidoModel,
@@ -17,7 +17,9 @@ from src.application.dtos.content_dto import (
     LandingCampaignsContainerModel,
     TelemetryPlanModel,
 )
-from src.application.dtos.course_dto import (
+from src.application.content.markdown_parser import MarkdownParser
+from src.application.content.pricing_service import PricingService
+from src.application.lms.course_dto import (
     CourseModel,
     CursosContainerModel,
     InstructoresContainerModel,
@@ -25,16 +27,14 @@ from src.application.dtos.course_dto import (
     LessonModel,
     QuizModel,
 )
-from src.application.dtos.seo_dto import (
+from src.application.lms.course_mapper import to_course_model
+from src.application.seo.seo_dto import (
     LandingContentModel,
     PlantillasGeoModel,
     RobotsModel,
     SecurityTxtModel,
     SitemapLastmodModel,
 )
-from src.application.mappers.course_mapper import to_course_model
-from src.application.markdown_parser import MarkdownParser
-from src.application.pricing_service import PricingService
 
 ANIOS_ESCOLARES_ALUMNOS: tuple[int, ...] = (4, 5, 6)
 
