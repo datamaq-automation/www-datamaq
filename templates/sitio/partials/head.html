@@ -94,7 +94,8 @@
                 {% if brand.openingHours %}"openingHours": {{ brand.openingHours | tojson }},{% endif %}
                 {% if brand.sameAs %}"sameAs": [{% for url in brand.sameAs %}{{ url | tojson }}{% if not loop.last %},{% endif %}{% endfor %}],{% endif %}
                 "knowsAbout": [
-                    "Adquisición de Datos de Producción Industrial",
+                    {% for tema in brand.temasFoco %}{{ tema | tojson }},
+                    {% endfor %}"Adquisición de Datos de Producción Industrial",
                     "Bajada de Datos de PLC y Máquinas a PC Local, SQL y ERP",
                     "Monitoreo OEE, Contadores de Piezas y Estados Marcha/Parada",
                     "Retrofit Industrial sin Cambiar PLC ni Parar la Línea",
@@ -147,6 +148,9 @@
                     "@type": "OfferCatalog",
                     "name": "Servicios de Ingeniería y Telemetría DataMaq",
                     "itemListElement": [
+                        {% if brand.servicioFoco %}
+                        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": {{ brand.servicioFoco.name | tojson }}, "description": {{ brand.servicioFoco.description | tojson }}}},
+                        {% endif %}
                         {
                             "@type": "Offer",
                             "itemOffered": {

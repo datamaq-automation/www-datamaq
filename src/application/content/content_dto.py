@@ -43,6 +43,13 @@ class FaqItemModel(BaseModel):
     answer: str
 
 
+class ServicioFocoModel(BaseModel):
+    """Servicio del foco comercial, declarado primero en el JSON-LD de la organización."""
+
+    name: str
+    description: str
+
+
 class BrandModel(BaseModel):
     brandName: str
     brandAriaLabel: str
@@ -55,6 +62,8 @@ class BrandModel(BaseModel):
     geo: dict[str, float] | None = None
     openingHours: str | None = None
     sameAs: list[str] | None = None
+    temasFoco: list[str] = Field(default_factory=list[str])
+    servicioFoco: ServicioFocoModel | None = None
 
 
 class HeroModel(BaseModel):
