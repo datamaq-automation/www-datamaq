@@ -49,3 +49,16 @@ content: |
   ---
 
   *Basado en el Régimen Tarifario 2025-2030 de Edenor (Res. ENRE 304/2025) y Edesur (Res. ENRE 303/2025). Revisar la factura y el cuadro tarifario vigente.*
+formulario:
+  title: "Revisemos tu potencia contratada"
+  subtitle: "Contanos tu distribuidora y tu tarifa y te respondemos por WhatsApp."
+  badge: "Consulta sobre tu factura"
+  cta_button: "Enviar consulta"
+  cta_arriba_label: "Consultar por mi factura"
+  distribuidora_label: "Distribuidora"
+  distribuidoras: ["Edenor", "Edesur", "EDELAP", "Otra"]
+  tarifa_label: "Tarifa"
+  tarifas: ["T2", "T3 BT", "T3 MT", "No sé"]
+  comentario_label: "Mensaje"
+  comentario_placeholder: "Ej. Queremos saber si nos sobra potencia contratada."
+enlaces_relacionados: []
