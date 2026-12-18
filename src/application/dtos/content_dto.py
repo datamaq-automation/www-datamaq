@@ -314,6 +314,25 @@ class CasosContainerModel(BaseModel):
     casos: list[CasoModel]
 
 
+class GuiaFormularioModel(BaseModel):
+    """Formulario de consulta que una guía puede declarar en su guia.yaml (si no lo declara, no se muestra)."""
+
+    title: str
+    subtitle: str
+    badge: str | None = None
+    cta_button: str
+    cta_arriba_label: str
+    """Texto del botón que, al inicio de la guía, baja hasta el formulario."""
+    empresa_placeholder: str | None = None
+    opcion_vacia: str = "Elegí una opción"
+    distribuidora_label: str
+    distribuidoras: list[str]
+    tarifa_label: str
+    tarifas: list[str]
+    comentario_label: str
+    comentario_placeholder: str | None = None
+
+
 class GuiaModel(BaseModel):
     slug: str
     title: str = Field(..., min_length=1)
@@ -330,6 +349,9 @@ class GuiaModel(BaseModel):
     """Title SEO completo (se usa tal cual). Si falta, se arma con el título + marca."""
     meta_description: str | None = None
     """Meta description SEO. Si falta, se usa el resumen o el subtítulo."""
+    formulario: GuiaFormularioModel | None = None
+    enlaces_relacionados: list[LandingLinkModel] | None = None
+    """None: bloque de servicios por defecto. Lista (aun vacía): solo esos enlaces, y sin bloque si está vacía."""
 
 
 class GuiasContainerModel(BaseModel):

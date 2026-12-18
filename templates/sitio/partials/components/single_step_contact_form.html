@@ -5,7 +5,7 @@
 <div class="tw:p-6 tw:md:p-8 tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-2xl tw:shadow-xl">
     <div class="tw:mb-6">
         <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-cyan-900/30 tw:text-cyan-300 tw:border tw:border-cyan-700/40">
-            {{ icon_macro.bootstrap_icon('send-check') }} Relevamiento Técnico Directo
+            {{ icon_macro.bootstrap_icon('send-check') }} {{ t.badge or 'Relevamiento Técnico Directo' }}
         </span>
         <h3 class="tw:text-xl tw:md:text-2xl tw:font-bold tw:text-white tw:mt-3">{{ title }}</h3>
         <p class="tw:text-sm tw:text-dm-text-muted tw:mt-1">{{ subtitle }}</p>
@@ -46,6 +46,7 @@
                 <small id="landing-empresa-helper" class="tw:sr-only">Nombre de tu empresa o planta</small>
             </div>
 
+            {% if not t.distribuidoras %}
             <div>
                 <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-maquinas">{{ t.maquinas_label or 'Tipo de Máquinas / Variables' }}</label>
                 <select id="landing-maquinas" name="maquinas"
@@ -66,7 +67,25 @@
                 </select>
                 <small id="landing-maquinas-helper" class="tw:sr-only">Seleccioná la variable o máquina a monitorear</small>
             </div>
+            {% endif %}
         </div>
+
+        {% if t.distribuidoras %}
+        <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4">
+            {% for campo, etiqueta, opciones in [("distribuidora", t.distribuidora_label, t.distribuidoras), ("tarifa", t.tarifa_label, t.tarifas)] %}
+            <div>
+                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-{{ campo }}">{{ etiqueta }}</label>
+                <select id="landing-{{ campo }}" name="{{ campo }}"
+                        class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                    <option value="">{{ t.opcion_vacia }}</option>
+                    {% for opcion in opciones %}
+                    <option value="{{ opcion }}">{{ opcion }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
 
         <div>
             <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-comentario">{{ t.comentario_label or 'Detalle breve de lo que necesitás medir o resolver' }}</label>

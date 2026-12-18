@@ -4,6 +4,7 @@
 {% import 'partials/components/footer.html' as footer_macro %}
 {% import 'partials/components/dock.html' as dock_macro %}
 {% import 'partials/components/cookie_banner.html' as cookie_banner_macro %}
+{% import 'partials/components/single_step_contact_form.html' as form_macro %}
 
 {% block head %}
 {{ seo_macro.head_seo(request=request, seo_data=seo, brand=brand) }}
@@ -19,6 +20,9 @@
         <span class="c-cursos-hero__badge">{{ guia.category }}</span>
         <h1 class="c-cursos-hero__title">{{ guia.title }}</h1>
         <p class="c-cursos-hero__subtitle">{{ guia.reading_time }} · Publicado el {{ guia.published_at }}</p>
+        {% if guia.formulario %}
+        <a href="#consulta" class="tw:btn tw:btn-primary tw:mt-4 tw:min-h-[48px]">{{ guia.formulario.cta_arriba_label }}</a>
+        {% endif %}
     </div>
 </section>
 
@@ -50,6 +54,13 @@
                 </div>
                 {% endif %}
 
+                {% if guia.formulario %}
+                <div id="consulta" class="tw:mt-10">
+                    {{ form_macro.single_step_contact_form(guia.formulario.title, guia.formulario.subtitle, guia.formulario.cta_button, "guia_" ~ guia.slug, lead_event="generate_lead_guia", lead_event_label="form_guia_" ~ guia.slug, texto=guia.formulario) }}
+                </div>
+                {% endif %}
+
+                {% if guia.enlaces_relacionados is none %}
                 <!-- Bloque de Silo SEO: Servicios de Ingeniería y Diagnóstico en Planta -->
                 <div class="tw:mt-10 tw:pt-8 tw:border-t tw:border-slate-700/60">
                     <h3 class="tw:text-lg tw:font-bold tw:text-white tw:mb-2">Servicios Técnicos de Planta en Zona Norte GBA</h3>
@@ -69,6 +80,13 @@
                         </a>
                     </div>
                 </div>
+                {% elif guia.enlaces_relacionados %}
+                <ul class="tw:mt-10 tw:pt-8 tw:border-t tw:border-slate-700/60">
+                    {% for enlace in guia.enlaces_relacionados %}
+                    <li><a href="{{ enlace.url }}" class="tw:text-cyan-400 hover:tw:underline tw:font-medium">↗ {{ enlace.label }}</a></li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
             </article>
 
             <aside class="c-curso-detail__sidebar">
@@ -82,6 +100,7 @@
                     </div>
                 </div>
 
+                {% if guia.enlaces_relacionados is none %}
                 <div class="c-curso-card tw:mt-6">
                     <div class="c-curso-card__content">
                         <h3 class="c-curso-card__title">Servicios de Planta</h3>
@@ -93,6 +112,7 @@
                         </ul>
                     </div>
                 </div>
+                {% endif %}
             </aside>
         </div>
     </div>
