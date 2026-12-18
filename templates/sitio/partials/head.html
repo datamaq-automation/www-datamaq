@@ -80,7 +80,7 @@
                 "name": {{ seo_data.site_name | tojson }},
                 "url": "{{ config.BASE_URL.rstrip('/') }}/",
                 "logo": {{ request.url_for('static', path='favicon.svg') | canonica | tojson }},
-                "telephone": "+{{ config.WHATSAPP_PHONE }}",
+                {% if config.WHATSAPP_PHONE %}"telephone": "+{{ config.WHATSAPP_PHONE }}",{% endif %}
                 "email": {{ brand.contactEmail | tojson }},
                 {% if brand.address %}
                 "address": {
@@ -188,7 +188,7 @@
                 "contactPoint": {
                     "@type": "ContactPoint",
                     "contactType": "Soporte técnico y ventas",
-                    "telephone": "+{{ config.WHATSAPP_PHONE }}",
+                    {% if config.WHATSAPP_PHONE %}"telephone": "+{{ config.WHATSAPP_PHONE }}",{% endif %}
                     "email": {{ brand.contactEmail | tojson }},
                     "areaServed": "Zona Norte GBA, Pilar, Garín, Tigre, Campana, San Martín",
                     "availableLanguage": "Spanish"
