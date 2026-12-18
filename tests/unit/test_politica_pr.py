@@ -27,7 +27,12 @@ def test_conventional_commits_y_exclusiones() -> None:
     assert not es_conventional_commit("Actualizo cosas varias")
     assert not es_conventional_commit("FEAT: mayúsculas inválidas")
 
-    for excluido in ("package-lock.json", "static/css/index.css", "templates/partials/critical_css.html", "a.webp"):
+    for excluido in (
+        "package-lock.json",
+        "static/css/index.css",
+        "templates/sitio/partials/critical_css.html",
+        "a.webp",
+    ):
         assert es_archivo_excluido_tamanio(excluido)
     assert not es_archivo_excluido_tamanio("src/application/pricing_service.py")
     assert parsear_numstat("12\t4\tsrc/app.py\n-\t-\timg.png\n") == [

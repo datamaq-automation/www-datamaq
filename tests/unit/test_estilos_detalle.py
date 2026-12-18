@@ -7,7 +7,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 def test_clases_de_maquetacion_del_detalle_estan_definidas() -> None:
-    plantillas = [REPO / "templates/guias/detail.html", REPO / "templates/casos/detail.html"]
+    plantillas = [REPO / "templates/sitio/guias/detail.html", REPO / "templates/sitio/casos/detail.html"]
     usadas = {
         clase for p in plantillas for clase in re.findall(r"c-curso-detail__[a-z]+", p.read_text(encoding="utf-8"))
     }

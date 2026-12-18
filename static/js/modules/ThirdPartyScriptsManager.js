@@ -147,7 +147,7 @@ export const loadThirdPartyScripts = () => {
         window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
 
         // Google Consent Mode v2 (modo básico): ningún tag se carga antes del consentimiento.
-        // El `default` en `denied` lo fija primero el inline de templates/partials/scripts.html,
+        // El `default` en `denied` lo fija primero el inline de templates/sitio/partials/scripts.html,
         // en todas las páginas y antes de app.js. Acá solo se fija si falta, para que el
         // `update` nunca quede sin un default previo. Repetirlo siempre emitía un `default`
         // tardío (y después de un `update` si la carga corría dos veces), que Google marca como

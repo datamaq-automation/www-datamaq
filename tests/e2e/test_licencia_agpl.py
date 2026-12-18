@@ -71,7 +71,7 @@ async def test_enlace_al_codigo_activo_en_pie_de_pagina() -> None:
 
 @pytest.mark.parametrize("href", ["", "https://example.org/repo"])
 def test_pie_muestra_el_enlace_solo_con_url(href: str) -> None:
-    env = Environment(loader=FileSystemLoader(REPO_ROOT / "templates"), autoescape=True)
+    env = Environment(loader=FileSystemLoader(REPO_ROOT / "templates" / "sitio"), autoescape=True)
     modulo: Any = env.get_template("partials/components/footer.html").make_module({"year": 2026, "commit_sha": "dev"})
     pie: dict[str, Any] = {"navigation_groups": [], "source_code_href": href, "source_code_label": "Código fuente"}
     html = str(modulo.footer({}, "", pie))

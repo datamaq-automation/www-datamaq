@@ -5,7 +5,7 @@ from pathlib import Path
 from scripts.build_critical_css import build_critical_css
 
 RAIZ = Path(__file__).resolve().parent.parent.parent
-PARTIAL = RAIZ / "templates" / "partials" / "critical_css.html"
+PARTIAL = RAIZ / "templates" / "sitio" / "partials" / "critical_css.html"
 CRITICAL = RAIZ / "static" / "css" / "src" / "critical.css"
 
 

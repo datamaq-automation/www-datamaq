@@ -25,8 +25,8 @@ def _get_elements(rel_path: str) -> list[tuple[str, dict[str, str]]]:
 
 
 def test_formulario_contacto_partial_semantic_attributes() -> None:
-    """Valida atributos semánticos y de accesibilidad en templates/partials/formulario_contacto.html."""
-    elements = _get_elements("templates/partials/formulario_contacto.html")
+    """Valida atributos semánticos y de accesibilidad en templates/sitio/partials/formulario_contacto.html."""
+    elements = _get_elements("templates/sitio/partials/formulario_contacto.html")
 
     inputs_by_id = {attrs.get("id"): attrs for tag, attrs in elements if tag == "input"}
 
@@ -59,7 +59,7 @@ def test_formulario_contacto_partial_semantic_attributes() -> None:
 
 def test_single_step_contact_form_accessibility() -> None:
     """Valida touch target y semántica en single_step_contact_form.html."""
-    elements = _get_elements("templates/partials/components/single_step_contact_form.html")
+    elements = _get_elements("templates/sitio/partials/components/single_step_contact_form.html")
 
     inputs_by_id = {attrs.get("id"): attrs for tag, attrs in elements if tag == "input"}
     phone = inputs_by_id.get("landing-telefono")
@@ -78,7 +78,7 @@ def test_single_step_contact_form_accessibility() -> None:
 
 def test_contact_form_modal_accessibility() -> None:
     """Valida semántica y touch targets en contact_form.html."""
-    elements = _get_elements("templates/partials/components/contact_form.html")
+    elements = _get_elements("templates/sitio/partials/components/contact_form.html")
 
     tel_inputs = [attrs for tag, attrs in elements if tag == "input" and attrs.get("type") == "tel"]
     assert len(tel_inputs) > 0
@@ -100,9 +100,9 @@ def test_contact_form_modal_accessibility() -> None:
 def test_landing_pages_forms_accessibility() -> None:
     """Valida inputs y submit buttons de formularios en landing pages."""
     landings = [
-        "templates/landings/calidad_energia.html",
-        "templates/landings/obras_montaje.html",
-        "templates/landings/planos_electricos.html",
+        "templates/sitio/landings/calidad_energia.html",
+        "templates/sitio/landings/obras_montaje.html",
+        "templates/sitio/landings/planos_electricos.html",
     ]
 
     for landing in landings:
@@ -120,7 +120,7 @@ def test_landing_pages_forms_accessibility() -> None:
 
 def test_mobile_dock_and_fab_touch_targets() -> None:
     """Valida área táctil mínima de 48px en dock y WhatsApp FAB."""
-    dock_elements = _get_elements("templates/partials/components/dock.html")
+    dock_elements = _get_elements("templates/sitio/partials/components/dock.html")
     dock_links = [attrs for tag, attrs in dock_elements if tag == "a"]
     assert len(dock_links) > 0
     for link in dock_links:
@@ -128,7 +128,7 @@ def test_mobile_dock_and_fab_touch_targets() -> None:
         assert "tw:min-h-[48px]" in classes
         assert "tw:min-w-[48px]" in classes
 
-    fab_elements = _get_elements("templates/partials/components/whatsapp_fab.html")
+    fab_elements = _get_elements("templates/sitio/partials/components/whatsapp_fab.html")
     fab_links = [attrs for tag, attrs in fab_elements if tag == "a" and "c-whatsapp-fab" in attrs.get("class", "")]
     assert len(fab_links) > 0
     classes = fab_links[0].get("class", "").split()
@@ -139,9 +139,9 @@ def test_mobile_dock_and_fab_touch_targets() -> None:
 def test_whatsapp_cta_touch_targets() -> None:
     """Valida que los botones y enlaces CTA de WhatsApp tengan área táctil >= 48px."""
     templates = [
-        "templates/landings/calidad_energia.html",
-        "templates/landings/obras_montaje.html",
-        "templates/landings/planos_electricos.html",
+        "templates/sitio/landings/calidad_energia.html",
+        "templates/sitio/landings/obras_montaje.html",
+        "templates/sitio/landings/planos_electricos.html",
     ]
     for rel_path in templates:
         elements = _get_elements(rel_path)

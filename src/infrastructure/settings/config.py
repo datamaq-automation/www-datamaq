@@ -20,7 +20,7 @@ STATIC_CACHE_SECONDS = int(os.getenv("STATIC_CACHE_SECONDS", "31536000"))
 STATIC_MODULE_MAX_AGE = int(os.getenv("STATIC_MODULE_MAX_AGE", "3600"))
 # TTL de los textos que genera la app (robots.txt, llms*.txt, security.txt).
 TEXT_CACHE_CONTROL = os.getenv("TEXT_CACHE_CONTROL", "public, max-age=3600")
-TEMPLATES_DIR = os.getenv("TEMPLATES_DIR", "templates")
+TEMPLATES_DIR = os.getenv("TEMPLATES_DIR", "templates/sitio")
 DATA_DIR = os.getenv("DATA_DIR", "data")
 LOGGER_NAME = "app"
 HUMANS_TXT_PATH = os.getenv("HUMANS_TXT_PATH", "static/humans.txt")

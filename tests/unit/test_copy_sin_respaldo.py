@@ -21,7 +21,7 @@ _GLOBS = (
     "static/llms.txt",
     "static/llms-full.txt",
 )
-_EXCLUIDOS = {"templates/partials/critical_css.html"}
+_EXCLUIDOS = {"templates/sitio/partials/critical_css.html"}
 
 _PROHIBIDOS_SIEMPRE = {
     "celdas MT": re.compile(r"celdas?\s+(de\s+)?(MT\b|media\s+tensi)", re.IGNORECASE),
