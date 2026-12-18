@@ -6,6 +6,7 @@ import os
 import time
 from datetime import datetime
 from typing import Any, cast
+from urllib.parse import urlsplit
 
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
@@ -58,6 +59,8 @@ templates.env.globals = cast(dict[str, Any], templates.env.globals)  # type: ign
 
 # --- Configuración del Servicio de Datos ---
 data_service = DataService(data_dir=config.DATA_DIR)
+_tarjetas_og = data_service.get_tarjetas_og().tarjetas
+templates.env.filters["tarjeta_og"] = lambda url: _tarjetas_og.get(urlsplit(url).path)  # type: ignore[reportUnknownLambdaType]
 
 
 # --- Dependencias de Datos ---

@@ -34,6 +34,7 @@ from src.application.seo.seo_dto import (
     RobotsModel,
     SecurityTxtModel,
     SitemapLastmodModel,
+    TarjetasOgModel,
 )
 
 ANIOS_ESCOLARES_ALUMNOS: tuple[int, ...] = (4, 5, 6)
@@ -64,6 +65,7 @@ class DataService:
         self.landings_path = os.path.join(self.data_dir, "content", "landings.yaml")
 
         self.seo_path = os.path.join(self.data_dir, "seo", "seo.yaml")
+        self.og_cards_path = os.path.join(self.data_dir, "config", "og_cards.yaml")
         self.landing_content_path = os.path.join(self.data_dir, "seo", "landing_content.yaml")
         self.plantillas_geo_path = os.path.join(self.data_dir, "seo", "plantillas_geo.yaml")
         self.plantillas_industria_path = os.path.join(self.data_dir, "seo", "plantillas_industria.yaml")
@@ -191,6 +193,11 @@ class DataService:
                 loaded: dict[str, Any] = yaml.safe_load(f) or {}
                 self._cached_geografia = loaded
         return self._cached_geografia or {}
+
+    def get_tarjetas_og(self) -> TarjetasOgModel:
+        """Imágenes para compartir propias de algunas páginas (og_cards.yaml)."""
+        with open(self.og_cards_path, encoding="utf-8") as f:
+            return TarjetasOgModel.model_validate(yaml.safe_load(f))
 
     def get_plantillas_geo(self) -> PlantillasGeoModel:
         """Plantillas de provincia, municipio y localidad (plantillas_geo.yaml) e industria (plantillas_industria.yaml)."""

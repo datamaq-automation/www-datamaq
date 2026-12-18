@@ -1,0 +1,21 @@
+# Tarjetas para compartir en redes (og:image), por ruta de la página (datamaq#264).
+# Cada `titulo` es el encabezado ya publicado en esa página: un test lo verifica.
+# Las imágenes se generan con `python3 scripts/build_og_images.py`.
+marca: "DataMaq · datamaq.com.ar"
+tarjetas:
+  "/landing/electronica-industrial-grafica-papelera":
+    imagen: "/static/og/og-foco-grafica-papelera.jpg"
+    etiqueta: "GBA Norte"
+    titulo: "Electrónica industrial y automatización para plantas gráficas y papeleras"
+  "/industria/grafica":
+    imagen: "/static/og/og-industria-grafica.jpg"
+    etiqueta: "Industria gráfica · GBA Norte"
+    titulo: "Electrónica industrial y automatización para plantas gráficas"
+  "/industria/papelera":
+    imagen: "/static/og/og-industria-papelera.jpg"
+    etiqueta: "Industria papelera · GBA Norte"
+    titulo: "Electrónica industrial y automatización para plantas papeleras y cartoneras"
+  "/guias/guia-calculo-potencia-contratada-t2-t3":
+    imagen: "/static/og/og-guia-potencia-contratada.jpg"
+    etiqueta: "Guía técnica"
+    titulo: "Potencia contratada T2 y T3 en Edenor y Edesur: cómo revisarla"
