@@ -55,18 +55,18 @@ SMTP_USERNAME = os.getenv("SMTP_USERNAME", "")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 NOTIFICATION_EMAIL = os.getenv("NOTIFICATION_EMAIL", "")
 
-WHATSAPP_PHONE = os.getenv("WHATSAPP_PHONE", "541156297160")
-WHATSAPP_MESSAGE = os.getenv(
-    "WHATSAPP_MESSAGE",
-    "Hola! Vi tu sitio datamaq.com.ar y quería consultarte sobre servicios de mantenimiento eléctrico industrial.",
+# Variables públicas: con `or`, una variable definida pero vacía también cae al valor por defecto.
+WHATSAPP_PHONE = os.getenv("WHATSAPP_PHONE") or "541156297160"
+WHATSAPP_MESSAGE = os.getenv("WHATSAPP_MESSAGE") or (
+    "Hola! Vi tu sitio datamaq.com.ar y quería consultarte sobre servicios de mantenimiento eléctrico industrial."
 )
 # Flag booleano del widget chatbot determinístico (#185): false = directo (WhatsApp), true = asistido (chatbot).
 CHATBOT_MODO_ASISTIDO = os.getenv("CHATBOT_MODO_ASISTIDO", "false").lower() == "true"
 
-BASE_URL = os.getenv("BASE_URL", "https://datamaq.com.ar")
+BASE_URL = os.getenv("BASE_URL") or "https://datamaq.com.ar"
 
 # SPA de telemetría desacoplada (app.datamaq.com.ar)
-APP_DATAMAQ_URL = os.getenv("APP_DATAMAQ_URL", "https://app.datamaq.com.ar/")
+APP_DATAMAQ_URL = os.getenv("APP_DATAMAQ_URL") or "https://app.datamaq.com.ar/"
 
 # Persistencia de leads: MySQL en producción, SQLite en desarrollo (.env.example).
 DATABASE_URL = os.getenv("DATABASE_URL", "")
