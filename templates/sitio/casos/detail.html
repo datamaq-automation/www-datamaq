@@ -4,6 +4,8 @@
 {% import 'partials/components/footer.html' as footer_macro %}
 {% import 'partials/components/dock.html' as dock_macro %}
 {% import 'partials/components/cookie_banner.html' as cookie_banner_macro %}
+{% import 'partials/components/single_step_contact_form.html' as form_macro %}
+{% import 'partials/components/whatsapp_fab.html' as whatsapp_macro %}
 
 {% block head %}
 {{ seo_macro.head_seo(request=request, seo_data=seo, brand=brand) }}
@@ -26,11 +28,21 @@
     <div class="tw:container tw:mx-auto tw:px-4 tw:pb-24">
         <div class="c-curso-detail__grid">
             <article class="c-curso-detail__content">
+                {% if caso.serie %}
+                {% for campo, etiqueta in cases.serie_labels.items() %}
+                <h2>{{ etiqueta }}</h2>
+                <p>{{ caso[campo] }}</p>
+                {% endfor %}
+                {% for foto in caso.fotos %}
+                <img src="{{ foto.src }}" alt="{{ foto.alt }}" loading="lazy" class="tw:w-full tw:h-auto tw:rounded-lg tw:mt-4">
+                {% endfor %}
+                {% else %}
                 <h2>El problema</h2>
                 <p>{{ caso.problem }}</p>
 
                 <h2>La solución</h2>
                 <p>{{ caso.solution }}</p>
+                {% endif %}
 
                 {% if caso.results %}
                 <h2>Resultados</h2>
@@ -44,6 +56,12 @@
                 {% if caso.content %}
                 <div class="c-curso-detail__body">
                     {{ caso.content | safe }}
+                </div>
+                {% endif %}
+
+                {% if cases.formulario %}
+                <div id="consulta" class="tw:mt-10">
+                    {{ form_macro.single_step_contact_form(cases.formulario.title, cases.formulario.subtitle, cases.formulario.cta_button, "caso_" ~ caso.slug, lead_event="generate_lead_caso", lead_event_label="form_caso_" ~ caso.slug, texto=cases.formulario) }}
                 </div>
                 {% endif %}
 
@@ -75,7 +93,7 @@
                         {% if cases.detail_sidebar_text %}
                         <p class="c-curso-card__description">{{ cases.detail_sidebar_text }}</p>
                         {% endif %}
-                        <a href="/contact" class="c-curso-card__cta">{{ cases.detail_sidebar_cta }}</a>
+                        <a href="{{ '#consulta' if cases.formulario else '/contact' }}" class="c-curso-card__cta">{{ cases.detail_sidebar_cta }}</a>
                     </div>
                 </div>
 
@@ -144,6 +162,8 @@
   ]
 }
 </script>
+
+{{ whatsapp_macro.whatsapp_fab(config.WHATSAPP_PHONE, config.WHATSAPP_MESSAGE) }}
 {% endblock %}
 
 {% block dock %}

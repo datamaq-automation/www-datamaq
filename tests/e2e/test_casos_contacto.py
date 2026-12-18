@@ -1,0 +1,87 @@
+"""tests/e2e/test_casos_contacto.py — Consulta en los casos y esquema de la serie (datamaq#264)."""
+
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+from httpx import ASGITransport, AsyncClient
+from pydantic import ValidationError
+
+from src.application.content.content_dto import CAMPOS_SERIE, CasoModel
+from src.application.content.data_service import DataService
+from src.infrastructure.fastapi.app import app
+from src.infrastructure.fastapi.dependencies import get_cursos_service
+
+FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "casos"
+FIXTURE = FIXTURES / "reemplazo-de-prueba" / "caso.yaml"
+SLUG = "cooperativa-empaques-eficiencia-vision-40"
+
+
+def _datos() -> dict[str, Any]:
+    return yaml.safe_load(FIXTURE.read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def con_caso_de_serie() -> Iterator[None]:
+    servicio = DataService()
+    servicio.cases_dir = str(FIXTURES)
+    app.dependency_overrides[get_cursos_service] = lambda: servicio
+    yield
+    app.dependency_overrides.pop(get_cursos_service)
+
+
+async def _get(ruta: str) -> str:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
+        respuesta = await ac.get(ruta)
+    assert respuesta.status_code == 200, ruta
+    return respuesta.text
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_el_detalle_de_un_caso_tiene_formulario_y_whatsapp() -> None:
+    html = await _get(f"/casos/{SLUG}")
+
+    assert f'data-lead-source="caso_{SLUG}"' in html
+    assert 'data-lead-event="generate_lead_caso"' in html
+    assert f'data-lead-event-label="form_caso_{SLUG}"' in html
+    assert 'data-component="contact-form"' in html
+    assert 'data-cta="botón flotante"' in html
+    assert 'href="#consulta"' in html
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_el_listado_tiene_whatsapp() -> None:
+    assert 'data-cta="botón flotante"' in await _get("/casos")
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_un_caso_de_la_serie_muestra_todos_sus_campos(con_caso_de_serie: None) -> None:
+    html = await _get("/casos/reemplazo-de-prueba")
+    datos = _datos()
+
+    for campo in CAMPOS_SERIE:
+        if campo != "industria":
+            assert datos[campo] in html, campo
+    assert 'alt="Texto alternativo de prueba"' in html
+    assert "TechArticle" in html and "BreadcrumbList" in html
+    assert "El problema" not in html
+    assert "/casos/reemplazo-de-prueba" in await _get("/sitemap.xml")
+
+
+@pytest.mark.parametrize("campo", [*CAMPOS_SERIE, "fotos"])
+def test_un_caso_de_la_serie_incompleto_no_valida(campo: str) -> None:
+    datos = _datos()
+    del datos[campo]
+
+    with pytest.raises(ValidationError, match=campo):
+        CasoModel.model_validate(datos)
+
+
+def test_un_caso_sin_serie_sigue_exigiendo_problema_y_solucion() -> None:
+    datos = _datos()
+    del datos["serie"]
+
+    with pytest.raises(ValidationError, match="problem, solution"):
+        CasoModel.model_validate(datos)

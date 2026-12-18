@@ -1,10 +1,12 @@
 """src/application/content/content_dto.py — DTOs de Pydantic para el subdominio de contenido general, servicios, planes y layout."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from pydantic import BaseModel, Field
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
 
 from src.application.leads.lead_dto import ContactModel
-from src.application.seo.seo_dto import LandingLinkModel, SeoModel
+from src.application.seo.seo_dto import LandingFormTextoModel, LandingLinkModel, SeoModel
 
 
 class PhotoModel(BaseModel):
@@ -224,6 +226,14 @@ class CoursesHeroModel(BaseModel):
     """Meta description SEO. Si falta, se usa el subtítulo o la descripción visible."""
 
 
+class CasesFormModel(LandingFormTextoModel):
+    """Textos del formulario de consulta del detalle de un caso."""
+
+    title: str
+    badge: str
+    cta_button: str
+
+
 class CasesHeroModel(BaseModel):
     badge: str
     title: str
@@ -231,6 +241,9 @@ class CasesHeroModel(BaseModel):
     detail_sidebar_title: str = "¿Tenés un caso similar?"
     detail_sidebar_text: str = ""
     detail_sidebar_cta: str = "Contactar"
+    formulario: CasesFormModel | None = None
+    """Sin él, el detalle de caso no muestra formulario."""
+    serie_labels: dict[str, str] = Field(default_factory=dict[str, str])
 
 
 class GuiasHeroModel(BaseModel):
@@ -300,16 +313,42 @@ class IndustriaModel(BaseModel):
     industrias: dict[str, str]
 
 
+class CasoFotoModel(BaseModel):
+    src: str = Field(..., pattern=r"^/static/.+")
+    alt: str = Field(..., min_length=1)
+
+
+# Campos que todo caso de la serie tiene que traer completos (datamaq#264).
+CAMPOS_SERIE = ("industria", "equipo_reemplazado", "sintoma", "decision", "montaje", "puesta_en_marcha", "resultado")
+
+
 class CasoModel(BaseModel):
-    slug: str
+    """Caso de `data/core/casos/<slug>/caso.yaml`.
+
+    Sin `serie` exige `problem` y `solution`. Con `serie` exige CAMPOS_SERIE y al menos una
+    foto: un caso incompleto no valida, en vez de publicarse con huecos.
+    """
+
+    # lead_source es `caso_<slug>` y la columna admite 80 caracteres.
+    slug: str = Field(..., max_length=75)
     title: str = Field(..., min_length=1)
     industry: str
     location: str
     client: str | None = None
     summary: str
-    problem: str
-    solution: str
-    results: list[str]
+    problem: str | None = None
+    solution: str | None = None
+    results: list[str] = Field(default_factory=list[str])
+    serie: Literal["anatomia-reemplazo"] | None = None
+    industria: Literal["grafica", "papelera"] | None = None
+    equipo_reemplazado: str | None = None
+    sintoma: str | None = None
+    decision: str | None = None
+    """Por qué se reemplazó en vez de reparar."""
+    montaje: str | None = None
+    puesta_en_marcha: str | None = None
+    resultado: str | None = None
+    fotos: list[CasoFotoModel] = Field(default_factory=list[CasoFotoModel])
     published_at: str
     og_image: str | None = None
     content: str | None = None
@@ -317,6 +356,16 @@ class CasoModel(BaseModel):
     """Title SEO completo (se usa tal cual). Si falta, se arma con el título + marca."""
     meta_description: str | None = None
     """Meta description SEO. Si falta, se usa el resumen o el subtítulo."""
+
+    @model_validator(mode="after")
+    def exigir_campos(self) -> "CasoModel":
+        requeridos = CAMPOS_SERIE if self.serie else ("problem", "solution")
+        faltan = [campo for campo in requeridos if not str(getattr(self, campo) or "").strip()]
+        if self.serie and not self.fotos:
+            faltan.append("fotos")
+        if faltan:
+            raise ValueError(f"Caso {self.slug}: faltan campos: {', '.join(faltan)}")
+        return self
 
 
 class CasosContainerModel(BaseModel):

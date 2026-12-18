@@ -1,0 +1,18 @@
+# Fixture de test: no es un caso real y no se publica.
+slug: reemplazo-de-prueba
+title: "Caso de prueba"
+industry: "Industria de prueba"
+location: "Lugar de prueba"
+summary: "Resumen de prueba."
+published_at: "2026-01-01"
+serie: anatomia-reemplazo
+industria: grafica
+equipo_reemplazado: "Texto equipo de prueba"
+sintoma: "Texto sintoma de prueba"
+decision: "Texto decision de prueba"
+montaje: "Texto montaje de prueba"
+puesta_en_marcha: "Texto puesta en marcha de prueba"
+resultado: "Texto resultado de prueba"
+fotos:
+  - src: "/static/og-default.webp"
+    alt: "Texto alternativo de prueba"
