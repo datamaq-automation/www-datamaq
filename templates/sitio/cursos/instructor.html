@@ -1,4 +1,5 @@
 {% extends "cursos/base_curso.html" %}
+{% import 'partials/components/icon.html' as icon_macro %}
 {% import 'partials/head.html' as seo_macro %}
 {% import 'partials/components/header.html' as header_macro %}
 {% import 'partials/components/dock.html' as dock_macro %}
@@ -31,7 +32,7 @@
         <section class="c-curso-section">
             <h1 class="c-curso-section__title">Instructor: {{ instructor.name }}</h1>
             <p class="c-instructor-courtesy" style="margin-bottom: 1.5rem; color: var(--dm-text-muted);">
-                <i class="bi bi-gift"></i> {{ courses.badge }}
+                {{ icon_macro.bootstrap_icon('gift') }} {{ courses.badge }}
             </p>
             <div class="c-instructor-perfil">
                 <img src="{{ instructor.photo }}" alt="{{ instructor.name }}" class="c-instructor-perfil__photo" loading="lazy" decoding="async"
@@ -85,7 +86,7 @@
                                 <div class="c-curso-card__meta">
                                     <span class="c-curso-card__badge c-curso-card__badge--{{ curso.level | lower }}">{{ curso.level }}</span>
                                     <span class="c-curso-card__meta-item">
-                                        <i class="bi bi-clock"></i> {{ curso.duration }}
+                                        {{ icon_macro.bootstrap_icon('clock') }} {{ curso.duration }}
                                     </span>
                                 </div>
                                 <h3 class="c-curso-card__title">

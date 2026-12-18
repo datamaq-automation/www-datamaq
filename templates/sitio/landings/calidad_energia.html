@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import 'partials/components/icon.html' as icon_macro %}
 {% import "partials/head.html" as seo_macro %}
 {% import "partials/components/header.html" as header_macro %}
 {% import "partials/components/footer.html" as footer_macro %}
@@ -21,7 +22,7 @@
         <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-12 tw:gap-8 tw:items-center">
             <div class="tw:lg:col-span-7 tw:space-y-6">
                 <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3.5 tw:py-1.5 tw:rounded-full tw:text-xs tw:font-bold tw:bg-amber-900/40 tw:text-amber-300 tw:border tw:border-amber-700/50">
-                    <i class="bi bi-activity"></i> {{ campaign.badge }}
+                    {{ icon_macro.bootstrap_icon('activity') }} {{ campaign.badge }}
                 </span>
                 <h1 class="tw:text-3xl tw:md:text-4xl tw:lg:text-5xl tw:font-extrabold tw:text-white tw:tracking-tight tw:leading-tight">
                     {{ campaign.hero_title }}
@@ -35,7 +36,7 @@
                 <div class="tw:flex tw:flex-wrap tw:gap-3 tw:pt-2">
                     {% for pill in campaign.hero_pills %}
                     <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:text-dm-text-0 tw:bg-dm-surface tw:px-3 tw:py-1.5 tw:rounded-lg tw:border tw:border-dm-border-0">
-                        <i class="bi {{ pill.icon }} tw:text-amber-400"></i> {{ pill.label }}
+                        {{ icon_macro.bootstrap_icon(pill.icon|replace('bi-', ''), class='tw:text-amber-400') }} {{ pill.label }}
                     </span>
                     {% endfor %}
                 </div>
@@ -44,20 +45,20 @@
                 <!-- Badges de Autoridad Técnica -->
                 <div class="tw:flex tw:flex-wrap tw:gap-3 tw:pt-1">
                     <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:text-dm-text-0 tw:bg-dm-surface tw:px-3 tw:py-1.5 tw:rounded-lg tw:border tw:border-dm-border-0">
-                        <i class="bi bi-person-badge tw:text-dm-accent-orange"></i> Agustín Bustos · Docente ISFT 199
+                        {{ icon_macro.bootstrap_icon('person-badge', class='tw:text-dm-accent-orange') }} Agustín Bustos · Docente ISFT 199
                     </span>
                     <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:text-dm-text-0 tw:bg-dm-surface tw:px-3 tw:py-1.5 tw:rounded-lg tw:border tw:border-dm-border-0">
-                        <i class="bi bi-mortarboard tw:text-dm-accent-orange"></i> Posgrado Eficiencia Energética ITBA
+                        {{ icon_macro.bootstrap_icon('mortarboard', class='tw:text-dm-accent-orange') }} Posgrado Eficiencia Energética ITBA
                     </span>
                     <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:text-dm-text-0 tw:bg-dm-surface tw:px-3 tw:py-1.5 tw:rounded-lg tw:border tw:border-dm-border-0">
-                        <i class="bi bi-geo-alt tw:text-dm-accent-orange"></i> Base Operativa Garín (GBA Norte)
+                        {{ icon_macro.bootstrap_icon('geo-alt', class='tw:text-dm-accent-orange') }} Base Operativa Garín (GBA Norte)
                     </span>
                 </div>
 
                 <div class="tw:flex tw:flex-wrap tw:gap-4 tw:pt-2">
                     <a href="#formulario"
                        class="tw:btn tw:btn-primary tw:text-sm tw:font-bold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:ring-dm-accent-orange">
-                        <i class="bi bi-send-fill" aria-hidden="true"></i> {{ campaign.form.cta_button }}
+                        {{ icon_macro.bootstrap_icon('send-fill') }} {{ campaign.form.cta_button }}
                     </a>
                     <a href="https://wa.me/{{ config.WHATSAPP_PHONE }}?text={{ campaign.primary_cta_whatsapp_text | urlencode }}"
                        target="_blank" rel="noopener noreferrer"
@@ -65,7 +66,7 @@
                        data-landing="calidad-energia"
                        onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_calidad_energia'});}"
                        class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
-                        <i class="bi bi-whatsapp" aria-hidden="true"></i> ¿Preferís consultar directo? Escribinos por WhatsApp ↗
+                        {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
                     </a>
                 </div>
             </div>
@@ -75,7 +76,7 @@
                 <div class="tw:bg-dm-surface tw:p-6 tw:md:p-8 tw:rounded-2xl tw:border tw:border-dm-border-1 tw:shadow-xl">
                     <div class="tw:mb-5">
                         <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-amber-900/30 tw:text-amber-300 tw:border tw:border-amber-700/40">
-                            <i class="bi bi-activity"></i> Relevamiento B2B Directo
+                            {{ icon_macro.bootstrap_icon('activity') }} Relevamiento B2B Directo
                         </span>
                         <h2 class="tw:text-xl tw:font-bold tw:text-white tw:mt-3">{{ campaign.form.title }}</h2>
                         <p class="tw:text-xs tw:text-dm-text-muted tw:mt-1">{{ campaign.form.subtitle }}</p>
@@ -162,7 +163,7 @@
                         <div class="c-contact__actions tw:pt-2">
                             <button type="submit"
                                     class="tw:w-full tw:btn tw:btn-primary c-contact__btn--next tw:text-center tw:text-sm tw:font-bold tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
-                                <i class="bi bi-send-fill" aria-hidden="true"></i> {{ campaign.form.cta_button }}
+                                {{ icon_macro.bootstrap_icon('send-fill') }} {{ campaign.form.cta_button }}
                             </button>
                             <div class="tw:flex tw:flex-col tw:items-center tw:gap-1 tw:mt-3">
                                 <a data-cta="formulario-whatsapp"
@@ -171,7 +172,7 @@
                                    target="_blank" rel="noopener noreferrer"
                                    onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_calidad_energia_form'});}"
                                    class="tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:text-xs tw:font-semibold tw:text-emerald-400 hover:tw:underline tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange">
-                                    <i class="bi bi-whatsapp" aria-hidden="true"></i> ¿Preferís consultar directo? Escribinos por WhatsApp ↗
+                                    {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
                                 </a>
                                 <p class="tw:text-xs tw:text-center tw:text-dm-text-muted tw:mt-1">
                                     Respuesta directa por Agustín Bustos. Relevamiento deducible al 100% de la propuesta.
@@ -199,7 +200,7 @@
         <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-3 tw:gap-6">
             <div class="tw:p-6 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-2xl tw:space-y-3">
                 <div class="tw:w-10 tw:h-10 tw:rounded-xl tw:bg-emerald-900/30 tw:text-emerald-400 tw:flex tw:items-center tw:justify-center tw:text-lg">
-                    <i class="bi bi-check-circle"></i>
+                    {{ icon_macro.bootstrap_icon('check-circle') }}
                 </div>
                 <h3 class="tw:text-lg tw:font-bold tw:text-white">Baja Tensión (V &le; 1 kV)</h3>
                 <div class="tw:text-2xl tw:font-extrabold tw:text-emerald-400">THD_V &lt; 8,0%</div>
@@ -210,7 +211,7 @@
 
             <div class="tw:p-6 tw:bg-dm-surface tw:border tw:border-amber-700/50 tw:rounded-2xl tw:space-y-3">
                 <div class="tw:w-10 tw:h-10 tw:rounded-xl tw:bg-amber-900/30 tw:text-amber-300 tw:flex tw:items-center tw:justify-center tw:text-lg">
-                    <i class="bi bi-exclamation-triangle"></i>
+                    {{ icon_macro.bootstrap_icon('exclamation-triangle') }}
                 </div>
                 <h3 class="tw:text-lg tw:font-bold tw:text-white">Media Tensión (1 kV &lt; V &le; 69 kV)</h3>
                 <div class="tw:text-2xl tw:font-extrabold tw:text-amber-300">THD_V &lt; 5,0%</div>
@@ -221,7 +222,7 @@
 
             <div class="tw:p-6 tw:bg-dm-surface tw:border tw:border-cyan-700/50 tw:rounded-2xl tw:space-y-3">
                 <div class="tw:w-10 tw:h-10 tw:rounded-xl tw:bg-cyan-900/30 tw:text-cyan-300 tw:flex tw:items-center tw:justify-center tw:text-lg">
-                    <i class="bi bi-graph-down"></i>
+                    {{ icon_macro.bootstrap_icon('graph-down') }}
                 </div>
                 <h3 class="tw:text-lg tw:font-bold tw:text-white">Distorsión de Corriente (TDD)</h3>
                 <div class="tw:text-2xl tw:font-extrabold tw:text-cyan-400">TDD &lt; 5% a 15%</div>
@@ -245,40 +246,40 @@
         <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-6">
             <div class="tw:p-6 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-2xl tw:space-y-4">
                 <div class="tw:inline-flex tw:items-center tw:gap-2 tw:text-amber-400 tw:text-lg tw:font-bold">
-                    <i class="bi bi-file-earmark-spreadsheet"></i> Reducción de Capacidad Ociosa
+                    {{ icon_macro.bootstrap_icon('file-earmark-spreadsheet') }} Reducción de Capacidad Ociosa
                 </div>
                 <p class="tw:text-sm tw:text-dm-text-muted tw:leading-relaxed">
                     Bajo el marco regulatorio Res. ENRE 303/2025, las industrias que contratan potencia por encima de su demanda real pagan cargos fijos elevados mes a mes sin aprovechar esa capacidad.
                 </p>
                 <ul class="tw:space-y-2 tw:text-xs tw:text-dm-text-0">
                     <li class="tw:flex tw:items-center tw:gap-2">
-                        <i class="bi bi-check-circle tw:text-amber-400"></i> Auditoría de perfiles cuarto-horarios para calcular la potencia óptima requerida
+                        {{ icon_macro.bootstrap_icon('check-circle', class='tw:text-amber-400') }} Auditoría de perfiles cuarto-horarios para calcular la potencia óptima requerida
                     </li>
                     <li class="tw:flex tw:items-center tw:gap-2">
-                        <i class="bi bi-check-circle tw:text-amber-400"></i> Tramitación y renegociación formal de la potencia convenida ante Edenor / Edesur
+                        {{ icon_macro.bootstrap_icon('check-circle', class='tw:text-amber-400') }} Tramitación y renegociación formal de la potencia convenida ante Edenor / Edesur
                     </li>
                     <li class="tw:flex tw:items-center tw:gap-2">
-                        <i class="bi bi-check-circle tw:text-amber-400"></i> Ahorro inmediato y permanente en el cargo fijo mensual de la factura
+                        {{ icon_macro.bootstrap_icon('check-circle', class='tw:text-amber-400') }} Ahorro inmediato y permanente en el cargo fijo mensual de la factura
                     </li>
                 </ul>
             </div>
 
             <div class="tw:p-6 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-2xl tw:space-y-4">
                 <div class="tw:inline-flex tw:items-center tw:gap-2 tw:text-cyan-400 tw:text-lg tw:font-bold">
-                    <i class="bi bi-shield-slash"></i> Mitigación de Excesos de Demanda
+                    {{ icon_macro.bootstrap_icon('shield-slash') }} Mitigación de Excesos de Demanda
                 </div>
                 <p class="tw:text-sm tw:text-dm-text-muted tw:leading-relaxed">
                     Si la demanda máxima de la planta supera la potencia contratada por apenas 15 minutos en el mes, la distribuidora aplica penalizaciones tarifarias que pueden triplicar el costo de la energía.
                 </p>
                 <ul class="tw:space-y-2 tw:text-xs tw:text-dm-text-0">
                     <li class="tw:flex tw:items-center tw:gap-2">
-                        <i class="bi bi-check-circle tw:text-cyan-400"></i> Detección de coincidencia de arranque de motores y procesos de alta potencia
+                        {{ icon_macro.bootstrap_icon('check-circle', class='tw:text-cyan-400') }} Detección de coincidencia de arranque de motores y procesos de alta potencia
                     </li>
                     <li class="tw:flex tw:items-center tw:gap-2">
-                        <i class="bi bi-check-circle tw:text-cyan-400"></i> Deslastre automático de cargas secundarias con hardware Powermeter Automate
+                        {{ icon_macro.bootstrap_icon('check-circle', class='tw:text-cyan-400') }} Deslastre automático de cargas secundarias con hardware Powermeter Automate
                     </li>
                     <li class="tw:flex tw:items-center tw:gap-2">
-                        <i class="bi bi-check-circle tw:text-cyan-400"></i> Prevención de multas por exceso de potencia contratada en MT y BT
+                        {{ icon_macro.bootstrap_icon('check-circle', class='tw:text-cyan-400') }} Prevención de multas por exceso de potencia contratada en MT y BT
                     </li>
                 </ul>
             </div>
@@ -293,7 +294,7 @@
             <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-12 tw:gap-8 tw:items-center">
                 <div class="tw:lg:col-span-7 tw:space-y-4">
                     <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-emerald-900/30 tw:text-emerald-400 tw:border tw:border-emerald-700/40">
-                        <i class="bi bi-shield-check"></i> Instrumental Calibrado
+                        {{ icon_macro.bootstrap_icon('shield-check') }} Instrumental Calibrado
                     </span>
                     <h2 class="tw:text-2xl tw:md:text-3xl tw:font-bold tw:text-white">
                         Medición de Precisión en Carga y Telemetría Cloud Bonificada
@@ -304,19 +305,19 @@
 
                     <div class="tw:space-y-3 tw:pt-2">
                         <div class="tw:flex tw:items-start tw:gap-3">
-                            <i class="bi bi-check2-circle tw:text-emerald-400 tw:text-lg tw:leading-none"></i>
+                            {{ icon_macro.bootstrap_icon('check2-circle', class='tw:text-emerald-400 tw:text-lg tw:leading-none') }}
                             <p class="tw:text-xs tw:text-dm-text-0">
                                 <strong class="tw:text-white">Espectro Armónico hasta el Armónico 31:</strong> Medición precisa de THD_V, THD_I y componentes pares e impares.
                             </p>
                         </div>
                         <div class="tw:flex tw:items-start tw:gap-3">
-                            <i class="bi bi-check2-circle tw:text-amber-400 tw:text-lg tw:leading-none"></i>
+                            {{ icon_macro.bootstrap_icon('check2-circle', class='tw:text-amber-400 tw:text-lg tw:leading-none') }}
                             <p class="tw:text-xs tw:text-dm-text-0">
                                 <strong class="tw:text-white">Informe Ejecutivo de Ingeniería:</strong> Conclusiones directas para la gerencia de planta y recomendaciones de mitigación.
                             </p>
                         </div>
                         <div class="tw:flex tw:items-start tw:gap-3">
-                            <i class="bi bi-check2-circle tw:text-cyan-400 tw:text-lg tw:leading-none"></i>
+                            {{ icon_macro.bootstrap_icon('check2-circle', class='tw:text-cyan-400 tw:text-lg tw:leading-none') }}
                             <p class="tw:text-xs tw:text-dm-text-0">
                                 <strong class="tw:text-white">Telemetría Cloud Bonificada al 100%:</strong> Acceso continuo a las variables de planta sin abonos mensuales de software.
                             </p>
@@ -339,7 +340,7 @@
                        data-landing="calidad-energia"
                        onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_calidad_energia_visita'});}"
                        class="tw:btn tw:btn-primary tw:text-xs tw:font-bold tw:w-full tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
-                        <i class="bi bi-whatsapp" aria-hidden="true"></i> Coordinar Visita Pericial ↗
+                        {{ icon_macro.bootstrap_icon('whatsapp') }} Coordinar Visita Pericial ↗
                     </a>
                 </div>
             </div>
@@ -366,7 +367,7 @@
             {% for benefit in campaign.benefits %}
             <div class="tw:p-6 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-2xl tw:hover:border-amber-500/40 tw:transition-all">
                 <div class="tw:w-10 tw:h-10 tw:rounded-xl tw:bg-amber-900/30 tw:text-amber-300 tw:flex tw:items-center tw:justify-center tw:mb-4 tw:text-lg">
-                    <i class="bi bi-check2-circle"></i>
+                    {{ icon_macro.bootstrap_icon('check2-circle') }}
                 </div>
                 <h3 class="tw:text-base tw:font-bold tw:text-white tw:mb-2">{{ benefit.title }}</h3>
                 <p class="tw:text-xs tw:text-dm-text-muted tw:leading-relaxed">{{ benefit.text }}</p>
@@ -395,7 +396,7 @@
 
             <div class="tw:lg:col-span-6 tw:p-8 tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-2xl tw:text-center tw:space-y-6">
                 <div class="tw:inline-flex tw:w-16 tw:h-16 tw:rounded-full tw:bg-amber-500/20 tw:text-amber-400 tw:items-center tw:justify-center tw:text-2xl">
-                    <i class="bi bi-file-earmark-bar-graph"></i>
+                    {{ icon_macro.bootstrap_icon('file-earmark-bar-graph') }}
                 </div>
                 <h3 class="tw:text-xl tw:font-bold tw:text-white">¿Tenés una intimación por perturbaciones o recargo de potencia?</h3>
                 <p class="tw:text-sm tw:text-dm-text-muted tw:max-w-md tw:mx-auto">
@@ -407,7 +408,7 @@
                    data-landing="calidad-energia"
                    onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_calidad_energia_inline'});}"
                    class="tw:btn tw:btn-primary tw:font-bold tw:text-sm tw:inline-flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
-                    <i class="bi bi-whatsapp" aria-hidden="true"></i> Auditar Factura por WhatsApp ↗
+                    {{ icon_macro.bootstrap_icon('whatsapp') }} Auditar Factura por WhatsApp ↗
                 </a>
             </div>
         </div>
@@ -428,7 +429,7 @@
             <details class="tw:p-5 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-xl tw:group">
                 <summary id="faq-trigger-{{ loop.index }}" aria-expanded="false" aria-controls="faq-answer-{{ loop.index }}" class="tw:font-bold tw:text-white tw:cursor-pointer tw:flex tw:items-center tw:justify-between tw:list-none focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
                     <span>{{ faq.question }}</span>
-                    <i class="bi bi-chevron-down tw:text-dm-text-muted group-open:tw:rotate-180 tw:transition-transform" aria-hidden="true"></i>
+                    {{ icon_macro.bootstrap_icon('chevron-down', class='tw:text-dm-text-muted group-open:tw:rotate-180 tw:transition-transform') }}
                 </summary>
                 <div id="faq-answer-{{ loop.index }}" role="region" aria-labelledby="faq-trigger-{{ loop.index }}" class="tw:text-sm tw:text-dm-text-muted tw:mt-3 tw:leading-relaxed tw:pt-3 tw:border-t tw:border-dm-border-0">
                     <p>{{ faq.answer }}</p>

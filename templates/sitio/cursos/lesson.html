@@ -1,4 +1,5 @@
 {% extends "cursos/base_curso.html" %}
+{% import 'partials/components/icon.html' as icon_macro %}
 {% import 'partials/head.html' as seo_macro %}
 {% import 'partials/components/header.html' as header_macro %}
 {% import 'partials/components/dock.html' as dock_macro %}
@@ -28,7 +29,7 @@
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.75rem;">
                 <h2 class="c-lesson-sidebar__course-title" style="margin: 0;"><a href="{{ url_for('detalle_curso', curso_slug=curso.slug) }}">{{ curso.title }}</a></h2>
                 <button id="close-sidebar-btn" type="button" class="c-lesson-sidebar__close-btn" aria-label="Cerrar temario">
-                    <i class="bi bi-x-lg"></i>
+                    {{ icon_macro.bootstrap_icon('x-lg') }}
                 </button>
             </div>
             <div class="c-lesson-sidebar__progress">
@@ -56,15 +57,15 @@
                         <details class="c-lesson-sidebar-section" {% if ns.is_active or (loop.first and seccion_loop.first) %}open{% endif %}>
                             <summary class="c-lesson-sidebar-section__header" style="background-color: var(--dm-surface-0);">
                                 <span class="c-lesson-sidebar-section__title" style="font-size: 0.8rem; font-weight: 700; color: var(--dm-text-0);">{{ chapter.title }}</span>
-                                <span class="c-lesson-sidebar-section__icon"><i class="bi bi-chevron-down"></i></span>
+                                <span class="c-lesson-sidebar-section__icon">{{ icon_macro.bootstrap_icon('chevron-down') }}</span>
                             </summary>
                             <ul class="c-lesson-sidebar-lessons">
                                 {% for item in chapter['items'] %}
                                     <li class="c-lesson-sidebar-lesson-item {% if item.slug == leccion.slug %}is-active{% endif %}" data-lesson-id="{{ item.id }}">
                                         <a href="{{ url_for('vista_leccion', curso_slug=curso.slug, leccion_slug=item.slug) }}" class="c-lesson-sidebar-lesson-link">
                                             <span class="c-lesson-sidebar-lesson-status">
-                                                <i class="bi bi-circle lesson-status-icon-pending"></i>
-                                                <i class="bi bi-check-circle-fill lesson-status-icon-completed"></i>
+                                                {{ icon_macro.bootstrap_icon('circle', class='lesson-status-icon-pending') }}
+                                                {{ icon_macro.bootstrap_icon('check-circle-fill', class='lesson-status-icon-completed') }}
                                             </span>
                                             <span class="c-lesson-sidebar-lesson-title-text">{{ item.title }}</span>
                                         </a>
@@ -83,10 +84,10 @@
         <!-- Cabecera Móvil Minimalista -->
         <div class="c-lesson-mobile-header">
             <a href="{{ url_for('detalle_curso', curso_slug=curso.slug) }}" class="c-lesson-mobile-header__back">
-                <i class="bi bi-arrow-left"></i> Volver
+                {{ icon_macro.bootstrap_icon('arrow-left') }} Volver
             </a>
             <button id="toggle-sidebar-btn" type="button" class="c-lesson-mobile-header__toggle">
-                <i class="bi bi-list"></i> Temario
+                {{ icon_macro.bootstrap_icon('list') }} Temario
             </button>
         </div>
         
@@ -101,14 +102,14 @@
             
             <header class="c-lesson-content__header">
                 <p class="c-lesson-courtesy" style="margin-bottom: 0.75rem; color: var(--dm-text-muted); font-size: 0.95rem;">
-                    <i class="bi bi-gift"></i> {{ courses.badge }}
+                    {{ icon_macro.bootstrap_icon('gift') }} {{ courses.badge }}
                 </p>
                 <h1 class="c-lesson-content__title">{{ leccion.title }}</h1>
                 <div class="c-lesson-content__meta">
-                    <span><i class="bi bi-clock"></i> {{ leccion.duration }}</span>
+                    <span>{{ icon_macro.bootstrap_icon('clock') }} {{ leccion.duration }}</span>
                     <button class="c-lesson-mark-btn" type="button" id="mark-complete-btn" data-lesson-id="{{ leccion.id }}">
-                        <span class="mark-complete-btn__label-pending"><i class="bi bi-check2"></i> Marcar como Completado</span>
-                        <span class="mark-complete-btn__label-completed"><i class="bi bi-check2-all"></i> Lección Completada</span>
+                        <span class="mark-complete-btn__label-pending">{{ icon_macro.bootstrap_icon('check2') }} Marcar como Completado</span>
+                        <span class="mark-complete-btn__label-completed">{{ icon_macro.bootstrap_icon('check2-all') }} Lección Completada</span>
                     </button>
                 </div>
             </header>
@@ -129,8 +130,8 @@
                                     {% endfor %}
                                 </div>
                                 <div class="c-quiz-question-card__feedback" id="feedback_{{ question.id }}" style="display: none; padding-top: 0.75rem; border-top: 1px dashed var(--dm-border-0); margin-top: 0.25rem;">
-                                    <span class="feedback-badge-correct" style="color: #25d366; font-weight: 700; display: none; align-items: center; gap: 0.4rem; font-size: 0.95rem;"><i class="bi bi-check-circle-fill"></i> ¡Correcto!</span>
-                                    <span class="feedback-badge-incorrect" style="color: #ff3c41; font-weight: 700; display: none; align-items: center; gap: 0.4rem; font-size: 0.95rem;"><i class="bi bi-x-circle-fill"></i> Incorrecto</span>
+                                    <span class="feedback-badge-correct" style="color: #25d366; font-weight: 700; display: none; align-items: center; gap: 0.4rem; font-size: 0.95rem;">{{ icon_macro.bootstrap_icon('check-circle-fill') }} ¡Correcto!</span>
+                                    <span class="feedback-badge-incorrect" style="color: #ff3c41; font-weight: 700; display: none; align-items: center; gap: 0.4rem; font-size: 0.95rem;">{{ icon_macro.bootstrap_icon('x-circle-fill') }} Incorrecto</span>
                                     {% if question.explanation %}
                                         <p class="c-quiz-question-card__explanation" style="font-size: 0.9rem; color: var(--dm-text-muted); margin-top: 0.5rem; line-height: 1.4;"><strong>Explicación:</strong> {{ question.explanation }}</p>
                                     {% endif %}
@@ -167,7 +168,7 @@
                 {% if prev_lesson %}
                     <a href="{{ url_for('vista_leccion', curso_slug=curso.slug, leccion_slug=prev_lesson.slug) }}" class="c-lesson-nav-link c-lesson-nav-link--prev">
                         <span class="c-lesson-nav-link__sub">Anterior</span>
-                        <span class="c-lesson-nav-link__title"><i class="bi bi-arrow-left"></i> {{ prev_lesson.title }}</span>
+                        <span class="c-lesson-nav-link__title">{{ icon_macro.bootstrap_icon('arrow-left') }} {{ prev_lesson.title }}</span>
                     </a>
                 {% else %}
                     <div></div>
@@ -176,7 +177,7 @@
                 {% if next_lesson %}
                     <a href="{{ url_for('vista_leccion', curso_slug=curso.slug, leccion_slug=next_lesson.slug) }}" class="c-lesson-nav-link c-lesson-nav-link--next">
                         <span class="c-lesson-nav-link__sub">Siguiente</span>
-                        <span class="c-lesson-nav-link__title">{{ next_lesson.title }} <i class="bi bi-arrow-right"></i></span>
+                        <span class="c-lesson-nav-link__title">{{ next_lesson.title }} {{ icon_macro.bootstrap_icon('arrow-right') }}</span>
                     </a>
                 {% endif %}
             </footer>

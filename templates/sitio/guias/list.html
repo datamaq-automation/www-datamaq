@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import 'partials/components/icon.html' as icon_macro %}
 {% import 'partials/head.html' as seo_macro %}
 {% import 'partials/components/header.html' as header_macro %}
 {% import 'partials/components/footer.html' as footer_macro %}
@@ -32,7 +33,7 @@
                             <div class="c-curso-card__meta">
                                 <span class="c-curso-card__badge">{{ guia.category }}</span>
                                 <span class="c-curso-card__meta-item">
-                                    <i class="bi bi-clock"></i> {{ guia.reading_time }}
+                                    {{ icon_macro.bootstrap_icon('clock') }} {{ guia.reading_time }}
                                 </span>
                             </div>
                             <h2 class="c-curso-card__title">

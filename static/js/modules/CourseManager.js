@@ -344,7 +344,7 @@ export class CourseManager {
                 pre.classList.add('c-code-block--output');
                 const outputBadge = document.createElement('span');
                 outputBadge.className = 'c-code-badge c-code-badge--output';
-                outputBadge.innerHTML = '<i class="bi bi-terminal"></i> Salida de Terminal';
+                outputBadge.innerHTML = 'Salida de Terminal';
                 pre.appendChild(outputBadge);
                 return;
             }
@@ -355,7 +355,7 @@ export class CourseManager {
             if (isCliInput) {
                 const inputBadge = document.createElement('span');
                 inputBadge.className = 'c-code-badge c-code-badge--input';
-                inputBadge.innerHTML = '<i class="bi bi-terminal-fill"></i> Ejecutar en Terminal';
+                inputBadge.innerHTML = 'Ejecutar en Terminal';
                 pre.appendChild(inputBadge);
             }
 
@@ -365,7 +365,7 @@ export class CourseManager {
             copyBtn.className = 'c-code-copy-btn';
             copyBtn.setAttribute('aria-label', 'Copiar código al portapapeles');
             copyBtn.setAttribute('title', 'Copiar al portapapeles');
-            copyBtn.innerHTML = '<i class="bi bi-clipboard"></i> <span>Copiar</span>';
+            copyBtn.innerHTML = '<span>Copiar</span>';
 
             copyBtn.addEventListener('click', async () => {
                 let textToCopy = codeElement.innerText || codeElement.textContent || '';
@@ -381,11 +381,11 @@ export class CourseManager {
                 try {
                     await navigator.clipboard.writeText(textToCopy.trim());
                     copyBtn.classList.add('is-copied');
-                    copyBtn.innerHTML = '<i class="bi bi-check2"></i> <span>¡Copiado!</span>';
+                    copyBtn.innerHTML = '<span>¡Copiado!</span>';
 
                     setTimeout(() => {
                         copyBtn.classList.remove('is-copied');
-                        copyBtn.innerHTML = '<i class="bi bi-clipboard"></i> <span>Copiar</span>';
+                        copyBtn.innerHTML = '<span>Copiar</span>';
                     }, 2000);
                 } catch (err) {
                     logError('[CourseManager] Error al copiar texto al portapapeles:', err);

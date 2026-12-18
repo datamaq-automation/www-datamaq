@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import 'partials/components/icon.html' as icon_macro %}
 {% import "partials/head.html" as seo_macro %}
 {% import "partials/components/header.html" as header_macro %}
 {% import "partials/components/footer.html" as footer_macro %}
@@ -17,7 +18,7 @@
 <section class="tw:py-20 tw:min-h-[60vh] tw:flex tw:items-center tw:justify-center" aria-labelledby="error-title">
     <div class="tw:container tw:mx-auto tw:px-4 tw:max-w-2xl tw:text-center">
         <div class="tw:inline-flex tw:items-center tw:gap-2 tw:px-4 tw:py-1.5 tw:rounded-full tw:text-xs tw:font-bold tw:bg-red-900/30 tw:text-red-300 tw:border tw:border-red-700/40 tw:mb-4">
-            <i class="bi bi-tools"></i> Error 500
+            {{ icon_macro.bootstrap_icon('tools') }} Error 500
         </div>
         <h1 id="error-title" class="tw:text-3xl tw:md:text-4xl tw:font-extrabold tw:text-white tw:tracking-tight">
             Inconveniente en el Servidor
@@ -31,10 +32,10 @@
                data-cta="pagina 500"
                href="https://wa.me/{{ config.WHATSAPP_PHONE }}?text=Hola%20Agust%C3%ADn%2C%20ocurri%C3%B3%20un%20error%20en%20el%20sitio%20web%20y%20necesito%20contactarte."
                target="_blank" rel="noopener noreferrer">
-                <i class="bi bi-whatsapp"></i> Hablar directo con Agustín Bustos
+                {{ icon_macro.bootstrap_icon('whatsapp') }} Hablar directo con Agustín Bustos
             </a>
             <a class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-2" href="/">
-                <i class="bi bi-arrow-clockwise"></i> Reintentar Inicio
+                {{ icon_macro.bootstrap_icon('arrow-clockwise') }} Reintentar Inicio
             </a>
         </div>
     </div>
