@@ -20,7 +20,7 @@ from src.application.content.content_dto import (
 )
 from src.application.content.data_service import DataService
 from src.application.lms.course_dto import CourseModel
-from src.application.seo.seo_dto import LandingContentModel, SeoModel
+from src.application.seo.seo_dto import LandingContentModel, SeoModel, TarjetasOgModel
 
 
 def get_default_value_for_type(type_name: str) -> Any:
@@ -141,6 +141,7 @@ def run_validation(data_dir: str, fix_mode: bool) -> bool:
         (os.path.join(data_dir, "content", "home_sections.yaml"), ContentModel),
         (os.path.join(data_dir, "content", "legal.yaml"), LegalPagesModel),
         (os.path.join(data_dir, "seo", "seo.yaml"), SeoModel),
+        (os.path.join(data_dir, "config", "og_cards.yaml"), TarjetasOgModel),
         (os.path.join(data_dir, "seo", "landing_content.yaml"), LandingContentModel),
     ]
 

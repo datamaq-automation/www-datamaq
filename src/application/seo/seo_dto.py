@@ -153,3 +153,16 @@ class SitemapLastmodModel(BaseModel):
     """Contenido de data/config/sitemap_lastmod.yaml (issue #107)."""
 
     commits_ignorados: list[CommitIgnoradoModel] = []
+
+
+class TarjetaOgModel(BaseModel):
+    """Imagen para compartir propia de una página (data/config/og_cards.yaml)."""
+
+    imagen: str
+    etiqueta: str
+    titulo: str
+
+
+class TarjetasOgModel(BaseModel):
+    marca: str
+    tarjetas: dict[str, TarjetaOgModel] = Field(default_factory=dict[str, TarjetaOgModel])
