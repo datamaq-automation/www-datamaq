@@ -54,6 +54,18 @@ export const CAMPAIGN_MAPPING = {
 };
 
 /**
+ * Series de publicaciones: el `utm_campaign` llega como `<serie>-<NN>` y el mensaje
+ * depende solo de la serie, sin una entrada por número (datamaq#264).
+ * @type {Readonly<Record<string, string>>}
+ */
+const SERIES_MAPPING = {
+    'anatomia-reemplazo': 'Vi su publicación sobre reemplazo de equipos y quiero consultar por mi planta.',
+    'tecnica': 'Vi su publicación técnica y tengo una consulta.',
+    'oficio': 'Vi su publicación en LinkedIn y quiero hacerle una consulta.',
+    'trayectoria': 'Vi su publicación en LinkedIn y quiero hacerle una consulta.'
+};
+
+/**
  * Captura y persiste los datos de campaña publicitarios presentes en la URL actual.
  * Si no existen parámetros en la URL, intenta recuperar los datos almacenados previamente en la sesión.
  *
@@ -142,6 +154,11 @@ export function buildDynamicWhatsAppMessage(defaultMessage = '¡Hola! Vi el siti
     const normalizedCampaign = utmCampaign ? utmCampaign.toLowerCase().trim().replace(/_/g, '-') : null;
     if (normalizedCampaign && CAMPAIGN_MAPPING[normalizedCampaign]) {
         return `¡Hola! ${CAMPAIGN_MAPPING[normalizedCampaign]}`;
+    }
+
+    const serie = normalizedCampaign?.match(/^(.+)-\d+$/)?.[1];
+    if (serie && Object.hasOwn(SERIES_MAPPING, serie)) {
+        return `¡Hola! ${SERIES_MAPPING[serie]}`;
     }
 
     // 2. Campaña con formateo inteligente automático
