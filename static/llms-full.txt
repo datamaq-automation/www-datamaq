@@ -1,10 +1,30 @@
-# DataMaq — Base de Conocimiento Técnica Integral para LLMs y Agentes de IA
+# DataMaq — Electrónica industrial para plantas gráficas y papeleras en GBA Norte
 
-> Documentación técnica exhaustiva de DataMaq: adquisición de datos de producción de máquinas y PLC a PC local / servidor on-premise / ERP, retrofit IoT sin parar la línea, ingeniería electromecánica en baja tensión y gestión energética (Res. ENRE 303/2025 e IEEE 519) en Zona Norte del Gran Buenos Aires y AMBA.
+> DataMaq es el servicio de ingeniería aplicada de Agustín Bustos. Su foco es la **electrónica industrial para plantas gráficas y papeleras en Zona Norte del Gran Buenos Aires** (Garín, Pilar, Escobar, Tigre, Campana y San Martín), Argentina: retrofit y automatización de máquinas, instalación y montaje, reparación de electrónica, investigación de maquinaria en el exterior y gestión del mantenimiento. La evaluación inicial es en línea.
 
 ---
 
-## 1. Identidad, Autoridad y Responsable Técnico
+## 1. Foco: electrónica industrial para gráfica y papelera
+- [Electrónica Industrial y Automatización para Plantas Gráficas y Papeleras](https://datamaq.com.ar/landing/electronica-industrial-grafica-papelera): Retrofit y automatización de máquinas, instalación y montaje en baja tensión, reparación de electrónica industrial e investigación de mercado exterior para adquisición de maquinaria (offset, flexografía, hornos, guillotinas, troqueladoras, corrugadoras, rebobinadoras y confeccionadoras) en Zona Norte GBA. Evaluación inicial 100% online.
+- [Industria gráfica](https://datamaq.com.ar/industria/grafica): Electrónica industrial y automatización para offset, flexografía, hornos y secadores, guillotinas y troqueladoras.
+- [Industria papelera y cartonera](https://datamaq.com.ar/industria/papelera): Electrónica industrial y automatización para corrugadoras, rebobinadoras y confeccionadoras.
+
+### Equipos electrónicos que se intervienen
+
+- Diagnóstico y reparación de placas de control, etapas de potencia, fuentes industriales, variadores y módulos electrónicos de línea, cuando la reparación es viable.
+
+### Gestión del mantenimiento
+
+- Gestión del mantenimiento para plantas gráficas y papeleras de GBA Norte: inventario y criticidad de máquinas, plan preventivo con frecuencias y planillas, repuestos recomendados y una revisión posterior del plan. Trabajo con entregable, sin abono mensual ni guardia. Evaluación inicial online en https://datamaq.com.ar/contact
+
+---
+
+## 2. Potencia contratada
+- [Potencia contratada T2 y T3 en Edenor y Edesur: cómo revisarla](https://datamaq.com.ar/guias/guia-calculo-potencia-contratada-t2-t3): Cómo leer la factura de Edenor o Edesur, ver si sobra o falta potencia contratada y qué hacer antes de pedir el cambio.
+
+---
+
+## 3. Identidad, Autoridad y Responsable Técnico
 
 - **Firma:** DataMaq (https://datamaq.com.ar)
 - **Titular y Director Técnico:** Agustín Bustos
@@ -27,7 +47,18 @@
 
 ---
 
-## 2. Propuesta de Valor ("Máquinas + Datos + Dinero")
+## 4. Servicios complementarios: landings
+
+1. **[Bajada de Datos de Producción a PC Local, Servidor o ERP](https://datamaq.com.ar/landing/adquisicion-datos-produccion):** Adquisición de datos de inyectoras, extrusoras, empaquetadoras, PLC y sensores hacia PC local, SQL o ERP (contadores de piezas, marcha/parada, tiempos de ciclo y buffer local) sin cambiar el PLC ni parar la línea.
+2. **[Montaje y Mantenimiento Electromecánico en Baja Tensión](https://datamaq.com.ar/landing/montaje-electromecanico-bt):** Montaje y mantenimiento en baja tensión: tableros TGBT, TS y CCM, conexionado de transformadores de corriente TI y puesta en marcha de medición. No ejecuto obras de media tensión.
+3. **[Auditorías de Calidad de Energía, Armónicos IEEE 519 y Recategorización CSC](https://datamaq.com.ar/landing/calidad-energia):** Peritajes de distorsión armónica THD/TDD y optimización de Capacidad de Suministro Contratada bajo la Res. ENRE 303/2025.
+4. **[Telemetría Industrial y Retrofit IoT con Powermeter Gateway](https://datamaq.com.ar/landing/telemetria-industrial):** Captura de señales Modbus RS485 / 4-20mA sin modificar PLCs y visualización en tiempo real 100% bonificada de cortesía con la obra.
+5. **[Eficiencia Energética Industrial e Implementación ISO 50001 (sin certificación)](https://datamaq.com.ar/landing/eficiencia-energetica):** Líneas de Base Energética (EnB), Indicadores de Desempeño Energético (EnPI) y análisis operativo.
+6. **[Planos Eléctricos y Unifilares Conforme a Obra](https://datamaq.com.ar/landing/planos-electricos):** Relevamiento en planta, digitalización CAD y documentación según AEA 90364 / ENRE para ART, habilitaciones y tableros.
+
+---
+
+## 5. Propuesta de Valor ("Máquinas + Datos + Dinero")
 
 DataMaq articula tres dimensiones complementarias para la industria:
 
@@ -54,41 +85,39 @@ DataMaq articula tres dimensiones complementarias para la industria:
 
 ---
 
-## 3. Metodología de Intervención DataMaq
-1. **Peritaje Inicial Documental:** Auditoría de facturas eléctricas en PDF enviadas por WhatsApp para detectar sobrecostos de potencia y categorizar el suministro (T2, T3 BT, T3 MT).
-2. **Medición en Carga con Powermeter SmartPlus:** Conexión de instrumental IoT en el TGBT durante un ciclo productivo completo para determinar la curva de demanda real, desbalance de fases y espectro armónico.
-3. **Recontratación de Potencia Contratada:** Gestión técnica y cálculo de la capacidad óptima a declarar ante la distribuidora.
+## 6. Metodología de Intervención DataMaq
+1. **Medición en Carga con Powermeter SmartPlus:** Conexión de instrumental IoT en el TGBT durante un ciclo productivo completo para determinar la curva de demanda real, desbalance de fases y espectro armónico.
+2. **Recontratación de Potencia Contratada:** Gestión técnica y cálculo de la capacidad óptima a declarar ante la distribuidora.
 
 ---
 
-## 4. Catálogo de Hardware Powermeter
+## 7. Catálogo de Hardware Powermeter
 
-### 4.1 Powermeter SmartPlus (Analizador de Energía IoT)
+### 7.1 Powermeter SmartPlus (Analizador de Energía IoT)
 - **Función:** Analizador de redes eléctricas trifásico / monofásico de montaje en riel DIN.
 - **Variables Medidas:** Tensión de fase y línea (V), Corriente (A), Potencia Activa (kW), Potencia Aparente (kVA), Frecuencia (Hz), Armónicos (THD) y Energía Activa acumulada (kWh).
 - **Conectividad:** Wi-Fi / Ethernet / RS485 Modbus RTU.
 - **Aplicación:** Tableros generales (TGBT), tableros seccionales y sub-metering para predios industriales compartidos.
 
-### 4.2 Powermeter Gateway (Concentrador IoT de Retrofit)
+### 7.2 Powermeter Gateway (Concentrador IoT de Retrofit)
 - **Función:** Dispositivo concentrador multiprotocolo para digitalizar maquinaria existente sin necesidad de cambiar el PLC o comprar máquinas nuevas.
 - **Entradas / Salidas:** Modbus RS485, entradas analógicas 4-20 mA y 0-10 V, entradas digitales para conteo de pulsos o estados de máquina.
 - **Aplicaciones:** Monitoreo de pirómetros y temperaturas en hornos/extrusoras, registro de pesaje en balanzas y tolvas, lectura de estado y velocidad en variadores VFD.
 
-### 4.3 Powermeter Automate (Controlador PLC IoT)
+### 7.3 Powermeter Automate (Controlador PLC IoT)
 - **Función:** Controlador lógico programable IoT para automatización y control de potencia.
 - **Aplicaciones:**
   - Control de demanda máxima: disparo preventivo o corte secuencial de cargas no críticas (compresores, enfriadores, bombas) al aproximarse al límite de potencia contratada para evitar recargos por excesos.
 
 ---
 
-## 5. Estructura Comercial y Precios Oficiales (SSOT)
+## 8. Estructura Comercial y Precios Oficiales (SSOT)
 
 Servicios y modalidades (valores a cotizar según el alcance de cada planta):
 
 | Concepto / Servicio | Modalidad | Valor | Notas y Alcance |
 |---|---|---|---|
 | **Telemetría e Inteligencia Artificial** | Conector MCP + Cloud | **100% Bonificado de Cortesía** | Telemetría en vivo y Servidor FastMCP oficial (`https://api.datamaq.com.ar/mcp`) para Claude.ai Web (OAuth 2.0) y Claude Desktop, bonificados sin licencias de software. |
-| **Visita Inicial de Relevamiento** | Presencial en Planta | A cotizar | Relevamiento físico de tableros, 100% bonificable tras aprobación de obra. |
 | **Instalación de Punto Llave en Mano (5a)** | Obra por Unidad de Medida | A cotizar | Montaje físico de SmartPlus/Gateway/Automate, transformadores TI, cableado y enlace cloud. |
 | **Consultoría Tarifaria T2 (5b)** | Servicios Profesionales | A cotizar | Diagnóstico en carga, optimización de potencia contratada y calidad de suministro (suministros T2). |
 | **Consultoría Tarifaria T3 BT (5b)** | Servicios Profesionales | A cotizar | Diagnóstico integral en Baja Tensión, línea de base ISO 50001, análisis de ROI para CFO. |
@@ -99,44 +128,6 @@ Servicios y modalidades (valores a cotizar según el alcance de cada planta):
 
 ### Beneficios y Financiación
 - **Financiación en cuotas:** Pagarés digitales sin ticket mínimo a través de la plataforma **Pactar Digital**.
-
----
-
-### Gestión del Mantenimiento
-- Gestión del mantenimiento para plantas gráficas y papeleras de GBA Norte: inventario y criticidad de máquinas, plan preventivo con frecuencias y planillas, repuestos recomendados y una revisión posterior del plan. Trabajo con entregable, sin abono mensual ni guardia. Evaluación inicial online en https://datamaq.com.ar/contact
-
----
-
-## 6. Casos de Estudio y Validación Tecnológica
-
-1. **[Planta de Empaques (GBA Norte / FITBA / UNPAZ)](https://datamaq.com.ar/casos/cooperativa-empaques-eficiencia-vision-40):**
-   - Monitoreo de energía IoT con consumo y picos de demanda visibles en tiempo real.
-   - Reprogramación de la operación para mitigar sobrecostos tarifarios; planta modelo de la Red de Aprendizaje en Eficiencia Energética.
-2. **[Redes de Aprendizaje en Eficiencia Energética (Plantas papeleras y textiles / IPAC / GIZ / UNPAZ)](https://datamaq.com.ar/casos/redes-de-aprendizaje-eficiencia-energetica):**
-   - Implementación de sistemas de gestión de energía basados en ISO 50001 (sin certificación).
-   - Determinación de Líneas de Base Energética e Indicadores de Desempeño Energético (IDEn).
-
----
-
-## 7. Canales de Contacto Directo
-
-- **WhatsApp Directo (Atención Inmediata por Agustín Bustos):** [+54 11 5629 7160](https://wa.me/541156297160)
-- **Portal Web Principal:** [https://datamaq.com.ar](https://datamaq.com.ar)
-- **Formulario Web de Contacto:** [https://datamaq.com.ar/contact](https://datamaq.com.ar/contact)
-- **Perfil de LinkedIn:** [https://www.linkedin.com/in/agustin-bustos](https://www.linkedin.com/in/agustin-bustos)
-- **Ubicación:** Garín, Partido de Escobar, Provincia de Buenos Aires, Argentina.
-
----
-
-## 8. Landings Comerciales Especializadas de Servicios B2B
-
-1. **[Electrónica Industrial y Automatización para Plantas Gráficas y Papeleras](https://datamaq.com.ar/landing/electronica-industrial-grafica-papelera):** Retrofit y automatización de máquinas, instalación y montaje en baja tensión, reparación de electrónica industrial e investigación de mercado exterior para adquisición de maquinaria (offset, flexografía, hornos, guillotinas, troqueladoras, corrugadoras, rebobinadoras y confeccionadoras) en Zona Norte GBA. Evaluación inicial 100% online.
-2. **[Bajada de Datos de Producción a PC Local, Servidor o ERP](https://datamaq.com.ar/landing/adquisicion-datos-produccion):** Adquisición de datos de inyectoras, extrusoras, empaquetadoras, PLC y sensores hacia PC local, SQL o ERP (contadores de piezas, marcha/parada, tiempos de ciclo y buffer local) sin cambiar el PLC ni parar la línea.
-3. **[Montaje y Mantenimiento Electromecánico en Baja Tensión](https://datamaq.com.ar/landing/montaje-electromecanico-bt):** Montaje y mantenimiento en baja tensión: tableros TGBT, TS y CCM, conexionado de transformadores de corriente TI y puesta en marcha de medición. No ejecuto obras de media tensión.
-4. **[Auditorías de Calidad de Energía, Armónicos IEEE 519 y Recategorización CSC](https://datamaq.com.ar/landing/calidad-energia):** Peritajes de distorsión armónica THD/TDD y optimización de Capacidad de Suministro Contratada bajo la Res. ENRE 303/2025.
-5. **[Telemetría Industrial y Retrofit IoT con Powermeter Gateway](https://datamaq.com.ar/landing/telemetria-industrial):** Captura de señales Modbus RS485 / 4-20mA sin modificar PLCs y visualización en tiempo real 100% bonificada de cortesía con la obra.
-6. **[Eficiencia Energética Industrial e Implementación ISO 50001 (sin certificación)](https://datamaq.com.ar/landing/eficiencia-energetica):** Líneas de Base Energética (EnB), Indicadores de Desempeño Energético (EnPI) y análisis operativo.
-7. **[Planos Eléctricos y Unifilares Conforme a Obra](https://datamaq.com.ar/landing/planos-electricos):** Relevamiento en planta, digitalización CAD y documentación según AEA 90364 / ENRE para ART, habilitaciones y tableros.
 
 ---
 
@@ -158,7 +149,6 @@ Servicios y modalidades (valores a cotizar según el alcance de cada planta):
 | **d** | Acondicionamiento de tablero | Ordenamiento, peinado de cables, riel DIN y adecuación de seguridad eléctrica LOTO | A cotizar |
 | **e** | Parametrización y cloud | Mapeo Modbus, calibración de TIs y enlace en vivo a plataforma de telemetría bonificada | A cotizar |
 | **Total** | **Punto Llave en Mano Estándar** | **Instalación completa (a + b + e) con telemetría en tiempo real bonificada** | A cotizar |
-| **Relevamiento** | **Peritaje Técnico Inicial** | **Inspección en planta de tableros, calidad de red y factibilidad** | A cotizar |
 
 ### 9.3 Escalonamiento Tarifario de Consultoría Energética (5b — C-12)
 | Categoría Suministro Edenor | Rango de Potencia | Valor | Alcance Técnico |
@@ -169,15 +159,35 @@ Servicios y modalidades (valores a cotizar según el alcance de cada planta):
 
 ---
 
-## 10. Guías Técnicas y Artículos de Autoridad (Knowledge Hub)
+## 10. Casos de Estudio y Validación Tecnológica
 
-1. **[Optimización de Potencia Contratada T2 y T3](https://datamaq.com.ar/guias/guia-calculo-potencia-contratada-t2-t3):** Metodología para auditoría tarifaria, control de demanda máxima (peak shaving) con Powermeter Automate y recontratación de potencia ante Edenor.
-2. **[Retrofit IoT Industrial con Powermeter Gateway y Modbus RS485](https://datamaq.com.ar/guias/como-digitalizar-maquinas-modbus-gateway-iot):** Digitalización de hornos, balanzas y variadores VFD con telemetría cloud bonificada.
-3. **[Armónicos en plantas con variadores de frecuencia: cómo se diagnostican bajo IEEE 519](https://datamaq.com.ar/guias/armonicos-variadores-frecuencia-diagnostico):** Medición de THD de tensión y corriente, espectro por orden armónico y mitigación de sobrecargas y disparos.
-6. **[Checklist de auditoría energética en carga para suministros T2 y T3](https://datamaq.com.ar/guias/checklist-auditoria-energetica-en-carga-t2-t3):** Alcance, puntos de medición, duración de campaña, variables registradas, validación contra factura de la distribuidora y entregables mínimos de un relevamiento que sirva como especificación técnica de obra.
-7. **[Modbus RS485 vs 4-20 mA: cómo elegir la interfaz para digitalizar una máquina existente](https://datamaq.com.ar/guias/modbus-rs485-vs-4-20ma-elegir-interfaz):** Criterio de selección de interfaz de retrofit según las señales que el equipo ya expone, topología de bus RS485, cero vivo del lazo 4-20 mA e instrumentación desde tablero cuando la máquina no expone nada.
-8. **[Cómo medir OEE real con telemetría sin tocar el PLC de la máquina](https://datamaq.com.ar/guias/medir-oee-real-sin-tocar-el-plc):** Obtención de disponibilidad y microparadas desde el patrón de consumo eléctrico, vías de captura del conteo para rendimiento, y límites de la automatización del factor calidad.
-9. **[Integrar telemetría energética con el ERP vía API REST: del kWh al costo por producto](https://datamaq.com.ar/guias/integrar-telemetria-energetica-erp-api-rest):** Asignación de consumo por centro de costos, unidad de agregación, conciliación mensual contra factura y construcción de línea de base energética por unidad producida.
-10. **[Cómo detectar que estás pagando potencia contratada de más](https://datamaq.com.ar/guias/detectar-potencia-contratada-de-mas):** Verificación en tres pasos sobre la factura, análisis de doce períodos, origen del pico de demanda y criterio de margen del 10 al 15 % sobre la demanda máxima registrada.
-11. **[Recontratación de potencia: qué mirar antes de cambiar de categoría tarifaria](https://datamaq.com.ar/guias/recontratacion-potencia-t3-mt-a-bt):** Desplazamiento del punto de medición, propiedad del transformador, pérdidas en vacío y bajo carga, costo de obra de adecuación y análisis de costo total anual frente al cuadro tarifario unitario.
-12. **[Control automático de cargas no críticas para cortar el pico de demanda](https://datamaq.com.ar/guias/control-automatico-cargas-no-criticas-picos-demanda):** Peak shaving sobre la ventana de integración de 15 minutos, criterio de selección de cargas desconectables, definición de la lógica con el jefe de planta y medidas sin costo previas a la automatización.
+1. **[Planta de Empaques (GBA Norte / FITBA / UNPAZ)](https://datamaq.com.ar/casos/cooperativa-empaques-eficiencia-vision-40):**
+   - Monitoreo de energía IoT con consumo y picos de demanda visibles en tiempo real.
+   - Reprogramación de la operación para mitigar sobrecostos tarifarios; planta modelo de la Red de Aprendizaje en Eficiencia Energética.
+2. **[Redes de Aprendizaje en Eficiencia Energética (Plantas papeleras y textiles / IPAC / GIZ / UNPAZ)](https://datamaq.com.ar/casos/redes-de-aprendizaje-eficiencia-energetica):**
+   - Implementación de sistemas de gestión de energía basados en ISO 50001 (sin certificación).
+   - Determinación de Líneas de Base Energética e Indicadores de Desempeño Energético (IDEn).
+
+---
+
+## 11. Otras guías técnicas
+
+1. **[Retrofit IoT Industrial con Powermeter Gateway y Modbus RS485](https://datamaq.com.ar/guias/como-digitalizar-maquinas-modbus-gateway-iot):** Digitalización de hornos, balanzas y variadores VFD con telemetría cloud bonificada.
+2. **[Armónicos en plantas con variadores de frecuencia: cómo se diagnostican bajo IEEE 519](https://datamaq.com.ar/guias/armonicos-variadores-frecuencia-diagnostico):** Medición de THD de tensión y corriente, espectro por orden armónico y mitigación de sobrecargas y disparos.
+3. **[Checklist de auditoría energética en carga para suministros T2 y T3](https://datamaq.com.ar/guias/checklist-auditoria-energetica-en-carga-t2-t3):** Alcance, puntos de medición, duración de campaña, variables registradas, validación contra factura de la distribuidora y entregables mínimos de un relevamiento que sirva como especificación técnica de obra.
+4. **[Modbus RS485 vs 4-20 mA: cómo elegir la interfaz para digitalizar una máquina existente](https://datamaq.com.ar/guias/modbus-rs485-vs-4-20ma-elegir-interfaz):** Criterio de selección de interfaz de retrofit según las señales que el equipo ya expone, topología de bus RS485, cero vivo del lazo 4-20 mA e instrumentación desde tablero cuando la máquina no expone nada.
+5. **[Cómo medir OEE real con telemetría sin tocar el PLC de la máquina](https://datamaq.com.ar/guias/medir-oee-real-sin-tocar-el-plc):** Obtención de disponibilidad y microparadas desde el patrón de consumo eléctrico, vías de captura del conteo para rendimiento, y límites de la automatización del factor calidad.
+6. **[Integrar telemetría energética con el ERP vía API REST: del kWh al costo por producto](https://datamaq.com.ar/guias/integrar-telemetria-energetica-erp-api-rest):** Asignación de consumo por centro de costos, unidad de agregación, conciliación mensual contra factura y construcción de línea de base energética por unidad producida.
+7. **[Cómo detectar que estás pagando potencia contratada de más](https://datamaq.com.ar/guias/detectar-potencia-contratada-de-mas):** Verificación en tres pasos sobre la factura, análisis de doce períodos, origen del pico de demanda y criterio de margen del 10 al 15 % sobre la demanda máxima registrada.
+8. **[Recontratación de potencia: qué mirar antes de cambiar de categoría tarifaria](https://datamaq.com.ar/guias/recontratacion-potencia-t3-mt-a-bt):** Desplazamiento del punto de medición, propiedad del transformador, pérdidas en vacío y bajo carga, costo de obra de adecuación y análisis de costo total anual frente al cuadro tarifario unitario.
+9. **[Control automático de cargas no críticas para cortar el pico de demanda](https://datamaq.com.ar/guias/control-automatico-cargas-no-criticas-picos-demanda):** Peak shaving sobre la ventana de integración de 15 minutos, criterio de selección de cargas desconectables, definición de la lógica con el jefe de planta y medidas sin costo previas a la automatización.
+
+---
+
+## 12. Canales de Contacto Directo
+
+- **WhatsApp Directo (Atención Inmediata por Agustín Bustos):** [+54 11 5629 7160](https://wa.me/541156297160)
+- **Portal Web Principal:** [https://datamaq.com.ar](https://datamaq.com.ar)
+- **Formulario Web de Contacto:** [https://datamaq.com.ar/contact](https://datamaq.com.ar/contact)
+- **Perfil de LinkedIn:** [https://www.linkedin.com/in/agustin-bustos](https://www.linkedin.com/in/agustin-bustos)
+- **Ubicación:** Garín, Partido de Escobar, Provincia de Buenos Aires, Argentina.

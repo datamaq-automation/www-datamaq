@@ -139,11 +139,17 @@ async def test_llms_cubre_landings_y_casos_y_solo_enlaza_urls_vivas(archivo: str
 
 def test_llms_txt_presenta_primero_el_foco_comercial() -> None:
     """El H1 y los enlaces del foco van antes que la suite de hardware (#261)."""
-    texto = Path("static/llms.txt").read_text(encoding="utf-8")
-    assert "electrónica industrial" in texto.splitlines()[0].lower()
-    suite = texto.index("## Suite de Hardware Powermeter")
-    for ruta in ("/landing/electronica-industrial-grafica-papelera", "/industria/grafica", "/industria/papelera"):
-        assert texto.index(f"https://datamaq.com.ar{ruta})") < suite
+    for archivo, suite_titulo in (
+        ("static/llms.txt", "Suite de Hardware Powermeter"),
+        ("static/llms-full.txt", "Catálogo de Hardware Powermeter"),
+    ):
+        texto = Path(archivo).read_text(encoding="utf-8")
+        assert "electrónica industrial" in texto.splitlines()[0].lower(), archivo
+        suite = texto.index(suite_titulo)
+        for ruta in ("/landing/electronica-industrial-grafica-papelera", "/industria/grafica", "/industria/papelera"):
+            assert texto.index(f"https://datamaq.com.ar{ruta})") < suite, (archivo, ruta)
+        assert "Visita Inicial" not in texto, archivo
+        assert "Peritaje Técnico Inicial" not in texto, archivo
 
 
 @pytest.mark.asyncio  # type: ignore
