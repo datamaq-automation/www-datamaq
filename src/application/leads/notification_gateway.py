@@ -1,4 +1,4 @@
-"""src/application/gateways/notification_gateway.py"""
+"""src/application/leads/notification_gateway.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from abc import ABC, abstractmethod

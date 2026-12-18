@@ -12,9 +12,9 @@ from src.adapters.presenters.content_presenter import (
     renderizar_plantilla_geo,
     seo_de_plantilla,
 )
-from src.application.data_service import DataService
-from src.application.dtos.content_dto import ContenidoModel
-from src.application.dtos.seo_dto import LandingContentModel, PlantillasGeoModel
+from src.application.content.content_dto import ContenidoModel
+from src.application.content.data_service import DataService
+from src.application.seo.seo_dto import LandingContentModel, PlantillasGeoModel
 from src.infrastructure.fastapi.dependencies import (
     get_contenido,
     get_cursos_service,

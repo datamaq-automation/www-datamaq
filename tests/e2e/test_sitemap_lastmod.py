@@ -125,7 +125,7 @@ def test_trailer_se_lee_del_historial_real() -> None:
 
 
 def test_lista_de_commits_ignorados_es_valida() -> None:
-    from src.application.data_service import DataService
+    from src.application.content.data_service import DataService
 
     ignorados = DataService().get_commits_ignorados_lastmod()
     assert "2bedbb79503b189e6a6baa51f8afae4ded598405" in ignorados

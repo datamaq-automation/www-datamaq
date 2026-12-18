@@ -12,8 +12,8 @@ from typing import cast
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.data_service import DataService
-from src.application.dtos.course_dto import CourseModel, LessonModel
+from src.application.content.data_service import DataService
+from src.application.lms.course_dto import CourseModel, LessonModel
 from src.infrastructure.fastapi.app import app
 
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

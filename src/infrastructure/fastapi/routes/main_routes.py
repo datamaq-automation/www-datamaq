@@ -9,11 +9,11 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from src.adapters.presenters.content_presenter import present_contenido, renderizar_robots, renderizar_security_txt
-from src.application.data_service import DataService
-from src.application.dtos.content_dto import (
+from src.application.content.content_dto import (
     ContenidoModel,
     IndustriaModel,
 )
+from src.application.content.data_service import DataService
 from src.infrastructure.fastapi.dependencies import (
     get_contenido,
     get_cursos_service,

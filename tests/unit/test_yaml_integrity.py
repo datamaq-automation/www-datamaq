@@ -2,7 +2,7 @@
 
 import os
 
-from src.application.data_service import DataService
+from src.application.content.data_service import DataService
 
 
 def test_yaml_files_integrity():

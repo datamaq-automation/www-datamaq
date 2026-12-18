@@ -6,7 +6,7 @@ todos los planes salen por WhatsApp o, sin teléfono, por /contact.
 
 from typing import Any
 
-from src.application.dtos.content_dto import TelemetryPlanModel
+from src.application.content.content_dto import TelemetryPlanModel
 from src.infrastructure.fastapi.dependencies import templates
 
 

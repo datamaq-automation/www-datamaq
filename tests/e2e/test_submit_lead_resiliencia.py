@@ -11,8 +11,8 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.gateways.notification_gateway import NotificationGateway
-from src.application.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
+from src.application.leads.notification_gateway import NotificationGateway
+from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.leads.entities import Lead
 from src.domain.leads.repositories import LeadRepository
 from src.infrastructure.fastapi.app import app

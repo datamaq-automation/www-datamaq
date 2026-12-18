@@ -13,9 +13,9 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from src.application.gateways.notification_gateway import NotificationGateway
-from src.application.services.outbox_processor import OutboxNotificationProcessor
-from src.application.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
+from src.application.leads.notification_gateway import NotificationGateway
+from src.application.leads.outbox_processor import OutboxNotificationProcessor
+from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.infrastructure.gateways.datamaq_hub_gateway import DatamaqHubGateway
 from src.infrastructure.gateways.ga4_measurement_gateway import GA4MeasurementGateway
 from src.infrastructure.gateways.telegram_notification_gateway import CompositeNotificationGateway

@@ -1,11 +1,11 @@
-"""src/application/services/outbox_processor.py — Procesador de reintentos para Transactional Outbox (ISO 9001 §8.2.3)."""
+"""src/application/leads/outbox_processor.py — Procesador de reintentos para Transactional Outbox (ISO 9001 §8.2.3)."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
 import logging
 from typing import Any
 
-from src.application.gateways.notification_gateway import NotificationGateway
+from src.application.leads.notification_gateway import NotificationGateway
 from src.domain.leads.repositories import LeadRepository
 
 logger = logging.getLogger(__name__)

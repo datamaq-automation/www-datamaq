@@ -5,13 +5,13 @@ from datetime import UTC
 from pathlib import Path
 from typing import Any
 
-from src.application.dtos.content_dto import (
+from src.application.content.content_dto import (
     CasoModel,
     ContenidoModel,
     GuiaModel,
 )
-from src.application.dtos.course_dto import CourseModel
-from src.application.dtos.seo_dto import PlantillaGeoModel, RobotsModel, SecurityTxtModel
+from src.application.lms.course_dto import CourseModel
+from src.application.seo.seo_dto import PlantillaGeoModel, RobotsModel, SecurityTxtModel
 
 
 def present_contenido(contenido: ContenidoModel) -> dict[str, Any]:

@@ -1,10 +1,10 @@
-"""src/application/dtos/content_dto.py — DTOs de Pydantic para el subdominio de contenido general, servicios, planes y layout."""
+"""src/application/content/content_dto.py — DTOs de Pydantic para el subdominio de contenido general, servicios, planes y layout."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from pydantic import BaseModel, Field
 
-from src.application.dtos.lead_dto import ContactModel
-from src.application.dtos.seo_dto import LandingLinkModel, SeoModel
+from src.application.leads.lead_dto import ContactModel
+from src.application.seo.seo_dto import LandingLinkModel, SeoModel
 
 
 class PhotoModel(BaseModel):

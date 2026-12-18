@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
-from src.application.dtos.content_dto import ContenidoModel
+from src.application.content.content_dto import ContenidoModel
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_contenido
 
@@ -529,7 +529,7 @@ async def test_rate_limit_contact():
     """Verifica que el rate limiting responde 429 tras exceder el limite."""
     from unittest.mock import AsyncMock
 
-    from src.application.gateways.notification_gateway import NotificationGateway
+    from src.application.leads.notification_gateway import NotificationGateway
     from src.domain.leads.repositories import LeadRepository
     from src.infrastructure.fastapi.dependencies import get_lead_repository, get_notification_gateway
     from src.infrastructure.fastapi.middleware import _rate_store
