@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
-from src.adapters.presenters.content_presenter import renderizar_plantilla_geo
+from src.adapters.seo.presentador import renderizar_plantilla_geo
 from src.application.content.data_service import DataService
 from src.application.seo.seo_dto import PlantillaGeoModel
 from src.infrastructure.fastapi.app import app
@@ -201,7 +201,7 @@ def test_plantillas_geo_cargan_desde_data() -> None:
 
 
 def test_nombre_geo_usa_data_y_cae_al_slug() -> None:
-    from src.adapters.presenters.content_presenter import nombre_geo
+    from src.adapters.seo.presentador import nombre_geo
 
     geografia: dict[str, Any] = {"nombres": {"municipios": {"san-martin": "San Martín"}}}
     assert nombre_geo(geografia, "municipios", "san-martin") == "San Martín"
@@ -214,7 +214,7 @@ def test_nombre_geo_usa_data_y_cae_al_slug() -> None:
     [("Garín", "Escobar", "Garín, Escobar"), ("Tigre", "Tigre", "Tigre")],
 )
 def test_localidad_y_municipio(localidad: str, municipio: str, esperado: str) -> None:
-    from src.adapters.presenters.content_presenter import localidad_y_municipio
+    from src.adapters.seo.presentador import localidad_y_municipio
 
     assert localidad_y_municipio(localidad, municipio) == esperado
 

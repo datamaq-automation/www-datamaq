@@ -5,11 +5,8 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from src.adapters.presenters.content_presenter import (
-    present_contenido,
-    renderizar_plantilla_geo,
-    seo_de_plantilla,
-)
+from src.adapters.contenido.presentador import present_contenido
+from src.adapters.seo.presentador import renderizar_plantilla_geo, seo_de_plantilla
 from src.application.content.content_dto import (
     ContenidoModel,
     IndustriaModel,

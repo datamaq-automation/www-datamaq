@@ -6,7 +6,9 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from src.adapters.presenters.content_presenter import present_contenido, present_course, resolver_titulo_y_descripcion
+from src.adapters.contenido.presentador import present_contenido
+from src.adapters.cursos.presentador import present_course
+from src.adapters.seo.presentador import resolver_titulo_y_descripcion
 from src.application.content.content_dto import ContenidoModel
 from src.application.content.data_service import DataService
 from src.application.lms.course_dto import (

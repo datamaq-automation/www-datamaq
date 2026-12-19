@@ -8,7 +8,8 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
-from src.adapters.presenters.content_presenter import present_contenido, renderizar_robots, renderizar_security_txt
+from src.adapters.contenido.presentador import present_contenido
+from src.adapters.seo.presentador import renderizar_robots, renderizar_security_txt
 from src.application.content.content_dto import (
     ContenidoModel,
     IndustriaModel,
