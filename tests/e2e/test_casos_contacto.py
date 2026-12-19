@@ -17,6 +17,7 @@ from src.infrastructure.fastapi.dependencies import get_cursos_service
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "casos"
 FIXTURE = FIXTURES / "reemplazo-de-prueba" / "caso.yaml"
+SLUG_PRUEBA = "reemplazo-de-prueba"
 SLUG = "cooperativa-empaques-eficiencia-vision-40"
 
 
@@ -119,3 +120,23 @@ async def test_la_factura_solo_se_ofrece_fuera_de_la_serie(con_caso_de_serie: No
 @pytest.mark.asyncio  # type: ignore
 async def test_un_caso_sin_serie_conserva_el_enlace_de_la_factura() -> None:
     assert "foto factura whatsapp" in await _get(f"/casos/{SLUG}")
+
+
+@pytest.mark.parametrize("marcador", ["[DATO DEL DUEÑO]", "[POR CONFIRMAR]", "[CONFIRMAR]", "TODO"])
+@pytest.mark.parametrize("campo", ["sintoma", "title", "fotos.0.alt"])
+def test_un_marcador_de_dato_faltante_no_valida(campo: str, marcador: str) -> None:
+    datos = _datos()
+    if campo == "fotos.0.alt":
+        datos["fotos"][0]["alt"] = f"Foto {marcador}"
+    else:
+        datos[campo] = f"Texto {marcador}"
+
+    with pytest.raises(ValidationError, match=f"{SLUG_PRUEBA}: datos sin completar en: {campo}"):
+        CasoModel.model_validate(datos)
+
+
+def test_todo_como_palabra_comun_es_valido() -> None:
+    datos = _datos()
+    datos["sintoma"] = "Todo el método quedó documentado."
+
+    assert CasoModel.model_validate(datos).sintoma

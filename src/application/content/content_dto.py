@@ -1,7 +1,8 @@
 """src/application/content/content_dto.py — DTOs de Pydantic para el subdominio de contenido general, servicios, planes y layout."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from typing import Literal
+import re
+from typing import Literal, cast
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -322,6 +323,23 @@ class CasoFotoModel(BaseModel):
 CAMPOS_SERIE = ("industria", "equipo_reemplazado", "sintoma", "decision", "montaje", "puesta_en_marcha", "resultado")
 
 
+# Marcadores que deja un borrador donde falta un dato. TODO solo en mayúsculas y como palabra entera.
+MARCADOR_PENDIENTE = re.compile(r"\[(?:DATO DEL DUEÑO|POR CONFIRMAR|CONFIRMAR)[^\]]*\]|\bTODO\b")
+
+
+def campos_con_marcador(valor: object, campo: str = "") -> list[str]:
+    """Rutas (p. ej. `fotos.0.alt`) de los textos que todavía tienen un marcador pendiente."""
+    if isinstance(valor, str):
+        return [campo] if MARCADOR_PENDIENTE.search(valor) else []
+    if isinstance(valor, dict):
+        hijos = list(cast("dict[str, object]", valor).items())
+    elif isinstance(valor, list):
+        hijos = [(str(i), v) for i, v in enumerate(cast("list[object]", valor))]
+    else:
+        return []
+    return [ruta for clave, v in hijos for ruta in campos_con_marcador(v, f"{campo}.{clave}".lstrip("."))]
+
+
 class CasoModel(BaseModel):
     """Caso de `data/core/casos/<slug>/caso.yaml`.
 
@@ -365,6 +383,9 @@ class CasoModel(BaseModel):
             faltan.append("fotos")
         if faltan:
             raise ValueError(f"Caso {self.slug}: faltan campos: {', '.join(faltan)}")
+        pendientes = campos_con_marcador(self.model_dump())
+        if pendientes:
+            raise ValueError(f"Caso {self.slug}: datos sin completar en: {', '.join(pendientes)}")
         return self
 
 
