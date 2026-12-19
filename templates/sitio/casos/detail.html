@@ -61,7 +61,7 @@
 
                 {% if cases.formulario %}
                 <div id="consulta" class="tw:mt-10">
-                    {{ form_macro.single_step_contact_form(cases.formulario.title, cases.formulario.subtitle, cases.formulario.cta_button, "caso_" ~ caso.slug, lead_event="generate_lead_caso", lead_event_label="form_caso_" ~ caso.slug, texto=cases.formulario) }}
+                    {{ form_macro.single_step_contact_form(cases.formulario.title, cases.formulario.subtitle, cases.formulario.cta_button, "caso_" ~ caso.slug, lead_event="generate_lead_caso", lead_event_label="form_caso_" ~ caso.slug, texto=cases.formulario, mostrar_factura=not caso.serie) }}
                 </div>
                 {% endif %}
 

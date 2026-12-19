@@ -1,5 +1,6 @@
 """tests/e2e/test_casos_contacto.py — Consulta en los casos y esquema de la serie (datamaq#264)."""
 
+import logging
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -85,3 +86,36 @@ def test_un_caso_sin_serie_sigue_exigiendo_problema_y_solucion() -> None:
 
     with pytest.raises(ValidationError, match="problem, solution"):
         CasoModel.model_validate(datos)
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_un_caso_invalido_no_tira_la_seccion(con_caso_de_serie: None, caplog: pytest.LogCaptureFixture) -> None:
+    with caplog.at_level(logging.ERROR):
+        listado = await _get("/casos")
+
+    assert "/casos/reemplazo-de-prueba" in listado
+    assert "Caso incompleto de prueba" not in listado
+    assert "slug=reemplazo-incompleto" in caplog.text
+    assert "faltan campos" in caplog.text
+    assert "Valor que no debe llegar al log" not in caplog.text
+
+
+def test_todos_los_casos_publicados_cargan() -> None:
+    """Como el cargador saltea los inválidos, se comprueba que no falte ninguno de data/."""
+    carpetas = [p.parent.name for p in Path("data/core/casos").glob("*/caso.yaml")]
+
+    assert len(DataService().get_casos()) == len(carpetas)
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_la_factura_solo_se_ofrece_fuera_de_la_serie(con_caso_de_serie: None) -> None:
+    serie = await _get("/casos/reemplazo-de-prueba")
+
+    assert 'data-component="contact-form"' in serie
+    assert "foto factura whatsapp" not in serie
+    assert "foto factura whatsapp" in await _get("/landing/electronica-industrial-grafica-papelera")
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_un_caso_sin_serie_conserva_el_enlace_de_la_factura() -> None:
+    assert "foto factura whatsapp" in await _get(f"/casos/{SLUG}")

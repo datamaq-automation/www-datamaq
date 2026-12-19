@@ -1,0 +1,9 @@
+# Fixture de test inválido a propósito: le faltan los campos de la serie.
+slug: reemplazo-incompleto
+title: "Caso incompleto de prueba"
+industry: "Industria de prueba"
+location: "Lugar de prueba"
+summary: "Resumen de prueba."
+published_at: "2026-01-01"
+client: "Valor que no debe llegar al log"
+serie: anatomia-reemplazo
