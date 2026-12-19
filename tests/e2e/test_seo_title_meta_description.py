@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
-from src.adapters.presenters.content_presenter import resolver_titulo_y_descripcion
+from src.adapters.seo.presentador import resolver_titulo_y_descripcion
 from src.application.content.content_dto import CasoModel, GuiaModel, LandingCampaignModel
 from src.application.content.data_service import DataService
 from src.infrastructure.fastapi.app import app

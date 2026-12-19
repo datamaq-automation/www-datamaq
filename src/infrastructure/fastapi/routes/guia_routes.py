@@ -5,7 +5,9 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from src.adapters.presenters.content_presenter import present_contenido, present_guia, resolver_titulo_y_descripcion
+from src.adapters.contenido.presentador import present_contenido
+from src.adapters.cursos.presentador import present_guia
+from src.adapters.seo.presentador import resolver_titulo_y_descripcion
 from src.application.content.content_dto import (
     ContenidoModel,
     GuiasHeroModel,

@@ -10,7 +10,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 
-from src.adapters.presenters.content_presenter import renderizar_security_txt
+from src.adapters.seo.presentador import renderizar_security_txt
 from src.application.content.data_service import DataService
 from src.application.seo.seo_dto import SecurityTxtModel
 from src.infrastructure.fastapi.app import app

@@ -5,13 +5,8 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from src.adapters.presenters.content_presenter import (
-    localidad_y_municipio,
-    nombre_geo,
-    present_contenido,
-    renderizar_plantilla_geo,
-    seo_de_plantilla,
-)
+from src.adapters.contenido.presentador import present_contenido
+from src.adapters.seo.presentador import localidad_y_municipio, nombre_geo, renderizar_plantilla_geo, seo_de_plantilla
 from src.application.content.content_dto import ContenidoModel
 from src.application.content.data_service import DataService
 from src.application.seo.seo_dto import LandingContentModel, PlantillasGeoModel
