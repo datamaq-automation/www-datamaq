@@ -487,7 +487,7 @@ async def test_sitemap_excludes_hidden_monitoreo():
 
 def test_dedupe_clave_distingue_ip_con_mismo_user_agent():
     """Dos visitantes con el mismo user agent y el mismo botón no se descartan entre sí."""
-    from src.infrastructure.fastapi.routes import contact_routes
+    from src.infrastructure.fastapi.routers import contact_routes
 
     contact_routes._cta_click_dedup_cache.clear()
     assert contact_routes._is_cta_click_duplicate("http://t/x", "Hero", "UA", "1.1.1.1") is False
@@ -500,7 +500,7 @@ def test_dedupe_expira_por_total_seconds_no_por_seconds():
     """Una entrada de más de un día de antigüedad debe expirar (timedelta.seconds la 'reseteaba')."""
     from datetime import datetime, timedelta
 
-    from src.infrastructure.fastapi.routes import contact_routes
+    from src.infrastructure.fastapi.routers import contact_routes
 
     contact_routes._cta_click_dedup_cache.clear()
     assert contact_routes._is_cta_click_duplicate("http://t/y", "FAB", "UA", "1.1.1.1") is False

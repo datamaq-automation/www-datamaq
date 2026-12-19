@@ -1,4 +1,4 @@
-"""src/infrastructure/fastapi/routes/guia_routes.py"""
+"""src/infrastructure/fastapi/routers/guia_routes.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from typing import Any

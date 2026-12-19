@@ -1,4 +1,4 @@
-"""src/infrastructure/fastapi/routes/main_routes.py"""
+"""src/infrastructure/fastapi/routers/main_routes.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging

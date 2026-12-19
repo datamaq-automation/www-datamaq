@@ -127,7 +127,7 @@ async def test_endpoint_contact_descartado_no_notifica() -> None:
     app.dependency_overrides[get_lead_repository] = lambda: repo
     app.dependency_overrides[get_notification_gateway] = lambda: gateway
     try:
-        with patch("src.infrastructure.fastapi.routes.contact_routes.verificar_token", return_value=True):
+        with patch("src.infrastructure.fastapi.routers.contact_routes.verificar_token", return_value=True):
             async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
                 resp = await client.post(
                     "/api/v1/contact",

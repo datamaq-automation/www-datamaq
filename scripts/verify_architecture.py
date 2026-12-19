@@ -101,7 +101,7 @@ def verify_architecture() -> list[str]:
                         errors.append(f"[ADAPTADORES VIOLADO] {rel_path} importa módulo prohibido '{imp}'")
 
             # 4. Regla de Rutas (Thin Controllers): No acceden directamente a SQLAlchemy/DB.
-            elif "src/infrastructure/fastapi/routes" in rel_path:
+            elif "src/infrastructure/fastapi/routers" in rel_path:
                 forbidden_routes = ("sqlalchemy",)
                 for imp in imports:
                     if any(imp.startswith(f) for f in forbidden_routes):

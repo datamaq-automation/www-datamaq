@@ -1,4 +1,4 @@
-"""src/infrastructure/fastapi/routes/caso_routes.py"""
+"""src/infrastructure/fastapi/routers/caso_routes.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from typing import Any
