@@ -1,4 +1,4 @@
-"""src/infrastructure/fastapi/routes/contact_routes.py"""
+"""src/infrastructure/fastapi/routers/contact_routes.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import datetime
