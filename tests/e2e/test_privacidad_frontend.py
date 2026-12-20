@@ -14,7 +14,7 @@ from src.infrastructure.settings import config
 from tests.arbol_js import fuentes
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-STATIC_JS = REPO_ROOT / "static/js/modules"
+STATIC_JS = REPO_ROOT / "static/js"
 CONTENT_YAML = REPO_ROOT / "data/content/home_sections.yaml"
 
 
@@ -46,7 +46,7 @@ async def test_preview_telemetry_cargado_en_debug(_override_contenido: None, mon
 
 
 def test_cookie_manager_fail_closed() -> None:
-    contenido = (STATIC_JS / "../consentimiento/arranque.js").read_text(encoding="utf-8")
+    contenido = (STATIC_JS / "consentimiento/arranque.js").read_text(encoding="utf-8")
     # El bloque catch no debe invocar loadScripts() (fail-closed)
     indice_catch = contenido.index("catch")
     bloque_catch = contenido[indice_catch:]
@@ -54,7 +54,7 @@ def test_cookie_manager_fail_closed() -> None:
 
 
 def test_cookie_manager_expone_revocacion() -> None:
-    contenido = (STATIC_JS / "../consentimiento/arranque.js").read_text(encoding="utf-8")
+    contenido = (STATIC_JS / "consentimiento/arranque.js").read_text(encoding="utf-8")
     assert "revokeConsent" in contenido
     assert "removeItem('userConsent')" in contenido
 

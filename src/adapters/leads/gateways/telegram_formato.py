@@ -142,7 +142,7 @@ def describe_origin(
     """Construye una línea de origen que dice lo que realmente se sabe.
 
     `🌐 Tráfico Directo` es el bucket de descarte del clasificador del navegador
-    (`AttributionTracker.js`): se cae ahí cuando no hubo UTM ni gclid, el referrer no
+    (`atribucion/arranque.js`): se cae ahí cuando no hubo UTM ni gclid, el referrer no
     matcheó ninguna regla y no había atribución previa guardada. Cuando eso pasa, esta
     función prefiere mostrar el referrer crudo —que el frontend ya envía y hasta ahora
     se descartaba— o nombrar las causas probables, en lugar de repetir "Directo".
