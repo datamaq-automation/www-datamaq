@@ -80,6 +80,7 @@ privacy:
       paragraphs:
         - "Las herramientas de Google y Microsoft Clarity se cargan en tu navegador solo si aceptás el aviso de cookies, y pueden crear sus propias cookies."
         - "El sitio guarda en tu navegador tu elección sobre las cookies, el origen de la visita y los datos de campaña mientras dura la sesión, y el avance en los cursos. Si aceptás las cookies, el origen de la visita se conserva además hasta 30 días."
+        - "Chat: el chat no se carga hasta que tocás el botón Chatear; recién entonces se crean datos en tu navegador. Una cookie llamada cw_conversation, que dura 365 días y permite retomar tu conversación si volvés al sitio. Y, en el espacio del propio sistema de chat de DataMaq, una copia temporal (24 horas) de datos del widget, con nombres que empiezan con chatwoot_. Son necesarios para el servicio que pediste, por eso se crean aunque hayas rechazado las cookies. Podés borrarlos desde la configuración de tu navegador; lo que escribiste queda en nuestro sistema según la sección 8."
         - "Podés cambiar tu elección con el botón Gestionar consentimiento del pie de página. Las cookies ya creadas se eliminan desde la configuración de tu navegador."
     - title: "8. Chat de atención"
       paragraphs:
