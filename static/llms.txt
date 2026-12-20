@@ -13,6 +13,7 @@
 
 - [Electrónica Industrial y Automatización para Plantas Gráficas y Papeleras](https://datamaq.com.ar/landing/electronica-industrial-grafica-papelera): Retrofit y automatización de máquinas, instalación y montaje en baja tensión, reparación de electrónica industrial e investigación de mercado exterior para adquisición de maquinaria (offset, flexografía, hornos, guillotinas, troqueladoras, corrugadoras, rebobinadoras y confeccionadoras) en Zona Norte GBA. Evaluación inicial 100% online.
 - [Factor de potencia y multas por energía reactiva](https://datamaq.com.ar/landing/factor-potencia): Medición de factor de potencia y energía reactiva en planta, compensación con banco de capacitores y revisión de multas de Edenor o Edesur en CABA y GBA.
+- [Control de demanda y potencia contratada](https://datamaq.com.ar/landing/control-demanda): Revisión de la potencia contratada en Edenor y Edesur con medición de la demanda en planta, y control automático de cargas no críticas para cortar picos en CABA y GBA.
 - [Industria gráfica](https://datamaq.com.ar/industria/grafica): Electrónica industrial y automatización para offset, flexografía, hornos y secadores, guillotinas y troqueladoras.
 - [Industria papelera y cartonera](https://datamaq.com.ar/industria/papelera): Electrónica industrial y automatización para corrugadoras, rebobinadoras y confeccionadoras.
 

@@ -470,4 +470,6 @@ class DataService:
             return campaigns.electronica_industrial_grafica_papelera
         elif slug == "factor-potencia":
             return campaigns.factor_potencia
+        elif slug == "control-demanda":
+            return campaigns.control_demanda
         return None

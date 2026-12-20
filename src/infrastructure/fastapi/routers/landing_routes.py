@@ -409,3 +409,42 @@ async def landing_factor_potencia(
         "casos": cursos_service.get_casos(),
     }
     return templates.TemplateResponse(request=request, name="landings/factor_potencia.html", context=context)
+
+
+@router.api_route("/control-demanda", methods=["GET", "HEAD"])
+async def landing_control_demanda(
+    request: Request,
+    contenido: ContenidoModel = Depends(get_contenido),
+    cursos_service: DataService = Depends(get_cursos_service),
+):
+    campaign: LandingCampaignModel | None = cursos_service.get_landing_campaign("control-demanda")
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Landing de Control de Demanda no encontrada")
+    presented = present_contenido(contenido)
+    brand_data = presented["brand"]
+    titulo_seo, descripcion_seo = resolver_titulo_y_descripcion(
+        titulo=campaign.hero_title,
+        descripcion=campaign.hero_subtitle,
+        marca=brand_data["brandName"],
+        seo_title=campaign.seo_title,
+        meta_description=campaign.meta_description,
+    )
+    seo: dict[str, Any] = {
+        "title": titulo_seo,
+        "description": descripcion_seo,
+        "canonical_url": canonical_url(request.url),
+        "site_name": brand_data["brandName"],
+        "og_image": presented["seo"]["og_image"],
+        "og_image_width": 1200,
+        "og_image_height": 630,
+    }
+    context: dict[str, Any] = {
+        "brand": brand_data,
+        "content": presented["content"],
+        "seo": seo,
+        "footer": presented.get("footer"),
+        "config": config,
+        "campaign": campaign.model_dump(),
+        "casos": cursos_service.get_casos(),
+    }
+    return templates.TemplateResponse(request=request, name="landings/control_demanda.html", context=context)

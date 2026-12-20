@@ -505,3 +505,4 @@ class LandingCampaignsContainerModel(BaseModel):
     eficiencia_energetica: LandingCampaignModel | None = None
     electronica_industrial_grafica_papelera: LandingCampaignModel | None = None
     factor_potencia: LandingCampaignModel | None = None
+    control_demanda: LandingCampaignModel | None = None
