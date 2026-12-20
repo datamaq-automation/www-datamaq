@@ -4,20 +4,20 @@
 # Arma el caso de uso de leads y sus puertos. Sin FastAPI: lo usan las rutas web
 # y cualquier otra entrada (por ejemplo, el bot de chat).
 
+from src.adapters.leads.gateways.composite_gateway import CompositeNotificationGateway
 from src.adapters.leads.gateways.datamaq_hub_gateway import DatamaqHubGateway
 from src.adapters.leads.gateways.email_notification_gateway import (
     ConsoleNotificationGateway,
     EmailNotificationGateway,
 )
 from src.adapters.leads.gateways.ga4_measurement_gateway import GA4MeasurementGateway
+from src.adapters.leads.gateways.telegram_notification_gateway import (
+    TelegramNotificationGateway,
+)
 from src.application.leads.outbox_processor import OutboxNotificationProcessor
 from src.application.leads.use_cases.submit_lead import SubmitLeadUseCase
 from src.domain.leads.ports import NotificationGateway
 from src.domain.leads.repositories import LeadRepository
-from src.infrastructure.gateways.telegram_notification_gateway import (
-    CompositeNotificationGateway,
-    TelegramNotificationGateway,
-)
 from src.infrastructure.persistence.mysql.lead_repository_mysql import LeadRepositorySQL
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
@@ -50,6 +50,8 @@ def get_notification_gateway() -> NotificationGateway:
             TelegramNotificationGateway(
                 bot_token=config.TELEGRAM_BOT_TOKEN,
                 chat_id=config.TELEGRAM_CHAT_ID,
+                notification_email=config.NOTIFICATION_EMAIL,
+                logger=logger,
             )
         )
 
@@ -82,7 +84,7 @@ def get_notification_gateway() -> NotificationGateway:
     if len(active_gateways) == 1:
         return active_gateways[0]
 
-    return CompositeNotificationGateway(active_gateways)
+    return CompositeNotificationGateway(active_gateways, logger=logger)
 
 
 def crear_submit_lead(repository: LeadRepository, notification_gateway: NotificationGateway) -> SubmitLeadUseCase:

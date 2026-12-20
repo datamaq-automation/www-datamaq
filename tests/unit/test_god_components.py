@@ -305,9 +305,9 @@ GOD_FUNCTIONS_ALLOWLIST: set[str] = {
     "notify_lead",  # email/telegram/datamaq_hub gateways
     "vista_leccion",  # course_routes.py
     "get_notification_gateway",  # dependencies.py
-    "describe_origin",  # telegram_notification_gateway.py
+    "describe_origin",  # telegram_formato.py
     "get_cursos_container",  # data_service.py
-    "parse_device_info",  # telegram_notification_gateway.py
+    "parse_device_info",  # telegram_formato.py
 }
 
 

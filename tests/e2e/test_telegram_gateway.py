@@ -5,9 +5,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from src.infrastructure.gateways.telegram_notification_gateway import (
-    CompositeNotificationGateway,
-    TelegramNotificationGateway,
+from src.adapters.leads.gateways.composite_gateway import CompositeNotificationGateway
+from src.adapters.leads.gateways.telegram_formato import (
     describe_origin,
     detect_in_app_browser,
     format_cookie_status,
@@ -16,6 +15,7 @@ from src.infrastructure.gateways.telegram_notification_gateway import (
     referrer_host,
     shorten_page,
 )
+from src.adapters.leads.gateways.telegram_notification_gateway import TelegramNotificationGateway
 
 
 @pytest.mark.asyncio
