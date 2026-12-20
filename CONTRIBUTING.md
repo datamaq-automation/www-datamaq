@@ -103,6 +103,33 @@ Sitemap-Lastmod: ignorar
 
 Para un commit ya hecho, agregá su hash completo a `data/config/sitemap_lastmod.yaml`.
 
+## Bot de atención con Chatwoot
+
+El bot atiende el primer contacto del chat y está apagado si falta cualquiera de las cuatro variables. Detalle en `specs/bot-chatwoot.md`.
+
+Variables de entorno (en el `.env` de cada entorno, nunca en git):
+
+| Variable | Qué es |
+|---|---|
+| `CHATWOOT_API_URL` | URL base de Chatwoot, desde donde llega el servidor de www |
+| `CHATWOOT_ACCOUNT_ID` | id de la cuenta |
+| `CHATWOOT_BOT_TOKEN` | token de acceso del agent bot |
+| `CHATWOOT_WEBHOOK_SECRET` | secreto del agent bot, con el que Chatwoot firma el webhook |
+| `CHAT_HORARIO_ATENCION` | `lun-vie 08:00-18:00 America/Argentina/Buenos_Aires`; sin ella el bot responde «a la brevedad» |
+
+Lo que DevOps crea **por entorno** (producción, staging y local; un agent bot por inbox):
+1. Un agent bot con la URL del webhook de ese entorno, `https://<host>/integraciones/chatwoot/webhook`, y copiar su token y su secreto a las variables de arriba.
+2. Asignar el agent bot al inbox «Website» del entorno. Las conversaciones nuevas quedan `pending` mientras atiende el bot.
+3. Las etiquetas `linea-electronica-industrial`, `linea-limpieza-condensadores-aa`, `linea-control-demanda`, `linea-factor-potencia` y `linea-otra`. El bot no las crea; si falta una, lo registra y deriva igual.
+4. Que Chatwoot llegue por red al servidor de www, y www a Chatwoot (`CHATWOOT_API_URL`).
+
+Prueba local con ngrok:
+```bash
+uvicorn src.infrastructure.fastapi.app:app --port 8000
+ngrok http 8000
+```
+En el agent bot del inbox local, usar `https://<subdominio>.ngrok-free.app/integraciones/chatwoot/webhook`. Con las variables definidas en tu `.env` local, escribir en el widget y mirar el log: el bot responde, guarda los datos en los atributos de la conversación y, al terminar, la pasa a `open` y registra el lead con origen `chat`. Sin firma válida el webhook responde 401.
+
 ## IndexNow: envío manual después de publicar
 
 IndexNow avisa a Bing y Yandex de las URLs nuevas o modificadas (issue #261). El sitio ya está verificado en Bing Webmaster Tools. La clave es pública por diseño del protocolo: vive en `data/config/indexnow.yaml` y la app la sirve en `https://datamaq.com.ar/<clave>.txt`.
