@@ -2,7 +2,7 @@
 
 Search Console marca como error una URL enviada en el sitemap que tiene noindex
 ("Submitted URL marked 'noindex'"), y Google trata títulos o descripciones duplicados
-como señal de páginas casi iguales. Contrato para las 55 URLs del sitemap:
+como señal de páginas casi iguales. Contrato para las 56 URLs del sitemap:
 - 200 sin redirección, sin noindex en <meta name="robots"> ni en X-Robots-Tag;
 - un solo <h1>;
 - <title> y meta description presentes y únicos en todo el sitemap.
@@ -30,7 +30,7 @@ async def test_cada_url_del_sitemap_es_indexable_y_unica() -> None:
     descripciones: Counter[str] = Counter()
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
         locs: list[str] = re.findall(r"<loc>(.*?)</loc>", (await ac.get("/sitemap.xml")).text)
-        assert len(locs) == 55
+        assert len(locs) == 56
         for loc in locs:
             ruta = loc.removeprefix("https://datamaq.com.ar") or "/"
             resp = await ac.get(ruta, follow_redirects=False)

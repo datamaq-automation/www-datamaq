@@ -222,7 +222,7 @@ async def test_default_denied_inline_antes_de_app_js_en_todas_las_paginas() -> N
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
         locs: list[str] = re.findall(r"<loc>https://datamaq\.com\.ar(.*?)</loc>", (await ac.get("/sitemap.xml")).text)
-        assert len(locs) == 55
+        assert len(locs) == 56
         for ruta in locs:
             html = (await ac.get(ruta or "/")).text
             i_default = html.find("gtag('consent', 'default'")
