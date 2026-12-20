@@ -1,0 +1,17 @@
+{% import 'partials/components/icon.html' as icon_macro %}
+{# Botón de chat de Chatwoot: no carga nada del proveedor hasta el clic (consentimiento fail-closed).
+   Solo existe si están CHATWOOT_BASE_URL y CHATWOOT_WEBSITE_TOKEN. #}
+{% macro chatwoot_launcher() %}
+{% if config.CHATWOOT_ENABLED %}
+<button type="button"
+        data-component="chatwoot-launcher"
+        data-chatwoot-base-url="{{ config.CHATWOOT_BASE_URL }}"
+        data-chatwoot-token="{{ config.CHATWOOT_WEBSITE_TOKEN }}"
+        class="c-chat-fab"
+        aria-label="Abrir chat con DataMaq"
+        title="Chat con DataMaq">
+    {{ icon_macro.bootstrap_icon('chat-dots-fill') }}
+    <span>Chat</span>
+</button>
+{% endif %}
+{% endmacro %}

@@ -23,4 +23,9 @@ interface Window {
     gtag?: (...args: any[]) => void;
     clarity?: (...args: any[]) => void;
     turnstile?: { reset: (widget: Element) => void };
+    chatwootSDK?: { run: (config: { websiteToken: string; baseUrl: string }) => void };
+    $chatwoot?: {
+        toggle: (state?: 'open' | 'close') => void;
+        setCustomAttributes: (attributes: Record<string, string>) => void;
+    };
 }
