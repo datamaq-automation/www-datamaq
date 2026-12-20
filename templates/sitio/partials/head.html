@@ -51,12 +51,14 @@
     <meta property='og:type' content='{{ page_type }}'>
     <meta property='og:url' content='{{ seo_data.canonical_url }}'>
     {# og:image siempre raster de 1200×630 (static/og/, scripts/build_og_images.py): las redes no muestran SVG y el WebP es irregular. #}
-    {% set og_imagen = seo_data.og_image | og_raster %}
+    {% set tarjeta = seo_data.canonical_url | tarjeta_og %}
+    {% set og_imagen = tarjeta.imagen if tarjeta else (seo_data.og_image | og_raster) %}
+    {% set og_alt = tarjeta.titulo if tarjeta else (seo_data.og_image_alt or seo_data.title) %}
     <meta property='og:image' content='{{ og_imagen | con_version | absoluta }}'>
     <meta property='og:image:type' content='{{ "image/png" if og_imagen.endswith(".png") else "image/jpeg" }}'>
     <meta property='og:image:width' content='1200'>
     <meta property='og:image:height' content='630'>
-    <meta property='og:image:alt' content='{{ seo_data.og_image_alt or seo_data.title }}'>
+    <meta property='og:image:alt' content='{{ og_alt }}'>
     <meta property='og:site_name' content='{{ seo_data.site_name }}'>
     <meta property='og:locale' content='es_AR'>
 
@@ -64,7 +66,7 @@
     <meta name='twitter:title' content='{{ seo_data.title }}'>
     <meta name='twitter:description' content='{{ seo_data.description }}'>
     <meta name='twitter:image' content='{{ og_imagen | con_version | absoluta }}'>
-    <meta name='twitter:image:alt' content='{{ seo_data.og_image_alt or seo_data.title }}'>
+    <meta name='twitter:image:alt' content='{{ og_alt }}'>
 
     <link rel='canonical' href='{{ seo_data.canonical_url }}'>
     <link rel='alternate' hreflang='es-AR' href='{{ seo_data.canonical_url }}'>

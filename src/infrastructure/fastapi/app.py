@@ -186,14 +186,14 @@ async def http_exception_handler(request: Request, exc: HTTPException) -> Any:
 
 
 # --- Registro de Routers ---
-from src.infrastructure.fastapi.routes.caso_routes import router as caso_router
-from src.infrastructure.fastapi.routes.contact_routes import router as contact_router
-from src.infrastructure.fastapi.routes.course_routes import router as course_router
-from src.infrastructure.fastapi.routes.guia_routes import router as guia_router
-from src.infrastructure.fastapi.routes.industry_routes import router as industry_router
-from src.infrastructure.fastapi.routes.landing_routes import router as landing_router
-from src.infrastructure.fastapi.routes.main_routes import router as main_router
-from src.infrastructure.fastapi.routes.seo_routes import router as seo_router
+from src.infrastructure.fastapi.routers.caso_routes import router as caso_router
+from src.infrastructure.fastapi.routers.contact_routes import router as contact_router
+from src.infrastructure.fastapi.routers.course_routes import router as course_router
+from src.infrastructure.fastapi.routers.guia_routes import router as guia_router
+from src.infrastructure.fastapi.routers.industry_routes import router as industry_router
+from src.infrastructure.fastapi.routers.landing_routes import router as landing_router
+from src.infrastructure.fastapi.routers.main_routes import router as main_router
+from src.infrastructure.fastapi.routers.seo_routes import router as seo_router
 
 # Eliminamos el prefijo para respetar la estructura de URLs solicitada
 app.include_router(main_router)

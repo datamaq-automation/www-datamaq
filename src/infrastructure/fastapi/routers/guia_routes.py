@@ -1,11 +1,13 @@
-"""src/infrastructure/fastapi/routes/guia_routes.py"""
+"""src/infrastructure/fastapi/routers/guia_routes.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from src.adapters.presenters.content_presenter import present_contenido, present_guia, resolver_titulo_y_descripcion
+from src.adapters.contenido.presentador import present_contenido
+from src.adapters.cursos.presentador import present_guia
+from src.adapters.seo.presentador import resolver_titulo_y_descripcion
 from src.application.content.content_dto import (
     ContenidoModel,
     GuiasHeroModel,
@@ -16,17 +18,6 @@ from src.infrastructure.fastapi.utils import lastmod as lastmod_util
 from src.infrastructure.fastapi.utils.seo import canonical_url
 
 router = APIRouter(prefix="/guias", tags=["guias"])
-
-_GUIAS_RETIRADAS: frozenset[str] = frozenset(
-    {
-        "factor-potencia-normativa-edenor-edesur",
-        "factor-potencia-normativa-edenor-edesur.html",
-        "leer-factura-edenor-t3-recargos-reactivo",
-        "leer-factura-edenor-t3-recargos-reactivo.html",
-        "enre-544-2024-evitar-cortes-cos-phi",
-        "enre-544-2024-evitar-cortes-cos-phi.html",
-    }
-)
 
 
 @router.api_route("", methods=["GET", "HEAD"])
@@ -70,8 +61,6 @@ async def detalle_guia(
     contenido: ContenidoModel = Depends(get_contenido),
     guias_service: DataService = Depends(get_cursos_service),
 ):
-    if guia_slug in _GUIAS_RETIRADAS:
-        raise HTTPException(status_code=410, detail="Guía retirada")
     guia = guias_service.get_guia_por_slug(guia_slug)
     if not guia:
         raise HTTPException(status_code=404, detail="Guía no encontrada")

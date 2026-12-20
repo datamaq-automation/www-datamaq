@@ -20,7 +20,7 @@ from src.application.content.content_dto import (
 )
 from src.application.content.data_service import DataService
 from src.application.lms.course_dto import CourseModel
-from src.application.seo.seo_dto import LandingContentModel, SeoModel
+from src.application.seo.seo_dto import LandingContentModel, SeoModel, TarjetasOgModel
 
 
 def get_default_value_for_type(type_name: str) -> Any:
@@ -141,6 +141,7 @@ def run_validation(data_dir: str, fix_mode: bool) -> bool:
         (os.path.join(data_dir, "content", "home_sections.yaml"), ContentModel),
         (os.path.join(data_dir, "content", "legal.yaml"), LegalPagesModel),
         (os.path.join(data_dir, "seo", "seo.yaml"), SeoModel),
+        (os.path.join(data_dir, "config", "og_cards.yaml"), TarjetasOgModel),
         (os.path.join(data_dir, "seo", "landing_content.yaml"), LandingContentModel),
     ]
 
@@ -158,14 +159,20 @@ def run_validation(data_dir: str, fix_mode: bool) -> bool:
                 targets.append((c_path, CourseModel))
 
     # Agregar casos
+    faltantes: list[str] = []
     cases_dir = os.path.join(data_dir, "core", "casos")
     if os.path.exists(cases_dir):
         for folder in os.listdir(cases_dir):
             c_path = os.path.join(cases_dir, folder, "caso.yaml")
             if os.path.exists(c_path):
                 targets.append((c_path, CasoModel))
+                with open(c_path, encoding="utf-8") as f:
+                    fotos = (yaml.safe_load(f) or {}).get("fotos") or []
+                faltantes += [foto["src"] for foto in fotos if not os.path.isfile(str(foto.get("src", "")).lstrip("/"))]
 
-    failures = 0
+    for src in faltantes:
+        print(f"❌ Foto de un caso que no existe: {src}")
+    failures = len(faltantes)
     service = DataService(data_dir=data_dir)
 
     for path, model_cls in targets:

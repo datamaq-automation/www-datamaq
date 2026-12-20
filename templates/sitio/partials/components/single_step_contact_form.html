@@ -1,13 +1,13 @@
 {% import 'partials/components/icon.html' as icon_macro %}
 {# texto: textos propios de una industria (ver LandingFormTextoModel); sin él, el texto general. #}
-{% macro single_step_contact_form(title, subtitle, cta_button="Solicitar Diagnóstico Express", lead_source="landing_direct", lead_event="", lead_event_label="", texto=None) %}
+{% macro single_step_contact_form(title, subtitle, cta_button="Solicitar Diagnóstico Express", lead_source="landing_direct", lead_event="", lead_event_label="", texto=None, mostrar_factura=True, nivel_titulo="h3") %}
 {% set t = texto or {} %}
 <div class="tw:p-6 tw:md:p-8 tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-2xl tw:shadow-xl">
     <div class="tw:mb-6">
         <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-cyan-900/30 tw:text-cyan-300 tw:border tw:border-cyan-700/40">
             {{ icon_macro.bootstrap_icon('send-check') }} {{ t.badge or 'Relevamiento Técnico Directo' }}
         </span>
-        <h3 class="tw:text-xl tw:md:text-2xl tw:font-bold tw:text-white tw:mt-3">{{ title }}</h3>
+        <{{ nivel_titulo }} class="tw:text-xl tw:md:text-2xl tw:font-bold tw:text-white tw:mt-3">{{ title }}</{{ nivel_titulo }}>
         <p class="tw:text-sm tw:text-dm-text-muted tw:mt-1">{{ subtitle }}</p>
     </div>
 
@@ -104,9 +104,11 @@
                 {{ icon_macro.bootstrap_icon('send-fill') }} {{ cta_button }}
             </button>
             <div class="tw:flex tw:flex-col tw:items-center tw:gap-1 tw:mt-3">
+                {% if mostrar_factura %}
                 <a data-cta="foto factura whatsapp" href="https://wa.me/541156297160?text=Hola%20Agust%C3%ADn!%20Te%20env%C3%ADo%20la%20foto%20de%20mi%20factura%20el%C3%A9ctrica%20o%20tablero%20para%20auditor%C3%ADa" target="_blank" rel="noopener noreferrer" class="tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:text-xs tw:font-semibold tw:text-emerald-400 hover:tw:underline tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange">
                     {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
                 </a>
+                {% endif %}
                 <p class="tw:text-xs tw:text-center tw:text-dm-text-muted tw:mt-1">
                     Respuesta directa por Agustín Bustos a la brevedad. Datos protegidos y confidenciales.
                 </p>

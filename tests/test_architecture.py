@@ -232,9 +232,7 @@ def verify_application_and_adapters_layers(root_dir: Path | None = None) -> list
                         f"[ADAPTADORES VIOLADO] {rel_path}:{lineno} importa módulo prohibido '{module_name}'."
                     )
 
-                elif (
-                    "src/infrastructure/fastapi/routers" in rel_path or "src/infrastructure/fastapi/routes" in rel_path
-                ):
+                elif "src/infrastructure/fastapi/routers" in rel_path:
                     if any(module_name.startswith(pkg) for pkg in ("sqlalchemy", "sqlmodel")):
                         errors.append(
                             f"[THIN CONTROLLER VIOLADO] {rel_path}:{lineno} importa '{module_name}' directamente (debe delegar en use cases)."

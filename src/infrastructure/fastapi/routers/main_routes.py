@@ -1,4 +1,4 @@
-"""src/infrastructure/fastapi/routes/main_routes.py"""
+"""src/infrastructure/fastapi/routers/main_routes.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging
@@ -8,7 +8,8 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
-from src.adapters.presenters.content_presenter import present_contenido, renderizar_robots, renderizar_security_txt
+from src.adapters.contenido.presentador import present_contenido
+from src.adapters.seo.presentador import renderizar_robots, renderizar_security_txt
 from src.application.content.content_dto import (
     ContenidoModel,
     IndustriaModel,
@@ -173,6 +174,7 @@ async def sitemap(
             "priority": "1.0",
         },
         {"loc": f"{base_url}/landing/calidad-energia", "lastmod": landings, "changefreq": "monthly", "priority": "0.9"},
+        {"loc": f"{base_url}/landing/factor-potencia", "lastmod": landings, "changefreq": "monthly", "priority": "0.9"},
         {
             "loc": f"{base_url}/landing/telemetria-industrial",
             "lastmod": landings,
@@ -397,10 +399,12 @@ async def planos_electricos_canonical_alias() -> RedirectResponse:
     return RedirectResponse(url="/landing/planos-electricos", status_code=301)
 
 
-@router.api_route("/bancos-capacitores", methods=["GET", "HEAD"])
 @router.api_route("/normativas", methods=["GET", "HEAD"])
-async def rutas_factor_potencia_retiradas() -> None:
-    """Rutas comerciales y normativas de factor de potencia retiradas sin reemplazo (410 Gone)."""
+async def ruta_normativas_retirada() -> None:
+    """Ruta normativa genérica retirada sin reemplazo (410 Gone).
+
+    /bancos-capacitores se redirige a la landing de factor de potencia (data/config/redirects.yaml).
+    """
     raise HTTPException(status_code=410, detail="Contenido retirado")
 
 

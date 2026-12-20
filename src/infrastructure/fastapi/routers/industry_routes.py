@@ -1,15 +1,12 @@
-"""src/infrastructure/fastapi/routes/industry_routes.py"""
+"""src/infrastructure/fastapi/routers/industry_routes.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from src.adapters.presenters.content_presenter import (
-    present_contenido,
-    renderizar_plantilla_geo,
-    seo_de_plantilla,
-)
+from src.adapters.contenido.presentador import present_contenido
+from src.adapters.seo.presentador import renderizar_plantilla_geo, seo_de_plantilla
 from src.application.content.content_dto import (
     ContenidoModel,
     IndustriaModel,

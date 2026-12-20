@@ -115,7 +115,7 @@ async def test_contact_route_turnstile_accepts_valid_token() -> None:
     }
 
     with patch(
-        "src.infrastructure.fastapi.routes.contact_routes.verificar_token",
+        "src.infrastructure.fastapi.routers.contact_routes.verificar_token",
         new_callable=AsyncMock,
     ) as mock_verif:
         mock_verif.return_value = True
@@ -139,7 +139,7 @@ async def test_contact_route_turnstile_rejects_invalid_token() -> None:
     }
 
     with patch(
-        "src.infrastructure.fastapi.routes.contact_routes.verificar_token",
+        "src.infrastructure.fastapi.routers.contact_routes.verificar_token",
         new_callable=AsyncMock,
     ) as mock_verif:
         mock_verif.return_value = False

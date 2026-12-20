@@ -12,6 +12,7 @@ import re
 import subprocess
 from pathlib import Path
 from typing import cast
+from urllib.parse import unquote
 
 import pytest
 
@@ -239,3 +240,21 @@ def test_con_campana_el_mensaje_de_atribucion_reemplaza_al_de_la_pagina() -> Non
     hrefs = _hrefs_tras_actualizar("?utm_campaign=planos_electricos", [PROPIO, *SIN_TEXTO])
 
     assert all("Planos" in href and "gu%C3%ADa" not in href for href in hrefs)
+
+
+@pytest.mark.parametrize(
+    ("campania", "mensaje"),
+    [
+        ("anatomia-reemplazo-01", "sobre reemplazo de equipos y quiero consultar por mi planta"),
+        ("tecnica-03", "Vi su publicación técnica y tengo una consulta"),
+        ("oficio-02", "Vi su publicación en LinkedIn y quiero hacerle una consulta"),
+        ("Trayectoria_01", "Vi su publicación en LinkedIn y quiero hacerle una consulta"),
+        ("anatomia-reemplazo-112", "sobre reemplazo de equipos"),
+        ("manifiesto", "Vi el manifiesto de DataMaq"),
+    ],
+)
+def test_series_de_publicaciones_se_resuelven_por_prefijo(campania: str, mensaje: str) -> None:
+    query = f"?utm_source=linkedin&utm_medium=social&utm_campaign={campania}"
+    (href,) = _hrefs_tras_actualizar(query, [PROPIO])
+
+    assert mensaje in unquote(href)

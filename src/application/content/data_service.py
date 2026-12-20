@@ -1,10 +1,12 @@
 """src/application/content/data_service.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import logging
 import os
 from typing import Any, cast
 
 import yaml  # type: ignore
+from pydantic import ValidationError
 
 from src.application.content.content_dto import (
     CasoModel,
@@ -34,6 +36,7 @@ from src.application.seo.seo_dto import (
     RobotsModel,
     SecurityTxtModel,
     SitemapLastmodModel,
+    TarjetasOgModel,
 )
 
 ANIOS_ESCOLARES_ALUMNOS: tuple[int, ...] = (4, 5, 6)
@@ -46,6 +49,9 @@ def agrupar_cursos_academicos_por_anio(cursos: list[CourseModel]) -> dict[int, l
         if curso.academic_only and curso.anio_escolar in grupos:
             grupos[curso.anio_escolar].append(curso)
     return grupos
+
+
+logger = logging.getLogger(__name__)
 
 
 class DataService:
@@ -64,6 +70,7 @@ class DataService:
         self.landings_path = os.path.join(self.data_dir, "content", "landings.yaml")
 
         self.seo_path = os.path.join(self.data_dir, "seo", "seo.yaml")
+        self.og_cards_path = os.path.join(self.data_dir, "config", "og_cards.yaml")
         self.landing_content_path = os.path.join(self.data_dir, "seo", "landing_content.yaml")
         self.plantillas_geo_path = os.path.join(self.data_dir, "seo", "plantillas_geo.yaml")
         self.plantillas_industria_path = os.path.join(self.data_dir, "seo", "plantillas_industria.yaml")
@@ -191,6 +198,11 @@ class DataService:
                 loaded: dict[str, Any] = yaml.safe_load(f) or {}
                 self._cached_geografia = loaded
         return self._cached_geografia or {}
+
+    def get_tarjetas_og(self) -> TarjetasOgModel:
+        """Imágenes para compartir propias de algunas páginas (og_cards.yaml)."""
+        with open(self.og_cards_path, encoding="utf-8") as f:
+            return TarjetasOgModel.model_validate(yaml.safe_load(f))
 
     def get_plantillas_geo(self) -> PlantillasGeoModel:
         """Plantillas de provincia, municipio y localidad (plantillas_geo.yaml) e industria (plantillas_industria.yaml)."""
@@ -337,6 +349,28 @@ class DataService:
                 self._cached_landing_content = LandingContentModel.model_validate(raw_data)
         return self._cached_landing_content
 
+    def _cargar_caso(self, ruta: str, carpeta: str) -> CasoModel | None:
+        """Un caso inválido se saltea y se registra: no puede tirar toda la sección.
+
+        La validación estricta está en scripts/validate_content.py (CI). El log lleva solo
+        campos y tipo de error, nunca los valores del archivo.
+        """
+        try:
+            with open(ruta, encoding="utf-8") as f:
+                caso_data: dict[str, Any] = yaml.safe_load(f) or {}
+            if caso_data.get("content"):
+                caso_data["content"] = self.markdown_parser.to_html(caso_data["content"])
+            return CasoModel.model_validate(caso_data)
+        except ValidationError as e:
+            motivo = "; ".join(
+                f"{'.'.join(str(p) for p in err['loc']) or 'caso'}: {err['msg']}"
+                for err in e.errors(include_input=False, include_url=False)
+            )
+        except (yaml.YAMLError, ValueError, TypeError, AttributeError) as e:
+            motivo = type(e).__name__
+        logger.error("Caso omitido por inválido: slug=%s motivo=%s", carpeta, motivo)
+        return None
+
     def get_casos_container(self) -> CasosContainerModel:
         if self._cached_casos is None:
             casos_list: list[CasoModel] = []
@@ -347,11 +381,9 @@ class DataService:
                     if os.path.isdir(caso_folder_path):
                         caso_yaml_path = os.path.join(caso_folder_path, "caso.yaml")
                         if os.path.exists(caso_yaml_path):
-                            with open(caso_yaml_path, encoding="utf-8") as f:
-                                caso_data: dict[str, Any] = yaml.safe_load(f) or {}
-                            if caso_data.get("content"):
-                                caso_data["content"] = self.markdown_parser.to_html(caso_data["content"])
-                            casos_list.append(CasoModel.model_validate(caso_data))
+                            caso = self._cargar_caso(caso_yaml_path, folder_name)
+                            if caso:
+                                casos_list.append(caso)
 
             self._cached_casos = CasosContainerModel(casos=casos_list)
         return self._cached_casos
@@ -436,4 +468,6 @@ class DataService:
             return campaigns.eficiencia_energetica
         elif slug == "electronica-industrial-grafica-papelera":
             return campaigns.electronica_industrial_grafica_papelera
+        elif slug == "factor-potencia":
+            return campaigns.factor_potencia
         return None

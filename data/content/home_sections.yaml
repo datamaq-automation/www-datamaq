@@ -137,6 +137,23 @@ cases:
   detail_sidebar_title: "¿Tenés un caso similar?"
   detail_sidebar_text: "Cada planta es distinta. Contame tu problema y te digo cómo podemos ayudarte con el programa de asesoramiento."
   detail_sidebar_cta: "Consultar"
+  formulario:
+    badge: "Relevamiento Técnico Directo"
+    title: "Solicitá tu evaluación inicial online"
+    subtitle: "Indicanos la máquina o el proceso y el problema que tenés. Cotización a medida tras la evaluación online."
+    cta_button: "Enviar evaluación online"
+    maquinas_label: "Máquina o proceso"
+    maquinas: ["Offset", "Flexografía", "Hornos y secadores", "Guillotinas", "Troqueladoras", "Corrugadoras", "Rebobinadoras", "Confeccionadoras", "Otra máquina o proceso"]
+    comentario_label: "Máquina y problema"
+    comentario_placeholder: "Ej. Guillotina con falla en el control del empujador: se frena a mitad de ciclo y hay que reiniciarla."
+  # Encabezados del detalle de un caso de la serie, en el orden en que se muestran.
+  serie_labels:
+    equipo_reemplazado: "Equipo reemplazado"
+    sintoma: "Síntoma"
+    decision: "Por qué reemplazar y no reparar"
+    montaje: "Montaje"
+    puesta_en_marcha: "Puesta en marcha"
+    resultado: "Resultado"
 
 guias:
   badge: "Base de Conocimiento y Guías Técnicas"

@@ -64,7 +64,7 @@
             <!-- Formulario de Evaluación Inicial Online -->
             <div class="tw:lg:col-span-5" id="formulario">
                 {% if campaign.form %}
-                {{ form_macro.single_step_contact_form(campaign.form.title, campaign.form.subtitle, campaign.form.cta_button, "landing_electronica_industrial_grafica_papelera", lead_event="generate_lead_industrial", lead_event_label="form_electronica_industrial_grafica_papelera", texto=campaign.form) }}
+                {{ form_macro.single_step_contact_form(campaign.form.title, campaign.form.subtitle, campaign.form.cta_button, "landing_electronica_industrial_grafica_papelera", lead_event="generate_lead_industrial", lead_event_label="form_electronica_industrial_grafica_papelera", texto=campaign.form, nivel_titulo="h2") }}
                 {% endif %}
             </div>
         </div>

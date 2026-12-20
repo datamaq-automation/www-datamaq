@@ -1,10 +1,13 @@
 """src/application/content/content_dto.py — DTOs de Pydantic para el subdominio de contenido general, servicios, planes y layout."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from pydantic import BaseModel, Field
+import re
+from typing import Literal, cast
+
+from pydantic import BaseModel, Field, model_validator
 
 from src.application.leads.lead_dto import ContactModel
-from src.application.seo.seo_dto import LandingLinkModel, SeoModel
+from src.application.seo.seo_dto import LandingFormTextoModel, LandingLinkModel, SeoModel
 
 
 class PhotoModel(BaseModel):
@@ -224,6 +227,14 @@ class CoursesHeroModel(BaseModel):
     """Meta description SEO. Si falta, se usa el subtítulo o la descripción visible."""
 
 
+class CasesFormModel(LandingFormTextoModel):
+    """Textos del formulario de consulta del detalle de un caso."""
+
+    title: str
+    badge: str
+    cta_button: str
+
+
 class CasesHeroModel(BaseModel):
     badge: str
     title: str
@@ -231,6 +242,9 @@ class CasesHeroModel(BaseModel):
     detail_sidebar_title: str = "¿Tenés un caso similar?"
     detail_sidebar_text: str = ""
     detail_sidebar_cta: str = "Contactar"
+    formulario: CasesFormModel | None = None
+    """Sin él, el detalle de caso no muestra formulario."""
+    serie_labels: dict[str, str] = Field(default_factory=dict[str, str])
 
 
 class GuiasHeroModel(BaseModel):
@@ -300,16 +314,59 @@ class IndustriaModel(BaseModel):
     industrias: dict[str, str]
 
 
+class CasoFotoModel(BaseModel):
+    src: str = Field(..., pattern=r"^/static/.+")
+    alt: str = Field(..., min_length=1)
+
+
+# Campos que todo caso de la serie tiene que traer completos (datamaq#264).
+CAMPOS_SERIE = ("industria", "equipo_reemplazado", "sintoma", "decision", "montaje", "puesta_en_marcha", "resultado")
+
+
+# Marcadores que deja un borrador donde falta un dato. TODO solo en mayúsculas y como palabra entera.
+MARCADOR_PENDIENTE = re.compile(r"\[(?:DATO DEL DUEÑO|POR CONFIRMAR|CONFIRMAR)[^\]]*\]|\bTODO\b")
+
+
+def campos_con_marcador(valor: object, campo: str = "") -> list[str]:
+    """Rutas (p. ej. `fotos.0.alt`) de los textos que todavía tienen un marcador pendiente."""
+    if isinstance(valor, str):
+        return [campo] if MARCADOR_PENDIENTE.search(valor) else []
+    if isinstance(valor, dict):
+        hijos = list(cast("dict[str, object]", valor).items())
+    elif isinstance(valor, list):
+        hijos = [(str(i), v) for i, v in enumerate(cast("list[object]", valor))]
+    else:
+        return []
+    return [ruta for clave, v in hijos for ruta in campos_con_marcador(v, f"{campo}.{clave}".lstrip("."))]
+
+
 class CasoModel(BaseModel):
-    slug: str
+    """Caso de `data/core/casos/<slug>/caso.yaml`.
+
+    Sin `serie` exige `problem` y `solution`. Con `serie` exige CAMPOS_SERIE y al menos una
+    foto: un caso incompleto no valida, en vez de publicarse con huecos.
+    """
+
+    # lead_source es `caso_<slug>` y la columna admite 80 caracteres.
+    slug: str = Field(..., max_length=75)
     title: str = Field(..., min_length=1)
     industry: str
     location: str
     client: str | None = None
     summary: str
-    problem: str
-    solution: str
-    results: list[str]
+    problem: str | None = None
+    solution: str | None = None
+    results: list[str] = Field(default_factory=list[str])
+    serie: Literal["anatomia-reemplazo"] | None = None
+    industria: Literal["grafica", "papelera"] | None = None
+    equipo_reemplazado: str | None = None
+    sintoma: str | None = None
+    decision: str | None = None
+    """Por qué se reemplazó en vez de reparar."""
+    montaje: str | None = None
+    puesta_en_marcha: str | None = None
+    resultado: str | None = None
+    fotos: list[CasoFotoModel] = Field(default_factory=list[CasoFotoModel])
     published_at: str
     og_image: str | None = None
     content: str | None = None
@@ -317,6 +374,19 @@ class CasoModel(BaseModel):
     """Title SEO completo (se usa tal cual). Si falta, se arma con el título + marca."""
     meta_description: str | None = None
     """Meta description SEO. Si falta, se usa el resumen o el subtítulo."""
+
+    @model_validator(mode="after")
+    def exigir_campos(self) -> "CasoModel":
+        requeridos = CAMPOS_SERIE if self.serie else ("problem", "solution")
+        faltan = [campo for campo in requeridos if not str(getattr(self, campo) or "").strip()]
+        if self.serie and not self.fotos:
+            faltan.append("fotos")
+        if faltan:
+            raise ValueError(f"Caso {self.slug}: faltan campos: {', '.join(faltan)}")
+        pendientes = campos_con_marcador(self.model_dump())
+        if pendientes:
+            raise ValueError(f"Caso {self.slug}: datos sin completar en: {', '.join(pendientes)}")
+        return self
 
 
 class CasosContainerModel(BaseModel):
@@ -418,6 +488,12 @@ class LandingCampaignModel(BaseModel):
     related_links: list[LandingLinkModel] = Field(default_factory=list[LandingLinkModel])
     procesos: list[LandingLinkModel] = Field(default_factory=list[LandingLinkModel])
     """Máquinas y procesos atendidos: cada uno enlaza a la página de su industria."""
+    beneficios_titulo: str | None = None
+    """Título de la sección de servicios. Si falta, la sección no se muestra."""
+    beneficios_bajada: str | None = None
+    """Bajada de la sección de servicios."""
+    zona_servida: str | None = None
+    """Zona declarada en el JSON-LD del servicio (areaServed)."""
 
 
 class LandingCampaignsContainerModel(BaseModel):
@@ -428,3 +504,4 @@ class LandingCampaignsContainerModel(BaseModel):
     obras_montaje: LandingCampaignModel | None = None
     eficiencia_energetica: LandingCampaignModel | None = None
     electronica_industrial_grafica_papelera: LandingCampaignModel | None = None
+    factor_potencia: LandingCampaignModel | None = None
