@@ -1,0 +1,4 @@
+# Clave de IndexNow de datamaq.com.ar (issue #261). Es pública por diseño del protocolo: no es un secreto.
+# La app la sirve en /<clave>.txt con la clave como contenido (src/infrastructure/fastapi/routers/main_routes.py).
+# Generada una sola vez con secrets.token_hex(16). Cambiarla exige volver a verificar el archivo en Bing.
+key: "3da6b01dce2975c9538587ee75ee6044"
