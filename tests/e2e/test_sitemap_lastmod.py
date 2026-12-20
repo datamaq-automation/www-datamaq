@@ -10,6 +10,7 @@ from httpx import ASGITransport, AsyncClient
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.utils import lastmod
 from src.infrastructure.fastapi.utils.lastmod import parsear_git_log, ultima_fecha
+from tests.sitemap_datos import rutas_del_sitemap
 
 LOG = (
     "\x002026-11-28\n\ndata/core/guias/a/guia.yaml\ndata/meta/geografia.yaml\n"
@@ -76,7 +77,7 @@ async def test_cada_url_del_sitemap_tiene_lastmod_valido_del_historial() -> None
     """En un checkout con git, toda URL resuelve sus fuentes en data/ a una fecha real."""
     lastmod.fechas_por_archivo.cache_clear()
     entradas = await _sitemap()
-    assert len(entradas) == 57
+    assert len(entradas) == len(rutas_del_sitemap())
     sin_fecha = [loc for loc, fecha in entradas if fecha is None]
     assert not sin_fecha, sin_fecha
     for loc, fecha in entradas:
@@ -93,7 +94,7 @@ async def test_sin_historial_el_sitemap_omite_lastmod(monkeypatch: pytest.Monkey
 
     monkeypatch.setattr(lastmod, "fechas_por_archivo", _sin_historial)
     entradas = await _sitemap()
-    assert len(entradas) == 57
+    assert len(entradas) == len(rutas_del_sitemap())
     assert all(fecha is None for _, fecha in entradas)
 
 
