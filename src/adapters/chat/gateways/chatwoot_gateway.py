@@ -50,5 +50,11 @@ class ChatwootGateway(ConversacionesChat):
 
     async def derivar(self, conversacion_id: int, etiquetas: list[str]) -> None:
         if etiquetas:
-            await self._post(conversacion_id, "labels", {"labels": etiquetas})
+            try:
+                await self._post(conversacion_id, "labels", {"labels": etiquetas})
+            except httpx.HTTPError:
+                # La etiqueta la crea DevOps: si falta, igual se pasa a una persona (ya quedó registrado arriba).
+                self._logger.warning(
+                    "[Chatwoot] No se pudo etiquetar la conversación %s; se deriva igual", conversacion_id
+                )
         await self._post(conversacion_id, "toggle_status", {"status": "open"})

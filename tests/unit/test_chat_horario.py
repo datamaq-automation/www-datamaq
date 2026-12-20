@@ -42,15 +42,15 @@ def test_viernes_a_la_noche_responden_el_lunes() -> None:
     assert "lunes" in HORARIO.cuando_responden(_ba(25, 18, 30))
 
 
-def test_sabado_responden_el_lunes_y_a_la_noche_de_semana_manana() -> None:
+def test_sabado_y_despues_de_las_18_responden_el_proximo_dia_habil() -> None:
     assert HORARIO is not None
-    assert "lunes" in HORARIO.cuando_responden(_ba(26, 11, 0))
-    assert HORARIO.cuando_responden(_ba(22, 19, 0)).startswith("mañana")
+    assert HORARIO.cuando_responden(_ba(26, 11, 0)) == "el próximo día hábil (el lunes) a partir de las 08:00"
+    assert HORARIO.cuando_responden(_ba(22, 19, 0)) == "el próximo día hábil (mañana) a partir de las 08:00"
 
 
 def test_antes_de_abrir_responden_hoy_y_en_horario_en_breve() -> None:
     assert HORARIO is not None
-    assert HORARIO.cuando_responden(_ba(21, 7, 59)).startswith("hoy")
+    assert HORARIO.cuando_responden(_ba(21, 7, 59)) == "hoy a partir de las 08:00"
     assert HORARIO.cuando_responden(_ba(21, 8, 0)) == "en breve"
 
 

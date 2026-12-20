@@ -39,8 +39,8 @@ class HorarioAtencion:
         for adelante in range(1, 8):
             dia = (local + timedelta(days=adelante)).weekday()
             if dia in self.dias:
-                cuando = "mañana" if adelante == 1 else f"el {_NOMBRES[dia]}"
-                return f"{cuando} a partir de las {hora}"
+                detalle = "mañana" if adelante == 1 else f"el {_NOMBRES[dia]}"
+                return f"el próximo día hábil ({detalle}) a partir de las {hora}"
         return A_LA_BREVEDAD
 
 

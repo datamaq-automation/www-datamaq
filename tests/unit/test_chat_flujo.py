@@ -1,6 +1,7 @@
 """tests/unit/test_chat_flujo.py — Flujo guiado del bot con Chatwoot simulado (issue #261)."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import logging
 from datetime import datetime
 from typing import Any
 from unittest.mock import MagicMock
@@ -237,3 +238,34 @@ async def test_el_puerto_permite_cambiar_el_respondedor_sin_tocar_el_resto() -> 
     )
     await caso.ejecutar(EntradaChat(7, "1", "hola", {}, False))
     assert chat.mensajes[0].texto == "eco: hola"
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_la_linea_tambien_se_elige_escribiendo_el_titulo() -> None:
+    caso, chat, _ = _armar()
+    await _decir(caso, chat, "hola", 1)
+    await _decir(caso, chat, "Control de demanda y potencia contratada", 2)
+    assert chat.atributos["bot_linea"] == "control_demanda"
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_si_falta_la_etiqueta_se_deriva_igual_y_se_registra(caplog: Any) -> None:
+    import httpx
+
+    from src.adapters.chat.gateways.chatwoot_gateway import ChatwootGateway
+
+    llamadas: list[str] = []
+
+    def responder(pedido: httpx.Request) -> httpx.Response:
+        llamadas.append(pedido.url.path.rsplit("/", 1)[-1])
+        return httpx.Response(404 if pedido.url.path.endswith("labels") else 200, json={})
+
+    original = httpx.AsyncClient
+    httpx.AsyncClient = lambda **kw: original(transport=httpx.MockTransport(responder), **kw)  # type: ignore[assignment,misc]
+    try:
+        pasarela = ChatwootGateway("https://chat.test", "1", "token-de-prueba", logging.getLogger("test"))
+        await pasarela.derivar(7, ["linea-inexistente"])
+    finally:
+        httpx.AsyncClient = original  # type: ignore[misc]
+    assert llamadas == ["labels", "toggle_status"]
+    assert "token-de-prueba" not in caplog.text
