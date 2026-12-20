@@ -8,7 +8,7 @@ import { initDirectContactTracking } from './modules/DirectContactTracker.js';
 import { initEmailProtection } from './modules/EmailProtector.js';
 import { initChatbotWidget } from './modules/ChatbotWidget.js';
 import { initChatwootLauncher } from './modules/ChatwootLauncher.js';
-import * as logger from './modules/logger.js';
+import * as logger from './compartido/logger.js';
 
 /**
  * @fileoverview Punto de entrada principal y orquestador del frontend de DataMaq.

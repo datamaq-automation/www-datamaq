@@ -6,7 +6,7 @@
  */
 
 import { getAttributionRecord, getAttributionSource } from './AttributionTracker.js';
-import * as logger from './logger.js';
+import * as logger from '../compartido/logger.js';
 
 /**
  * Opciones del Paso 1 (Necesidad principal).

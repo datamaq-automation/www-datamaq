@@ -44,7 +44,7 @@ def _ejecutar_build_dynamic_message_en_node(query_params: str) -> str:
     script = f"""
 import fs from 'node:fs';
 const code = fs.readFileSync('{WHATSAPP_JS}', 'utf8')
-  .replace("import {{ warn as logWarn }} from './logger.js';", 'const logWarn = () => {{}};');
+  .replace("import {{ warn as logWarn }} from '../compartido/logger.js';", 'const logWarn = () => {{}};');
 const dataUrl = 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
 globalThis.window = {{ location: {{ search: '{query_params}' }} }};
 globalThis.sessionStorage = {{ setItem: () => {{}}, getItem: () => null }};
@@ -207,7 +207,7 @@ def _hrefs_tras_actualizar(query_params: str, hrefs: list[str]) -> list[str]:
     script = f"""
 import fs from 'node:fs';
 const code = fs.readFileSync('{WHATSAPP_JS}', 'utf8')
-  .replace("import {{ warn as logWarn }} from './logger.js';", 'const logWarn = () => {{}};');
+  .replace("import {{ warn as logWarn }} from '../compartido/logger.js';", 'const logWarn = () => {{}};');
 const dataUrl = 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
 globalThis.window = {{ location: {{ search: '{query_params}' }} }};
 globalThis.sessionStorage = {{ setItem: () => {{}}, getItem: () => null }};

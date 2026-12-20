@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { getAttributionSource } from './AttributionTracker.js';
 import { captureAndPersistCampaign } from './WhatsAppDynamicMessage.js';
-import { error as logError, info as logInfo } from './logger.js';
+import { error as logError, info as logInfo } from '../compartido/logger.js';
 
 /**
  * @fileoverview Gestión del formulario multi-paso de contacto comercial y cotización de DataMaq.

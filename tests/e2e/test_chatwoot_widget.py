@@ -132,7 +132,7 @@ def _ejecutar_launcher(tmp_path: Path, consentimiento: str) -> dict[str, Any]:
     node = shutil.which("node")
     if node is None:
         pytest.skip("node no está disponible")
-    shutil.copytree(MODULOS_JS, tmp_path / "modules")
+    shutil.copytree(MODULOS_JS.parent, tmp_path, dirs_exist_ok=True)
     (tmp_path / "package.json").write_text('{"type": "module"}', encoding="utf-8")
     (tmp_path / "harness.js").write_text(_HARNESS, encoding="utf-8")
     proceso = subprocess.run(  # noqa: S603  # binario de node y script propio del test

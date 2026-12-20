@@ -70,7 +70,9 @@ def _cargar_scripts(
         f"const HOSTNAME = {json.dumps(hostname)}; const APP = {json.dumps(app_config)};\n"
         + _STUBS
         + _importar(
-            TP_JS, "import { debug, warn } from './logger.js';", "const debug = () => {}; const warn = () => {};"
+            TP_JS,
+            "import { debug, warn } from '../compartido/logger.js';",
+            "const debug = () => {}; const warn = () => {};",
         )
         + "m.loadThirdPartyScripts();\n"
         "const capa = (globalThis.dataLayer || []).map((a) => ['dl', ...Array.from(a)]);\n"
@@ -171,7 +173,7 @@ def _banner(consentimiento_previo: str | None, accion: str | None) -> dict[str, 
         "let cargas = 0;\n"
         + _importar(
             COOKIE_JS,
-            "import { error as logError } from './logger.js';\n"
+            "import { error as logError } from '../compartido/logger.js';\n"
             "import { clearPersistentAttribution } from './AttributionTracker.js';",
             "const logError = () => {};\n"
             "const clearPersistentAttribution = () => { localStorage.removeItem('dm_attribution_v1'); };",

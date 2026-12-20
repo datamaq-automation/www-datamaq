@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { getAttributionSource, getRawReferrer } from './AttributionTracker.js';
 import { captureAndPersistCampaign } from './WhatsAppDynamicMessage.js';
-import { debug as logDebug, warn as logWarn, error as logError } from './logger.js';
+import { debug as logDebug, warn as logWarn, error as logError } from '../compartido/logger.js';
 
 /**
  * @fileoverview Módulo de Telemetría para Contacto Directo (Email y Teléfono).

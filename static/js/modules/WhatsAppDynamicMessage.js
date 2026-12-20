@@ -5,7 +5,7 @@
  * y actualiza dinámicamente los atributos href de los enlaces wa.me con mensajes contextualizados.
  */
 
-import { warn as logWarn } from './logger.js';
+import { warn as logWarn } from '../compartido/logger.js';
 
 /**
  * Clave de almacenamiento de sesión para los datos de campaña de WhatsApp.

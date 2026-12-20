@@ -6,7 +6,7 @@ import { test } from 'node:test';
 // El módulo importa './logger.js' y el package.json es commonjs: se carga como data URL, como en las pruebas de Python.
 const fuente = fs
     .readFileSync(new URL('../../../static/js/modules/WhatsAppDynamicMessage.js', import.meta.url), 'utf8')
-    .replace("import { warn as logWarn } from './logger.js';", 'const logWarn = () => {};');
+    .replace("import { warn as logWarn } from '../compartido/logger.js';", 'const logWarn = () => {};');
 const { buildDynamicWhatsAppMessage } = await import(
     'data:text/javascript;base64,' + Buffer.from(fuente).toString('base64')
 );

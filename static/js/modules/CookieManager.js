@@ -5,7 +5,7 @@
  * y dispara la carga diferida de scripts de terceros (GA4, Ads, Clarity).
  */
 
-import { error as logError } from './logger.js';
+import { error as logError } from '../compartido/logger.js';
 import { clearPersistentAttribution } from './AttributionTracker.js';
 
 /**

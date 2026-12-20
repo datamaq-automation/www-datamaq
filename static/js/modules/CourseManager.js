@@ -5,7 +5,7 @@
  * evaluación de cuestionarios (quizzes) e inyección de botones de copiado de código.
  */
 
-import { error as logError } from './logger.js';
+import { error as logError } from '../compartido/logger.js';
 
 export class CourseManager {
     constructor() {

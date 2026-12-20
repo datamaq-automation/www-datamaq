@@ -6,7 +6,7 @@
  */
 
 import { captureAndPersistCampaign } from './WhatsAppDynamicMessage.js';
-import { warn as logWarn } from './logger.js';
+import { warn as logWarn } from '../compartido/logger.js';
 
 /** @type {'inicial' | 'cargando' | 'listo'} */
 let estado = 'inicial';

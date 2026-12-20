@@ -5,7 +5,7 @@
  * en tiempo de ejecución del navegador, evitando que crawlers y spambots cosechen correos en texto plano.
  */
 
-import { error as logError } from './logger.js';
+import { error as logError } from '../compartido/logger.js';
 
 /**
  * Inicializa la protección y ensamblado dinámico de correos en el DOM.

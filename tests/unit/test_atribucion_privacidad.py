@@ -133,7 +133,7 @@ def test_revocar_y_rechazar_consentimiento_limpian_atribucion_en_localstorage() 
         f"const attrCode = fs.readFileSync({json.dumps(str(ATTR_JS))}, 'utf8');\n"
         "const attrDataUrl = 'data:text/javascript;base64,' + Buffer.from(attrCode).toString('base64');\n"
         f"const rawCookie = fs.readFileSync({json.dumps(str(COOKIE_JS))}, 'utf8')\n"
-        "  .replace(\"import { error as logError } from './logger.js';\", 'const logError = () => {};')\n"
+        "  .replace(\"import { error as logError } from '../compartido/logger.js';\", 'const logError = () => {};')\n"
         "  .replace('./AttributionTracker.js', attrDataUrl);\n"
         "const cookieMod = await import('data:text/javascript;base64,' + Buffer.from(rawCookie).toString('base64'));\n"
         "cookieMod.revokeConsent();\n"

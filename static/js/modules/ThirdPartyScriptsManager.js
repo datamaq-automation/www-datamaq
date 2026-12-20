@@ -5,7 +5,7 @@
  * exclusivamente tras el consentimiento explícito del usuario.
  */
 
-import { debug, warn } from './logger.js';
+import { debug, warn } from '../compartido/logger.js';
 
 /**
  * Registro en memoria de vendors ya advertidos durante la página actual.

@@ -37,7 +37,7 @@ def _capturar(query: str) -> dict[str, Any]:
     script = f"""
 import fs from 'node:fs';
 const code = fs.readFileSync({json.dumps(str(WHATSAPP_JS))}, 'utf8')
-  .replace("import {{ warn as logWarn }} from './logger.js';", 'const logWarn = () => {{}};');
+  .replace("import {{ warn as logWarn }} from '../compartido/logger.js';", 'const logWarn = () => {{}};');
 const almacen = {{}};
 globalThis.window = {{ location: {{ search: {json.dumps(query)} }} }};
 globalThis.sessionStorage = {{ setItem: (k, v) => {{ almacen[k] = v; }}, getItem: (k) => almacen[k] ?? null }};
