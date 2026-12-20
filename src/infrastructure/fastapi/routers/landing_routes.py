@@ -377,3 +377,42 @@ async def landing_electronica_industrial_grafica_papelera(
 @router.api_route("/electronica-industrial-grafica-papelera.html", methods=["GET", "HEAD"])
 async def landing_electronica_industrial_grafica_papelera_alias() -> RedirectResponse:
     return RedirectResponse(url="/landing/electronica-industrial-grafica-papelera", status_code=301)
+
+
+@router.api_route("/factor-potencia", methods=["GET", "HEAD"])
+async def landing_factor_potencia(
+    request: Request,
+    contenido: ContenidoModel = Depends(get_contenido),
+    cursos_service: DataService = Depends(get_cursos_service),
+):
+    campaign: LandingCampaignModel | None = cursos_service.get_landing_campaign("factor-potencia")
+    if not campaign:
+        raise HTTPException(status_code=404, detail="Landing de Factor de Potencia no encontrada")
+    presented = present_contenido(contenido)
+    brand_data = presented["brand"]
+    titulo_seo, descripcion_seo = resolver_titulo_y_descripcion(
+        titulo=campaign.hero_title,
+        descripcion=campaign.hero_subtitle,
+        marca=brand_data["brandName"],
+        seo_title=campaign.seo_title,
+        meta_description=campaign.meta_description,
+    )
+    seo: dict[str, Any] = {
+        "title": titulo_seo,
+        "description": descripcion_seo,
+        "canonical_url": canonical_url(request.url),
+        "site_name": brand_data["brandName"],
+        "og_image": presented["seo"]["og_image"],
+        "og_image_width": 1200,
+        "og_image_height": 630,
+    }
+    context: dict[str, Any] = {
+        "brand": brand_data,
+        "content": presented["content"],
+        "seo": seo,
+        "footer": presented.get("footer"),
+        "config": config,
+        "campaign": campaign.model_dump(),
+        "casos": cursos_service.get_casos(),
+    }
+    return templates.TemplateResponse(request=request, name="landings/factor_potencia.html", context=context)

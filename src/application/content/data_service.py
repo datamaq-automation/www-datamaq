@@ -468,4 +468,6 @@ class DataService:
             return campaigns.eficiencia_energetica
         elif slug == "electronica-industrial-grafica-papelera":
             return campaigns.electronica_industrial_grafica_papelera
+        elif slug == "factor-potencia":
+            return campaigns.factor_potencia
         return None

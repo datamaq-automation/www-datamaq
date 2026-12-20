@@ -347,5 +347,71 @@ electronica_industrial_grafica_papelera:
     - label: "Electrónica industrial para plantas papeleras y cartoneras: corrugadoras, rebobinadoras y confeccionadoras"
       url: "/industria/papelera"
 
-
-
+factor_potencia:
+  slug: "factor-potencia"
+  badge: "Factor de potencia · Multas por reactiva · CABA y GBA"
+  hero_title: "Factor de potencia y multas por energía reactiva en tu planta"
+  hero_subtitle: "Medimos la energía reactiva de tu instalación con la planta en carga, definimos la compensación con banco de capacitores y te entregamos el diagnóstico por escrito para decidir qué corregir. Evaluación inicial 100 % online para cotizar a medida."
+  seo_title: "Factor de potencia y multas por reactiva | DataMaq"
+  meta_description: "Diagnóstico de factor de potencia y energía reactiva en planta, compensación con banco de capacitores y revisión de multas de Edenor o Edesur en CABA y GBA."
+  zona_servida: "CABA y GBA"
+  hero_pills:
+    - { icon: "bi-lightning-charge-fill", label: "Medición en carga" }
+    - { icon: "bi-cpu", label: "Banco de capacitores" }
+    - { icon: "bi-bar-chart-line-fill", label: "Revisión de multas" }
+    - { icon: "bi-tools", label: "Compensación de reactiva" }
+  primary_cta_label: "Solicitar evaluación de factor de potencia"
+  primary_cta_whatsapp_text: "Hola! Quiero solicitar una evaluación de factor de potencia y energía reactiva para mi planta."
+  secondary_cta_label: "Escribir por correo"
+  secondary_cta_href: "mailto:info@datamaq.com.ar?subject=Evaluaci%C3%B3n%20factor%20de%20potencia"
+  beneficios_titulo: "Medición, compensación y revisión de multas"
+  beneficios_bajada: "Trabajamos sobre el suministro de tu planta, con mediciones reales y una propuesta técnica a medida."
+  benefits:
+    - title: "Medición en carga"
+      text: "Medimos la energía reactiva y el factor de potencia de tu instalación con la planta en funcionamiento, en sus horarios de consumo reales, con instrumental propio."
+    - title: "Revisión de factura y multas"
+      text: "Revisamos el detalle de tu factura de Edenor o Edesur y, si corresponde, los cargos por energía reactiva, para separar el recargo de otros cargos antes de decidir."
+    - title: "Banco de capacitores y compensación"
+      text: "Especificamos la compensación de reactiva (banco fijo o automático, según cómo varíe la carga) y su conexionado al tablero."
+    - title: "Verificación posterior"
+      text: "Después de la compensación volvemos a medir el factor de potencia y dejamos el registro por escrito."
+  form:
+    title: "Solicitá tu evaluación de factor de potencia"
+    subtitle: "Enviá la última factura de Edenor o Edesur y los datos básicos de tu planta. Cotización a medida tras la evaluación online."
+    cta_button: "Enviar evaluación online"
+    empresa_placeholder: "Nombre de tu planta o empresa"
+    maquinas_label: "Tipo de carga"
+    maquinas:
+      - "Motores y compresores"
+      - "Variadores de frecuencia"
+      - "Hornos y secadores"
+      - "Iluminación"
+      - "Otra"
+    comentario_label: "Factura y problema"
+    comentario_placeholder: "Ej. La factura trae un cargo por energía reactiva y querés saber si conviene un banco de capacitores."
+  proof_items:
+    - title: "Medición en carga, no estimación"
+      description: "La energía reactiva se mide con la planta funcionando, en los horarios de consumo reales."
+    - title: "Trabajo sobre Edenor y Edesur"
+      description: "Atendemos suministros de Edenor y Edesur. La distribuidora que corresponde depende de la ubicación del suministro."
+    - title: "Evaluación inicial 100 % online (a cotizar)"
+      description: "Relevamiento preliminar remoto por formulario, WhatsApp o correo para definir alcance y presupuesto sin tarifas fijas."
+  faqs:
+    - question: "¿Qué es el factor de potencia?"
+      answer: "Es la relación entre la potencia activa, que hace trabajo útil, y la potencia aparente de la instalación. Cuanta más energía reactiva consume la planta, más bajo es el factor de potencia."
+    - question: "¿Cómo sé si la distribuidora me aplica un recargo?"
+      answer: "En la factura de Edenor o Edesur figuran los cargos por energía reactiva cuando corresponden. Revisamos ese detalle junto con la medición en planta."
+    - question: "¿Qué norma regula el factor de potencia?"
+      answer: "La exigencia está regulada por la Res. ENRE 628/2024. El detalle de los umbrales y de los recargos lo confirma la distribuidora, y lo confirmamos con ella antes de cotizar."
+    - question: "¿Un banco de capacitores siempre soluciona el problema?"
+      answer: "No siempre. Depende de cómo varía la carga y de si hay armónicos: a veces alcanza con una compensación fija y otras conviene un banco automático o un filtro. Lo definimos con la medición."
+    - question: "¿Qué zona cubren?"
+      answer: "Atendemos plantas en CABA y en el GBA."
+  related_title: "Temas relacionados"
+  related_links:
+    - label: "Calidad de energía: armónicos IEEE 519 y recategorización CSC"
+      url: "/landing/calidad-energia"
+    - label: "Potencia contratada T2 y T3 en Edenor y Edesur: cómo revisarla"
+      url: "/guias/guia-calculo-potencia-contratada-t2-t3"
+    - label: "Eficiencia energética de la planta"
+      url: "/landing/eficiencia-energetica"
