@@ -105,3 +105,15 @@ content: |
   * [Servicio de telemetría industrial y retrofit IoT](/landing/telemetria-industrial)
   * [Cómo detectar que estás pagando potencia contratada de más](/guias/detectar-potencia-contratada-de-mas)
   * [Cobertura en San Martín](/buenos-aires/san-martin/san-martin)
+formulario:
+  title: "Revisemos el control de demanda de tu planta"
+  subtitle: "Contanos tu distribuidora, tu tarifa y qué cargas generan los picos. Te respondemos por WhatsApp."
+  badge: "Consulta de demanda"
+  cta_button: "Enviar consulta"
+  cta_arriba_label: "Consultar por mis picos de demanda"
+  distribuidora_label: "Distribuidora"
+  distribuidoras: ["Edenor", "Edesur", "EDELAP", "Otra"]
+  tarifa_label: "Tarifa"
+  tarifas: ["T2", "T3 BT", "T3 MT", "No sé"]
+  comentario_label: "Mensaje"
+  comentario_placeholder: "Ej. Tenemos picos al arrancar los compresores y queremos saber si conviene un control automático."
