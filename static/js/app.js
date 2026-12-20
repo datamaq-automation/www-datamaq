@@ -5,8 +5,8 @@ import { FormManager } from './modules/FormManager.js';
 import { getAttributionSource, getRawReferrer } from './atribucion/arranque.js';
 import { captureAndPersistCampaign, updateWhatsAppLinks } from './whatsapp/arranque.js';
 import { initDirectContactTracking, initEmailProtection } from './contacto/arranque.js';
-import { initChatbotWidget } from './modules/ChatbotWidget.js';
-import { initChatwootLauncher } from './modules/ChatwootLauncher.js';
+import { initChatbotWidget } from './chatbot/arranque.js';
+import { initChatwootLauncher } from './chat/arranque.js';
 import * as logger from './compartido/logger.js';
 
 /**
