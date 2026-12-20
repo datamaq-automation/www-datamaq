@@ -7,25 +7,24 @@ prioridad al `data-localidad` fijo de la plantilla y el lead quedaba como "Zona 
 import json
 import re
 import subprocess
-from pathlib import Path
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
+from tests.arbol_js import url_con_dobles
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-FORM_JS = REPO_ROOT / "static/js/modules/FormManager.js"
+_DOBLES_FORM = {
+    "atribucion/arranque.js": "export const getAttributionSource = () => '';",
+    "whatsapp/arranque.js": "export const captureAndPersistCampaign = () => null;",
+    "compartido/logger.js": "export const error = () => {}; export const info = () => {};",
+}
 
 
 def _zona_enviada(dataset: dict[str, str], campos: dict[str, dict[str, str]]) -> str | None:
     """Ejecuta FormManager.collectData en Node; `campos` mapea selector → {type, value}."""
     script = (
-        "import fs from 'node:fs';\n"
-        f"const code = fs.readFileSync({json.dumps(str(FORM_JS))}, 'utf8').replace(/^import .*$/gm, '');\n"
-        "const stubs = 'const getAttributionSource = () => \"\"; const captureAndPersistCampaign = () => null;'\n"
-        "  + 'const logError = () => {}; const logInfo = () => {};';\n"
-        "const m = await import('data:text/javascript;base64,' + Buffer.from(stubs + code).toString('base64'));\n"
+        f"const m = await import({json.dumps(url_con_dobles('formularios/arranque.js', _DOBLES_FORM))});\n"
         f"const campos = {json.dumps(campos)};\n"
         "globalThis.window = { location: { href: 'https://datamaq.com.ar/' } };\n"
         "globalThis.document = { querySelector: () => null };\n"

@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { initCookieManager, revokeConsent } from './modules/CookieManager.js';
-import { loadThirdPartyScripts } from './modules/ThirdPartyScriptsManager.js';
-import { FormManager } from './modules/FormManager.js';
-import { getAttributionSource, getRawReferrer } from './modules/AttributionTracker.js';
-import { captureAndPersistCampaign, updateWhatsAppLinks } from './modules/WhatsAppDynamicMessage.js';
-import { initDirectContactTracking } from './modules/DirectContactTracker.js';
-import { initEmailProtection } from './modules/EmailProtector.js';
-import { initChatbotWidget } from './modules/ChatbotWidget.js';
-import { initChatwootLauncher } from './modules/ChatwootLauncher.js';
-import * as logger from './modules/logger.js';
+import { initCookieManager, revokeConsent } from './consentimiento/arranque.js';
+import { loadThirdPartyScripts } from './medicion/arranque.js';
+import { FormManager } from './formularios/arranque.js';
+import { getAttributionSource, getRawReferrer } from './atribucion/arranque.js';
+import { captureAndPersistCampaign, updateWhatsAppLinks } from './whatsapp/arranque.js';
+import { initDirectContactTracking, initEmailProtection } from './contacto/arranque.js';
+import { initChatbotWidget } from './chatbot/arranque.js';
+import { initChatwootLauncher } from './chat/arranque.js';
+import * as logger from './compartido/logger.js';
 
 /**
  * @fileoverview Punto de entrada principal y orquestador del frontend de DataMaq.

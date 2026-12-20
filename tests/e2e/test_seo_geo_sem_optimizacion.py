@@ -74,7 +74,7 @@ async def test_terminos_meta_description_en_rango_seo() -> None:
 
 
 def test_attribution_tracker_separa_gclid_gbraid_wbraid() -> None:
-    js = (REPO_ROOT / "static/js/modules/AttributionTracker.js").read_text(encoding="utf-8")
+    js = (REPO_ROOT / "static/js/atribucion/arranque.js").read_text(encoding="utf-8")
     assert "gbraid: gbraid || null" in js
     assert "wbraid: wbraid || null" in js
     assert "gclid: gclid || null" in js

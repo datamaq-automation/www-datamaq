@@ -28,20 +28,17 @@ from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_lead_repository, get_notification_gateway
 from src.infrastructure.fastapi.middleware import _rate_store  # type: ignore[reportPrivateUsage]
 from src.infrastructure.persistence.mysql import lead_repository_mysql
+from tests.arbol_js import url_modulo
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-WHATSAPP_JS = REPO_ROOT / "static/js/modules/WhatsAppDynamicMessage.js"
 
 
 def _capturar(query: str) -> dict[str, Any]:
     script = f"""
-import fs from 'node:fs';
-const code = fs.readFileSync({json.dumps(str(WHATSAPP_JS))}, 'utf8')
-  .replace("import {{ warn as logWarn }} from './logger.js';", 'const logWarn = () => {{}};');
 const almacen = {{}};
 globalThis.window = {{ location: {{ search: {json.dumps(query)} }} }};
 globalThis.sessionStorage = {{ setItem: (k, v) => {{ almacen[k] = v; }}, getItem: (k) => almacen[k] ?? null }};
-const m = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+const m = await import({json.dumps(url_modulo("whatsapp/arranque.js"))});
 process.stdout.write(JSON.stringify(m.captureAndPersistCampaign()));
 """
     res = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True)

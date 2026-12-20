@@ -5,29 +5,19 @@
  * por el consentimiento fail-closed (decisión 2026-10-25).
  */
 
-import { captureAndPersistCampaign } from './WhatsAppDynamicMessage.js';
-import { warn as logWarn } from './logger.js';
+import { captureAndPersistCampaign } from '../whatsapp/arranque.js';
+import { warn as logWarn } from '../compartido/logger.js';
+import { armarAtributos } from './dominio.js';
+import { botonDeChat, cargarSdk, localidadDeLaPagina } from './vista.js';
 
 /** @type {'inicial' | 'cargando' | 'listo'} */
 let estado = 'inicial';
 
 /**
- * Atributos de origen que se pasan al CRM al abrir el chat (mismos campos que FR-16).
  * @returns {Record<string, string>}
  */
-const atributosDeOrigen = () => {
-    /** @type {Record<string, string>} */
-    const atributos = { pagina_origen: window.location.pathname };
-    const campana = captureAndPersistCampaign()?.utmCampaign;
-    if (campana) {
-        atributos.utm_campaign = campana;
-    }
-    const localidad = document.querySelector('[data-localidad]')?.getAttribute('data-localidad');
-    if (localidad) {
-        atributos.localidad = localidad;
-    }
-    return atributos;
-};
+const atributosDeOrigen = () =>
+    armarAtributos(window.location.pathname, captureAndPersistCampaign()?.utmCampaign, localidadDeLaPagina());
 
 /**
  * Evento de medición: solo con consentimiento aceptado.
@@ -43,27 +33,6 @@ const registrarApertura = () => {
             page_location: window.location.href,
         });
     }
-};
-
-/**
- * Inyecta el SDK del servidor configurado y arranca el widget.
- * @param {string} baseUrl
- * @param {string} websiteToken
- * @returns {void}
- */
-const cargarSdk = (baseUrl, websiteToken) => {
-    const script = document.createElement('script');
-    script.src = `${baseUrl}/packs/js/sdk.js`;
-    script.async = true;
-    script.onload = () => {
-        window.chatwootSDK?.run({ websiteToken, baseUrl });
-    };
-    script.onerror = () => {
-        estado = 'inicial';
-        script.remove();
-        logWarn('[ChatwootLauncher] No se pudo cargar el SDK del chat.');
-    };
-    document.head.appendChild(script);
 };
 
 /**
@@ -87,7 +56,10 @@ const abrirChat = (baseUrl, websiteToken) => {
         window.$chatwoot?.setCustomAttributes(atributosDeOrigen());
         window.$chatwoot?.toggle('open');
     }, { once: true });
-    cargarSdk(baseUrl, websiteToken);
+    cargarSdk(baseUrl, websiteToken, () => {
+        estado = 'inicial';
+        logWarn('[ChatwootLauncher] No se pudo cargar el SDK del chat.');
+    });
 };
 
 /**
@@ -95,7 +67,7 @@ const abrirChat = (baseUrl, websiteToken) => {
  * @returns {void}
  */
 export function initChatwootLauncher() {
-    const boton = /** @type {HTMLElement | null} */ (document.querySelector('[data-component="chatwoot-launcher"]'));
+    const boton = botonDeChat();
     const baseUrl = boton?.dataset.chatwootBaseUrl;
     const websiteToken = boton?.dataset.chatwootToken;
     if (!boton || !baseUrl || !websiteToken) {

@@ -14,7 +14,7 @@ from src.infrastructure.settings import config
 
 BASE_URL = "https://datamaq.com.ar"
 CHAT = "https://chat.example.test"
-MODULOS_JS = Path(__file__).resolve().parent.parent.parent / "static" / "js" / "modules"
+JS_DIR = Path(__file__).resolve().parent.parent.parent / "static" / "js"
 RUTAS = ["/", "/landing/factor-potencia", "/contact", "/guias/limpieza-condensador-aire-acondicionado"]
 
 
@@ -102,7 +102,7 @@ globalThis.document = {
     head: { appendChild: (el) => registro.scripts.push(el) },
 };
 
-const { initChatwootLauncher } = await import('./modules/ChatwootLauncher.js');
+const { initChatwootLauncher } = await import('./chat/arranque.js');
 initChatwootLauncher();
 const antes = {
     scripts: registro.scripts.length,
@@ -132,7 +132,7 @@ def _ejecutar_launcher(tmp_path: Path, consentimiento: str) -> dict[str, Any]:
     node = shutil.which("node")
     if node is None:
         pytest.skip("node no está disponible")
-    shutil.copytree(MODULOS_JS, tmp_path / "modules")
+    shutil.copytree(JS_DIR, tmp_path, dirs_exist_ok=True)
     (tmp_path / "package.json").write_text('{"type": "module"}', encoding="utf-8")
     (tmp_path / "harness.js").write_text(_HARNESS, encoding="utf-8")
     proceso = subprocess.run(  # noqa: S603  # binario de node y script propio del test

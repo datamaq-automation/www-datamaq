@@ -8,15 +8,18 @@ emite FormManager, solo con respuesta correcta, junto al `generate_lead` de siem
 import json
 import re
 import subprocess
-from pathlib import Path
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
+from tests.arbol_js import url_con_dobles
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-FORM_JS = REPO_ROOT / "static/js/modules/FormManager.js"
+_DOBLES_FORM = {
+    "atribucion/arranque.js": "export const getAttributionSource = () => '';",
+    "whatsapp/arranque.js": "export const captureAndPersistCampaign = () => null;",
+    "compartido/logger.js": "export const error = () => {}; export const info = () => {};",
+}
 
 # (ruta, evento, etiqueta)
 LANDINGS = [
@@ -49,11 +52,7 @@ async def test_formulario_declara_su_evento_sin_onsubmit(ruta: str, evento: str,
 def _enviar(dataset: dict[str, str], ok: bool) -> list[list[str]]:
     """Ejecuta FormManager.submitForm en Node y devuelve los eventos gtag emitidos como [nombre, etiqueta]."""
     script = (
-        "import fs from 'node:fs';\n"
-        f"const code = fs.readFileSync({json.dumps(str(FORM_JS))}, 'utf8').replace(/^import .*$/gm, '');\n"
-        "const stubs = 'const getAttributionSource = () => \"\"; const captureAndPersistCampaign = () => null;'\n"
-        "  + 'const logError = () => {}; const logInfo = () => {};';\n"
-        "const m = await import('data:text/javascript;base64,' + Buffer.from(stubs + code).toString('base64'));\n"
+        f"const m = await import({json.dumps(url_con_dobles('formularios/arranque.js', _DOBLES_FORM))});\n"
         "const eventos = [];\n"
         "globalThis.window = { gtag: (c, n, p) => { if (c === 'event') eventos.push([n, p.event_label || '']); } };\n"
         f"globalThis.fetch = async () => ({{ ok: {json.dumps(ok)}, status: {201 if ok else 500} }});\n"

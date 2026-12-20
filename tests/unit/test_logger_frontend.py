@@ -3,7 +3,7 @@
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-LOGGER_JS = REPO_ROOT / "static/js/modules/logger.js"
+LOGGER_JS = REPO_ROOT / "static/js/compartido/logger.js"
 
 
 def _read_logger() -> str:

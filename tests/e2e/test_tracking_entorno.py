@@ -17,9 +17,10 @@ from src.infrastructure.fastapi.app import app
 from src.infrastructure.settings import config
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-TPS_JS = REPO_ROOT / "static/js/modules/ThirdPartyScriptsManager.js"
+TPS_JS = REPO_ROOT / "static/js/medicion/arranque.js"
+TPS_DOMINIO_JS = REPO_ROOT / "static/js/medicion/dominio.js"
 APP_JS = REPO_ROOT / "static/js/app.js"
-EMAIL_JS = REPO_ROOT / "static/js/modules/EmailProtector.js"
+EMAIL_JS = REPO_ROOT / "static/js/contacto/vista.js"
 
 GA_ID_PRUEBA = "G-PRUEBAXYZ1"
 
@@ -49,7 +50,7 @@ async def test_produccion_inyecta_ids_de_terceros(monkeypatch: pytest.MonkeyPatc
 
 
 def test_guard_de_localhost_exporta_ambos_hosts():
-    contenido = TPS_JS.read_text(encoding="utf-8")
+    contenido = TPS_DOMINIO_JS.read_text(encoding="utf-8")
     assert "HOSTNAMES_LOCALES = Object.freeze(['localhost', '127.0.0.1'])" in contenido
     assert "export const esEntornoLocal" in contenido
 
@@ -81,5 +82,5 @@ def test_email_protector_se_inicializa_antes_del_contacto_directo():
 
 
 def test_contacto_directo_engancha_mailto_con_selector_del_href():
-    contenido = (REPO_ROOT / "static/js/modules/DirectContactTracker.js").read_text(encoding="utf-8")
+    contenido = (REPO_ROOT / "static/js/contacto/vista.js").read_text(encoding="utf-8")
     assert re.search(r"querySelectorAll\('a\[href\^=\"mailto:\"\]'\)", contenido)

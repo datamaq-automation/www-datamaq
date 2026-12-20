@@ -5,8 +5,10 @@
  * y dispara la carga diferida de scripts de terceros (GA4, Ads, Clarity).
  */
 
-import { error as logError } from './logger.js';
-import { clearPersistentAttribution } from './AttributionTracker.js';
+import { error as logError } from '../compartido/logger.js';
+import { clearPersistentAttribution } from '../atribucion/arranque.js';
+import { accionAlIniciar } from './dominio.js';
+import { mostrarBanner, ocultarBanner } from './vista.js';
 
 /**
  * @callback ScriptLoaderCallback
@@ -31,25 +33,23 @@ export const initCookieManager = (bannerElement, acceptBtn, rejectBtn, loadScrip
 
         const consent = localStorage.getItem('userConsent');
         
-        if (consent === 'accepted') {
+        const accion = accionAlIniciar(consent);
+        if (accion === 'cargar') {
             loadScripts();
-        } else if (consent === null) {
-            bannerElement.classList.add('is-visible');
-            document.body.classList.add('has-consent-banner');
+        } else if (accion === 'preguntar') {
+            mostrarBanner(bannerElement);
         }
 
         acceptBtn.addEventListener('click', () => {
             localStorage.setItem('userConsent', 'accepted');
-            bannerElement.classList.remove('is-visible');
-            document.body.classList.remove('has-consent-banner');
+            ocultarBanner(bannerElement);
             loadScripts();
         });
 
         rejectBtn.addEventListener('click', () => {
             localStorage.setItem('userConsent', 'rejected');
             clearPersistentAttribution();
-            bannerElement.classList.remove('is-visible');
-            document.body.classList.remove('has-consent-banner');
+            ocultarBanner(bannerElement);
         });
     } catch (error) {
         logError("[CookieManager] Error accediendo a localStorage:", error);
