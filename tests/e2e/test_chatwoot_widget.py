@@ -53,6 +53,7 @@ async def test_configurado_muestra_boton_sin_cargar_nada_antes_del_clic(
     assert 'data-component="chatwoot-launcher"' in html
     assert f'data-chatwoot-base-url="{CHAT}"' in html
     assert 'data-chatwoot-token="token-de-prueba"' in html
+    assert "<span>Chatear</span>" in html
     assert html.count('data-component="chatwoot-launcher"') == 1
     if ruta != "/guias/limpieza-condensador-aire-acondicionado":  # las guías no tienen FAB
         assert "c-whatsapp-fab" in html  # el FAB de WhatsApp sigue
@@ -67,7 +68,7 @@ async def test_configurado_muestra_boton_sin_cargar_nada_antes_del_clic(
 
 
 _HARNESS = """
-const registro = { scripts: [], storage: [], gtag: [], chat: [], run: [] };
+const registro = { scripts: [], storage: [], gtag: [], chat: [], run: [], ajustes: [] };
 const escuchas = {};
 let clic = null;
 const boton = {
@@ -114,16 +115,17 @@ const antes = {
 clic();
 clic(); // un segundo clic mientras carga no duplica el SDK
 const script = registro.scripts[0];
-window.chatwootSDK = { run: (o) => registro.run.push(o) };
+window.chatwootSDK = { run: (o) => { registro.run.push(o); registro.ajustes.push(window.chatwootSettings); } };
 script.onload();
 window.$chatwoot = {
     setCustomAttributes: (a) => registro.chat.push(['atributos', a]),
     toggle: (estado) => registro.chat.push(['toggle', estado]),
 };
 escuchas['chatwoot:ready']();
+clic(); // con el chat listo, tocar de nuevo alterna abrir y cerrar
 console.log(JSON.stringify({
     antes, scripts: registro.scripts.length, src: script.src, run: registro.run,
-    chat: registro.chat, gtag: registro.gtag,
+    chat: registro.chat, gtag: registro.gtag, ajustes: registro.ajustes,
 }));
 """
 
@@ -150,7 +152,9 @@ def test_antes_del_clic_no_carga_ni_toca_storage_y_al_clic_abre(tmp_path: Path) 
     assert salida["src"] == f"{CHAT}/packs/js/sdk.js"
     assert salida["run"] == [{"websiteToken": "tok", "baseUrl": CHAT}]
     atributos = {"pagina_origen": "/landing/factor-potencia", "utm_campaign": "verano", "localidad": "CABA y GBA"}
-    assert salida["chat"] == [["atributos", atributos], ["toggle", "open"]]
+    assert salida["chat"] == [["atributos", atributos], ["toggle", "open"], ["toggle", "toggle"]]
+    # La burbuja propia del SDK va oculta desde antes de run(): el único botón es el de la página.
+    assert salida["ajustes"] == [{"hideMessageBubble": True, "position": "right", "type": "standard"}]
     assert [evento[1] for evento in salida["gtag"]] == ["chat_open"]
 
 

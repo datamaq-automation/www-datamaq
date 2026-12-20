@@ -73,3 +73,20 @@ def test_describe_el_chat_de_atencion() -> None:
         "info@datamaq.com.ar",
     ):
         assert fragmento in texto, fragmento
+
+
+def test_cookies_declara_lo_que_guarda_el_chat() -> None:
+    """Sección 7: nombre, duración y finalidad de lo que el chat crea, y que es recién al abrirlo (#261)."""
+    datos = yaml.safe_load((REPO_ROOT / "data/content/legal.yaml").read_text(encoding="utf-8"))
+    cookies = next(s for s in datos["privacy"]["sections"] if s["title"].startswith("7."))
+    texto = " ".join(cookies["paragraphs"])
+    for fragmento in (
+        "cw_conversation",
+        "365 días",
+        "retomar tu conversación",
+        "chatwoot_",
+        "24 horas",
+        "botón Chatear",
+        "aunque hayas rechazado",
+    ):
+        assert fragmento in texto, fragmento
