@@ -1,6 +1,6 @@
 """tests/e2e/test_breadcrumblist.py
 
-Valida el contrato de BreadcrumbList sobre las 54 URLs del sitemap (Issue #110):
+Valida el contrato de BreadcrumbList sobre las 55 URLs del sitemap (Issue #110):
 - Cada página pública (salvo la raíz '/') debe tener exactamente un BreadcrumbList.
 - Posiciones consecutivas comenzando en 1.
 - URLs 'item' absolutas que respondan 200 OK.
@@ -52,7 +52,7 @@ async def test_breadcrumblist_en_las_54_urls_del_sitemap() -> None:
         resp_sitemap = await client.get("/sitemap.xml")
         assert resp_sitemap.status_code == 200
         urls = re.findall(r"<loc>(.*?)</loc>", resp_sitemap.text)
-        assert len(urls) == 54
+        assert len(urls) == 55
 
         rutas = [re.sub(r"^https?://[^/]+", "", u) or "/" for u in urls]
 

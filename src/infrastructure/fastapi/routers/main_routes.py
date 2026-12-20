@@ -174,6 +174,7 @@ async def sitemap(
             "priority": "1.0",
         },
         {"loc": f"{base_url}/landing/calidad-energia", "lastmod": landings, "changefreq": "monthly", "priority": "0.9"},
+        {"loc": f"{base_url}/landing/factor-potencia", "lastmod": landings, "changefreq": "monthly", "priority": "0.9"},
         {
             "loc": f"{base_url}/landing/telemetria-industrial",
             "lastmod": landings,

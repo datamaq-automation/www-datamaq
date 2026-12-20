@@ -488,6 +488,12 @@ class LandingCampaignModel(BaseModel):
     related_links: list[LandingLinkModel] = Field(default_factory=list[LandingLinkModel])
     procesos: list[LandingLinkModel] = Field(default_factory=list[LandingLinkModel])
     """Máquinas y procesos atendidos: cada uno enlaza a la página de su industria."""
+    beneficios_titulo: str | None = None
+    """Título de la sección de servicios. Si falta, la sección no se muestra."""
+    beneficios_bajada: str | None = None
+    """Bajada de la sección de servicios."""
+    zona_servida: str | None = None
+    """Zona declarada en el JSON-LD del servicio (areaServed)."""
 
 
 class LandingCampaignsContainerModel(BaseModel):
@@ -498,3 +504,4 @@ class LandingCampaignsContainerModel(BaseModel):
     obras_montaje: LandingCampaignModel | None = None
     eficiencia_energetica: LandingCampaignModel | None = None
     electronica_industrial_grafica_papelera: LandingCampaignModel | None = None
+    factor_potencia: LandingCampaignModel | None = None
