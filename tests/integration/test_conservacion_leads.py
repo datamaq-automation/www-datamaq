@@ -224,15 +224,15 @@ async def test_los_comandos_cuentan_y_anonimizan_sin_imprimir_datos_personales(t
         )
 
     seco = correr("-m", "src.infrastructure.cli.anonimizar_leads", "--dry-run")
-    assert "candidatos=1 anonimizados=0" in seco.stdout, seco.stderr
+    assert "candidatos=1 anonimizados=0" in seco.stdout + seco.stderr
     assert (await _fila(repo, vencida))["email"] == "ana@planta.com.ar"
 
     real = correr("-m", "src.infrastructure.cli.anonimizar_leads")
-    assert "candidatos=1 anonimizados=1" in real.stdout, real.stderr
+    assert "candidatos=1 anonimizados=1" in real.stdout + real.stderr
     assert "planta.com.ar" not in real.stdout + real.stderr
     assert (await _fila(repo, vencida))["email"] is None
 
     reciente = await _guardar(repo, _lead(AHORA - timedelta(days=2)))
     marcada = correr("-m", "src.infrastructure.cli.marcar_convertida", "--id", reciente)
-    assert marcada.returncode == 0 and "consultas marcadas=1" in marcada.stdout, marcada.stderr
+    assert marcada.returncode == 0 and "consultas marcadas=1" in marcada.stdout + marcada.stderr, marcada.stderr
     assert correr("-m", "src.infrastructure.cli.marcar_convertida", "--id", "no-existe").returncode == 1

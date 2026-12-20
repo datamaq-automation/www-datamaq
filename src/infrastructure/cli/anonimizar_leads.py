@@ -1,28 +1,33 @@
+"""src/infrastructure/cli/anonimizar_leads.py — Anonimiza las consultas con el plazo de conservación vencido."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Anonimiza las consultas cuyo plazo de conservación venció (decisión 2026-12-20, repo padre).
-
-- No convertidas en trabajo: a los 24 meses del último contacto.
-- Convertidas (`python3 -m src.infrastructure.cli.marcar_convertida`): a los 10 años (CCyC art. 328).
-
-Vacía nombre, empresa, teléfono, correo, mensaje y los identificadores de clic (gclid, gbraid, wbraid,
-fbclid); conserva fecha, línea, localidad, origen y UTM. Es idempotente. Imprime solo conteos.
-
-  python3 -m src.infrastructure.cli.anonimizar_leads --dry-run   # solo cuenta
-  python3 -m src.infrastructure.cli.anonimizar_leads             # anonimiza
-
-Lo programa DevOps con un timer (ver CONTRIBUTING.md); no corre dentro de la app.
-"""
+#
+# Decisión del dueño, 2026-12-20 (repo padre):
+# - No convertidas en trabajo: a los 24 meses del último contacto.
+# - Convertidas (python3 -m src.infrastructure.cli.marcar_convertida): a los 10 años (CCyC art. 328).
+# Vacía nombre, empresa, teléfono, correo, mensaje y los identificadores de clic (gclid, gbraid, wbraid,
+# fbclid); conserva fecha, línea, localidad, origen y UTM. Es idempotente. Registra solo conteos.
+#
+#   python3 -m src.infrastructure.cli.anonimizar_leads --dry-run   # solo cuenta
+#   python3 -m src.infrastructure.cli.anonimizar_leads             # anonimiza
+#
+# Lo programa DevOps con un timer (ver CONTRIBUTING.md); no corre dentro de la app.
 
 import argparse
 import asyncio
 
 from src.infrastructure.composicion.leads import crear_anonimizar_leads
+from src.infrastructure.settings import config
+from src.infrastructure.settings.logger import setup_logger
+
+logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
 
 
 async def _correr(dry_run: bool) -> int:
     resultado = await crear_anonimizar_leads().ejecutar(dry_run=dry_run)
     modo = "dry-run" if resultado.dry_run else "aplicado"
-    print(f"anonimizar_leads ({modo}): candidatos={resultado.candidatos} anonimizados={resultado.anonimizados}")
+    logger.info(
+        "anonimizar_leads (%s): candidatos=%s anonimizados=%s", modo, resultado.candidatos, resultado.anonimizados
+    )
     return 0
 
 
