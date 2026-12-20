@@ -34,7 +34,7 @@ def test_declara_cloudflare_web_analytics_sin_consentimiento() -> None:
 
 def test_no_niega_terceros_ni_promete_plazos_que_no_se_ejecutan() -> None:
     texto = _texto_privacidad()
-    for frase in ("No compartimos tus datos", "24 meses", "10 años", "12 meses", "anonimiz"):
+    for frase in ("No compartimos tus datos", "12 meses", "no tenemos un borrado automático"):
         assert frase not in texto, frase
 
 
@@ -90,3 +90,18 @@ def test_cookies_declara_lo_que_guarda_el_chat() -> None:
         "aunque hayas rechazado",
     ):
         assert fragmento in texto, fragmento
+
+
+def test_los_plazos_de_conservacion_son_los_que_ejecuta_el_codigo() -> None:
+    """La sección 5 promete lo que scripts/anonimizar_leads.py hace: 24 meses y 10 años (decisión 2026-12-20)."""
+    from src.domain.leads.retencion import CONVERTIDAS_MESES, NO_CONVERTIDAS_MESES
+
+    datos = yaml.safe_load((REPO_ROOT / "data/content/legal.yaml").read_text(encoding="utf-8"))
+    secciones = {s["title"][0]: " ".join(s["paragraphs"]) for s in datos["privacy"]["sections"]}
+    conservacion, chat = secciones["5"], secciones["8"]
+    assert f"{NO_CONVERTIDAS_MESES} meses" in conservacion
+    assert f"{CONVERTIDAS_MESES // 12} años" in conservacion
+    assert "artículo 328" in conservacion
+    assert "anonimizamos" in conservacion
+    assert "sección 5" in chat
+    assert f"{NO_CONVERTIDAS_MESES} meses" in chat
