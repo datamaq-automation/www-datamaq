@@ -143,7 +143,7 @@
             <details class="tw:p-5 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-xl tw:group">
                 <summary id="faq-trigger-{{ loop.index }}" aria-expanded="false" aria-controls="faq-answer-{{ loop.index }}" class="tw:font-bold tw:text-white tw:cursor-pointer tw:flex tw:items-center tw:justify-between tw:list-none focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
                     <span>{{ faq.question }}</span>
-                    {{ icon_macro.bootstrap_icon('chevron-down', class='tw:text-dm-text-muted group-open:tw:rotate-180 tw:transition-transform') }}
+                    {{ icon_macro.bootstrap_icon('chevron-down', class='tw:text-dm-text-muted tw:group-open:rotate-180 tw:transition-transform') }}
                 </summary>
                 <div id="faq-answer-{{ loop.index }}" role="region" aria-labelledby="faq-trigger-{{ loop.index }}" class="tw:text-sm tw:text-dm-text-muted tw:mt-3 tw:leading-relaxed tw:pt-3 tw:border-t tw:border-dm-border-0">
                     <p>{{ faq.answer }}</p>
