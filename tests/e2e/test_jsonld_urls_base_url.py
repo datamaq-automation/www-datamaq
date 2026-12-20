@@ -5,7 +5,7 @@ y HAProxy eso depende de que uvicorn confíe en X-Forwarded-*. Además, un host 
 producción fijo en una plantilla hace que www-dev publique JSON-LD y og:image
 apuntando a producción.
 
-El test cambia BASE_URL por un host que no es el de producción, pide las 57 URLs del
+El test cambia BASE_URL por un host que no es el de producción, pide las URLs del
 sitemap como las vería la app sin headers de proxy (http, 127.0.0.1:8005) y exige que
 toda URL absoluta del JSON-LD, de og:* / twitter:image y del canonical sea de BASE_URL
 o de un tercero de la lista blanca.
@@ -21,6 +21,7 @@ from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.settings import config
+from tests.sitemap_datos import rutas_del_sitemap
 
 _HOST_INTERNO = "http://127.0.0.1:8005"
 _BASE_DE_PRUEBA = "https://base-de-prueba.datamaq.test"
@@ -72,7 +73,7 @@ async def test_urls_absolutas_propias_usan_base_url(monkeypatch: pytest.MonkeyPa
         sitemap = (await ac.get("/sitemap.xml")).text
         locs: list[str] = re.findall(r"<loc>(.*?)</loc>", sitemap)
         rutas: list[str] = [urlsplit(u).path or "/" for u in locs]
-        assert len(rutas) == 57
+        assert len(rutas) == len(rutas_del_sitemap())
 
         propias = 0
         for ruta in rutas:
@@ -87,7 +88,7 @@ async def test_urls_absolutas_propias_usan_base_url(monkeypatch: pytest.MonkeyPa
                     continue
                 propias += 1
                 assert (partes.scheme, partes.netloc) == (base.scheme, base.netloc), f"{ruta}: {url}"
-        assert propias > 57 * 3
+        assert propias > len(rutas) * 3
 
 
 def test_url_absoluta(monkeypatch: pytest.MonkeyPatch) -> None:

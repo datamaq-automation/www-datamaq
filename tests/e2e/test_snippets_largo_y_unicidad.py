@@ -12,6 +12,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
 from src.infrastructure.fastapi.app import app
+from tests.sitemap_datos import rutas_del_sitemap
 
 TITLE_MAX = 62
 DESCRIPTION_MIN, DESCRIPTION_MAX = 70, 160
@@ -37,7 +38,7 @@ async def _snippets() -> dict[str, tuple[str, str]]:
 @pytest.mark.asyncio  # type: ignore
 async def test_largo_de_title_y_description() -> None:
     snippets = await _snippets()
-    assert len(snippets) == 57
+    assert len(snippets) == len(rutas_del_sitemap())
     fuera: list[str] = []
     for ruta, (title, description) in snippets.items():
         if len(title) > TITLE_MAX:
