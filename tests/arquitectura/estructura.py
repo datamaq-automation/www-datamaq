@@ -19,9 +19,7 @@ EXCEPCIONES_DECLARADAS: dict[str, str] = {
 MODULOS_CON_JINJA: frozenset[str] = frozenset({"src/infrastructure/fastapi/dependencies.py"})
 
 # Armados existentes que todavía no migraron a infrastructure/composicion/: (archivo, clase).
-ARMADOS_PENDIENTES: frozenset[tuple[str, str]] = frozenset(
-    {("src/infrastructure/fastapi/routers/contact_routes.py", "SubmitLeadUseCase")}
-)
+ARMADOS_PENDIENTES: frozenset[tuple[str, str]] = frozenset()
 
 _SUFIJOS_ARMADO: tuple[str, ...] = ("UseCase", "Gateway", "Repository", "RepositorySQL")
 _IMPORTS_DE_PLANTILLAS: tuple[str, ...] = ("jinja2", "fastapi.templating", "starlette.templating")
