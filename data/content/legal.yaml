@@ -35,7 +35,7 @@ terms:
 
 privacy:
   title: "Política de privacidad"
-  last_updated: "2026-12-14"
+  last_updated: "2026-12-20"
   introduction: "Esta política explica qué datos personales recibe DataMaq a través del sitio datamaq.com.ar, para qué los usa, qué proveedores intervienen, cómo se conservan y cómo podés ejercer tus derechos."
   sections:
     - title: "1. Responsable del tratamiento"
@@ -63,6 +63,7 @@ privacy:
         - "Microsoft Clarity: si aceptás las cookies, registra cómo usás las páginas (clics, desplazamientos y recorrido) para detectar problemas de uso."
         - "jsDelivr: las lecciones de los cursos descargan desde su red la librería que muestra fórmulas, por lo que recibe tu dirección IP y datos del navegador."
         - "WhatsApp: si elegís escribirnos por ese medio, la conversación se rige por las condiciones de WhatsApp."
+        - "Los datos de una consulta (nombre, empresa, contacto y descripción del trabajo) pueden compartirse con un profesional o una cooperativa colaboradora de DataMaq, solo para cotizar y ejecutar ese trabajo. El colaborador queda obligado a usarlos con ese único fin."
         - "También podemos entregar datos cuando una obligación legal lo exija."
     - title: "5. Conservación"
       paragraphs:
