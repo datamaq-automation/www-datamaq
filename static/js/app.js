@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { initCookieManager, revokeConsent } from './consentimiento/arranque.js';
 import { loadThirdPartyScripts } from './medicion/arranque.js';
-import { FormManager } from './modules/FormManager.js';
+import { FormManager } from './formularios/arranque.js';
 import { getAttributionSource, getRawReferrer } from './atribucion/arranque.js';
 import { captureAndPersistCampaign, updateWhatsAppLinks } from './whatsapp/arranque.js';
 import { initDirectContactTracking, initEmailProtection } from './contacto/arranque.js';

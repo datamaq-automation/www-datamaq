@@ -11,6 +11,7 @@ from src.application.content.content_dto import ContenidoModel
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_contenido
 from src.infrastructure.settings import config
+from tests.arbol_js import fuentes
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 STATIC_JS = REPO_ROOT / "static/js/modules"
@@ -59,7 +60,7 @@ def test_cookie_manager_expone_revocacion() -> None:
 
 
 def test_form_manager_no_loguea_payload() -> None:
-    contenido = (STATIC_JS / "FormManager.js").read_text(encoding="utf-8")
+    contenido = fuentes("formularios")
     assert "console.debug('Enviando payload:" not in contenido
 
 
@@ -70,7 +71,7 @@ def test_head_sin_beacon_cloudflare() -> None:
 
 
 def test_third_party_manager_sin_cloudflare() -> None:
-    contenido = (STATIC_JS / "../medicion/arranque.js").read_text(encoding="utf-8")
+    contenido = fuentes("medicion")
     assert "cloudflare" not in contenido.lower()
 
 
@@ -82,27 +83,27 @@ def test_banner_cookies_sin_mencion_chat() -> None:
 
 def test_modulos_sin_console_debug() -> None:
     """Los módulos de telemetría no deben llamar console.debug directamente."""
-    third_party = (STATIC_JS / "../medicion/arranque.js").read_text(encoding="utf-8")
-    direct_contact = (STATIC_JS / "../contacto/arranque.js").read_text(encoding="utf-8")
+    third_party = fuentes("medicion")
+    direct_contact = fuentes("contacto")
     assert "console.debug" not in third_party
     assert "console.debug" not in direct_contact
 
 
 def test_form_manager_sin_console_info() -> None:
     """El envío exitoso del formulario no debe usar console.info (ruido en producción)."""
-    contenido = (STATIC_JS / "FormManager.js").read_text(encoding="utf-8")
+    contenido = fuentes("formularios")
     assert "console.info" not in contenido
 
 
 def test_third_party_manager_emite_tp_blocked() -> None:
     """El bloqueo de scripts de terceros debe despachar el evento de telemetría tp:blocked."""
-    contenido = (STATIC_JS / "../medicion/arranque.js").read_text(encoding="utf-8")
+    contenido = fuentes("medicion")
     assert "tp:blocked" in contenido
     assert "third_party_blocked" in contenido
 
 
 def test_third_party_manager_dedupe_sesion() -> None:
     """Los avisos de bloqueo deben deduplicarse por sesión (sessionStorage)."""
-    contenido = (STATIC_JS / "../medicion/arranque.js").read_text(encoding="utf-8")
+    contenido = fuentes("medicion")
     assert "sessionStorage" in contenido
     assert "tp:warned:" in contenido

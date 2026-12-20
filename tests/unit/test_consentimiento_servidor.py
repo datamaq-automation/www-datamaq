@@ -6,7 +6,6 @@ El formulario manda `cookieConsent`; la ruta y el caso de uso la pasan a las not
 
 import json
 import subprocess
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -14,9 +13,13 @@ import pytest
 from src.application.leads.lead_dto import ContactSubmitPayload
 from src.application.leads.use_cases.submit_lead import SubmitLeadUseCase
 from src.infrastructure.fastapi.routers.contact_routes import _build_lead_input  # type: ignore
+from tests.arbol_js import url_con_dobles
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-FORM_JS = REPO_ROOT / "static/js/modules/FormManager.js"
+_DOBLES_FORM = {
+    "atribucion/arranque.js": "export const getAttributionSource = () => '';",
+    "whatsapp/arranque.js": "export const captureAndPersistCampaign = () => null;",
+    "compartido/logger.js": "export const error = () => {}; export const info = () => {};",
+}
 
 
 class _Repositorio:
@@ -67,11 +70,7 @@ async def test_la_decision_llega_a_la_notificacion_y_al_outbox(consentimiento: s
 )
 def test_el_formulario_manda_la_decision_guardada(almacen: str, esperado: str) -> None:
     script = (
-        "import fs from 'node:fs';\n"
-        f"const code = fs.readFileSync({json.dumps(str(FORM_JS))}, 'utf8').replace(/^import .*$/gm, '');\n"
-        "const stubs = 'const getAttributionSource = () => \"\"; const captureAndPersistCampaign = () => null;'\n"
-        "  + 'const logError = () => {}; const logInfo = () => {};';\n"
-        "const m = await import('data:text/javascript;base64,' + Buffer.from(stubs + code).toString('base64'));\n"
+        f"const m = await import({json.dumps(url_con_dobles('formularios/arranque.js', _DOBLES_FORM))});\n"
         f"globalThis.localStorage = {almacen};\n"
         "globalThis.window = { location: { href: 'https://datamaq.com.ar/' } };\n"
         "globalThis.document = { querySelector: () => null };\n"
