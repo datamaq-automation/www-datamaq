@@ -6,7 +6,7 @@
     {% for item in faqs %}
     {% set is_open = loop.first %}
     <details class="c-home-faq__item tw:p-5 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-xl tw:group" {% if is_open %}open=""{% endif %}>
-        <summary id="{{ prefix }}-trigger-{{ loop.index }}" class="c-home-faq__summary tw:font-bold tw:text-white tw:cursor-pointer tw:flex tw:items-center tw:justify-between tw:list-none focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none" aria-expanded="{{ 'true' if is_open else 'false' }}" aria-controls="{{ prefix }}-answer-{{ loop.index }}">
+        <summary id="{{ prefix }}-trigger-{{ loop.index }}" class="c-home-faq__summary tw:font-bold tw:text-white tw:cursor-pointer tw:flex tw:items-center tw:justify-between tw:list-none" aria-expanded="{{ 'true' if is_open else 'false' }}" aria-controls="{{ prefix }}-answer-{{ loop.index }}">
             <span>{{ item.question }}</span>
             <span class="c-home-faq__toggle" aria-hidden="true">
                 {{ icon_macro.bootstrap_icon('chevron-down') }}

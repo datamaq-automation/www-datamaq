@@ -23,7 +23,7 @@
             <div>
                 <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-nombre">Nombre y Apellido *</label>
                 <input id="landing-nombre" name="nombre" type="text" required
-                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange"
                        placeholder="Ej. Martín Gómez" autocomplete="name" aria-describedby="landing-nombre-helper">
                 <small id="landing-nombre-helper" class="tw:sr-only">Ingresá tu nombre y apellido</small>
             </div>
@@ -31,7 +31,7 @@
             <div>
                 <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-telefono">Teléfono / WhatsApp *</label>
                 <input id="landing-telefono" name="telefono" type="tel" inputmode="tel" required
-                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange"
                        placeholder="Ej. +54 9 11 1234-5678" autocomplete="tel" aria-describedby="landing-telefono-helper">
                 <small id="landing-telefono-helper" class="tw:sr-only">Ingresá tu teléfono o WhatsApp de contacto</small>
             </div>
@@ -41,7 +41,7 @@
             <div>
                 <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-empresa">Empresa / Planta</label>
                 <input id="landing-empresa" name="empresa" type="text"
-                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange"
                        placeholder="{{ t.empresa_placeholder or 'Ej. Metalúrgica San Martín' }}" autocomplete="organization" aria-describedby="landing-empresa-helper">
                 <small id="landing-empresa-helper" class="tw:sr-only">Nombre de tu empresa o planta</small>
             </div>
@@ -50,7 +50,7 @@
             <div>
                 <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-maquinas">{{ t.maquinas_label or 'Tipo de Máquinas / Variables' }}</label>
                 <select id="landing-maquinas" name="maquinas"
-                        class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                        class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange"
                         aria-describedby="landing-maquinas-helper">
                     {% if t.maquinas %}
                     {% for maquina in t.maquinas %}
@@ -76,7 +76,7 @@
             <div>
                 <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-{{ campo }}">{{ etiqueta }}</label>
                 <select id="landing-{{ campo }}" name="{{ campo }}"
-                        class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                        class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange">
                     <option value="">{{ t.opcion_vacia }}</option>
                     {% for opcion in opciones %}
                     <option value="{{ opcion }}">{{ opcion }}</option>
@@ -90,7 +90,7 @@
         <div>
             <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-comentario">{{ t.comentario_label or 'Detalle breve de lo que necesitás medir o resolver' }}</label>
             <textarea id="landing-comentario" name="comentario" rows="3"
-                      class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                      class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange"
                       placeholder="{{ t.comentario_placeholder or 'Ej. Necesitamos registrar temperatura de 4 hornos y conectar las lecturas a un tablero de control sin cambiar los PLCs actuales.' }}"
                       aria-describedby="landing-comentario-helper"></textarea>
             <small id="landing-comentario-helper" class="tw:sr-only">Detalle breve de tu consulta técnica</small>
@@ -100,12 +100,12 @@
         <div class="cf-turnstile tw:mt-4" data-sitekey="{{ (settings.turnstile_site_key or config.TURNSTILE_SITE_KEY) or '1x00000000000000000000AA' }}" data-theme="dark"></div>
 
         <div class="c-contact__actions c-contact__actions--apilado tw:mt-2">
-            <button type="submit" class="tw:w-full tw:btn tw:btn-primary c-contact__btn--next tw:text-center tw:text-sm tw:font-bold tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+            <button type="submit" class="tw:w-full tw:btn tw:btn-primary c-contact__btn--next tw:text-center tw:text-sm tw:font-bold tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation">
                 {{ icon_macro.bootstrap_icon('send-fill') }} {{ cta_button }}
             </button>
             <div class="tw:flex tw:flex-col tw:items-center tw:gap-1 tw:mt-3">
                 {% if mostrar_factura %}
-                <a data-cta="foto factura whatsapp" href="https://wa.me/541156297160?text=Hola%20Agust%C3%ADn!%20Te%20env%C3%ADo%20la%20foto%20de%20mi%20factura%20el%C3%A9ctrica%20o%20tablero%20para%20auditor%C3%ADa" target="_blank" rel="noopener noreferrer" class="tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:text-xs tw:font-semibold tw:text-emerald-400 hover:tw:underline tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange">
+                <a data-cta="foto factura whatsapp" href="https://wa.me/541156297160?text=Hola%20Agust%C3%ADn!%20Te%20env%C3%ADo%20la%20foto%20de%20mi%20factura%20el%C3%A9ctrica%20o%20tablero%20para%20auditor%C3%ADa" target="_blank" rel="noopener noreferrer" class="tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:text-xs tw:font-semibold tw:text-emerald-400 hover:tw:underline tw:min-h-[48px] tw:touch-manipulation">
                     {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
                 </a>
                 {% endif %}
