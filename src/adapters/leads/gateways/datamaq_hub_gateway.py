@@ -1,15 +1,12 @@
-"""src/infrastructure/gateways/datamaq_hub_gateway.py — Gateway para integración webhook con Datamaq Hub (/api/v1/leads/ingest)."""
+"""src/adapters/leads/gateways/datamaq_hub_gateway.py — Gateway para integración webhook con Datamaq Hub (/api/v1/leads/ingest)."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import logging
 from typing import Any
 
 import httpx
 
 from src.domain.leads.ports import NotificationGateway
-from src.infrastructure.settings import config
-from src.infrastructure.settings.logger import setup_logger
-
-logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
 
 
 class DatamaqHubGateway(NotificationGateway):
@@ -17,7 +14,10 @@ class DatamaqHubGateway(NotificationGateway):
 
     es_alerta_al_equipo = False
 
-    def __init__(self, hub_url: str, api_key: str | None = None, timeout: float = 5.0) -> None:
+    def __init__(
+        self, hub_url: str, api_key: str | None = None, timeout: float = 5.0, logger: logging.Logger | None = None
+    ) -> None:
+        self._logger = logger or logging.getLogger(__name__)
         self._hub_url = hub_url.rstrip("/")
         self._api_key = api_key
         self._timeout = timeout
@@ -37,7 +37,7 @@ class DatamaqHubGateway(NotificationGateway):
         # inglés hacía que el hub respondiera 422 y descartara todos los leads.
         nombre = str(lead_data.get("name") or "").strip()
         if len(nombre) < 2:
-            logger.warning(
+            self._logger.warning(
                 "[DatamaqHubGateway] Lead sin nombre utilizable (%r): el hub exige al menos "
                 "2 caracteres. Se omite la inyección.",
                 nombre,
@@ -58,15 +58,15 @@ class DatamaqHubGateway(NotificationGateway):
             try:
                 response = await client.post(self._endpoint, json=payload, headers=headers)
                 if response.status_code < 300:
-                    logger.info("[DatamaqHubGateway] Lead inyectado exitosamente en Datamaq Hub")
+                    self._logger.info("[DatamaqHubGateway] Lead inyectado exitosamente en Datamaq Hub")
                     return {"status": "sent", "channel": "datamaq_hub", "status_code": response.status_code}
                 else:
-                    logger.error(
+                    self._logger.error(
                         "[DatamaqHubGateway] Datamaq Hub rechazó el lead con status=%s: %s",
                         response.status_code,
                         response.text,
                     )
                     return {"status": "failed", "channel": "datamaq_hub", "status_code": response.status_code}
             except Exception as e:
-                logger.warning("[DatamaqHubGateway] Error no bloqueante al comunicar con Datamaq Hub: %s", e)
+                self._logger.warning("[DatamaqHubGateway] Error no bloqueante al comunicar con Datamaq Hub: %s", e)
                 return {"status": "error", "channel": "datamaq_hub", "error": str(e)}

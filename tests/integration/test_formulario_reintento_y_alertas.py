@@ -13,10 +13,10 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
+from src.adapters.leads.gateways.datamaq_hub_gateway import DatamaqHubGateway
 from src.application.leads.outbox_processor import OutboxNotificationProcessor
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.leads.ports import NotificationGateway
-from src.infrastructure.gateways.datamaq_hub_gateway import DatamaqHubGateway
 from src.infrastructure.gateways.ga4_measurement_gateway import GA4MeasurementGateway
 from src.infrastructure.gateways.telegram_notification_gateway import CompositeNotificationGateway
 from src.infrastructure.persistence.mysql import lead_repository_mysql
