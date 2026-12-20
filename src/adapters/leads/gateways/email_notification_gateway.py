@@ -1,22 +1,30 @@
-"""src/infrastructure/gateways/email_notification_gateway.py"""
+"""src/adapters/leads/gateways/email_notification_gateway.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+import logging
 import smtplib
 from email.message import EmailMessage
 from typing import Any
 
-from src.application.leads.notification_gateway import NotificationGateway
-from src.infrastructure.settings import config
-from src.infrastructure.settings.logger import setup_logger
-
-logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
+from src.domain.leads.ports import NotificationGateway
 
 
 class EmailNotificationGateway(NotificationGateway):
     """Envía notificaciones de nuevos leads por email usando SMTP."""
 
-    def __init__(self, host: str, port: int, username: str, password: str, to_email: str):
+    def __init__(
+        self,
+        host: str,
+        port: int,
+        username: str,
+        password: str,
+        to_email: str,
+        base_url: str = "",
+        logger: logging.Logger | None = None,
+    ):
+        self._base_url = base_url
+        self._logger = logger or logging.getLogger(__name__)
         self._host = host
         self._port = port
         self._username = username
@@ -24,7 +32,7 @@ class EmailNotificationGateway(NotificationGateway):
         self._to_email = to_email
 
     async def notify_lead(self, lead_data: dict[str, Any]) -> dict[str, Any]:
-        logger.info("[EmailNotificationGateway] Enviando notificación de lead a %s", self._to_email)
+        self._logger.info("[EmailNotificationGateway] Enviando notificación de lead a %s", self._to_email)
 
         lead_id = lead_data.get("lead_id")
         name = lead_data.get("name", "Sin nombre")
@@ -61,7 +69,7 @@ class EmailNotificationGateway(NotificationGateway):
         if email and str(email).strip() and "@" in str(email) and str(email) not in {"No proporcionado"}:
             msg["Reply-To"] = str(email).strip()
 
-        origin_host = config.BASE_URL.replace("https://", "").replace("http://", "").rstrip("/")
+        origin_host = self._base_url.replace("https://", "").replace("http://", "").rstrip("/")
         lines = [f"Nuevo lead B2B recibido desde {origin_host}", ""]
         if lead_id:
             lines.append(f"Lead ID: {str(lead_id)}")
@@ -108,10 +116,10 @@ class EmailNotificationGateway(NotificationGateway):
                 self._send_email,
                 msg,
             )
-            logger.info("[EmailNotificationGateway] Notificación enviada a %s", self._to_email)
+            self._logger.info("[EmailNotificationGateway] Notificación enviada a %s", self._to_email)
             return {"status": "sent", "to": self._to_email}
         except Exception as e:
-            logger.exception("[EmailNotificationGateway] Error al enviar email: %s", type(e).__name__)
+            self._logger.exception("[EmailNotificationGateway] Error al enviar email: %s", type(e).__name__)
             raise
 
     async def notify_whatsapp_click(self, click_data: dict[str, Any]) -> dict[str, Any]:
@@ -128,10 +136,15 @@ class EmailNotificationGateway(NotificationGateway):
 class ConsoleNotificationGateway(NotificationGateway):
     """Fallback para desarrollo local cuando SMTP no está configurado."""
 
+    def __init__(self, logger: logging.Logger | None = None) -> None:
+        self._logger = logger or logging.getLogger(__name__)
+
     async def notify_lead(self, lead_data: dict[str, Any]) -> dict[str, Any]:
-        logger.info("[ConsoleNotificationGateway] Lead recibido en modo local: %s", lead_data.get("name"))
+        self._logger.info("[ConsoleNotificationGateway] Lead recibido en modo local: %s", lead_data.get("name"))
         return {"status": "simulated", "to": "console"}
 
     async def notify_whatsapp_click(self, click_data: dict[str, Any]) -> dict[str, Any]:
-        logger.info("[ConsoleNotificationGateway] Clic WhatsApp recibido en modo local: %s", click_data.get("element"))
+        self._logger.info(
+            "[ConsoleNotificationGateway] Clic WhatsApp recibido en modo local: %s", click_data.get("element")
+        )
         return {"status": "simulated", "to": "console"}

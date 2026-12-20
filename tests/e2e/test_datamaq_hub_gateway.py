@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from src.infrastructure.gateways.datamaq_hub_gateway import DatamaqHubGateway
+from src.adapters.leads.gateways.datamaq_hub_gateway import DatamaqHubGateway
 
 
 @pytest.mark.asyncio
