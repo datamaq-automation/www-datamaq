@@ -16,7 +16,7 @@ from src.infrastructure.fastapi.app import app
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 REQUIREMENTS_PATH = REPO_ROOT / "requirements.txt"
-TPS_JS_PATH = REPO_ROOT / "static/js/modules/ThirdPartyScriptsManager.js"
+TPS_JS_PATH = REPO_ROOT / "static/js/medicion/arranque.js"
 
 
 @pytest.mark.asyncio

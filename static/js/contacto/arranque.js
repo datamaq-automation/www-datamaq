@@ -2,6 +2,8 @@
 import { getAttributionSource, getRawReferrer } from '../atribucion/arranque.js';
 import { captureAndPersistCampaign } from '../whatsapp/arranque.js';
 import { debug as logDebug, warn as logWarn, error as logError } from '../compartido/logger.js';
+import { armarCorreo, clasificarCopia, correoDeHref, telefonoDeHref } from './dominio.js';
+import { alClicEnCorreo, alClicEnTelefono, ensamblarCorreos, zonaDelEnlace } from './vista.js';
 
 /**
  * @fileoverview Módulo de Telemetría para Contacto Directo (Email y Teléfono).
@@ -104,35 +106,35 @@ export function sendDirectContactTelemetry(action, targetValue, elementName, lan
 }
 
 /**
+ * Inicializa la protección y ensamblado dinámico de correos en el DOM.
+ * @returns {void}
+ */
+export function initEmailProtection() {
+    try {
+        ensamblarCorreos(armarCorreo);
+    } catch (e) {
+        logError('[EmailProtector] Error al inicializar protección de email:', e);
+    }
+}
+
+/**
  * Inicializa los listeners de eventos para clics en mailto:, tel: y copias al portapapeles.
  * @returns {void}
  */
 export function initDirectContactTracking() {
     try {
         // A. Interceptar clics en enlaces mailto:
-        const mailtoLinks = /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('a[href^="mailto:"]'));
-        mailtoLinks.forEach((link) => {
-            link.addEventListener('click', () => {
-                const href = link.getAttribute('href') || '';
-                const email = href.replace('mailto:', '').split('?')[0].trim() || 'info@datamaq.com.ar';
-                const context = link.closest('footer') ? 'Footer' : (link.closest('.c-contact') ? 'Página de Contacto' : 'Enlace Mail');
-                const landingSlug = link.getAttribute('data-landing');
-                const ctaElement = link.getAttribute('data-cta');
-                sendDirectContactTelemetry('email_click', email, context, landingSlug, ctaElement);
-            });
+        alClicEnCorreo((link) => {
+            const email = correoDeHref(link.getAttribute('href') || '');
+            const context = zonaDelEnlace(link, 'Enlace Mail');
+            sendDirectContactTelemetry('email_click', email, context, link.getAttribute('data-landing'), link.getAttribute('data-cta'));
         });
 
         // B. Interceptar clics en enlaces tel:
-        const telLinks = /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('a[href^="tel:"]'));
-        telLinks.forEach((link) => {
-            link.addEventListener('click', () => {
-                const href = link.getAttribute('href') || '';
-                const phone = href.replace('tel:', '').trim() || '+54 11 5629 7160';
-                const context = link.closest('footer') ? 'Footer' : (link.closest('.c-contact') ? 'Página de Contacto' : 'Enlace Teléfono');
-                const landingSlug = link.getAttribute('data-landing');
-                const ctaElement = link.getAttribute('data-cta');
-                sendDirectContactTelemetry('phone_click', phone, context, landingSlug, ctaElement);
-            });
+        alClicEnTelefono((link) => {
+            const phone = telefonoDeHref(link.getAttribute('href') || '');
+            const context = zonaDelEnlace(link, 'Enlace Teléfono');
+            sendDirectContactTelemetry('phone_click', phone, context, link.getAttribute('data-landing'), link.getAttribute('data-cta'));
         });
 
         // C. Interceptar copia de texto al portapapeles (email o teléfono de DataMaq)
@@ -144,12 +146,10 @@ export function initDirectContactTracking() {
                 const now = Date.now();
                 if (now - lastCopyEventTime < COPY_DEBOUNCE_MS) return;
 
-                if (selection.includes('datamaq.com.ar') || selection.includes('info@datamaq')) {
+                const copia = clasificarCopia(selection);
+                if (copia) {
                     lastCopyEventTime = now;
-                    sendDirectContactTelemetry('email_copy', 'info@datamaq.com.ar', 'Selección y Copia de Texto');
-                } else if (selection.includes('56297160') || selection.includes('5629 7160') || selection.includes('5629-7160')) {
-                    lastCopyEventTime = now;
-                    sendDirectContactTelemetry('phone_copy', '+54 11 5629 7160', 'Selección y Copia de Texto');
+                    sendDirectContactTelemetry(copia.accion, copia.valor, 'Selección y Copia de Texto');
                 }
             } catch (_) {}
         });

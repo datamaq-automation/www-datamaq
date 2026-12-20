@@ -6,6 +6,8 @@
  */
 
 import { debug, warn } from '../compartido/logger.js';
+import { esEntornoLocal, hayConsentDefault } from './dominio.js';
+import { inyectarClarity, inyectarGtag } from './vista.js';
 
 /**
  * Registro en memoria de vendors ya advertidos durante la página actual.
@@ -99,30 +101,6 @@ const attachBlockedListener = () => {
 attachBlockedListener();
 
 /**
- * Hostnames de desarrollo local. Un sitio servido desde aquí no debe enviar tráfico a GA4, Ads o Clarity.
- * @type {readonly string[]}
- */
-const HOSTNAMES_LOCALES = Object.freeze(['localhost', '127.0.0.1']);
-
-/**
- * Indica si el hostname corresponde a un entorno de desarrollo local.
- * @param {string} hostname - Valor de `location.hostname`.
- * @returns {boolean} Verdadero si es localhost o 127.0.0.1.
- */
-export const esEntornoLocal = (hostname) => HOSTNAMES_LOCALES.includes(hostname);
-
-/**
- * Indica si el dataLayer ya tiene un `gtag('consent', 'default', …)`.
- * Las entradas de `gtag()` son objetos `arguments` (no arrays): se leen por índice.
- * @param {ArrayLike<unknown>} dataLayer - Cola global de gtag.
- * @returns {boolean} Verdadero si algún comando previo fijó el consentimiento por defecto.
- */
-export const hayConsentDefault = (dataLayer) => Array.prototype.some.call(dataLayer, (entrada) => {
-    const comando = /** @type {{0?: unknown, 1?: unknown} | null} */ (entrada);
-    return typeof comando === 'object' && comando !== null && comando[0] === 'consent' && comando[1] === 'default';
-});
-
-/**
  * Carga de forma asíncrona los scripts de seguimiento autorizados.
  * Inicializa los shims globales de `dataLayer` y `gtag` para evitar excepciones de runtime.
  *
@@ -171,12 +149,7 @@ export const loadThirdPartyScripts = () => {
         if (hasGtag) {
             try {
                 const primaryId = (gaId && gaId !== "None") ? gaId : adsId;
-                const script = document.createElement("script");
-                script.async = true;
-                script.src = "https://www.googletagmanager.com/gtag/js?id=" + primaryId;
-                script.crossOrigin = "anonymous";
-                script.onerror = () => reportVendorFailure('gtag', 'Error de red al cargar GTAG.');
-                document.head.appendChild(script);
+                const script = inyectarGtag(primaryId, () => reportVendorFailure('gtag', 'Error de red al cargar GTAG.'));
                 debug("[ThirdPartyManager] GTAG script added", { src: script.src });
             } catch (e) {
                 warn("[ThirdPartyManager] Exception while loading GTAG", e);
@@ -194,16 +167,7 @@ export const loadThirdPartyScripts = () => {
         // 2. Load Microsoft Clarity
         if (clarityId && clarityId !== "None") {
             try {
-                (function (c, l, a, r, i, t, y) {
-                    c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
-                    t = l.createElement(r);
-                    t.async = 1;
-                    t.src = "https://www.clarity.ms/tag/" + i;
-                    t.crossOrigin = "anonymous";
-                    t.onerror = () => reportVendorFailure('clarity', 'Error de red al cargar Clarity.');
-                    y = l.getElementsByTagName(r)[0];
-                    y.parentNode.insertBefore(t, y);
-                })(window, document, "clarity", "script", clarityId);
+                inyectarClarity(clarityId, () => reportVendorFailure('clarity', 'Error de red al cargar Clarity.'));
             } catch (e) {
                 warn("[ThirdPartyManager] Fallo crítico al inicializar Clarity:", e);
             }

@@ -1,11 +1,11 @@
 """tests/unit/test_atribucion_privacidad.py — Privacidad de atribución D48 (issue #115).
 
-Verifica el contrato en Node.js sobre los módulos reales atribucion/ y CookieManager.js:
+Verifica el contrato en Node.js sobre los módulos reales atribucion/ y consentimiento/:
 - Sin consentimiento (`userConsent !== 'accepted'`): prohibido escribir en localStorage;
   la atribución se mantiene solo en sessionStorage para la sesión actual (gclid, gbraid, wbraid, UTMs).
 - Con consentimiento (`userConsent === 'accepted'`): se persiste en localStorage (30 días)
   y se recupera en una sesión nueva (sessionStorage vacío).
-- Al revocar o rechazar consentimiento en CookieManager.js: se limpia también la clave
+- Al revocar o rechazar consentimiento en consentimiento/: se limpia también la clave
   de atribución de localStorage (`dm_attribution_v1`).
 """
 
@@ -127,7 +127,7 @@ def test_revocar_y_rechazar_consentimiento_limpian_atribucion_en_localstorage() 
         "globalThis.window = { location: { reload: () => { reloads += 1; } } };\n"
         "const clases = () => { const s = new Set(); return { add: (c) => s.add(c), remove: (c) => s.delete(c), has: (c) => s.has(c) }; };\n"
         "globalThis.document = { body: { classList: clases() } };\n"
-        f"const cookieMod = await import({json.dumps(url_modulo('modules/CookieManager.js'))});\n"
+        f"const cookieMod = await import({json.dumps(url_modulo('consentimiento/arranque.js'))});\n"
         "cookieMod.revokeConsent();\n"
         "const trasRevocar = { ...store };\n"
         "store.dm_attribution_v1 = JSON.stringify({ source: 'Google Ads', timestamp: Date.now() });\n"
