@@ -6,6 +6,8 @@ para facilitar la auditoría, el mantenimiento y las pruebas unitarias por
 directiva, evitando la edición manual de un string monolítico.
 """
 
+from urllib.parse import urlsplit
+
 from src.infrastructure.settings import config
 
 _ANALYTICS_CONNECT_SRC: list[str] = [
@@ -124,7 +126,32 @@ def _resolve_connect_sources(telemetry_hosts: tuple[str, ...], is_prod: bool) ->
     return sources
 
 
-def build_csp(telemetry_hosts: tuple[str, ...] = (), environment: str | None = None) -> str:
+def _fuentes_chatwoot(base_url: str | None) -> dict[str, list[str]]:
+    """Orígenes de Chatwoot por directiva. Vacío si no hay URL válida: la CSP no cambia.
+
+    Se usa el origen exacto (y su equivalente ws/wss para /cable), no ``https:`` ni ``wss:``
+    genéricos: el widget solo habla con su propio servidor.
+    """
+    if not base_url:
+        return {}
+    partes = urlsplit(base_url)
+    if partes.scheme not in ("http", "https") or not partes.netloc:
+        return {}
+    origen = f"{partes.scheme}://{partes.netloc}"
+    origen_ws = f"{'wss' if partes.scheme == 'https' else 'ws'}://{partes.netloc}"
+    return {
+        "script-src": [origen],
+        "frame-src": [origen],
+        "img-src": [origen],
+        "connect-src": [origen, origen_ws],
+    }
+
+
+def build_csp(
+    telemetry_hosts: tuple[str, ...] = (),
+    environment: str | None = None,
+    chatwoot_base_url: str | None = None,
+) -> str:
     """Construye el header Content-Security-Policy.
 
     En producción/staging: purga estrictamente orígenes de desarrollo (localhost, 127.0.0.1)
@@ -140,11 +167,15 @@ def build_csp(telemetry_hosts: tuple[str, ...] = (), environment: str | None = N
     env = (environment if environment is not None else config.ENVIRONMENT).lower()
     is_prod = env in ("production", "staging")
 
+    extra = _fuentes_chatwoot(chatwoot_base_url)
     parts: list[str] = []
     for directive, sources in _CSP_DIRECTIVES.items():
         if directive == "connect-src":
             directive_sources = _resolve_connect_sources(telemetry_hosts, is_prod)
         else:
             directive_sources = list(sources)
+        for origen in extra.get(directive, []):
+            if origen not in directive_sources:
+                directive_sources.append(origen)
         parts.append(f"{directive} {' '.join(directive_sources)}")
     return "; ".join(parts)

@@ -194,10 +194,14 @@ from src.infrastructure.fastapi.routers.indexnow_routes import router as indexno
 from src.infrastructure.fastapi.routers.industry_routes import router as industry_router
 from src.infrastructure.fastapi.routers.landing_routes import router as landing_router
 from src.infrastructure.fastapi.routers.main_routes import router as main_router
+from src.infrastructure.fastapi.routers.rastreo_routes import router as rastreo_router
+from src.infrastructure.fastapi.routers.salud_routes import router as salud_router
 from src.infrastructure.fastapi.routers.seo_routes import router as seo_router
 
 # Eliminamos el prefijo para respetar la estructura de URLs solicitada
+app.include_router(salud_router)
 app.include_router(main_router)
+app.include_router(rastreo_router)
 app.include_router(indexnow_router)  # Después de main_router: sus .txt fijos tienen prioridad.
 app.include_router(industry_router)
 app.include_router(contact_router)

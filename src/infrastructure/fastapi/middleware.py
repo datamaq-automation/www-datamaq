@@ -168,7 +168,12 @@ async def security_headers_middleware(request: Request, call_next: RequestRespon
         telemetry_hosts = tuple(h for h in (config.TELEMETRY_API_URL, config.TELEMETRY_WS_URL) if h)
         try:
             response.headers.setdefault(
-                "Content-Security-Policy", build_csp(telemetry_hosts, environment=config.ENVIRONMENT)
+                "Content-Security-Policy",
+                build_csp(
+                    telemetry_hosts,
+                    environment=config.ENVIRONMENT,
+                    chatwoot_base_url=config.CHATWOOT_BASE_URL if config.CHATWOOT_ENABLED else None,
+                ),
             )
             logger.debug(
                 "Content-Security-Policy header set",

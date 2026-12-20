@@ -1,15 +1,10 @@
 // tests/frontend/js/whatsapp_dynamic_message.test.mjs — node --test del mensaje de WhatsApp por campaña (datamaq#268).
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { test } from 'node:test';
 
-// El módulo importa './logger.js' y el package.json es commonjs: se carga como data URL, como en las pruebas de Python.
-const fuente = fs
-    .readFileSync(new URL('../../../static/js/modules/WhatsAppDynamicMessage.js', import.meta.url), 'utf8')
-    .replace("import { warn as logWarn } from './logger.js';", 'const logWarn = () => {};');
-const { buildDynamicWhatsAppMessage } = await import(
-    'data:text/javascript;base64,' + Buffer.from(fuente).toString('base64')
-);
+import { cargar } from './cargar.mjs';
+
+const { buildDynamicWhatsAppMessage } = await cargar('whatsapp/arranque.js');
 
 const DEFECTO = 'Mensaje por defecto de la página.';
 

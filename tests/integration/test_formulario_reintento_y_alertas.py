@@ -13,18 +13,22 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from src.application.leads.notification_gateway import NotificationGateway
+from src.adapters.leads.gateways.composite_gateway import CompositeNotificationGateway
+from src.adapters.leads.gateways.datamaq_hub_gateway import DatamaqHubGateway
+from src.adapters.leads.gateways.ga4_measurement_gateway import GA4MeasurementGateway
 from src.application.leads.outbox_processor import OutboxNotificationProcessor
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
-from src.infrastructure.gateways.datamaq_hub_gateway import DatamaqHubGateway
-from src.infrastructure.gateways.ga4_measurement_gateway import GA4MeasurementGateway
-from src.infrastructure.gateways.telegram_notification_gateway import CompositeNotificationGateway
+from src.domain.leads.ports import NotificationGateway
 from src.infrastructure.persistence.mysql import lead_repository_mysql
 from src.infrastructure.persistence.mysql.lead_repository_mysql import LeadRepositorySQL
 from src.infrastructure.settings import config
+from tests.arbol_js import url_con_dobles
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-FORM_JS = REPO_ROOT / "static/js/modules/FormManager.js"
+_DOBLES_FORM = {
+    "atribucion/arranque.js": "export const getAttributionSource = () => '';",
+    "whatsapp/arranque.js": "export const captureAndPersistCampaign = () => null;",
+    "compartido/logger.js": "export const error = () => {}; export const info = () => {};",
+}
 
 
 class Canal(NotificationGateway):
@@ -116,10 +120,7 @@ async def test_el_worker_no_toma_una_alerta_recien_creada(repo: LeadRepositorySQ
 def test_un_envio_fallido_reinicia_turnstile(respuesta: str) -> None:
     """Ejecuta FormManager.submitForm en Node con una respuesta de error."""
     script = (
-        "import fs from 'node:fs';\n"
-        f"const code = fs.readFileSync({json.dumps(str(FORM_JS))}, 'utf8').replace(/^import .*$/gm, '');\n"
-        "const stubs = 'const logError = () => {}; const logInfo = () => {};';\n"
-        "const m = await import('data:text/javascript;base64,' + Buffer.from(stubs + code).toString('base64'));\n"
+        f"const m = await import({json.dumps(url_con_dobles('formularios/arranque.js', _DOBLES_FORM))});\n"
         "const widget = { id: 'widget' }; const reiniciados = [];\n"
         "globalThis.window = { turnstile: { reset: (w) => reiniciados.push(w.id) } };\n"
         f"globalThis.fetch = async () => ({respuesta});\n"

@@ -12,6 +12,8 @@
                 {% block main_content %}{% endblock %}
             </main>
             {% block fab %}{% endblock %}
+            {% from 'partials/components/chatwoot_launcher.html' import chatwoot_launcher %}
+            {{ chatwoot_launcher() }}
             {% block dock %}{% endblock %}
             {% block footer %}{% endblock %}
             {% block cookie_banner %}{% endblock %}

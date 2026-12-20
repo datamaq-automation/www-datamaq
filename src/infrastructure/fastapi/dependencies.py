@@ -15,12 +15,11 @@ from starlette.types import Scope
 
 from src.application.content.content_dto import ContenidoModel
 from src.application.content.data_service import DataService
-from src.application.leads.notification_gateway import NotificationGateway
 from src.application.seo.seo_dto import LandingContentModel, PlantillasGeoModel
-from src.domain.leads.repositories import LeadRepository
+from src.infrastructure.composicion.leads import get_lead_repository as get_lead_repository
+from src.infrastructure.composicion.leads import get_notification_gateway as get_notification_gateway
+from src.infrastructure.composicion.leads import get_outbox_processor as get_outbox_processor
 from src.infrastructure.fastapi.utils.seo import canonical_url, con_version, og_raster, url_absoluta
-from src.infrastructure.gateways.email_notification_gateway import EmailNotificationGateway
-from src.infrastructure.persistence.mysql.lead_repository_mysql import LeadRepositorySQL
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
@@ -90,83 +89,6 @@ def get_plantillas_geo() -> PlantillasGeoModel:
 
 def get_landing_campaigns():
     return data_service.get_landing_campaigns()
-
-
-# --- Dependencias de Infraestructura (Repository + Gateway) ---
-def get_lead_repository() -> LeadRepository:
-    return LeadRepositorySQL()
-
-
-from src.infrastructure.gateways.datamaq_hub_gateway import DatamaqHubGateway
-from src.infrastructure.gateways.email_notification_gateway import (
-    ConsoleNotificationGateway,
-)
-from src.infrastructure.gateways.ga4_measurement_gateway import GA4MeasurementGateway
-from src.infrastructure.gateways.telegram_notification_gateway import (
-    CompositeNotificationGateway,
-    TelegramNotificationGateway,
-)
-
-
-def get_notification_gateway() -> NotificationGateway:
-    active_gateways: list[NotificationGateway] = []
-
-    if config.SMTP_USERNAME and config.SMTP_PASSWORD and config.NOTIFICATION_EMAIL:
-        active_gateways.append(
-            EmailNotificationGateway(
-                host=config.SMTP_HOST,
-                port=config.SMTP_PORT,
-                username=config.SMTP_USERNAME,
-                password=config.SMTP_PASSWORD,
-                to_email=config.NOTIFICATION_EMAIL,
-            )
-        )
-
-    if config.TELEGRAM_BOT_TOKEN and config.TELEGRAM_CHAT_ID:
-        active_gateways.append(
-            TelegramNotificationGateway(
-                bot_token=config.TELEGRAM_BOT_TOKEN,
-                chat_id=config.TELEGRAM_CHAT_ID,
-            )
-        )
-
-    if config.GA4_MEASUREMENT_ID and config.GA4_API_SECRET and not (config.IS_STAGING or config.NOINDEX_ALL):
-        active_gateways.append(
-            GA4MeasurementGateway(
-                measurement_id=config.GA4_MEASUREMENT_ID,
-                api_secret=config.GA4_API_SECRET,
-            )
-        )
-
-    if config.DATAMAQ_HUB_URL:
-        active_gateways.append(
-            DatamaqHubGateway(
-                hub_url=config.DATAMAQ_HUB_URL,
-                api_key=config.DATAMAQ_HUB_API_KEY,
-            )
-        )
-
-    if not active_gateways:
-        logger.info(
-            "[dependencies] Ningún canal de notificación configurado (SMTP/Telegram/GA4/Hub) — "
-            "usando ConsoleNotificationGateway para desarrollo local."
-        )
-        return ConsoleNotificationGateway()
-
-    if len(active_gateways) == 1:
-        return active_gateways[0]
-
-    return CompositeNotificationGateway(active_gateways)
-
-
-def get_outbox_processor():
-    """Instancia el procesador de reintentos para alertas outbox (ISO 9001 §8.2.3)."""
-    from src.application.leads.outbox_processor import OutboxNotificationProcessor
-
-    return OutboxNotificationProcessor(
-        repository=get_lead_repository(),
-        notification_gateway=get_notification_gateway(),
-    )
 
 
 # --- Configuración Jinja2 ---

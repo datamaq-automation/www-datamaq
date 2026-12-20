@@ -1,0 +1,83 @@
+"""src/application/seo/landing_dto.py — DTOs de Pydantic de las campañas de landing."""
+
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+from pydantic import BaseModel, Field
+
+from src.application.seo.seo_dto import LandingLinkModel
+
+
+class FaqItemModel(BaseModel):
+    question: str
+    answer: str
+
+
+class LandingBenefitModel(BaseModel):
+    title: str
+    text: str
+
+
+class LandingFormModel(BaseModel):
+    title: str
+    subtitle: str
+    cta_button: str = "Solicitar Diagnóstico Express"
+    empresa_placeholder: str | None = None
+    maquinas_label: str | None = None
+    maquinas: list[str] = Field(default_factory=list[str])
+    comentario_label: str | None = None
+    comentario_placeholder: str | None = None
+
+
+class LandingProofItemModel(BaseModel):
+    title: str
+    description: str
+
+
+class LandingPillModel(BaseModel):
+    """Badge corto de propuesta de valor bajo el hero (icono Bootstrap Icons + texto)."""
+
+    icon: str
+    label: str
+
+
+class LandingCampaignModel(BaseModel):
+    slug: str
+    badge: str
+    hero_title: str
+    hero_subtitle: str
+    hero_pills: list[LandingPillModel] = Field(default_factory=list[LandingPillModel])
+    primary_cta_label: str
+    primary_cta_whatsapp_text: str
+    secondary_cta_label: str | None = None
+    secondary_cta_href: str | None = None
+    benefits: list[LandingBenefitModel]
+    form: LandingFormModel | None = None
+    proof_items: list[LandingProofItemModel] = Field(default_factory=list[LandingProofItemModel])
+    faqs: list[FaqItemModel] = Field(default_factory=list[FaqItemModel])
+    seo_title: str | None = None
+    """Title SEO completo (se usa tal cual). Si falta, se arma con el título + marca."""
+    meta_description: str | None = None
+    """Meta description SEO. Si falta, se usa el resumen o el subtítulo."""
+    related_title: str | None = None
+    """Título del bloque de enlaces a páginas relacionadas (p. ej. las industrias del foco)."""
+    related_links: list[LandingLinkModel] = Field(default_factory=list[LandingLinkModel])
+    procesos: list[LandingLinkModel] = Field(default_factory=list[LandingLinkModel])
+    """Máquinas y procesos atendidos: cada uno enlaza a la página de su industria."""
+    beneficios_titulo: str | None = None
+    """Título de la sección de servicios. Si falta, la sección no se muestra."""
+    beneficios_bajada: str | None = None
+    """Bajada de la sección de servicios."""
+    zona_servida: str | None = None
+    """Zona declarada en el JSON-LD del servicio (areaServed)."""
+
+
+class LandingCampaignsContainerModel(BaseModel):
+    calidad_energia: LandingCampaignModel
+    telemetria_industrial: LandingCampaignModel
+    adquisicion_datos_produccion: LandingCampaignModel | None = None
+    planos_electricos: LandingCampaignModel | None = None
+    obras_montaje: LandingCampaignModel | None = None
+    eficiencia_energetica: LandingCampaignModel | None = None
+    electronica_industrial_grafica_papelera: LandingCampaignModel | None = None
+    factor_potencia: LandingCampaignModel | None = None
+    control_demanda: LandingCampaignModel | None = None

@@ -1,6 +1,6 @@
 """tests/e2e/test_breadcrumblist.py
 
-Valida el contrato de BreadcrumbList sobre las 57 URLs del sitemap (Issue #110):
+Valida el contrato de BreadcrumbList sobre las URLs del sitemap (Issue #110):
 - Cada página pública (salvo la raíz '/') debe tener exactamente un BreadcrumbList.
 - Posiciones consecutivas comenzando en 1.
 - URLs 'item' absolutas que respondan 200 OK.
@@ -16,6 +16,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
+from tests.sitemap_datos import rutas_del_sitemap
 
 
 def _extract_breadcrumbs(html_text: str) -> list[dict[str, Any]]:
@@ -52,7 +53,7 @@ async def test_breadcrumblist_en_todas_las_urls_del_sitemap() -> None:
         resp_sitemap = await client.get("/sitemap.xml")
         assert resp_sitemap.status_code == 200
         urls = re.findall(r"<loc>(.*?)</loc>", resp_sitemap.text)
-        assert len(urls) == 57
+        assert len(urls) == len(rutas_del_sitemap())
 
         rutas = [re.sub(r"^https?://[^/]+", "", u) or "/" for u in urls]
 

@@ -63,6 +63,19 @@ WHATSAPP_MESSAGE = os.getenv("WHATSAPP_MESSAGE") or (
 # Flag booleano del widget chatbot determinístico (#185): false = directo (WhatsApp), true = asistido (chatbot).
 CHATBOT_MODO_ASISTIDO = os.getenv("CHATBOT_MODO_ASISTIDO", "false").lower() == "true"
 
+# Chatwoot (CRM y widget de chat, decisión 2026-12-20). Apagado salvo que estén las dos variables:
+# sin ellas no se renderiza botón, no se carga script y la CSP queda igual.
+CHATWOOT_BASE_URL = (os.getenv("CHATWOOT_BASE_URL") or "").strip().rstrip("/")
+CHATWOOT_WEBSITE_TOKEN = (os.getenv("CHATWOOT_WEBSITE_TOKEN") or "").strip()
+
+
+def chatwoot_habilitado(base_url: str, website_token: str) -> bool:
+    """El widget solo existe con las dos variables y una URL http(s)."""
+    return bool(website_token) and base_url.startswith(("https://", "http://"))
+
+
+CHATWOOT_ENABLED = chatwoot_habilitado(CHATWOOT_BASE_URL, CHATWOOT_WEBSITE_TOKEN)
+
 BASE_URL = os.getenv("BASE_URL") or "https://datamaq.com.ar"
 
 # SPA de telemetría desacoplada (app.datamaq.com.ar)

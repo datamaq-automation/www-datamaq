@@ -2,7 +2,6 @@
 
 import json
 import subprocess
-from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
@@ -13,9 +12,7 @@ from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitL
 from src.domain.leads.entities import Lead
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.settings import config
-
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-CHATBOT_JS = REPO_ROOT / "static/js/modules/ChatbotWidget.js"
+from tests.arbol_js import url_modulo
 
 
 class _RepoStub:
@@ -152,12 +149,9 @@ async def test_endpoint_contact_descartado_no_notifica() -> None:
 
 def test_chatbot_js_emite_ga4_solo_cuando_califica() -> None:
     script = (
-        "import fs from 'node:fs';\n"
-        f"const code = fs.readFileSync({json.dumps(str(CHATBOT_JS))}, 'utf8').replace(/^import .*$/gm, '');\n"
-        "const stubs = 'const getAttributionRecord = () => null; const getAttributionSource = () => \"\";'\n"
-        "  + 'const logger = { warn: () => {}, error: () => {} };';\n"
-        "const m = await import('data:text/javascript;base64,' + Buffer.from(stubs + code).toString('base64'));\n"
+        f"const m = await import({json.dumps(url_modulo('chatbot/arranque.js'))});\n"
         "const eventos = [];\n"
+        "globalThis.document = { referrer: '' };\n"
         "globalThis.window = { location: { href: 'https://datamaq.com.ar/' }, gtag: (c, n, p) => { if (c === 'event') eventos.push([n, p.event_label]); } };\n"
         "m.emitirEventoCalificacion(false);\n"
         "const trasDescarte = [...eventos];\n"

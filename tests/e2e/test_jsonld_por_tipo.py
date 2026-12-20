@@ -22,6 +22,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
+from src.infrastructure.fastapi.dependencies import get_cursos_service
 
 ORG_ID = "https://datamaq.com.ar/#organization"
 NodosPorTipo = dict[str, list[tuple[str, dict[str, Any]]]]
@@ -122,7 +123,8 @@ async def test_course() -> None:
 @pytest.mark.asyncio  # type: ignore
 async def test_techarticle() -> None:
     articulos = (await _nodos())["TechArticle"]
-    assert len(articulos) == 12 + 2, "12 guías y 2 casos"
+    datos = get_cursos_service()
+    assert len(articulos) == len(datos.get_guias()) + len(datos.get_casos()), "un TechArticle por guía y por caso"
     for ruta, a in articulos:
         for prop in ("headline", "image", "datePublished", "dateModified"):
             assert a.get(prop), f"{ruta}: TechArticle sin {prop}"

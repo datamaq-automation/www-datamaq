@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.infrastructure.gateways.email_notification_gateway import EmailNotificationGateway
+from src.adapters.leads.gateways.email_notification_gateway import EmailNotificationGateway
 
 
 @pytest.mark.asyncio

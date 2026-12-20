@@ -8,7 +8,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from src.adapters.contenido.presentador import present_contenido
+from src.adapters.content.presentador import present_contenido
 from src.adapters.seo.presentador import resolver_titulo_y_descripcion
 from src.application.content.content_dto import ContenidoModel
 from src.application.leads.lead_dto import (
@@ -16,11 +16,12 @@ from src.application.leads.lead_dto import (
     DirectContactPayload,
     WhatsAppClickPayload,
 )
-from src.application.leads.notification_gateway import NotificationGateway
-from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
+from src.application.leads.use_cases.submit_lead import SubmitLeadInput
 from src.domain.leads.entities import Lead
+from src.domain.leads.ports import NotificationGateway
 from src.domain.leads.repositories import LeadRepository
 from src.domain.leads.value_objects import ContactInfo, LeadSubmissionResult
+from src.infrastructure.composicion.leads import crear_submit_lead
 from src.infrastructure.external.turnstile_verifier import verificar_token
 from src.infrastructure.fastapi.dependencies import (
     get_contenido,
@@ -183,7 +184,7 @@ async def _ejecutar_envio(
     repository: LeadRepository,
     notification_gateway: NotificationGateway,
 ) -> dict[str, Any] | JSONResponse:
-    use_case = SubmitLeadUseCase(repository=repository, notification_gateway=notification_gateway)
+    use_case = crear_submit_lead(repository, notification_gateway)
     result = await use_case.execute(_build_lead_input(payload, request_id))
     logger.info(
         "[submit_contact] Lead procesado: submission_id=%s, status=%s, request_id=%s",

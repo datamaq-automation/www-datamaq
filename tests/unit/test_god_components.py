@@ -297,7 +297,7 @@ GOD_CLASSES_ALLOWLIST: set[str] = {
 
 GOD_FUNCTIONS_ALLOWLIST: set[str] = {
     "calcular_presupuesto_obra",  # pricing_service.py
-    "sitemap",  # main_routes.py
+    "sitemap",  # rastreo_routes.py
     "get_contenido",  # data_service.py
     "track_direct_contact",  # contact_routes.py
     "execute",  # submit_lead.py
@@ -305,9 +305,9 @@ GOD_FUNCTIONS_ALLOWLIST: set[str] = {
     "notify_lead",  # email/telegram/datamaq_hub gateways
     "vista_leccion",  # course_routes.py
     "get_notification_gateway",  # dependencies.py
-    "describe_origin",  # telegram_notification_gateway.py
-    "get_cursos_container",  # data_service.py
-    "parse_device_info",  # telegram_notification_gateway.py
+    "describe_origin",  # telegram_formato.py
+    "get_cursos_container",  # lms_loader.py
+    "parse_device_info",  # telegram_formato.py
 }
 
 

@@ -11,14 +11,13 @@ Contrato que se verifica:
 
 import json
 import subprocess
-from pathlib import Path
 from typing import Any
 
 import pytest
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-TP_JS = REPO_ROOT / "static/js/modules/ThirdPartyScriptsManager.js"
-COOKIE_JS = REPO_ROOT / "static/js/modules/CookieManager.js"
+from tests.arbol_js import url_modulo
+from tests.sitemap_datos import rutas_del_sitemap
+
 SENALES = ("ad_storage", "analytics_storage", "ad_user_data", "ad_personalization")
 
 _STUBS = """
@@ -44,12 +43,8 @@ _INLINE_DEFAULT = (
 )
 
 
-def _importar(ruta: Path, import_logger: str, stub_logger: str) -> str:
-    return (
-        f"const code = fs.readFileSync({json.dumps(str(ruta))}, 'utf8').replace({json.dumps(import_logger)},"
-        f" {json.dumps(stub_logger)});\n"
-        "const m = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));\n"
-    )
+def _importar(relativa: str) -> str:
+    return f"const m = await import({json.dumps(url_modulo(relativa))});\n"
 
 
 def _cargar_scripts(
@@ -64,12 +59,9 @@ def _cargar_scripts(
     (`gtag('consent', 'default', …)` con objeto `arguments`, como en el navegador).
     """
     script = (
-        "import fs from 'node:fs';\n"
         f"const HOSTNAME = {json.dumps(hostname)}; const APP = {json.dumps(app_config)};\n"
         + _STUBS
-        + _importar(
-            TP_JS, "import { debug, warn } from './logger.js';", "const debug = () => {}; const warn = () => {};"
-        )
+        + _importar("medicion/arranque.js")
         + "m.loadThirdPartyScripts();\n"
         "const capa = (globalThis.dataLayer || []).map((a) => ['dl', ...Array.from(a)]);\n"
         "process.stdout.write(JSON.stringify({ eventos, capa, orden: globalThis.__orden || null }));\n"
@@ -156,7 +148,6 @@ def test_staging_y_local_no_cargan_analitica(app_config: dict[str, Any], hostnam
 
 def _banner(consentimiento_previo: str | None, accion: str | None) -> dict[str, Any]:
     script = (
-        "import fs from 'node:fs';\n"
         f"const previo = {json.dumps(consentimiento_previo)}; const accion = {json.dumps(accion)};\n"
         "const almacen = previo === null ? {} : { userConsent: previo };\n"
         "globalThis.localStorage = { getItem: (k) => (k in almacen ? almacen[k] : null),"
@@ -167,13 +158,7 @@ def _banner(consentimiento_previo: str | None, accion: str | None) -> dict[str, 
         "const boton = () => { const h = []; return { addEventListener: (_e, f) => h.push(f), click: () => h.forEach((f) => f()) }; };\n"
         "const banner = { classList: clases() }; const aceptar = boton(); const rechazar = boton();\n"
         "let cargas = 0;\n"
-        + _importar(
-            COOKIE_JS,
-            "import { error as logError } from './logger.js';\n"
-            "import { clearPersistentAttribution } from './AttributionTracker.js';",
-            "const logError = () => {};\n"
-            "const clearPersistentAttribution = () => { localStorage.removeItem('dm_attribution_v1'); };",
-        )
+        + _importar("consentimiento/arranque.js")
         + "m.initCookieManager(banner, aceptar, rechazar, () => { cargas += 1; });\n"
         "const visibleAlIniciar = banner.classList.has('is-visible');\n"
         "if (accion === 'aceptar') aceptar.click();\n"
@@ -222,7 +207,7 @@ async def test_default_denied_inline_antes_de_app_js_en_todas_las_paginas() -> N
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
         locs: list[str] = re.findall(r"<loc>https://datamaq\.com\.ar(.*?)</loc>", (await ac.get("/sitemap.xml")).text)
-        assert len(locs) == 57
+        assert len(locs) == len(rutas_del_sitemap())
         for ruta in locs:
             html = (await ac.get(ruta or "/")).text
             i_default = html.find("gtag('consent', 'default'")

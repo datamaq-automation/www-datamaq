@@ -3,14 +3,16 @@
 
 import runpy
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import httpx
 import pytest
 
+from src.adapters.content.gateways.telemetry_pricing_gateway import TelemetryPricingGateway
 from src.application.content.pricing_dto import PresupuestoCalculadoDTO
 from src.application.content.pricing_service import PricingService
-from src.infrastructure.gateways.telemetry_pricing_gateway import TelemetryPricingGateway
+from src.infrastructure.composicion.pricing import crear_pricing_service
 from src.infrastructure.settings import config
 
 
@@ -109,11 +111,19 @@ def test_sin_variable_no_hay_token_por_defecto(monkeypatch: pytest.MonkeyPatch, 
 def test_gateway_envia_credencial_solo_si_hay_token(token: str | None, esperado: str | None) -> None:
     respuesta = MagicMock()
     respuesta.status_code = 401
-    with (
-        patch.object(config, "DATAMAQ_INTERNAL_SERVICE_TOKEN", token),
-        patch("httpx.Client.post", return_value=respuesta) as post,
-    ):
-        resultado = TelemetryPricingGateway(base_url="http://fake-telemetry:8885").calcular_presupuesto_obra()
+    with patch("httpx.Client.post", return_value=respuesta) as post:
+        gateway = TelemetryPricingGateway(base_url="http://fake-telemetry:8885", service_token=token)
+        resultado = gateway.calcular_presupuesto_obra()
 
     assert resultado is None
     assert post.call_args.kwargs["headers"].get("X-Service-Token") == esperado
+
+
+def test_la_composicion_entrega_url_y_token_al_gateway(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(config, "DATAMAQ_TELEMETRY_URL", "http://fake-telemetry:8885")
+    monkeypatch.setattr(config, "DATAMAQ_INTERNAL_SERVICE_TOKEN", "secreto-de-prueba")
+
+    gateway: Any = vars(crear_pricing_service())["_telemetry_gateway"]
+
+    assert vars(gateway)["_base_url"] == "http://fake-telemetry:8885"
+    assert vars(gateway)["_service_token"] == "secreto-de-prueba"
