@@ -11,12 +11,11 @@ from tests.arquitectura.comun import extract_imports, find_project_root, parse_a
 # Excepciones declaradas a la §4.2 de la plantilla de estructura. Motivo y alcance en
 # `decisions/2026-12-20_www-estructura-srs-excepciones.md` (repo orquestador).
 EXCEPCIONES_DECLARADAS: dict[str, str] = {
-    "ssr": "FastAPI renderiza Jinja2 en cada request; no se genera public/.",
     "tailwind": "El CSS se compila con Tailwind v4; no es CSS plano sin build.",
 }
 
-# Excepción "ssr": único lugar desde el que hoy se carga Jinja2.
-MODULOS_CON_JINJA: frozenset[str] = frozenset({"src/infrastructure/fastapi/dependencies.py"})
+# Regla 10: único paquete/módulo autorizado a importar jinja2.
+MODULOS_CON_JINJA: frozenset[str] = frozenset({"src/infrastructure/plantillas/motor.py"})
 
 # Armados existentes que todavía no migraron a infrastructure/composicion/: (archivo, clase).
 ARMADOS_PENDIENTES: frozenset[tuple[str, str]] = frozenset()
@@ -76,15 +75,26 @@ def verify_no_composition_in_routers(
 
 
 def verify_jinja_only_where_loaded(root_dir: Path | None = None) -> list[str]:
-    """Jinja2 solo se importa donde hoy se carga (excepción declarada "ssr")."""
+    """Regla 10: Jinja2 solo en plantillas/, sin TemplateResponse ni HTML literal en src/."""
     root = root_dir or find_project_root()
     errors: list[str] = []
     for path in sorted((root / "src").rglob("*.py")):
         rel = path.relative_to(root).as_posix()
         tree = parse_ast_safely(path)
-        if tree is None or rel in MODULOS_CON_JINJA:
+        if tree is None:
             continue
         for module_name, lineno, _ in extract_imports(tree):
-            if module_name.startswith(_IMPORTS_DE_PLANTILLAS):
+            if module_name.startswith(("fastapi.templating", "starlette.templating")):
+                errors.append(f"[PLANTILLAS] {rel}:{lineno} importa '{module_name}' (prohibido por Regla 10).")
+            elif module_name.startswith("jinja2") and rel not in MODULOS_CON_JINJA:
                 errors.append(f"[PLANTILLAS] {rel}:{lineno} importa '{module_name}'.")
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                lower = node.value.lower()
+                if "<!doctype" in lower or "<html" in lower:
+                    errors.append(f"[PLANTILLAS] {rel}:{node.lineno} contiene literal HTML/DOCTYPE prohibido.")
+            elif isinstance(node, ast.Attribute) and node.attr in ("TemplateResponse", "Jinja2Templates"):
+                errors.append(f"[PLANTILLAS] {rel}:{node.lineno} usa '{node.attr}' (prohibido por Regla 10).")
+            elif isinstance(node, ast.Name) and node.id in ("TemplateResponse", "Jinja2Templates"):
+                errors.append(f"[PLANTILLAS] {rel}:{node.lineno} usa '{node.id}' (prohibido por Regla 10).")
     return errors

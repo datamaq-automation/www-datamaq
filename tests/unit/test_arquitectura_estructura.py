@@ -41,13 +41,15 @@ def test_detecta_armado_en_router_y_excepcion_vencida(tmp_path: Path) -> None:
 
 
 def test_detecta_jinja_fuera_del_modulo_permitido(tmp_path: Path) -> None:
-    _crear(tmp_path, "src/infrastructure/fastapi/dependencies.py", "from fastapi.templating import Jinja2Templates\n")
+    _crear(tmp_path, "src/infrastructure/plantillas/motor.py", "from jinja2 import Environment\n")
     _crear(tmp_path, "src/adapters/x.py", "import jinja2\n")
+    _crear(tmp_path, "src/infrastructure/fastapi/dependencies.py", "from fastapi.templating import Jinja2Templates\n")
 
     errores = verify_jinja_only_where_loaded(tmp_path)
 
-    assert errores == ["[PLANTILLAS] src/adapters/x.py:1 importa 'jinja2'."]
+    assert any("src/adapters/x.py:1 importa 'jinja2'" in e for e in errores)
+    assert any("src/infrastructure/fastapi/dependencies.py:1" in e for e in errores)
 
 
-def test_ssr_y_tailwind_estan_declaradas() -> None:
-    assert set(EXCEPCIONES_DECLARADAS) == {"ssr", "tailwind"}
+def test_tailwind_esta_declarada_y_ssr_removida() -> None:
+    assert set(EXCEPCIONES_DECLARADAS) == {"tailwind"}
