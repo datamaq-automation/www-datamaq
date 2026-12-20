@@ -6,14 +6,14 @@ from unittest.mock import patch
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.infrastructure.fastapi import dependencies
 from src.infrastructure.fastapi.app import app
+from src.infrastructure.plantillas import motor
 from src.infrastructure.settings import config
 
 
 def _reset_static_version_cache() -> None:
     """Reinicia la caché interna de static_version para aislar cada test."""
-    dependencies._static_version_cache = None
+    motor._static_version_cache = None
 
 
 @pytest.mark.asyncio  # type: ignore
@@ -53,8 +53,8 @@ def test_static_version_estable_dentro_del_ttl() -> None:
     config.DEBUG = False
     _reset_static_version_cache()
     try:
-        v1 = dependencies.get_static_version()
-        v2 = dependencies.get_static_version()
+        v1 = motor.get_static_version()
+        v2 = motor.get_static_version()
         assert v1 == v2
         assert v1 != ""  # digest no vacío
     finally:
@@ -67,11 +67,11 @@ def test_static_version_cambia_con_contenido() -> None:
     config.DEBUG = False
     _reset_static_version_cache()
     try:
-        v1 = dependencies.get_static_version()
+        v1 = motor.get_static_version()
         # Fuerza el vencimiento del TTL y un hash de contenido distinto.
-        dependencies._static_version_cache = (time.monotonic() - 9999, v1)
-        with patch.object(dependencies, "_hash_static_tree", return_value="nuevohash1234"):
-            v2 = dependencies.get_static_version()
+        motor._static_version_cache = (time.monotonic() - 9999, v1)
+        with patch.object(motor, "_hash_static_tree", return_value="nuevohash1234"):
+            v2 = motor.get_static_version()
         assert v1 != v2
         assert v2 == "nuevohash1234"
     finally:
@@ -84,7 +84,7 @@ def test_static_version_debug_usa_timestamp() -> None:
     config.DEBUG = True
     _reset_static_version_cache()
     try:
-        version = dependencies.get_static_version()
+        version = motor.get_static_version()
         assert version.isdigit()
     finally:
         config.DEBUG = original_debug
@@ -96,8 +96,8 @@ def test_static_version_fallback_ante_error() -> None:
     config.DEBUG = False
     _reset_static_version_cache()
     try:
-        with patch.object(dependencies, "_hash_static_tree", side_effect=Exception("boom")):
-            version = dependencies.get_static_version()
+        with patch.object(motor, "_hash_static_tree", side_effect=Exception("boom")):
+            version = motor.get_static_version()
         assert version.isdigit()  # fallback a timestamp
     finally:
         config.DEBUG = original_debug
@@ -105,9 +105,9 @@ def test_static_version_fallback_ante_error() -> None:
 
 
 def test_hash_static_tree_ignora_archivo_ilegible() -> None:
-    with patch.object(dependencies.os, "walk", return_value=[("static/js", [], ["x.js"])]):
+    with patch.object(motor.os, "walk", return_value=[("static/js", [], ["x.js"])]):
         with patch("builtins.open", side_effect=OSError("permiso denegado")):
-            result = dependencies._hash_static_tree()
+            result = motor._hash_static_tree()
     assert isinstance(result, str)
     assert len(result) == 12
 

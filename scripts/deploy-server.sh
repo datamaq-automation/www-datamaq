@@ -95,6 +95,70 @@ ssh -T -p "$DEPLOY_SSH_PORT" "$DEPLOY_SSH_USER@$DEPLOY_SSH_HOST" \
     fi
     echo "✅ Importación de la aplicación exitosa."
 
+    IS_STAGING_ENV="false"
+    if [ "$DEPLOY_BRANCH" = "develop" ] || [ "$DEPLOY_SERVICE_NAME" = "datamaq-www-dev" ]; then
+        IS_STAGING_ENV="true"
+    fi
+
+    generar_y_verificar_public() {
+        local destino="public.nuevo"
+        rm -rf "$destino"
+        echo "==> Generando sitio estático en $destino..."
+        if ! PUBLIC_DIR="$destino" ./.venv/bin/python3 -m src.infrastructure.cli.generar_sitio; then
+            echo "ERROR: Falló la generación del sitio estático en $destino."
+            rm -rf "$destino"
+            return 1
+        fi
+        if ! ./.venv/bin/python3 -c "
+import pathlib, sys
+from src.infrastructure.settings import config
+
+raiz = pathlib.Path(sys.argv[1])
+is_staging = sys.argv[2].lower() == 'true'
+requeridos = [
+    raiz / 'index.html',
+    raiz / '404.html',
+    raiz / 'sitemap.xml',
+    raiz / 'landing' / 'calidad-energia' / 'index.html',
+]
+faltantes = [str(p) for p in requeridos if not p.is_file()]
+if faltantes:
+    print(f'ERROR: Faltan archivos generados: {faltantes}')
+    sys.exit(1)
+
+index_html = (raiz / 'index.html').read_text(encoding='utf-8')
+base_url = config.BASE_URL.rstrip('/')
+if base_url not in index_html:
+    print(f'ERROR: BASE_URL ({base_url}) no aparece en {raiz / \"index.html\"}')
+    sys.exit(1)
+
+tiene_noindex = \"<meta name='robots' content='noindex, nofollow'>\" in index_html
+if is_staging and not tiene_noindex:
+    print('ERROR: En staging falta meta robots noindex en index.html')
+    sys.exit(1)
+if not is_staging and tiene_noindex:
+    print('ERROR: En producción index.html contiene noindex')
+    sys.exit(1)
+print(f'✅ Verificación de {raiz} OK (BASE_URL={base_url}, staging={is_staging}).')
+" "$destino" "$IS_STAGING_ENV"; then
+            rm -rf "$destino"
+            return 1
+        fi
+        rm -rf public.anterior
+        if [ -d public ]; then
+            mv public public.anterior
+        fi
+        mv "$destino" public
+        rm -rf public.anterior
+        return 0
+    }
+
+    if ! generar_y_verificar_public; then
+        echo "El servicio NO será reiniciado. Abortando deploy..."
+        git reset --hard "$PREVIOUS_COMMIT"
+        exit 1
+    fi
+
     # 1. Resolver puerto local y URL de health-check local (127.0.0.1:<puerto>)
     SERVICE_PORT=$(systemctl cat "$DEPLOY_SERVICE_NAME" 2>/dev/null | grep -oE -- '--port[ =]+[0-9]+' | awk '{print $NF}' | head -1 || true)
     if [ -z "$SERVICE_PORT" ]; then
@@ -183,6 +247,8 @@ except Exception as e:
         echo "❌ ERROR: El health-check local falló después de ${MAX_WAIT}s. Ejecutando rollback a $PREVIOUS_COMMIT..."
         git reset --hard "$PREVIOUS_COMMIT"
         ./.venv/bin/pip install -r requirements.txt || true
+        echo "==> Regenerando sitio estático con el commit anterior ($PREVIOUS_COMMIT)..."
+        generar_y_verificar_public || ./.venv/bin/python3 -m src.infrastructure.cli.generar_sitio || true
         echo "==> Reiniciando servicio $DEPLOY_SERVICE_NAME con versión anterior..."
         sudo systemctl restart "$DEPLOY_SERVICE_NAME"
 
@@ -217,10 +283,6 @@ except Exception as e:
 
     # 5. Prueba de humo por el dominio público con User-Agent de navegador (avisa, no hace rollback)
     echo "==> Ejecutando prueba de humo por el dominio público ($PUBLIC_HEALTH_URL)..."
-    IS_STAGING_ENV="false"
-    if [ "$DEPLOY_BRANCH" = "develop" ] || [ "$DEPLOY_SERVICE_NAME" = "datamaq-www-dev" ]; then
-        IS_STAGING_ENV="true"
-    fi
 
     ./.venv/bin/python3 -c "
 import sys, urllib.request, urllib.error

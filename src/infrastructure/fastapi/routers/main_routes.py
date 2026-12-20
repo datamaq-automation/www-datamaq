@@ -5,7 +5,7 @@ import logging
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from src.adapters.content.presentador import present_contenido
 from src.application.content.content_dto import (
@@ -15,9 +15,9 @@ from src.application.content.data_service import DataService
 from src.infrastructure.fastapi.dependencies import (
     get_contenido,
     get_cursos_service,
-    templates,
+    respuesta_publica,
 )
-from src.infrastructure.fastapi.utils.seo import canonical_url
+from src.infrastructure.plantillas.motor import renderizar
 from src.infrastructure.settings import config
 
 logger = logging.getLogger(config.LOGGER_NAME)
@@ -50,36 +50,14 @@ async def preview(
         "config": config,
         "planes": cursos_service.get_planes(),
     }
-    response = templates.TemplateResponse(request=request, name="preview.html", context=context)
+    response = HTMLResponse(content=renderizar("preview.html", context))
     response.headers["X-Robots-Tag"] = "noindex, nofollow"
     return response
 
 
 @router.api_route("/", methods=["GET", "HEAD"])
-async def root(
-    request: Request,
-    contenido: ContenidoModel = Depends(get_contenido),
-    cursos_service: DataService = Depends(get_cursos_service),
-):
-    presented = present_contenido(contenido)
-    base_seo: dict[str, Any] = presented["seo"]
-    seo: dict[str, Any] = {
-        **base_seo,
-        "canonical_url": canonical_url(request.url),
-        "og_image_width": 1200,
-        "og_image_height": 630,
-    }
-    context: dict[str, Any] = {
-        "brand": presented["brand"],
-        "content": presented["content"],
-        "seo": seo,
-        "footer": presented.get("footer"),
-        "casos": cursos_service.get_casos(),
-        "guias": cursos_service.get_guias(),
-        "cursos": cursos_service.get_cursos(),
-        "planes": cursos_service.get_planes(),
-    }
-    return templates.TemplateResponse(request=request, name="index.html", context=context)
+async def root() -> Response:
+    return respuesta_publica("/")
 
 
 @router.api_route("/monitoreo", methods=["GET", "HEAD"])
@@ -127,52 +105,13 @@ async def pricing_alias() -> RedirectResponse:
 
 
 @router.api_route("/terminos-y-condiciones", methods=["GET", "HEAD"])
-async def terms(request: Request, contenido: ContenidoModel = Depends(get_contenido)):
-    presented = present_contenido(contenido)
-    base_seo: dict[str, Any] = presented["seo"]
-    seo: dict[str, Any] = {
-        **base_seo,
-        "title": f"{presented['legal_pages']['terms']['title']} | {presented['brand']['brandName']}",
-        "description": (
-            f"Términos y condiciones de uso del sitio web de {presented['brand']['brandName']}, "
-            "propiedad intelectual AGPL-3.0-or-later y alcances de contratación."
-        ),
-        "canonical_url": canonical_url(request.url),
-        "og_image_width": 1200,
-        "og_image_height": 630,
-    }
-    context: dict[str, Any] = {
-        "brand": presented["brand"],
-        "content": presented["content"],
-        "terms": presented["legal_pages"]["terms"],
-        "cookie_banner": presented["content"]["cookie_banner"],
-        "seo": seo,
-        "footer": presented.get("footer"),
-    }
-    return templates.TemplateResponse(request=request, name="terms.html", context=context)
+async def terms() -> Response:
+    return respuesta_publica("/terminos-y-condiciones")
 
 
 @router.api_route("/privacidad", methods=["GET", "HEAD"])
-async def privacy(request: Request, contenido: ContenidoModel = Depends(get_contenido)):
+async def privacy(contenido: ContenidoModel = Depends(get_contenido)) -> Response:
     presented = present_contenido(contenido)
     if not presented["legal_pages"].get("privacy"):
         raise HTTPException(status_code=404, detail="Política de privacidad no encontrada")
-    base_seo: dict[str, Any] = presented["seo"]
-    seo: dict[str, Any] = {
-        **base_seo,
-        "title": f"{presented['legal_pages']['privacy']['title']} | {presented['brand']['brandName']}",
-        "description": f"Política de privacidad de {presented['brand']['brandName']}: qué datos personales recibe el sitio, para qué se usan, cuánto se conservan y cómo ejercer tus derechos.",
-        "canonical_url": canonical_url(request.url),
-        "og_image_width": 1200,
-        "og_image_height": 630,
-    }
-    context: dict[str, Any] = {
-        "brand": presented["brand"],
-        "content": presented["content"],
-        "terms": presented["legal_pages"]["privacy"],
-        "page_name": "Política de privacidad",
-        "cookie_banner": presented["content"]["cookie_banner"],
-        "seo": seo,
-        "footer": presented.get("footer"),
-    }
-    return templates.TemplateResponse(request=request, name="terms.html", context=context)
+    return respuesta_publica("/privacidad")

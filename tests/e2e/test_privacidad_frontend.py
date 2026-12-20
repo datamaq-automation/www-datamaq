@@ -10,6 +10,8 @@ from httpx import ASGITransport, AsyncClient  # type: ignore
 from src.application.content.content_dto import ContenidoModel
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_contenido
+from src.infrastructure.plantillas.ctx_sitio import contexto_contacto
+from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
 from src.infrastructure.settings import config
 from tests.arbol_js import fuentes
 
@@ -26,8 +28,15 @@ def _override_contenido(mock_contenido: ContenidoModel) -> Iterator[None]:
 
 
 @pytest.mark.asyncio
-async def test_preview_telemetry_no_cargado_en_prod(_override_contenido: None, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_preview_telemetry_no_cargado_en_prod(
+    mock_contenido: ContenidoModel, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     monkeypatch.setattr(config, "DEBUG", False)
+    plantilla, ctx = contexto_contacto(mock_contenido)
+    destino = ruta_archivo_publico("/contact", public_dir=tmp_path)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(renderizar(plantilla, ctx), encoding="utf-8")
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         resp = await client.get("/contact")
@@ -36,8 +45,15 @@ async def test_preview_telemetry_no_cargado_en_prod(_override_contenido: None, m
 
 
 @pytest.mark.asyncio
-async def test_preview_telemetry_cargado_en_debug(_override_contenido: None, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_preview_telemetry_cargado_en_debug(
+    mock_contenido: ContenidoModel, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     monkeypatch.setattr(config, "DEBUG", True)
+    plantilla, ctx = contexto_contacto(mock_contenido)
+    destino = ruta_archivo_publico("/contact", public_dir=tmp_path)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(renderizar(plantilla, ctx), encoding="utf-8")
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         resp = await client.get("/contact")

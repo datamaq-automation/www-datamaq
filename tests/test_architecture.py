@@ -178,7 +178,7 @@ def main() -> None:
     suites = [
         ("Estructura: sin carpetas vacías", verify_no_empty_folders()),
         ("Composición fuera de los routers", verify_no_composition_in_routers()),
-        ("Jinja2 solo donde se carga (excepción SSR)", verify_jinja_only_where_loaded()),
+        ("Jinja2 solo en plantillas/ (Regla 10)", verify_jinja_only_where_loaded()),
         ("1. Seguridad & Secretos (Cero hardcoded)", verify_no_hardcoded_secrets()),
         (
             "2. Seguridad OWASP: Cero Inyección SQL en text()",

@@ -10,6 +10,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient, Response
 
 from src.infrastructure.fastapi.app import app
+from src.infrastructure.plantillas.generador import generar_sitio_publico
 from src.infrastructure.settings import config
 
 BASE_URL = "https://datamaq.com.ar"
@@ -44,9 +45,11 @@ async def test_sin_configurar_no_hay_boton_ni_cambios_de_csp(monkeypatch: pytest
 @pytest.mark.asyncio  # type: ignore
 @pytest.mark.parametrize("ruta", RUTAS)
 async def test_configurado_muestra_boton_sin_cargar_nada_antes_del_clic(
-    monkeypatch: pytest.MonkeyPatch, ruta: str
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, ruta: str
 ) -> None:
     _configurar(monkeypatch, True)
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
+    generar_sitio_publico(public_dir=tmp_path)
     respuesta = await _pedir(ruta)
     html = respuesta.text
 

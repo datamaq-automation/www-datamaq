@@ -7,11 +7,11 @@ todos los planes salen por WhatsApp o, sin teléfono, por /contact.
 from typing import Any
 
 from src.application.content.content_dto import TelemetryPlanModel
-from src.infrastructure.fastapi.dependencies import templates
+from src.infrastructure.plantillas.motor import obtener_entorno
 
 
 def _render_planes(tiers: list[TelemetryPlanModel], phone: str | None = "541100000000") -> str:
-    template = templates.env.get_template("partials/components/planes.html")
+    template = obtener_entorno().get_template("partials/components/planes.html")
     data: dict[str, Any] = {
         "eyebrow": "Planes",
         "title": "Planes",

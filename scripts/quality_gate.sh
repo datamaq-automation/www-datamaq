@@ -24,6 +24,8 @@ done
 # Selección del ejecutable Python
 if [ -f ".venv/bin/python" ]; then
   PYTHON=".venv/bin/python"
+elif [ -f "venv/bin/python" ]; then
+  PYTHON="venv/bin/python"
 else
   PYTHON="python3"
 fi
@@ -56,12 +58,9 @@ fi
 # Selección de binarios de venv con fallback al PATH global
 RUFF_BIN="ruff"
 [ -f ".venv/bin/ruff" ] && RUFF_BIN=".venv/bin/ruff"
-# pyright vía `python -m`, no el script .venv/bin/pyright: su shebang tiene la ruta
-# absoluta de cuando se creó el venv, y queda roto ("bad interpreter") si el repo se
-# movió de carpeta después — $PYTHON (.venv/bin/python, symlink al intérprete del
-# sistema) no tiene ese problema.
+[ -f "venv/bin/ruff" ] && RUFF_BIN="venv/bin/ruff"
 PYRIGHT_CMD=("$PYTHON" "-m" "pyright")
-if [ ! -f ".venv/bin/python" ] && [ -f "node_modules/.bin/pyright" ]; then
+if [ ! -f ".venv/bin/python" ] && [ ! -f "venv/bin/python" ] && [ -f "node_modules/.bin/pyright" ]; then
   PYRIGHT_CMD=("node_modules/.bin/pyright")
 fi
 
@@ -74,6 +73,7 @@ _time_step "Chequeo de tipado con pyright" "${PYRIGHT_CMD[@]}"
 
 # 8️⃣ Tests unitarios con cobertura (solo en modo full)
 if ! $FAST; then
+  _time_step "Generar sitio estático en public/" $PYTHON -m src.infrastructure.cli.generar_sitio
   _time_step "Ejecutar pruebas con cobertura" $PYTHON -m pytest --cov=src --cov-fail-under=85
 else
   echo "⚡ Modo fast: se omitieron tests y cobertura"

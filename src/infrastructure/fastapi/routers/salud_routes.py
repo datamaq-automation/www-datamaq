@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import secrets
+from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
@@ -46,23 +47,22 @@ async def metrics(request: Request) -> Response:
 
 @router.api_route("/ready", methods=["GET", "HEAD"])
 async def ready() -> JSONResponse:
-    """Readiness probe: verifica que la DB de leads sea accesible."""
+    """Readiness probe: verifica que la DB de leads sea accesible y public/ esté generado."""
     from src.infrastructure.fastapi.dependencies import get_lead_repository
 
+    public_ready = (Path(config.PUBLIC_DIR) / "index.html").is_file()
     try:
         repo = get_lead_repository()
         db_healthy = await repo.is_healthy()
-        if db_healthy:
-            return JSONResponse(
-                status_code=200,
-                content={"status": "ok", "checks": {"db_accessible": True}},
-            )
-        return JSONResponse(
-            status_code=503,
-            content={"status": "not_ready", "checks": {"db_accessible": False}},
-        )
+        checks: dict[str, bool] = {"db_accessible": db_healthy, "public_ready": public_ready}
+        if db_healthy and public_ready:
+            return JSONResponse(status_code=200, content={"status": "ok", "checks": checks})
+        return JSONResponse(status_code=503, content={"status": "not_ready", "checks": checks})
     except Exception as e:
         return JSONResponse(
             status_code=503,
-            content={"status": "not_ready", "checks": {"db_accessible": False, "error": str(e)}},
+            content={
+                "status": "not_ready",
+                "checks": {"db_accessible": False, "public_ready": public_ready, "error": str(e)},
+            },
         )

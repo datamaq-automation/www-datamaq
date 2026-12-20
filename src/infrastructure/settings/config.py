@@ -5,6 +5,7 @@ import logging
 import os
 import shutil
 import subprocess
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -21,6 +22,7 @@ STATIC_MODULE_MAX_AGE = int(os.getenv("STATIC_MODULE_MAX_AGE", "3600"))
 # TTL de los textos que genera la app (robots.txt, llms*.txt, security.txt).
 TEXT_CACHE_CONTROL = os.getenv("TEXT_CACHE_CONTROL", "public, max-age=3600")
 TEMPLATES_DIR = os.getenv("TEMPLATES_DIR", "templates/sitio")
+PUBLIC_DIR = os.getenv("PUBLIC_DIR", "public")
 DATA_DIR = os.getenv("DATA_DIR", "data")
 LOGGER_NAME = "app"
 HUMANS_TXT_PATH = os.getenv("HUMANS_TXT_PATH", "static/humans.txt")
@@ -87,8 +89,10 @@ CHAT_BOT_HABILITADO = bool(
     and CHATWOOT_BOT_TOKEN
     and CHATWOOT_WEBHOOK_SECRET
 )
-# Horario en que atiende una persona (P-11). Sin la variable, el bot responde «a la brevedad».
-CHAT_HORARIO_ATENCION = (os.getenv("CHAT_HORARIO_ATENCION") or "").strip()
+# Horario en que atiende una persona (P-11). Por defecto L a V de 8 a 18 (decisión 2026-12-20).
+CHAT_HORARIO_ATENCION = (
+    os.getenv("CHAT_HORARIO_ATENCION") or "lun-vie 08:00-18:00 America/Argentina/Buenos_Aires"
+).strip()
 
 BASE_URL = os.getenv("BASE_URL") or "https://datamaq.com.ar"
 
@@ -107,6 +111,17 @@ def require_database_url() -> str:
             "o sqlite+aiosqlite:///data/leads.db en desarrollo."
         )
     return DATABASE_URL
+
+
+def require_public_dir() -> Path:
+    """Verifica que el sitio estático esté generado en PUBLIC_DIR antes de arrancar."""
+    index_path = Path(PUBLIC_DIR) / "index.html"
+    if not index_path.is_file():
+        raise RuntimeError(
+            f"Sitio estático no generado: falta {index_path}. "
+            "Ejecutá './scripts/generar_sitio.sh' antes de iniciar la aplicación."
+        )
+    return Path(PUBLIC_DIR)
 
 
 # Telegram para notificaciones instantáneas de leads

@@ -47,7 +47,7 @@ Producción sale de **tres botones de GitHub, todos del dueño**. Decisión: `de
 2. **Actions → «CD Deploy» → Run workflow**, eligiendo `main`. Desde otra rama, el job `deploy` corta antes de tocar el VPS.
 3. **Review deployments → Approve** en el entorno `production`. Sin esa aprobación el job no accede a los secretos de despliegue.
 
-El job corre el quality gate, despliega con `scripts/deploy-server.sh` (health local, `x-commit-sha` y purga de Cloudflare) y después verifica desde afuera que `https://datamaq.com.ar/` responde con `x-commit-sha` igual al commit desplegado: hasta 6 intentos, cada 10 s. Si no coincide, el run falla con «desplegado; decidir rollback»: el código ya está en el VPS y hay que decidir si se revierte.
+El job corre el quality gate, despliega con `scripts/deploy-server.sh` (migraciones Alembic, verificación de importación, generación atómica del sitio estático en `public.nuevo/` → validación de `index.html`, `404.html`, `sitemap.xml`, landing, `BASE_URL` y `noindex` → `mv` a `public/`, reinicio, health local con regeneración en rollback, `x-commit-sha` y purga de Cloudflare) y después verifica desde afuera que `https://datamaq.com.ar/` responde con `x-commit-sha` igual al commit desplegado: hasta 6 intentos, cada 10 s. Si no coincide, el run falla con «desplegado; decidir rollback»: el código ya está en el VPS y hay que decidir si se revierte.
 
 **Respaldo:** si el workflow falla o hace falta un rollback, DevOps despliega o revierte a mano en `datamaq-vps`, con la confirmación del dueño para cada comando de escritura o de `sudo`.
 

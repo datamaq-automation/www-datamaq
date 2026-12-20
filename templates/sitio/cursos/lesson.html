@@ -193,13 +193,13 @@
       "@type": "ListItem",
       "position": 1,
       "name": "Cursos",
-      "item": {{ request.url_for('listado_cursos') | canonica | tojson }}
+      "item": {{ url_para('listado_cursos') | canonica | tojson }}
     },
     {
       "@type": "ListItem",
       "position": 2,
       "name": {{ curso.title | tojson }},
-      "item": {{ request.url_for('detalle_curso', curso_slug=curso.slug) | canonica | tojson }}
+      "item": {{ url_para('detalle_curso', curso_slug=curso.slug) | canonica | tojson }}
     },
     {
       "@type": "ListItem",
