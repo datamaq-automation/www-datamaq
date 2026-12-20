@@ -12,9 +12,9 @@ Decisión: decisions/2026-10-21_www-develop-y-staging-www-dev.md
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from src.adapters.leads.gateways.ga4_measurement_gateway import GA4MeasurementGateway
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_notification_gateway
-from src.infrastructure.gateways.ga4_measurement_gateway import GA4MeasurementGateway
 from src.infrastructure.settings import config
 
 ANALYTICS_SCRIPT_MARKERS = (

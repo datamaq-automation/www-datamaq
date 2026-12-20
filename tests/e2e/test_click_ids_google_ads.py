@@ -20,8 +20,8 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.leads.notification_gateway import NotificationGateway
 from src.domain.leads.entities import Lead
+from src.domain.leads.ports import NotificationGateway
 from src.domain.leads.repositories import LeadRepository
 from src.domain.leads.value_objects import ContactInfo
 from src.infrastructure.fastapi.app import app

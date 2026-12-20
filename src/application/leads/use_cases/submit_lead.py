@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
-from src.application.leads.notification_gateway import NotificationGateway
 from src.domain.leads.entities import Lead
+from src.domain.leads.ports import NotificationGateway
 from src.domain.leads.repositories import DuplicateSubmissionError, LeadRepository
 from src.domain.leads.value_objects import ContactInfo, LeadSubmissionResult
 
