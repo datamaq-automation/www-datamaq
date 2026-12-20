@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-from src.application.gateways.notification_gateway import NotificationGateway
+from src.application.leads.notification_gateway import NotificationGateway
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 

@@ -8,7 +8,7 @@ from typing import Any
 
 import httpx
 
-from src.application.dtos.pricing_dto import PresupuestoCalculadoDTO
+from src.application.content.pricing_dto import PresupuestoCalculadoDTO
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 

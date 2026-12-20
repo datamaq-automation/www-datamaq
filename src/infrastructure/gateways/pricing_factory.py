@@ -1,7 +1,7 @@
 """src/infrastructure/gateways/pricing_factory.py — Compone PricingService con o sin telemetría (D23)."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from src.application.pricing_service import PricingService
+from src.application.content.pricing_service import PricingService
 from src.infrastructure.gateways.telemetry_pricing_gateway import TelemetryPricingGateway
 from src.infrastructure.settings import config
 

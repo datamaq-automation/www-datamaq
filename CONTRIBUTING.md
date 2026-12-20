@@ -4,7 +4,7 @@ Este repo sigue **Git Flow simplificado** con tres ambientes:
 
 | Rama | Ambiente | Quién la despliega |
 |---|---|---|
-| `develop` | Staging `https://www-dev.datamaq.com.ar` (no público, sin analítica, `noindex`) | `deploy-staging.yml`, **a mano** (`workflow_dispatch`) |
+| `develop` | Staging `https://www-dev.datamaq.com.ar` (no público, sin analítica, `noindex`) | `deploy-staging.yml`, **automático** con cada push a `develop` (el merge de un PR incluido; PR #9) y también a mano (`workflow_dispatch`) |
 | `main` | Producción `https://datamaq.com.ar` | El dueño, con los botones de GitHub (`deploy.yml`, solo `workflow_dispatch`); DevOps como respaldo. Ver «Release a producción» |
 
 Decisiones: `decisions/2026-10-21_www-develop-y-staging-www-dev.md` y `decisions/2026-10-27_ci-solo-en-pr-a-main.md` (repo padre).
@@ -13,9 +13,9 @@ Decisiones: `decisions/2026-10-21_www-develop-y-staging-www-dev.md` y `decisions
 
 1. **Ramas de trabajo** desde `develop`: `feat/issue-<N>-<slug>`, `fix/issue-<N>-<slug>`, `chore/issue-<N>-<slug>`. Nunca commitear directo a `develop` ni a `main`.
 2. **Pull request hacia `develop`**. Cada PR referencia su Issue con `Closes #<N>`. **El PR a `develop` dispara el CI (`ci-pr.yml`) en runners estándar `ubuntu-latest` de GitHub Actions**: antes de pushear se corre el gauntlet local (`./scripts/quality_gate.sh`), y el PR se mergea solo con el check en verde (`gh pr checks`). Los PRs desde forks requieren aprobación previa del mantenedor antes de ejecutar CI.
-3. **Merge a `develop`**: no despliega staging automáticamente.
+3. **Merge a `develop`**: despliega staging automáticamente (`deploy-staging.yml` corre con cada push a `develop`, PR #9), si `STAGING_ENABLED=true`.
 4. **Revisión del copy en `www-dev`**. Antes de pedirle al dueño la aprobación del copy (o de cualquier texto que vea el cliente), la sesión:
-   1. dispara `deploy-staging.yml` a mano (`workflow_dispatch` desde `develop`);
+   1. toma el run de `deploy-staging.yml` que disparó el merge (o lo dispara a mano con `workflow_dispatch` desde `develop`);
    2. espera a que el run termine en verde;
    3. verifica que el header `x-commit-sha` de `https://www-dev.datamaq.com.ar/` coincide con el commit de `develop` que se quiere revisar:
       ```bash
@@ -68,6 +68,12 @@ Los PR a `develop` y a `main` disparan CI en runners estándar `ubuntu-latest` d
 ```bash
 ./scripts/quality_gate.sh        # gauntlet completo (contenido, CSS, ruff, pyright, tests y cobertura >= 85 %)
 npm run typecheck:js             # si tocaste static/js/
+```
+
+Para que git corra el gauntlet rápido en cada push y bloquee el push directo a `main`, activá los hooks del repo una sola vez:
+
+```bash
+git config core.hooksPath .githooks
 ```
 
 ## Staging: activación

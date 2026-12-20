@@ -1,0 +1,434 @@
+{% extends "base.html" %}
+{% import 'partials/components/icon.html' as icon_macro %}
+{% import "partials/head.html" as seo_macro %}
+{% import "partials/components/header.html" as header_macro %}
+{% import "partials/components/footer.html" as footer_macro %}
+{% import "partials/components/whatsapp_fab.html" as whatsapp_macro %}
+{% import "partials/components/cookie_banner.html" as cookie_banner_macro %}
+{% import "partials/breadcrumb_jsonld.html" as breadcrumb_macro %}
+
+{% block head %}
+{{ seo_macro.head_seo(request=request, seo_data=seo, brand=brand) }}
+{% endblock %}
+
+{% block header %}
+{{ header_macro.header(content.navbar.links) }}
+{% endblock %}
+
+{% block main_content %}
+<!-- Hero CRO Montaje y Mantenimiento Electromecánico en BT -->
+<section class="c-home-hero section-mobile tw:relative tw:overflow-hidden">
+    <div class="tw:container tw:mx-auto tw:px-4">
+        <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-12 tw:gap-8 tw:items-center">
+            <div class="tw:lg:col-span-7 tw:space-y-6">
+                <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3.5 tw:py-1.5 tw:rounded-full tw:text-xs tw:font-bold tw:bg-amber-900/40 tw:text-amber-300 tw:border tw:border-amber-700/50">
+                    {{ icon_macro.bootstrap_icon('tools') }} {{ campaign.badge }}
+                </span>
+                <h1 class="tw:text-3xl tw:md:text-4xl tw:lg:text-5xl tw:font-extrabold tw:text-white tw:tracking-tight tw:leading-tight">
+                    {{ campaign.hero_title }}
+                </h1>
+                <p class="tw:text-base tw:md:text-lg tw:text-dm-text-muted tw:leading-relaxed tw:max-w-2xl">
+                    {{ campaign.hero_subtitle }}
+                </p>
+
+                <!-- Badges de Propuesta de Valor -->
+                {% if campaign.hero_pills %}
+                <div class="tw:flex tw:flex-wrap tw:gap-3 tw:pt-2">
+                    {% for pill in campaign.hero_pills %}
+                    <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:text-dm-text-0 tw:bg-dm-surface tw:px-3 tw:py-1.5 tw:rounded-lg tw:border tw:border-dm-border-0">
+                        {{ icon_macro.bootstrap_icon(pill.icon|replace('bi-', ''), class='tw:text-amber-400') }} {{ pill.label }}
+                    </span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Badges de Autoridad Técnica -->
+                <div class="tw:flex tw:flex-wrap tw:gap-3 tw:pt-1">
+                    <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:text-dm-text-0 tw:bg-dm-surface tw:px-3 tw:py-1.5 tw:rounded-lg tw:border tw:border-dm-border-0">
+                        {{ icon_macro.bootstrap_icon('person-badge', class='tw:text-dm-accent-orange') }} Agustín Bustos · Docente ISFT 199
+                    </span>
+                    <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:text-dm-text-0 tw:bg-dm-surface tw:px-3 tw:py-1.5 tw:rounded-lg tw:border tw:border-dm-border-0">
+                        {{ icon_macro.bootstrap_icon('mortarboard', class='tw:text-dm-accent-orange') }} Posgrado Eficiencia Energética ITBA
+                    </span>
+                    <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:text-dm-text-0 tw:bg-dm-surface tw:px-3 tw:py-1.5 tw:rounded-lg tw:border tw:border-dm-border-0">
+                        {{ icon_macro.bootstrap_icon('geo-alt', class='tw:text-dm-accent-orange') }} Base Operativa Garín (GBA Norte)
+                    </span>
+                </div>
+
+                <div class="tw:flex tw:flex-wrap tw:gap-4 tw:pt-2">
+                    <a href="#formulario"
+                       class="tw:btn tw:btn-primary tw:text-sm tw:font-bold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:ring-dm-accent-orange">
+                        {{ icon_macro.bootstrap_icon('send-fill') }} {{ campaign.form.cta_button }}
+                    </a>
+                    <a href="https://wa.me/{{ config.WHATSAPP_PHONE }}?text={{ campaign.primary_cta_whatsapp_text | urlencode }}"
+                       target="_blank" rel="noopener noreferrer"
+                       data-cta="hero-whatsapp-escape"
+                       data-landing="montaje-electromecanico-bt"
+                       onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_obras_montaje'});}"
+                       class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                        {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
+                    </a>
+                </div>
+            </div>
+
+            <!-- Formulario Directo de Relevamiento B2B -->
+            <div class="tw:lg:col-span-5" id="formulario">
+                <div class="tw:bg-dm-surface tw:p-6 tw:md:p-8 tw:rounded-2xl tw:border tw:border-dm-border-1 tw:shadow-xl">
+                    <div class="tw:mb-5">
+                        <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-amber-900/30 tw:text-amber-300 tw:border tw:border-amber-700/40">
+                            {{ icon_macro.bootstrap_icon('building-gear') }} Cotización Llave en Mano
+                        </span>
+                        <h2 class="tw:text-xl tw:font-bold tw:text-white tw:mt-3">{{ campaign.form.title }}</h2>
+                        <p class="tw:text-xs tw:text-dm-text-muted tw:mt-1">{{ campaign.form.subtitle }}</p>
+                    </div>
+
+                    <form action="/contact" method="POST" id="form-obras-montaje"
+                          data-lead-event="generate_lead_industrial" data-lead-event-label="form_obras_montaje"
+                          class="tw:space-y-3.5" novalidate="" aria-busy="false" data-component="contact-form" data-lead-source="landing_obras_montaje" data-localidad="Zona Norte GBA">
+                        
+                        <!-- Honeypot anti-spam invisible -->
+                        <div class="tw:hidden" aria-hidden="true" style="display: none !important;">
+                            <label for="website_url_hp_obras">Dejá este campo vacío</label>
+                            <input id="website_url_hp_obras" name="website_url_hp" type="text" tabindex="-1" autocomplete="off" value="">
+                        </div>
+                        <input type="hidden" name="service_interest" value="montaje-electromecanico-bt">
+                        <input type="hidden" name="ubicacion" value="Zona Norte GBA">
+
+                        <div>
+                            <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-nombre">Nombre y Apellido *</label>
+                            <input id="landing-nombre" name="nombre" type="text" required
+                                   class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                                   placeholder="Ej: Ing. Carlos Menéndez" autocomplete="name" aria-describedby="landing-nombre-helper">
+                            <small id="landing-nombre-helper" class="tw:sr-only">Ingresá tu nombre y apellido</small>
+                        </div>
+
+                        <div class="tw:grid tw:grid-cols-1 tw:sm:grid-cols-2 tw:gap-3">
+                            <div>
+                                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-telefono">Teléfono / WhatsApp *</label>
+                                <input id="landing-telefono" name="telefono" type="tel" inputmode="tel" required
+                                       class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                                       placeholder="Ej: +54 9 11 1234-5678" autocomplete="tel" aria-describedby="landing-telefono-helper">
+                                <small id="landing-telefono-helper" class="tw:sr-only">Ingresá tu teléfono o WhatsApp</small>
+                            </div>
+                            <div>
+                                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-empresa">Empresa / Planta *</label>
+                                <input id="landing-empresa" name="empresa" type="text" required
+                                       class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                                       placeholder="Ej: Manufactura Tigre S.A." autocomplete="organization" aria-describedby="landing-empresa-helper">
+                                <small id="landing-empresa-helper" class="tw:sr-only">Nombre de tu empresa o planta</small>
+                            </div>
+                        </div>
+
+                        <div class="tw:grid tw:grid-cols-1 tw:sm:grid-cols-2 tw:gap-3">
+                            <div>
+                                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-tipo-obra">Tipo de Proyecto *</label>
+                                <select id="landing-tipo-obra" name="tipo_obra" required
+                                        class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                                        aria-describedby="landing-tipo-obra-helper">
+                                    <option value="Tablero General TGBT / CCM">Tablero General TGBT / CCM</option>
+                                    <option value="Tendido de Potencia y Bandejas">Tendido de Potencia y Bandejas</option>
+                                    <option value="Mantenimiento Electromecánico BT">Mantenimiento Electromecánico BT</option>
+                                    <option value="Ampliación / Repotenciación">Ampliación / Repotenciación</option>
+                                </select>
+                                <small id="landing-tipo-obra-helper" class="tw:sr-only">Seleccioná el tipo de proyecto</small>
+                            </div>
+                            <div>
+                                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-potencia">Potencia Estimada (kVA) *</label>
+                                <select id="landing-potencia" name="potencia_estimada" required
+                                        class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                                        aria-describedby="landing-potencia-helper">
+                                    <option value="Hasta 160 kVA">Hasta 160 kVA</option>
+                                    <option value="200 a 400 kVA">200 a 400 kVA</option>
+                                    <option value="500 a 1000 kVA">500 a 1000 kVA</option>
+                                    <option value="1250 a 2500 kVA">1250 a 2500 kVA</option>
+                                    <option value="Más de 2500 kVA">Más de 2500 kVA</option>
+                                    <option value="A determinar / Relevamiento">A determinar / Relevamiento</option>
+                                </select>
+                                <small id="landing-potencia-helper" class="tw:sr-only">Rango de potencia estimada</small>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-comentario">Detalle del proyecto o pliego técnico</label>
+                            <textarea id="landing-comentario" name="comentario" rows="2"
+                                      class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation focus:tw:border-dm-accent-orange focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none"
+                                      placeholder="Ej: Necesitamos montar un TGBT de 630 A y medición para ampliación de nave industrial."
+                                      aria-describedby="landing-comentario-helper"></textarea>
+                            <small id="landing-comentario-helper" class="tw:sr-only">Detalle del proyecto o alcance</small>
+                        </div>
+
+                        <!-- Widget Cloudflare Turnstile Anti-bot (Issue #44) -->
+                        <div class="cf-turnstile tw:mt-4" data-sitekey="{{ (settings.turnstile_site_key or config.TURNSTILE_SITE_KEY) or '1x00000000000000000000AA' }}" data-theme="dark"></div>
+
+                        <div class="c-contact__actions tw:pt-2">
+                            <button type="submit"
+                                    class="tw:w-full tw:btn tw:btn-primary c-contact__btn--next tw:text-center tw:text-sm tw:font-bold tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                                {{ icon_macro.bootstrap_icon('send-fill') }} {{ campaign.form.cta_button }}
+                            </button>
+                            <div class="tw:flex tw:flex-col tw:items-center tw:gap-1 tw:mt-3">
+                                <a data-cta="formulario-whatsapp"
+                                   data-landing="montaje-electromecanico-bt"
+                                   href="https://wa.me/{{ config.WHATSAPP_PHONE }}?text=Hola%20Agust%C3%ADn!%20Te%20contacto%20para%20cotizar%20una%20obra%20electromec%C3%A1nica%20en%20planta."
+                                   target="_blank" rel="noopener noreferrer"
+                                   onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_obras_montaje_form'});}"
+                                   class="tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:text-xs tw:font-semibold tw:text-emerald-400 hover:tw:underline tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange">
+                                    {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
+                                </a>
+                                <p class="tw:text-xs tw:text-center tw:text-dm-text-muted tw:mt-1">
+                                    Atención directa por Agustín Bustos. Relevamiento deducible al 100% de la obra.
+                                </p>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sección Técnica: Alcance Electromecánico Integral -->
+<section class="tw:py-16 tw:bg-dm-bg-1/40 tw:border-y tw:border-dm-border-0">
+    <div class="tw:container tw:mx-auto tw:px-4">
+        <div class="tw:text-center tw:max-w-3xl tw:mx-auto tw:mb-12">
+            <span class="tw:text-xs tw:font-bold tw:uppercase tw:tracking-wider tw:text-amber-400">Ingeniería y Montaje</span>
+            <h2 class="tw:text-2xl tw:md:text-3xl tw:font-bold tw:text-white tw:mt-2">Soluciones Integrales para Obra Nueva y Adecuaciones en Planta</h2>
+            <p class="tw:text-sm tw:text-dm-text-muted tw:mt-3 tw:leading-relaxed">
+                Ejecuto el montaje en persona, con instrumental propio y apego a AEA 90364 y a los protocolos de la distribuidora (Edenor / Edesur). No ejecuto obras de media tensión.
+            </p>
+        </div>
+
+        <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-3 tw:gap-6">
+            <div class="tw:p-6 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-2xl">
+                <div class="tw:w-10 tw:h-10 tw:rounded-xl tw:bg-amber-900/30 tw:text-amber-300 tw:flex tw:items-center tw:justify-center tw:mb-4 tw:text-lg">
+                    {{ icon_macro.bootstrap_icon('diagram-3') }}
+                </div>
+                <h3 class="tw:text-lg tw:font-bold tw:text-white tw:mb-2">Mantenimiento Electromecánico en BT</h3>
+                <p class="tw:text-sm tw:text-dm-text-muted tw:leading-relaxed">
+                    Mantenimiento de tableros y centros de control de motores en baja tensión: revisión de conexionados, reemplazo de componentes y puesta a punto de la instalación existente.
+                </p>
+            </div>
+
+            <div class="tw:p-6 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-2xl">
+                <div class="tw:w-10 tw:h-10 tw:rounded-xl tw:bg-cyan-900/30 tw:text-cyan-300 tw:flex tw:items-center tw:justify-center tw:mb-4 tw:text-lg">
+                    {{ icon_macro.bootstrap_icon('hdd-rack') }}
+                </div>
+                <h3 class="tw:text-lg tw:font-bold tw:text-white tw:mb-2">Tableros TGBT y CCM</h3>
+                <p class="tw:text-sm tw:text-dm-text-muted tw:leading-relaxed">
+                    Armado y montaje de Tableros Generales de Baja Tensión (TGBT) y Centros de Control de Motores (CCM). Barras de cobre electrolítico dimensionadas por calentamiento y cortocircuito, interruptores seccionadores y cableado de control ordenado.
+                </p>
+            </div>
+
+            <div class="tw:p-6 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-2xl">
+                <div class="tw:w-10 tw:h-10 tw:rounded-xl tw:bg-emerald-900/30 tw:text-emerald-400 tw:flex tw:items-center tw:justify-center tw:mb-4 tw:text-lg">
+                    {{ icon_macro.bootstrap_icon('activity') }}
+                </div>
+                <h3 class="tw:text-lg tw:font-bold tw:text-white tw:mb-2">Tendido de Potencia y Puesta en Marcha</h3>
+                <p class="tw:text-sm tw:text-dm-text-muted tw:leading-relaxed">
+                    Tendido de conductores en bandejas portacables o zanjas, conexionado de transformadores de intensidad (TI) y puesta en marcha de la medición con prueba funcional.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Diferencial DataMaq: Telemetría como Verificación de Montaje -->
+<section class="tw:py-16" id="diferencial-telemetria">
+    <div class="tw:container tw:mx-auto tw:px-4">
+        <div class="tw:max-w-4xl tw:mx-auto tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-3xl tw:p-6 tw:md:p-10 tw:shadow-2xl">
+            <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-12 tw:gap-8 tw:items-center">
+                <div class="tw:lg:col-span-7 tw:space-y-4">
+                    <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-emerald-900/30 tw:text-emerald-400 tw:border tw:border-emerald-700/40">
+                        {{ icon_macro.bootstrap_icon('shield-check') }} Calidad de Obra Verificable
+                    </span>
+                    <h2 class="tw:text-2xl tw:md:text-3xl tw:font-bold tw:text-white">
+                        Telemetría en Vivo Bonificada al 100% como Verificación de Montaje
+                    </h2>
+                    <p class="tw:text-sm tw:text-dm-text-muted tw:leading-relaxed">
+                        Entrego cada montaje energizado con un analizador <strong>Powermeter SmartPlus</strong> instalado y transmitiendo a la plataforma cloud.
+                    </p>
+
+                    <div class="tw:space-y-3 tw:pt-2">
+                        <div class="tw:flex tw:items-start tw:gap-3">
+                            {{ icon_macro.bootstrap_icon('check2-circle', class='tw:text-emerald-400 tw:text-lg tw:leading-none') }}
+                            <p class="tw:text-xs tw:text-dm-text-0">
+                                <strong class="tw:text-white">Cero Inversión de Polaridad:</strong> Monitoreo instantáneo de ángulos y signos en transformadores de intensidad (TI) para garantizar balance y medición exacta.
+                            </p>
+                        </div>
+                        <div class="tw:flex tw:items-start tw:gap-3">
+                            {{ icon_macro.bootstrap_icon('check2-circle', class='tw:text-amber-400 tw:text-lg tw:leading-none') }}
+                            <p class="tw:text-xs tw:text-dm-text-0">
+                                <strong class="tw:text-white">Equilibrio de Cargas de Fase:</strong> Registro de corrientes R-S-T en tiempo real para evitar sobrecargas térmicas en conductores neutros y cables principales.
+                            </p>
+                        </div>
+                        <div class="tw:flex tw:items-start tw:gap-3">
+                            {{ icon_macro.bootstrap_icon('check2-circle', class='tw:text-cyan-400 tw:text-lg tw:leading-none') }}
+                            <p class="tw:text-xs tw:text-dm-text-0">
+                                <strong class="tw:text-white">Sin Costo de Software:</strong> Acceso a la plataforma web bonificado al 100% de cortesía con la obra, sin abonos mensuales ni licencias.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tw:lg:col-span-5 tw:p-6 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-2xl tw:text-center tw:space-y-4">
+                    <span class="tw:text-xs tw:font-semibold tw:text-dm-text-muted tw:uppercase tw:tracking-wider">Visita de Relevamiento</span>
+                    <div class="tw:text-3xl tw:font-extrabold tw:text-white">A cotizar</div>
+                    <span class="tw:inline-block tw:text-xs tw:font-bold tw:text-emerald-400 tw:bg-emerald-950/60 tw:px-3 tw:py-1 tw:rounded-full tw:border tw:border-emerald-800/40">
+                        100% Deducible de la Obra
+                    </span>
+                    <p class="tw:text-xs tw:text-dm-text-muted tw:leading-relaxed">
+                        Inspección técnica en planta en Zona Norte del GBA. Evaluamos viabilidad, espacio físico y especificaciones de la instalación.
+                    </p>
+                    <a href="https://wa.me/{{ config.WHATSAPP_PHONE }}?text=Hola%20Agust%C3%ADn!%20Quiero%20coordinar%20la%20visita%20de%20relevamiento%20en%20planta%20para%20una%20obra%20electromec%C3%A1nica."
+                       target="_blank" rel="noopener noreferrer"
+                       data-cta="visita-peritaje"
+                       data-landing="montaje-electromecanico-bt"
+                       onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_obras_visita'});}"
+                       class="tw:btn tw:btn-primary tw:text-xs tw:font-bold tw:w-full tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                        {{ icon_macro.bootstrap_icon('whatsapp') }} Coordinar Visita en Planta ↗
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Beneficios Generales de la Campaña -->
+<section class="tw:py-16 tw:bg-dm-bg-1/40 tw:border-t tw:border-dm-border-0">
+    <div class="tw:container tw:mx-auto tw:px-4">
+        <div class="tw:text-center tw:max-w-2xl tw:mx-auto tw:mb-12">
+            <div class="tw:flex tw:justify-center tw:mb-6">
+                <img src="/static/media/install-tools.svg"
+                     alt="Diagrama de montaje electromecánico y puesta en marcha en baja tensión según AEA 90364"
+                     width="220" height="180"
+                     loading="lazy" decoding="async"
+                     class="tw:h-auto tw:max-w-full tw:rounded-xl tw:shadow-md tw:border tw:border-dm-border-0">
+            </div>
+            <h2 class="tw:text-2xl tw:md:text-3xl tw:font-bold tw:text-white">¿Por qué confiar su obra eléctrica a DataMaq?</h2>
+            <p class="tw:text-sm tw:text-dm-text-muted tw:mt-2">Respaldo técnico de ingeniería, materiales normalizados y cumplimiento de plazos.</p>
+        </div>
+
+        <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:lg:grid-cols-4 tw:gap-6">
+            {% for benefit in campaign.benefits %}
+            <div class="tw:p-6 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-2xl tw:hover:border-amber-500/40 tw:transition-all">
+                <div class="tw:w-10 tw:h-10 tw:rounded-xl tw:bg-amber-900/30 tw:text-amber-300 tw:flex tw:items-center tw:justify-center tw:mb-4 tw:text-lg">
+                    {{ icon_macro.bootstrap_icon('check2-circle') }}
+                </div>
+                <h3 class="tw:text-base tw:font-bold tw:text-white tw:mb-2">{{ benefit.title }}</h3>
+                <p class="tw:text-xs tw:text-dm-text-muted tw:leading-relaxed">{{ benefit.text }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Casos Reales y Confianza -->
+<section class="tw:py-16">
+    <div class="tw:container tw:mx-auto tw:px-4">
+        <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-12 tw:gap-8 tw:items-center">
+            <div class="tw:lg:col-span-6 tw:space-y-6">
+                <span class="tw:text-xs tw:font-bold tw:uppercase tw:tracking-wider tw:text-dm-accent-orange">Experiencia en Campo</span>
+                <h2 class="tw:text-2xl tw:md:text-3xl tw:font-bold tw:text-white">Instalaciones en parques industriales de Zona Norte</h2>
+                <div class="tw:space-y-4">
+                    {% for proof in campaign.proof_items %}
+                    <div class="tw:p-4 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-xl">
+                        <h3 class="tw:text-base tw:font-bold tw:text-white">{{ proof.title }}</h3>
+                        <p class="tw:text-xs tw:text-dm-text-muted tw:mt-1">{{ proof.description }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="tw:lg:col-span-6 tw:p-8 tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-2xl tw:text-center tw:space-y-6">
+                <div class="tw:inline-flex tw:w-16 tw:h-16 tw:rounded-full tw:bg-amber-500/20 tw:text-amber-400 tw:items-center tw:justify-center tw:text-2xl">
+                    {{ icon_macro.bootstrap_icon('file-earmark-pdf') }}
+                </div>
+                <h3 class="tw:text-xl tw:font-bold tw:text-white">¿Tenés un pliego de licitación o esquema unifilar?</h3>
+                <p class="tw:text-sm tw:text-dm-text-muted tw:max-w-md tw:mx-auto">
+                    Envianos el documento técnico por WhatsApp o correo. Revisamos la ingeniería de detalle y te presentamos una propuesta técnico-económica a cotizar.
+                </p>
+                <a href="https://wa.me/{{ config.WHATSAPP_PHONE }}?text=Hola%20Agust%C3%ADn%2C%20tengo%20un%20pliego%20de%20obra%20el%C3%A9ctrica%20y%20quiero%20enviarlo%20para%20cotizaci%C3%B3n."
+                   target="_blank" rel="noopener noreferrer"
+                   data-cta="inline"
+                   data-landing="montaje-electromecanico-bt"
+                   onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_obras_inline'});}"
+                   class="tw:btn tw:btn-primary tw:font-bold tw:text-sm tw:inline-flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                    {{ icon_macro.bootstrap_icon('whatsapp') }} Enviar Pliego por WhatsApp ↗
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Preguntas Frecuentes (FAQ) -->
+{% if campaign.faqs %}
+<section class="tw:py-16 tw:bg-dm-bg-1/40 tw:border-t tw:border-dm-border-0">
+    <div class="tw:container tw:mx-auto tw:px-4 tw:max-w-3xl">
+        <div class="tw:text-center tw:mb-10">
+            <span class="tw:text-xs tw:font-bold tw:uppercase tw:tracking-wider tw:text-amber-400">Normativa y Puesta en Marcha</span>
+            <h2 class="tw:text-2xl tw:md:text-3xl tw:font-bold tw:text-white tw:mt-1">Preguntas Frecuentes sobre Obras Electromecánicas</h2>
+        </div>
+
+        <div class="tw:space-y-4">
+            {% for faq in campaign.faqs %}
+            <details class="tw:p-5 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-xl tw:group">
+                <summary id="faq-trigger-{{ loop.index }}" aria-expanded="false" aria-controls="faq-answer-{{ loop.index }}" class="tw:font-bold tw:text-white tw:cursor-pointer tw:flex tw:items-center tw:justify-between tw:list-none focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                    <span>{{ faq.question }}</span>
+                    {{ icon_macro.bootstrap_icon('chevron-down', class='tw:text-dm-text-muted group-open:tw:rotate-180 tw:transition-transform') }}
+                </summary>
+                <div id="faq-answer-{{ loop.index }}" role="region" aria-labelledby="faq-trigger-{{ loop.index }}" class="tw:text-sm tw:text-dm-text-muted tw:mt-3 tw:leading-relaxed tw:pt-3 tw:border-t tw:border-dm-border-0">
+                    <p>{{ faq.answer }}</p>
+                </div>
+            </details>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Schema.org JSON-LD Service (provider: la organización por @id) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "name": "Montaje y Mantenimiento Electromecánico en Baja Tensión",
+      "provider": { "@id": "{{ config.BASE_URL.rstrip('/') }}/#organization" },
+      "areaServed": "Zona Norte GBA, Pilar, Garín, Tigre, Campana, San Martín",
+      "description": {{ seo.description | tojson }}
+    }
+    {% if campaign.faqs %},
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {% for faq in campaign.faqs %}
+        {
+          "@type": "Question",
+          "name": {{ faq.question | tojson }},
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": {{ faq.answer | tojson }}
+          }
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+      ]
+    }
+    {% endif %}
+  ]
+}
+</script>
+
+{{ breadcrumb_macro.breadcrumb_jsonld([{'name': 'Inicio', 'url': config.BASE_URL ~ '/'}, {'name': campaign.hero_title, 'url': seo.canonical_url}]) }}
+{% endblock %}
+
+{% block fab %}
+{{ whatsapp_macro.whatsapp_fab(config.WHATSAPP_PHONE, campaign.primary_cta_whatsapp_text) }}
+{% endblock %}
+
+{% block footer %}
+{{ footer_macro.footer(brand, content.legal.text, footer, content.cookie_banner) }}
+{% endblock %}
+
+{% block cookie_banner %}
+{{ cookie_banner_macro.cookie_banner(content.cookie_banner) }}
+{% endblock %}

@@ -7,9 +7,9 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
 from src.adapters.presenters.content_presenter import present_contenido, present_course, resolver_titulo_y_descripcion
-from src.application.data_service import DataService
-from src.application.dtos.content_dto import ContenidoModel
-from src.application.dtos.course_dto import (
+from src.application.content.content_dto import ContenidoModel
+from src.application.content.data_service import DataService
+from src.application.lms.course_dto import (
     LessonModel,
     QuizModel,
 )

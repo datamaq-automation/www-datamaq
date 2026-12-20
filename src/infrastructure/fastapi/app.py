@@ -12,8 +12,8 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException
 
-from src.application.dtos.content_dto import ContenidoModel
-from src.application.services.outbox_processor import MARGEN_ENVIO_EN_CURSO_S
+from src.application.content.content_dto import ContenidoModel
+from src.application.leads.outbox_processor import MARGEN_ENVIO_EN_CURSO_S
 from src.infrastructure.fastapi.dependencies import CachedStaticFiles, data_service, get_contenido, templates
 from src.infrastructure.fastapi.metrics import metrics_middleware
 from src.infrastructure.fastapi.middleware import (

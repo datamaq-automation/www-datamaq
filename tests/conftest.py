@@ -11,7 +11,7 @@ os.environ.setdefault("DATABASE_URL", f"sqlite+aiosqlite:///{tempfile.mkdtemp(pr
 
 from collections.abc import Generator
 
-from src.application.dtos.content_dto import ContenidoModel
+from src.application.content.content_dto import ContenidoModel
 from src.infrastructure.fastapi.middleware import _rate_store
 
 
