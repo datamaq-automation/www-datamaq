@@ -11,6 +11,9 @@
  * @returns {void}
  */
 export const cargarSdk = (baseUrl, websiteToken, alFallar) => {
+    // La burbuja flotante del SDK quedaría sobre el FAB de WhatsApp: el único botón es el propio.
+    // Debe fijarse antes de run(), que es cuando el SDK lee los ajustes (sdk.js, runSDK).
+    window.chatwootSettings = { hideMessageBubble: true, position: 'right', type: 'standard' };
     const script = document.createElement('script');
     script.src = `${baseUrl}/packs/js/sdk.js`;
     script.async = true;

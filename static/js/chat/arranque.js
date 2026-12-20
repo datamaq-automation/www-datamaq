@@ -45,11 +45,12 @@ const abrirChat = (baseUrl, websiteToken) => {
     if (estado === 'cargando') {
         return;
     }
-    registrarApertura();
     if (estado === 'listo') {
-        window.$chatwoot?.toggle('open');
+        // Con la burbuja del SDK oculta, este botón también cierra: no se mide como apertura.
+        window.$chatwoot?.toggle('toggle');
         return;
     }
+    registrarApertura();
     estado = 'cargando';
     window.addEventListener('chatwoot:ready', () => {
         estado = 'listo';
