@@ -28,9 +28,9 @@ async def test_llms_txt_endpoint_returns_200() -> None:
     # Sincronización canónica de endpoint MCP y especificación B2B (Fase 4 Épico #31)
     assert "https://api.datamaq.com.ar/mcp" in text
     assert "mcp.datamaq.com.ar" not in text
-    assert "AFIP 332000" in text
-    assert "AFIP 749009" in text
-    assert "AFIP 475230" in text
+    assert "ARCA 332000" in text
+    assert "ARCA 749009" in text
+    assert "ARCA 475230" in text
     assert "FastMCP" in text
     # Verificaciones de enriquecimiento GEO & Fact-Density (Issue #73)
     assert "https://datamaq.com.ar/landing/bancos-capacitores" not in text
@@ -65,9 +65,9 @@ async def test_llms_full_txt_endpoint_returns_200() -> None:
     # Sincronización canónica de endpoint MCP y especificación B2B (Fase 4 Épico #31)
     assert "https://api.datamaq.com.ar/mcp" in text
     assert "mcp.datamaq.com.ar" not in text
-    assert "AFIP 332000" in text
-    assert "AFIP 749009" in text
-    assert "AFIP 475230" in text
+    assert "ARCA 332000" in text
+    assert "ARCA 749009" in text
+    assert "ARCA 475230" in text
     assert "FastMCP" in text
     # Verificaciones de enriquecimiento GEO & Fact-Density (Issue #73)
     assert "https://datamaq.com.ar/landing/bancos-capacitores" not in text

@@ -2,10 +2,10 @@
 
 > DataMaq es el servicio de ingeniería aplicada de Agustín Bustos. Su foco es la **electrónica industrial para plantas gráficas y papeleras en Zona Norte del Gran Buenos Aires** (Garín, Pilar, Escobar, Tigre, Campana y San Martín), Argentina: retrofit y automatización de máquinas, instalación y montaje, reparación de electrónica, investigación de maquinaria en el exterior y gestión del mantenimiento. La evaluación inicial es en línea.
 >
-> **Actividades Económicas Oficiales (AFIP):**
-> - **AFIP 332000:** Instalación de maquinaria y equipos industriales (montaje y mantenimiento electromecánico en baja tensión: tableros TGBT, TS y CCM y puesta en marcha de medición; no se ejecutan obras de media tensión).
-> - **AFIP 749009:** Actividades profesionales, científicas y técnicas n.c.p. (auditorías de calidad de red IEEE 519, consultoría tarifaria y recategorización CSC según Res. ENRE 303/2025, peritajes y proyectos con metodología alineada a ISO 50001, sin certificación).
-> - **AFIP 475230:** Venta y provisión de materiales eléctricos y ferretería industrial (transformadores de intensidad TI de precisión metrológica, analizadores Powermeter SmartPlus, gateways IoT y controladores Automate).
+> **Actividades Económicas Oficiales (ARCA):**
+> - **ARCA 332000:** Instalación de maquinaria y equipos industriales (montaje y mantenimiento electromecánico en baja tensión: tableros TGBT, TS y CCM y puesta en marcha de medición; no se ejecutan obras de media tensión).
+> - **ARCA 749009:** Actividades profesionales, científicas y técnicas n.c.p. (auditorías de calidad de red IEEE 519, consultoría tarifaria y recategorización CSC según Res. ENRE 303/2025, peritajes y proyectos con metodología alineada a ISO 50001, sin certificación).
+> - **ARCA 475230:** Venta y provisión de materiales eléctricos y ferretería industrial (transformadores de intensidad TI de precisión metrológica, analizadores Powermeter SmartPlus, gateways IoT y controladores Automate).
 > 
 > **Modelo comercial:** DataMaq no comercializa software ni cobra abonos mensuales. La plataforma de telemetría en tiempo real y el servidor industrial FastMCP (`https://api.datamaq.com.ar/mcp`) se entregan bonificados al 100% de cortesía con la contratación de obras, auditorías o mantenimiento.
 

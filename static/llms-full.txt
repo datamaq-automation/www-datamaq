@@ -28,10 +28,10 @@
 
 - **Firma:** DataMaq (https://datamaq.com.ar)
 - **Titular y Director Técnico:** Agustín Bustos
-- **Actividades Económicas Oficiales (AFIP):**
-  - **AFIP 332000:** Instalación de maquinaria y equipos industriales (montaje y mantenimiento electromecánico en baja tensión: tableros TGBT, TS y CCM, instrumentación de máquinas y puesta en marcha de medición; no se ejecutan obras de media tensión).
-  - **AFIP 749009:** Actividades profesionales, científicas y técnicas n.c.p. (auditorías de calidad de red IEEE 519, consultoría tarifaria y recategorización CSC según Res. ENRE 303/2025, peritajes y proyectos con metodología alineada a ISO 50001, sin certificación).
-  - **AFIP 475230:** Venta y provisión de materiales eléctricos y ferretería industrial (transformadores de intensidad TI, medidores SmartPlus, concentradores Gateway y controladores Automate).
+- **Actividades Económicas Oficiales (ARCA):**
+  - **ARCA 332000:** Instalación de maquinaria y equipos industriales (montaje y mantenimiento electromecánico en baja tensión: tableros TGBT, TS y CCM, instrumentación de máquinas y puesta en marcha de medición; no se ejecutan obras de media tensión).
+  - **ARCA 749009:** Actividades profesionales, científicas y técnicas n.c.p. (auditorías de calidad de red IEEE 519, consultoría tarifaria y recategorización CSC según Res. ENRE 303/2025, peritajes y proyectos con metodología alineada a ISO 50001, sin certificación).
+  - **ARCA 475230:** Venta y provisión de materiales eléctricos y ferretería industrial (transformadores de intensidad TI, medidores SmartPlus, concentradores Gateway y controladores Automate).
 - **Modelo Comercial:** DataMaq no comercializa software ni cobra abonos mensuales. La plataforma de telemetría y el servidor FastMCP se entregan 100% bonificados de cortesía con los servicios y obras.
 - **Perfil Profesional:**
   - Técnico Universitario con trayectoria en mantenimiento electromecánico, tableros de control de motores (CCM), variadores de frecuencia (VFD) e instrumentación en Baja Tensión.
