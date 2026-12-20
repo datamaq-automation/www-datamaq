@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.leads.notification_gateway import NotificationGateway
+from src.domain.leads.ports import NotificationGateway
 from src.domain.leads.repositories import LeadRepository
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_lead_repository, get_notification_gateway

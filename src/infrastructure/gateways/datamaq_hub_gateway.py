@@ -5,7 +5,7 @@ from typing import Any
 
 import httpx
 
-from src.application.leads.notification_gateway import NotificationGateway
+from src.domain.leads.ports import NotificationGateway
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 

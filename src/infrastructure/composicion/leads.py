@@ -4,9 +4,9 @@
 # Arma el caso de uso de leads y sus puertos. Sin FastAPI: lo usan las rutas web
 # y cualquier otra entrada (por ejemplo, el bot de chat).
 
-from src.application.leads.notification_gateway import NotificationGateway
 from src.application.leads.outbox_processor import OutboxNotificationProcessor
 from src.application.leads.use_cases.submit_lead import SubmitLeadUseCase
+from src.domain.leads.ports import NotificationGateway
 from src.domain.leads.repositories import LeadRepository
 from src.infrastructure.gateways.datamaq_hub_gateway import DatamaqHubGateway
 from src.infrastructure.gateways.email_notification_gateway import (
