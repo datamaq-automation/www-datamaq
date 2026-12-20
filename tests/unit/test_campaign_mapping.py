@@ -2,7 +2,7 @@
 
 Valida que las piezas de redes sociales (manifiesto, episodios 01 a 06, bio de Instagram)
 y las campañas SEM principales estén correctamente mapeadas en CAMPAIGN_MAPPING
-de static/js/modules/WhatsAppDynamicMessage.js, respetando las pautas de estilo
+de static/js/whatsapp/, respetando las pautas de estilo
 (tratamiento en usted, sin montos ni promesas de ahorro infundadas, sin claims prohibidos).
 Incluye pruebas de comportamiento ejecutando buildDynamicWhatsAppMessage en Node.js.
 """
@@ -16,15 +16,17 @@ from urllib.parse import unquote
 
 import pytest
 
+from tests.arbol_js import url_modulo
+
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-WHATSAPP_JS = REPO_ROOT / "static/js/modules/WhatsAppDynamicMessage.js"
+WHATSAPP_JS = REPO_ROOT / "static/js/whatsapp/dominio.js"
 
 
 def _extraer_campaign_mapping() -> dict[str, str]:
     """Extrae el objeto CAMPAIGN_MAPPING del archivo JavaScript."""
     contenido = WHATSAPP_JS.read_text(encoding="utf-8")
     match = re.search(r"export const CAMPAIGN_MAPPING\s*=\s*\{([^}]+)\};", contenido, re.DOTALL)
-    assert match, "No se encontró el bloque 'export const CAMPAIGN_MAPPING' en WhatsAppDynamicMessage.js"
+    assert match, "No se encontró el bloque 'export const CAMPAIGN_MAPPING' en whatsapp/dominio.js"
 
     bloque = match.group(1)
     mapping: dict[str, str] = {}
@@ -42,13 +44,9 @@ def _extraer_campaign_mapping() -> dict[str, str]:
 def _ejecutar_build_dynamic_message_en_node(query_params: str) -> str:
     """Ejecuta buildDynamicWhatsAppMessage en Node.js emulando window.location.search."""
     script = f"""
-import fs from 'node:fs';
-const code = fs.readFileSync('{WHATSAPP_JS}', 'utf8')
-  .replace("import {{ warn as logWarn }} from '../compartido/logger.js';", 'const logWarn = () => {{}};');
-const dataUrl = 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
 globalThis.window = {{ location: {{ search: '{query_params}' }} }};
 globalThis.sessionStorage = {{ setItem: () => {{}}, getItem: () => null }};
-const m = await import(dataUrl);
+const m = await import('{url_modulo("whatsapp/arranque.js")}');
 process.stdout.write(m.buildDynamicWhatsAppMessage());
 """
     res = subprocess.run(
@@ -205,17 +203,13 @@ def test_default_message_orientado_a_cotizacion_tecnica() -> None:
 def _hrefs_tras_actualizar(query_params: str, hrefs: list[str]) -> list[str]:
     """Ejecuta updateWhatsAppLinks en Node.js sobre enlaces simulados y devuelve sus href finales."""
     script = f"""
-import fs from 'node:fs';
-const code = fs.readFileSync('{WHATSAPP_JS}', 'utf8')
-  .replace("import {{ warn as logWarn }} from '../compartido/logger.js';", 'const logWarn = () => {{}};');
-const dataUrl = 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
 globalThis.window = {{ location: {{ search: '{query_params}' }} }};
 globalThis.sessionStorage = {{ setItem: () => {{}}, getItem: () => null }};
 const links = {json.dumps(hrefs)}.map((href) => ({{
   href, getAttribute() {{ return this.href; }}, setAttribute(_, value) {{ this.href = value; }},
 }}));
 globalThis.document = {{ querySelectorAll: () => links }};
-const m = await import(dataUrl);
+const m = await import('{url_modulo("whatsapp/arranque.js")}');
 m.updateWhatsAppLinks();
 process.stdout.write(JSON.stringify(links.map((l) => l.href)));
 """

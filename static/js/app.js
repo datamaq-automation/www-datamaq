@@ -3,7 +3,7 @@ import { initCookieManager, revokeConsent } from './modules/CookieManager.js';
 import { loadThirdPartyScripts } from './modules/ThirdPartyScriptsManager.js';
 import { FormManager } from './modules/FormManager.js';
 import { getAttributionSource, getRawReferrer } from './atribucion/arranque.js';
-import { captureAndPersistCampaign, updateWhatsAppLinks } from './modules/WhatsAppDynamicMessage.js';
+import { captureAndPersistCampaign, updateWhatsAppLinks } from './whatsapp/arranque.js';
 import { initDirectContactTracking } from './modules/DirectContactTracker.js';
 import { initEmailProtection } from './modules/EmailProtector.js';
 import { initChatbotWidget } from './modules/ChatbotWidget.js';

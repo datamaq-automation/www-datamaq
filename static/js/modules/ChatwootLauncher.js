@@ -5,7 +5,7 @@
  * por el consentimiento fail-closed (decisión 2026-10-25).
  */
 
-import { captureAndPersistCampaign } from './WhatsAppDynamicMessage.js';
+import { captureAndPersistCampaign } from '../whatsapp/arranque.js';
 import { warn as logWarn } from '../compartido/logger.js';
 
 /** @type {'inicial' | 'cargando' | 'listo'} */
