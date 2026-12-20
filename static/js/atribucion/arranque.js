@@ -7,6 +7,8 @@
  * Con consentimiento (`userConsent === 'accepted'`), habilita persistencia de 30 días en localStorage.
  */
 
+import { clasificarOrigen, registroVigente } from './dominio.js';
+
 /**
  * Clave de almacenamiento de sesión para la atribución de tráfico.
  * @type {string}
@@ -18,12 +20,6 @@ const SESSION_STORAGE_KEY = 'dm_traffic_source';
  * @type {string}
  */
 export const ATTRIBUTION_STORAGE_KEY = 'dm_attribution_v1';
-
-/**
- * Ventana de vigencia para atribución B2B (30 días en milisegundos).
- * @type {number}
- */
-const ATTRIBUTION_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
  * Verifica si el usuario otorgó consentimiento explícito para almacenamiento persistente.
@@ -75,7 +71,7 @@ export function getAttributionRecord() {
         if (!raw) return null;
         /** @type {import('../types.js').AttributionRecord} */
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.timestamp === 'number' && (Date.now() - parsed.timestamp < ATTRIBUTION_WINDOW_MS)) {
+        if (registroVigente(parsed, Date.now())) {
             return parsed;
         }
     } catch (_) {}
@@ -122,59 +118,14 @@ export function getAttributionSource() {
         }
     }
 
-    let source = '';
-
-    // A. Google Ads (SEM / PPC)
-    if (hasGoogleClickId || utmMedium === 'cpc' || utmMedium === 'ppc' || utmSource === 'google_ads' || utmSource === 'adwords') {
-        source = '🎯 Google Ads (SEM)';
-        if (utmCampaign) {
-            source += ` — Campaña: ${utmCampaign}`;
-        }
-    }
-    // B. Redes Sociales (Meta, LinkedIn, Instagram, X/Twitter, TikTok)
-    else if (
-        utmMedium === 'social' ||
-        ['linkedin', 'facebook', 'instagram', 'twitter', 'x', 'tiktok'].includes(utmSource || '') ||
-        referrer.includes('linkedin.com') ||
-        referrer.includes('facebook.com') ||
-        referrer.includes('instagram.com') ||
-        referrer.includes('t.co') ||
-        referrer.includes('x.com') ||
-        referrer.includes('l.wl.co')
-    ) {
-        let platform = 'Social';
-        if (utmSource?.includes('linkedin') || referrer.includes('linkedin') || referrer.includes('l.wl.co')) platform = 'LinkedIn';
-        else if (utmSource?.includes('facebook') || referrer.includes('facebook')) platform = 'Facebook';
-        else if (utmSource?.includes('instagram') || referrer.includes('instagram')) platform = 'Instagram';
-        else if (utmSource?.includes('twitter') || utmSource?.includes('x') || referrer.includes('t.co') || referrer.includes('x.com')) platform = 'X (Twitter)';
-
-        source = `📱 Redes Sociales (${platform})`;
-        if (utmCampaign) {
-            source += ` — Campaña: ${utmCampaign}`;
-        }
-    }
-    // C. Búsqueda Orgánica (Google, Bing, DuckDuckGo, Yahoo)
-    else if (referrer.includes('google.') || referrer.includes('bing.') || referrer.includes('duckduckgo.') || referrer.includes('yahoo.')) {
-        let searchEngine = 'Google';
-        if (referrer.includes('bing.')) searchEngine = 'Bing';
-        else if (referrer.includes('duckduckgo.')) searchEngine = 'DuckDuckGo';
-        else if (referrer.includes('yahoo.')) searchEngine = 'Yahoo';
-
-        source = `🔍 Búsqueda Orgánica (${searchEngine})`;
-    }
-    // D. Enlace Referido Externo
-    else if (referrer && !referrer.includes(window.location.hostname)) {
-        try {
-            const refHost = new URL(referrer).hostname.replace('www.', '');
-            source = `🔗 Referido desde ${refHost}`;
-        } catch (_) {
-            source = '🔗 Referido externo';
-        }
-    }
-    // E. Tráfico Directo
-    else {
-        source = '🌐 Tráfico Directo';
-    }
+    const source = clasificarOrigen({
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        hasGoogleClickId,
+        referrer,
+        hostname: window.location.hostname,
+    });
 
     // Persistir en sessionStorage (atribución de sesión actual, sin almacenamiento persistente)
     try {

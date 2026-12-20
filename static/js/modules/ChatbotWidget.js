@@ -5,7 +5,7 @@
  * Prospectos fuera de alcance se registran silenciosamente con qualificationStatus='descartado'.
  */
 
-import { getAttributionRecord, getAttributionSource } from './AttributionTracker.js';
+import { getAttributionRecord, getAttributionSource } from '../atribucion/arranque.js';
 import * as logger from '../compartido/logger.js';
 
 /**

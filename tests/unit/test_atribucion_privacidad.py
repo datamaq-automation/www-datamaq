@@ -1,6 +1,6 @@
 """tests/unit/test_atribucion_privacidad.py — Privacidad de atribución D48 (issue #115).
 
-Verifica el contrato en Node.js sobre los módulos reales AttributionTracker.js y CookieManager.js:
+Verifica el contrato en Node.js sobre los módulos reales atribucion/ y CookieManager.js:
 - Sin consentimiento (`userConsent !== 'accepted'`): prohibido escribir en localStorage;
   la atribución se mantiene solo en sessionStorage para la sesión actual (gclid, gbraid, wbraid, UTMs).
 - Con consentimiento (`userConsent === 'accepted'`): se persiste en localStorage (30 días)
@@ -16,9 +16,9 @@ from typing import Any
 
 import pytest
 
+from tests.arbol_js import url_modulo
+
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-ATTR_JS = REPO_ROOT / "static/js/modules/AttributionTracker.js"
-COOKIE_JS = REPO_ROOT / "static/js/modules/CookieManager.js"
 
 
 def _run_attribution(
@@ -35,7 +35,6 @@ def _run_attribution(
     session_init: dict[str, str] = dict(initial_session or {})
 
     script = (
-        "import fs from 'node:fs';\n"
         f"const localStore = {json.dumps(local_init)};\n"
         f"const sessionStore = {json.dumps(session_init)};\n"
         "const localWrites = [];\n"
@@ -52,8 +51,7 @@ def _run_attribution(
         "};\n"
         f"globalThis.window = {{ location: {{ search: {json.dumps(search)}, pathname: '/landing/bancos-capacitores', hostname: 'datamaq.com.ar' }} }};\n"
         f"globalThis.document = {{ referrer: {json.dumps(referrer)} }};\n"
-        f"const code = fs.readFileSync({json.dumps(str(ATTR_JS))}, 'utf8');\n"
-        "const mod = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));\n"
+        f"const mod = await import({json.dumps(url_modulo('atribucion/arranque.js'))});\n"
         "const source = mod.getAttributionSource();\n"
         "const record = mod.getAttributionRecord();\n"
         "process.stdout.write(JSON.stringify({ source, record, localStore, sessionStore, localWrites, sessionWrites }));\n"
@@ -119,7 +117,6 @@ def test_con_consentimiento_persiste_en_localstorage_y_recupera_en_nueva_sesion(
 
 def test_revocar_y_rechazar_consentimiento_limpian_atribucion_en_localstorage() -> None:
     script = (
-        "import fs from 'node:fs';\n"
         "const store = { userConsent: 'accepted', dm_attribution_v1: JSON.stringify({ source: 'Google Ads', timestamp: Date.now() }) };\n"
         "let reloads = 0;\n"
         "globalThis.localStorage = {\n"
@@ -130,12 +127,7 @@ def test_revocar_y_rechazar_consentimiento_limpian_atribucion_en_localstorage() 
         "globalThis.window = { location: { reload: () => { reloads += 1; } } };\n"
         "const clases = () => { const s = new Set(); return { add: (c) => s.add(c), remove: (c) => s.delete(c), has: (c) => s.has(c) }; };\n"
         "globalThis.document = { body: { classList: clases() } };\n"
-        f"const attrCode = fs.readFileSync({json.dumps(str(ATTR_JS))}, 'utf8');\n"
-        "const attrDataUrl = 'data:text/javascript;base64,' + Buffer.from(attrCode).toString('base64');\n"
-        f"const rawCookie = fs.readFileSync({json.dumps(str(COOKIE_JS))}, 'utf8')\n"
-        "  .replace(\"import { error as logError } from '../compartido/logger.js';\", 'const logError = () => {};')\n"
-        "  .replace('./AttributionTracker.js', attrDataUrl);\n"
-        "const cookieMod = await import('data:text/javascript;base64,' + Buffer.from(rawCookie).toString('base64'));\n"
+        f"const cookieMod = await import({json.dumps(url_modulo('modules/CookieManager.js'))});\n"
         "cookieMod.revokeConsent();\n"
         "const trasRevocar = { ...store };\n"
         "store.dm_attribution_v1 = JSON.stringify({ source: 'Google Ads', timestamp: Date.now() });\n"

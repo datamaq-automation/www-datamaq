@@ -174,7 +174,7 @@ def _banner(consentimiento_previo: str | None, accion: str | None) -> dict[str, 
         + _importar(
             COOKIE_JS,
             "import { error as logError } from '../compartido/logger.js';\n"
-            "import { clearPersistentAttribution } from './AttributionTracker.js';",
+            "import { clearPersistentAttribution } from '../atribucion/arranque.js';",
             "const logError = () => {};\n"
             "const clearPersistentAttribution = () => { localStorage.removeItem('dm_attribution_v1'); };",
         )

@@ -2,7 +2,7 @@
 import { initCookieManager, revokeConsent } from './modules/CookieManager.js';
 import { loadThirdPartyScripts } from './modules/ThirdPartyScriptsManager.js';
 import { FormManager } from './modules/FormManager.js';
-import { getAttributionSource, getRawReferrer } from './modules/AttributionTracker.js';
+import { getAttributionSource, getRawReferrer } from './atribucion/arranque.js';
 import { captureAndPersistCampaign, updateWhatsAppLinks } from './modules/WhatsAppDynamicMessage.js';
 import { initDirectContactTracking } from './modules/DirectContactTracker.js';
 import { initEmailProtection } from './modules/EmailProtector.js';

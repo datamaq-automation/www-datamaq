@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { getAttributionSource } from './AttributionTracker.js';
+import { getAttributionSource } from '../atribucion/arranque.js';
 import { captureAndPersistCampaign } from './WhatsAppDynamicMessage.js';
 import { error as logError, info as logInfo } from '../compartido/logger.js';
 

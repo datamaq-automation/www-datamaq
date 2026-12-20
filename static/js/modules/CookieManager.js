@@ -6,7 +6,7 @@
  */
 
 import { error as logError } from '../compartido/logger.js';
-import { clearPersistentAttribution } from './AttributionTracker.js';
+import { clearPersistentAttribution } from '../atribucion/arranque.js';
 
 /**
  * @callback ScriptLoaderCallback
