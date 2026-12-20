@@ -106,16 +106,6 @@ async def test_landing_planos_electricos_html_redirect():
 
 
 @pytest.mark.asyncio
-async def test_landing_bancos_capacitores_retirada_410():
-    """Las URLs de bancos de capacitores responden 410 Gone tras el retiro de factor de potencia."""
-    transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="https://datamaq.com.ar", follow_redirects=False) as client:
-        for ruta in ("/landing/bancos-capacitores", "/landing/bancos-capacitores.html", "/bancos-capacitores"):
-            response = await client.get(ruta)
-            assert response.status_code == 410, f"Se esperaba 410 en {ruta}, fue {response.status_code}"
-
-
-@pytest.mark.asyncio
 async def test_landing_obras_montaje_200():
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="https://datamaq.com.ar") as client:

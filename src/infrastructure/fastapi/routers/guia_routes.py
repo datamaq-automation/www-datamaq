@@ -19,17 +19,6 @@ from src.infrastructure.fastapi.utils.seo import canonical_url
 
 router = APIRouter(prefix="/guias", tags=["guias"])
 
-_GUIAS_RETIRADAS: frozenset[str] = frozenset(
-    {
-        "factor-potencia-normativa-edenor-edesur",
-        "factor-potencia-normativa-edenor-edesur.html",
-        "leer-factura-edenor-t3-recargos-reactivo",
-        "leer-factura-edenor-t3-recargos-reactivo.html",
-        "enre-544-2024-evitar-cortes-cos-phi",
-        "enre-544-2024-evitar-cortes-cos-phi.html",
-    }
-)
-
 
 @router.api_route("", methods=["GET", "HEAD"])
 async def listado_guias(
@@ -72,8 +61,6 @@ async def detalle_guia(
     contenido: ContenidoModel = Depends(get_contenido),
     guias_service: DataService = Depends(get_cursos_service),
 ):
-    if guia_slug in _GUIAS_RETIRADAS:
-        raise HTTPException(status_code=410, detail="Guía retirada")
     guia = guias_service.get_guia_por_slug(guia_slug)
     if not guia:
         raise HTTPException(status_code=404, detail="Guía no encontrada")

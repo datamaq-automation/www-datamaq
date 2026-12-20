@@ -42,8 +42,18 @@ redirects:
   "/san-pedro/san-pedro/san-pedro.html": "/"
   "/san-pedro/san-pedro/santa-lucia.html": "/"
 
-  # Las rutas /normativas y /guias/enre-544-2024-evitar-cortes-cos-phi* responden 410 Gone
-  # desde main_routes / guia_routes tras el retiro de contenido de factor de potencia.
+  # Contenido de factor de potencia retirado en el pivote y reinvertido en la línea de energía
+  # (2026-12-20): sus URLs se redirigen a la landing vigente en vez de responder 410, para
+  # conservar enlaces y señal. /normativas sigue en 410 porque es una ruta genérica sin reemplazo.
+  "/bancos-capacitores": "/landing/factor-potencia"
+  "/landing/bancos-capacitores": "/landing/factor-potencia"
+  "/landing/bancos-capacitores.html": "/landing/factor-potencia"
+  "/guias/enre-544-2024-evitar-cortes-cos-phi": "/landing/factor-potencia"
+  "/guias/enre-544-2024-evitar-cortes-cos-phi.html": "/landing/factor-potencia"
+  "/guias/factor-potencia-normativa-edenor-edesur": "/landing/factor-potencia"
+  "/guias/factor-potencia-normativa-edenor-edesur.html": "/landing/factor-potencia"
+  "/guias/leer-factura-edenor-t3-recargos-reactivo": "/landing/factor-potencia"
+  "/guias/leer-factura-edenor-t3-recargos-reactivo.html": "/landing/factor-potencia"
 
 
   # 404 que recibían bots verificados (Googlebot, Bingbot, OAI-SearchBot) según la

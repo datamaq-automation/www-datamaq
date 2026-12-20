@@ -43,18 +43,15 @@ async def test_guia_detail_endpoint_returns_200() -> None:
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_guias_factor_potencia_retiradas_responden_410() -> None:
-    """Verifica que las guías y rutas legacy de factor de potencia respondan 410 Gone."""
+async def test_normativas_generica_responde_410() -> None:
+    """La ruta genérica /normativas no tiene reemplazo: responde 410 Gone.
+
+    Las guías de factor de potencia retiradas redirigen a la landing (tests/e2e/test_redirects_factor_potencia.py).
+    """
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test", follow_redirects=False) as ac:
-        for ruta in (
-            "/guias/factor-potencia-normativa-edenor-edesur",
-            "/guias/leer-factura-edenor-t3-recargos-reactivo",
-            "/guias/enre-544-2024-evitar-cortes-cos-phi",
-            "/normativas",
-        ):
-            resp = await ac.get(ruta)
-            assert resp.status_code == 410, f"Se esperaba 410 en {ruta}, fue {resp.status_code}"
+        resp = await ac.get("/normativas")
+        assert resp.status_code == 410, f"Se esperaba 410 en /normativas, fue {resp.status_code}"
 
 
 @pytest.mark.asyncio  # type: ignore
