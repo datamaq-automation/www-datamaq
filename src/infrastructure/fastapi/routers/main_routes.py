@@ -2,11 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging
-import secrets
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse, Response
 
 from src.adapters.contenido.presentador import present_contenido
 from src.adapters.seo.presentador import renderizar_robots, renderizar_security_txt
@@ -22,7 +21,6 @@ from src.infrastructure.fastapi.dependencies import (
     get_industrias,
     templates,
 )
-from src.infrastructure.fastapi.metrics import registry
 from src.infrastructure.fastapi.utils import lastmod as lastmod_util
 from src.infrastructure.fastapi.utils.seo import canonical_url
 from src.infrastructure.settings import config
@@ -30,62 +28,6 @@ from src.infrastructure.settings import config
 logger = logging.getLogger(config.LOGGER_NAME)
 
 router = APIRouter()
-
-# --- Health Endpoints ---
-
-
-@router.api_route("/healthz", methods=["GET", "HEAD"])
-async def healthz():
-    """Liveness probe: la app responde."""
-    return {"status": "ok"}
-
-
-_HEADERS_DE_PROXY = ("x-forwarded-for", "x-real-ip", "cf-connecting-ip", "forwarded")
-
-
-def _metrics_autorizado(request: Request) -> bool:
-    token = config.METRICS_TOKEN
-    if token and secrets.compare_digest(request.headers.get("authorization", ""), f"Bearer {token}"):
-        return True
-    peer = request.client.host if request.client else ""
-    return peer in ("127.0.0.1", "::1") and not any(h in request.headers for h in _HEADERS_DE_PROXY)
-
-
-@router.api_route("/metrics", methods=["GET", "HEAD"])
-async def metrics(request: Request) -> Response:
-    """Métricas operativas en formato Prometheus text exposition (protegidas, #228).
-
-    Se sirven con `Authorization: Bearer <METRICS_TOKEN>` o a un scraper local
-    (peer loopback y sin headers de proxy: no viene de Internet a través de Nginx).
-    Cualquier otro pedido recibe 404, para no revelar que el endpoint existe.
-    """
-    if not _metrics_autorizado(request):
-        raise HTTPException(status_code=404)
-    return Response(content=registry.render(), media_type="text/plain; version=0.0.4; charset=utf-8")
-
-
-@router.api_route("/ready", methods=["GET", "HEAD"])
-async def ready() -> JSONResponse:
-    """Readiness probe: verifica que la DB de leads sea accesible."""
-    from src.infrastructure.fastapi.dependencies import get_lead_repository
-
-    try:
-        repo = get_lead_repository()
-        db_healthy = await repo.is_healthy()
-        if db_healthy:
-            return JSONResponse(
-                status_code=200,
-                content={"status": "ok", "checks": {"db_accessible": True}},
-            )
-        return JSONResponse(
-            status_code=503,
-            content={"status": "not_ready", "checks": {"db_accessible": False}},
-        )
-    except Exception as e:
-        return JSONResponse(
-            status_code=503,
-            content={"status": "not_ready", "checks": {"db_accessible": False, "error": str(e)}},
-        )
 
 
 @router.api_route("/robots.txt", methods=["GET", "HEAD"])
