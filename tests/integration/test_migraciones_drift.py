@@ -26,6 +26,7 @@ REVISION_06 = "e4b7a1c8f2d5"
 REVISION_07 = "f5c8b2d9a3e6"
 REVISION_08 = "a7d3e9f1c2b8"
 REVISION_09 = "b8e4f2a6c1d9"
+REVISION_10 = "c9f1a3d7e2b5"
 
 
 def _alembic_config(url: str, monkeypatch: pytest.MonkeyPatch) -> Config:
@@ -90,7 +91,7 @@ def test_base_vacia_con_upgrade_head_no_tiene_drift(tmp_path: Path, monkeypatch:
     for nombre, esperado in modelo_outbox.items():
         assert real_outbox[nombre] == esperado, f"drift en outbox.{nombre}: db={real_outbox[nombre]} modelo={esperado}"
 
-    assert _version(destino) == REVISION_09
+    assert _version(destino) == REVISION_10
 
 
 def test_upgrade_05_sobre_base_que_ya_tiene_lead_source_es_no_op(
@@ -235,3 +236,27 @@ def test_upgrade_09_agrega_gbraid_y_wbraid_y_downgrade_las_quita(
 
     command.downgrade(cfg, REVISION_08)
     assert "gbraid" not in _columnas_sqlite(destino) and "wbraid" not in _columnas_sqlite(destino)
+
+
+def test_upgrade_10_agrega_la_conservacion_sin_marcar_nada_existente(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Base en 09 con una consulta: la 10 agrega converted_at y anonymized_at en NULL; el downgrade las quita."""
+    destino = tmp_path / "rev10.db"
+    cfg = _alembic_config(f"sqlite+aiosqlite:///{destino}", monkeypatch)
+    command.upgrade(cfg, REVISION_09)
+    with sqlite3.connect(destino) as conn:
+        conn.execute(
+            "INSERT INTO leads (id, name, comment, created_at) VALUES ('l1', 'Ana', 'hola', '2024-01-01 00:00:00')"
+        )
+
+    command.upgrade(cfg, REVISION_10)
+    columnas = _columnas_sqlite(destino)
+    assert columnas["converted_at"] == ("DATETIME", True)
+    assert columnas["anonymized_at"] == ("DATETIME", True)
+    with sqlite3.connect(destino) as conn:
+        assert conn.execute("SELECT converted_at, anonymized_at FROM leads WHERE id = 'l1'").fetchone() == (None, None)
+    assert _version(destino) == REVISION_10
+
+    command.downgrade(cfg, REVISION_09)
+    assert "converted_at" not in _columnas_sqlite(destino) and "anonymized_at" not in _columnas_sqlite(destino)
