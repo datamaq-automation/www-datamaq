@@ -236,3 +236,19 @@ async def test_los_comandos_cuentan_y_anonimizan_sin_imprimir_datos_personales(t
     marcada = correr("-m", "src.infrastructure.cli.marcar_convertida", "--id", reciente)
     assert marcada.returncode == 0 and "consultas marcadas=1" in marcada.stdout + marcada.stderr, marcada.stderr
     assert correr("-m", "src.infrastructure.cli.marcar_convertida", "--id", "no-existe").returncode == 1
+
+
+def test_marcar_convertida_exige_id_o_correo() -> None:
+    from src.infrastructure.cli.marcar_convertida import main
+
+    with pytest.raises(SystemExit) as salida:
+        main([])
+    assert salida.value.code == 2
+
+
+def test_anonimizar_leads_rechaza_opciones_desconocidas() -> None:
+    from src.infrastructure.cli.anonimizar_leads import main
+
+    with pytest.raises(SystemExit) as salida:
+        main(["--borrar-todo"])
+    assert salida.value.code == 2
