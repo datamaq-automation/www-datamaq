@@ -2,7 +2,7 @@
 {% macro dock(links) %}
 <nav data-v-236fef00="" class="c-home-dock tw:lg:hidden c-home-dock--direct" aria-label="Navegación rápida" style="--dock-columns: {{ links|length }};">
     {% for link in links %}
-    <a data-v-236fef00="" href="{{ link.href }}" class="c-home-dock__link tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange">
+    <a data-v-236fef00="" href="{{ link.href }}" class="c-home-dock__link tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation">
         {{ icon_macro.bootstrap_icon(link.icon_name) }}
         <span data-v-236fef00="">{{ link.label }}</span>
     </a>

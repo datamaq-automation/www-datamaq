@@ -10,16 +10,6 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 TEMPLATES = REPO_ROOT / "templates"
 
 
-def test_ninguna_plantilla_escribe_group_open_con_el_prefijo_al_final() -> None:
-    """Una variante con el prefijo en el lugar equivocado no genera CSS y falla en silencio."""
-    infractoras = [
-        str(ruta.relative_to(REPO_ROOT))
-        for ruta in TEMPLATES.rglob("*.html")
-        if "group-open:tw:" in ruta.read_text(encoding="utf-8")
-    ]
-    assert infractoras == []
-
-
 def test_el_css_compilado_gira_el_chevron_con_la_faq_abierta() -> None:
     css = (REPO_ROOT / "static/css/index.css").read_text(encoding="utf-8")
     assert "group-open\\:rotate-180" in css

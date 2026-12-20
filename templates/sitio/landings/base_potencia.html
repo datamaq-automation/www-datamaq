@@ -54,13 +54,13 @@
                     <a href="#formulario"
                        data-cta="hero-evaluacion-online"
                        data-landing="{{ landing_slug }}"
-                       class="tw:btn tw:btn-primary tw:text-sm tw:font-bold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                       class="tw:btn tw:btn-primary tw:text-sm tw:font-bold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation">
                         {{ icon_macro.bootstrap_icon('send-fill') }} {{ campaign.primary_cta_label }}
                     </a>
                     <a href="{{ campaign.secondary_cta_href }}"
                        data-cta="hero-email"
                        data-landing="{{ landing_slug }}"
-                       class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                       class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation">
                         {{ icon_macro.bootstrap_icon('envelope-fill') }} {{ campaign.secondary_cta_label }}
                     </a>
                 </div>
@@ -141,7 +141,7 @@
         <div class="tw:space-y-4">
             {% for faq in campaign.faqs %}
             <details class="tw:p-5 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-xl tw:group">
-                <summary id="faq-trigger-{{ loop.index }}" aria-expanded="false" aria-controls="faq-answer-{{ loop.index }}" class="tw:font-bold tw:text-white tw:cursor-pointer tw:flex tw:items-center tw:justify-between tw:list-none focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                <summary id="faq-trigger-{{ loop.index }}" aria-expanded="false" aria-controls="faq-answer-{{ loop.index }}" class="tw:font-bold tw:text-white tw:cursor-pointer tw:flex tw:items-center tw:justify-between tw:list-none">
                     <span>{{ faq.question }}</span>
                     {{ icon_macro.bootstrap_icon('chevron-down', class='tw:text-dm-text-muted tw:group-open:rotate-180 tw:transition-transform') }}
                 </summary>
