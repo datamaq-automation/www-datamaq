@@ -55,3 +55,21 @@ def test_el_formulario_no_promete_un_borrador_que_no_se_guarda() -> None:
     assert "borrador temporal" not in (REPO_ROOT / "data/content/home_sections.yaml").read_text(encoding="utf-8")
     notas = [v["privacy_note"] for v in home.values() if isinstance(v, dict) and "privacy_note" in v]
     assert notas == ["Usamos tus datos como se describe en la Política de privacidad (datamaq.com.ar/privacidad)."]
+
+
+def test_describe_el_chat_de_atencion() -> None:
+    """El chat guarda la conversación en un sistema propio, pide datos y remite a conservación y derechos."""
+    datos = yaml.safe_load((REPO_ROOT / "data/content/legal.yaml").read_text(encoding="utf-8"))
+    chat = next(s for s in datos["privacy"]["sections"] if "Chat" in s["title"])
+    texto = " ".join(chat["paragraphs"])
+    for fragmento in (
+        "sistema propio de DataMaq",
+        "alojado en nuestro servidor",
+        "nombre, empresa, teléfono o correo y tu mensaje",
+        "responder tu consulta",
+        "sección 5",
+        "colaboradores externos",
+        "acceso, rectificación o supresión",
+        "info@datamaq.com.ar",
+    ):
+        assert fragmento in texto, fragmento
