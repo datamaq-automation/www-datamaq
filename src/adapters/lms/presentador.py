@@ -1,4 +1,4 @@
-"""src/adapters/cursos/presentador.py"""
+"""src/adapters/lms/presentador.py"""
 
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from pathlib import Path

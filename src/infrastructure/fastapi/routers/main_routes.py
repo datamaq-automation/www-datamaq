@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from src.adapters.contenido.presentador import present_contenido
+from src.adapters.content.presentador import present_contenido
 from src.application.content.content_dto import (
     ContenidoModel,
 )

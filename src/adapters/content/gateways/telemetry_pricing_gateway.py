@@ -1,18 +1,15 @@
-# src/infrastructure/gateways/telemetry_pricing_gateway.py
+"""src/adapters/content/gateways/telemetry_pricing_gateway.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Gateway cliente para el servicio de presupuesto de datamaq-telemetry (D23)."""
+# Gateway cliente para el servicio de presupuesto de datamaq-telemetry (D23).
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import httpx
 
 from src.application.content.pricing_dto import PresupuestoCalculadoDTO
-from src.infrastructure.settings import config
-from src.infrastructure.settings.logger import setup_logger
-
-logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
 
 
 class TelemetryPricingGateway:
@@ -23,10 +20,12 @@ class TelemetryPricingGateway:
         base_url: str | None = None,
         service_token: str | None = None,
         timeout: float = 3.0,
+        logger: logging.Logger | None = None,
     ) -> None:
-        self._base_url = (base_url or config.DATAMAQ_TELEMETRY_URL or "").rstrip("/")
-        self._service_token = service_token or config.DATAMAQ_INTERNAL_SERVICE_TOKEN
+        self._base_url = (base_url or "").rstrip("/")
+        self._service_token = service_token
         self._timeout = timeout
+        self._logger = logger or logging.getLogger(__name__)
         self._endpoint = f"{self._base_url}/api/v1/presupuestos/obra"
 
     def calcular_presupuesto_obra(
@@ -56,12 +55,12 @@ class TelemetryPricingGateway:
                 if response.status_code == 200:
                     # Validación estricta: una respuesta incompleta cae al cálculo local, nunca a montos en cero.
                     return PresupuestoCalculadoDTO.model_validate(response.json())
-                logger.warning(
+                self._logger.warning(
                     "[TelemetryPricingGateway] Respuesta no exitosa de telemetría: %s - %s",
                     response.status_code,
                     response.text,
                 )
                 return None
         except Exception as err:
-            logger.warning("[TelemetryPricingGateway] Error al conectar con telemetría: %s", err)
+            self._logger.warning("[TelemetryPricingGateway] Error al conectar con telemetría: %s", err)
             return None
