@@ -9,7 +9,7 @@ import pytest
 
 from src.application.content.pricing_dto import PresupuestoCalculadoDTO
 from src.application.content.pricing_service import PricingService
-from src.infrastructure.gateways.pricing_factory import crear_pricing_service
+from src.infrastructure.composicion.pricing import crear_pricing_service
 from src.infrastructure.settings import config
 
 URL = "http://fake-telemetry:8885"
