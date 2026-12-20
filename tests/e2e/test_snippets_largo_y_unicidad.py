@@ -37,7 +37,7 @@ async def _snippets() -> dict[str, tuple[str, str]]:
 @pytest.mark.asyncio  # type: ignore
 async def test_largo_de_title_y_description() -> None:
     snippets = await _snippets()
-    assert len(snippets) == 55
+    assert len(snippets) == 57
     fuera: list[str] = []
     for ruta, (title, description) in snippets.items():
         if len(title) > TITLE_MAX:

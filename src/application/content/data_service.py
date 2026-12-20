@@ -31,6 +31,7 @@ from src.application.lms.course_dto import (
 )
 from src.application.lms.course_mapper import to_course_model
 from src.application.seo.seo_dto import (
+    IndexNowModel,
     LandingContentModel,
     PlantillasGeoModel,
     RobotsModel,
@@ -231,6 +232,11 @@ class DataService:
                 raw_data: dict[str, Any] = yaml.safe_load(f) or {}
             self._cached_security_txt = SecurityTxtModel.model_validate(raw_data)
         return self._cached_security_txt
+
+    def get_indexnow(self) -> IndexNowModel:
+        """Clave de IndexNow (data/config/indexnow.yaml). Se lee al pedirla: es un archivo de dos líneas."""
+        with open(os.path.join(self.data_dir, "config", "indexnow.yaml"), encoding="utf-8") as f:
+            return IndexNowModel.model_validate(yaml.safe_load(f))
 
     def get_commits_ignorados_lastmod(self) -> frozenset[str]:
         """Hashes de commits de data/ que no cuentan para el lastmod (data/config/sitemap_lastmod.yaml)."""
@@ -470,4 +476,6 @@ class DataService:
             return campaigns.electronica_industrial_grafica_papelera
         elif slug == "factor-potencia":
             return campaigns.factor_potencia
+        elif slug == "control-demanda":
+            return campaigns.control_demanda
         return None

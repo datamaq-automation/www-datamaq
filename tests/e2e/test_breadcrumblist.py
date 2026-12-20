@@ -1,6 +1,6 @@
 """tests/e2e/test_breadcrumblist.py
 
-Valida el contrato de BreadcrumbList sobre las 55 URLs del sitemap (Issue #110):
+Valida el contrato de BreadcrumbList sobre las 57 URLs del sitemap (Issue #110):
 - Cada página pública (salvo la raíz '/') debe tener exactamente un BreadcrumbList.
 - Posiciones consecutivas comenzando en 1.
 - URLs 'item' absolutas que respondan 200 OK.
@@ -46,13 +46,13 @@ def _extract_breadcrumbs(html_text: str) -> list[dict[str, Any]]:
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_breadcrumblist_en_las_54_urls_del_sitemap() -> None:
+async def test_breadcrumblist_en_todas_las_urls_del_sitemap() -> None:
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="https://datamaq.com.ar") as client:
         resp_sitemap = await client.get("/sitemap.xml")
         assert resp_sitemap.status_code == 200
         urls = re.findall(r"<loc>(.*?)</loc>", resp_sitemap.text)
-        assert len(urls) == 55
+        assert len(urls) == 57
 
         rutas = [re.sub(r"^https?://[^/]+", "", u) or "/" for u in urls]
 

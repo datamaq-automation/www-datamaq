@@ -1,0 +1,108 @@
+slug: limpieza-condensador-aire-acondicionado
+title: 'Limpieza de condensadores de aire acondicionado: por qué enfría menos y consume más'
+seo_title: Limpieza de condensadores de aire acondicionado | DataMaq
+meta_description: 'Limpieza de condensadores de aire acondicionado en GBA Norte: por qué un condensador sucio enfría menos, consume más y puede cortar en verano, y cómo limpiarlo.'
+category: Eficiencia energética & Mantenimiento
+reading_time: 4 min de lectura
+summary: Polvo, pelusa y grasa sobre las aletas del condensador hacen que el equipo enfríe menos y consuma más. En verano puede llegar a cortar justo cuando más se lo necesita.
+problem: 'Un condensador sucio sube la presión de trabajo del equipo: enfría menos, consume más y, con el calor del verano, puede cortar por alta presión o protección térmica.'
+solution: Limpieza del condensador con el equipo desenergizado, agua a presión moderada y limpiador de serpentina si hay grasa, con revisión del ventilador y del drenaje.
+key_takeaways:
+- En esta guía, condensador es el intercambiador de la unidad exterior, no un capacitor.
+- Con el condensador sucio, el equipo enfría menos y consume más.
+- 'En verano la presión ya es alta: un condensador sucio puede hacer cortar al equipo.'
+- Se limpia desenergizado, con agua a presión moderada. Una hidrolavadora de alta presión daña las aletas.
+published_at: '2026-12-20'
+og_image: /static/media/hero-energy.svg
+content: |
+  ## 1. Qué es el condensador
+
+  En un equipo de aire acondicionado, el **condensador** es el intercambiador de calor de la unidad exterior: el conjunto de tubos y aletas metálicas por donde el refrigerante cede el calor al aire.
+
+  Aclaración para no confundir: en esta guía, «condensador» es siempre ese intercambiador. No tiene nada que ver con el capacitor del equipo ni con los bancos de capacitores de la corrección de factor de potencia.
+
+  ---
+
+  ## 2. Por qué se ensucia y qué pasa
+
+  Polvo, pelusa, hojas y grasa se depositan sobre las aletas y reducen el intercambio de calor con el aire. El refrigerante ya no puede ceder el calor con facilidad, así que sube la presión y la temperatura de condensación.
+
+  El compresor trabaja entonces contra más presión. Baja la capacidad de enfriamiento y sube la potencia que consume. En resumen: el equipo enfría menos y consume más, y su rendimiento (EER o COP, según la indicación del fabricante) empeora.
+
+  ---
+
+  ## 3. Por qué falla más en verano
+
+  Con el aire exterior más caliente, la presión de condensación ya es alta. Si además el condensador está sucio, el equipo puede cortar por alta presión o por protección térmica justo en los días de mayor demanda.
+
+  Por eso la limpieza conviene hacerla antes de la temporada, no cuando el equipo ya dejó de enfriar.
+
+  ---
+
+  ## 4. Síntomas de un condensador sucio
+
+  * El equipo enfría poco, aunque funcione.
+  * La unidad exterior expulsa aire muy caliente.
+  * El compresor corta y arranca de nuevo.
+  * Aparecen olor o ruido nuevo en la unidad exterior.
+
+  ---
+
+  ## 5. Cómo se limpia bien
+
+  * **Con el equipo desenergizado.** Se corta la alimentación antes de tocar nada.
+  * **Con agua a presión moderada.** El chorro va perpendicular a las aletas. La boquilla no se acerca tanto que las doble.
+  * **De adentro hacia afuera**, en sentido contrario al flujo de aire, cuando el acceso lo permite. Así el polvo sale por donde entró.
+  * **Con limpiador de serpentina si hay grasa.** El agua sola no la quita.
+  * **Revisando el ventilador y el drenaje.** El ventilador tiene que girar libre y sin ruido, y el drenaje de condensado no puede estar tapado.
+
+  **Importante:** una hidrolavadora de alta presión mal usada daña las aletas y aplasta los tubos. Si el acceso o el tipo de equipo no permiten una limpieza segura, conviene llamar a un técnico.
+
+  ---
+
+  ## 6. Con qué frecuencia
+
+  No hay un intervalo universal. El momento habitual es antes del verano. En ambientes con polvo, pelusa o grasa, como gráficas, textiles y cocinas, conviene revisar y limpiar con más frecuencia.
+
+  La frecuencia la marca el estado del condensador, no solo el calendario: si está visiblemente sucio, toca limpiarlo.
+
+  ---
+
+  ## 7. Cuándo llamar a un técnico
+
+  * El equipo corta por alta presión o por protección térmica aun con el condensador limpio.
+  * El compresor no arranca o hace un ruido anormal.
+  * Hay pérdida de refrigerante.
+
+  Recargar gas o reparar una fuga excede la limpieza: lo hace un técnico con el equipo de medición.
+
+  ---
+
+  ## 8. Para quién es
+
+  Comercios, oficinas y plantas industriales con equipos split, piso-techo o roof-top en GBA Norte. Si el equipo forma parte de la producción, la limpieza se programa fuera de la línea.
+
+  Si además querés revisar el consumo de la planta, la [eficiencia energética de la planta](/landing/eficiencia-energetica) es el siguiente paso.
+formulario:
+  title: Pedí la limpieza de tu condensador
+  subtitle: Contanos qué equipo tenés y dónde está. Te respondemos por WhatsApp con la limpieza o un diagnóstico.
+  badge: Limpieza o diagnóstico
+  cta_button: Pedir limpieza o diagnóstico
+  cta_arriba_label: Pedir limpieza
+  distribuidora_label: Tipo de equipo
+  distribuidoras:
+  - Split
+  - Piso-techo
+  - Roof-top
+  - Otro
+  tarifa_label: Lugar
+  tarifas:
+  - Comercio
+  - Oficina
+  - Planta industrial
+  - No sé
+  comentario_label: Mensaje
+  comentario_placeholder: Ej. Tenemos dos split en la oficina y enfrían poco en verano.
+enlaces_relacionados:
+- label: Eficiencia energética de la planta
+  url: /landing/eficiencia-energetica
