@@ -136,16 +136,16 @@ Plazos (decisión del dueño, 2026-12-20): las consultas no convertidas en traba
 
 Comandos (desde la raíz de la app, con su `.env`; solo imprimen conteos):
 ```bash
-python3 scripts/anonimizar_leads.py --dry-run     # cuenta lo que se anonimizaría, sin tocar nada
-python3 scripts/anonimizar_leads.py               # anonimiza
-python3 scripts/marcar_convertida.py --id <id-del-lead>
-python3 scripts/marcar_convertida.py --email <correo> [--fecha AAAA-MM-DD]
+python3 -m src.infrastructure.cli.anonimizar_leads --dry-run     # cuenta lo que se anonimizaría, sin tocar nada
+python3 -m src.infrastructure.cli.anonimizar_leads               # anonimiza
+python3 -m src.infrastructure.cli.marcar_convertida --id <id-del-lead>
+python3 -m src.infrastructure.cli.marcar_convertida --email <correo> [--fecha AAAA-MM-DD]
 ```
 Marcar la consulta como convertida (presupuesto aceptado, orden o factura) **antes** de que cumpla 24 meses: una ya anonimizada no se puede marcar.
 
 **Lo que crea DevOps en la VPS** (el timer no se programa desde el repo):
 1. Aplicar la migración `10_add_lead_retention` (`alembic upgrade head`) en cada entorno **antes** de habilitar el timer. No afecta a `/ready` ni a los INSERT, así que puede ir antes o después del release.
-2. Un timer de systemd mensual (por ejemplo el día 1 a las 04:30, después del respaldo) que corra `scripts/anonimizar_leads.py` como el usuario `datamaq`, en la carpeta de la app y con su `.env`. Recomendado: el primer mes con `--dry-run` y revisar el conteo antes de pasar al modo real.
+2. Un timer de systemd mensual (por ejemplo el día 1 a las 04:30, después del respaldo) que corra `src/infrastructure/cli/anonimizar_leads.py` como el usuario `datamaq`, en la carpeta de la app y con su `.env`. Recomendado: el primer mes con `--dry-run` y revisar el conteo antes de pasar al modo real.
 3. Que el timer avise por Telegram el conteo cuando sea distinto de cero, sin pegar líneas de log con datos.
 
 ## IndexNow: envío manual después de publicar

@@ -39,7 +39,7 @@ Migración `alembic/versions/10_add_lead_retention.py` (`c9f1a3d7e2b5`), dos col
 
 ## 4. Anonimización
 
-`scripts/anonimizar_leads.py` (`--dry-run` solo cuenta; imprime únicamente conteos). Caso de uso `AnonimizarLeadsUseCase`; dominio puro en `src/domain/leads/retencion.py`; SQL en `LeadRepositorySQL.anonimizar`.
+`src/infrastructure/cli/anonimizar_leads.py` (`--dry-run` solo cuenta; imprime únicamente conteos). Caso de uso `AnonimizarLeadsUseCase`; dominio puro en `src/domain/leads/retencion.py`; SQL en `LeadRepositorySQL.anonimizar`.
 
 - **Se vacían:** `first_name`, `last_name`, `email`, `phone`, `company`, `gclid`, `gbraid`, `wbraid`, `fbclid`, `page_location`, `raw_referrer`, `user_agent`, `captcha_token`, `rejection_reason`; `name` y `comment` pasan a `[anonimizado]` (son NOT NULL).
 - **Se conservan:** fecha, línea, localidad, origen y las UTM, más lo de la tabla de arriba.
@@ -50,7 +50,7 @@ Migración `alembic/versions/10_add_lead_retention.py` (`c9f1a3d7e2b5`), dos col
 
 ## 5. Conversión
 
-`scripts/marcar_convertida.py --id <lead> | --email <correo> [--fecha AAAA-MM-DD]` pone `converted_at`. Nada del sitio lo hace solo: lo corre el dueño o DevOps cuando se acepta un presupuesto o se emite una orden o factura. Hacerlo antes de que la consulta cumpla 24 meses: una ya anonimizada no se puede marcar (devuelve 0 y sale con código 1).
+`src/infrastructure/cli/marcar_convertida.py --id <lead> | --email <correo> [--fecha AAAA-MM-DD]` pone `converted_at`. Nada del sitio lo hace solo: lo corre el dueño o DevOps cuando se acepta un presupuesto o se emite una orden o factura. Hacerlo antes de que la consulta cumpla 24 meses: una ya anonimizada no se puede marcar (devuelve 0 y sale con código 1).
 
 ## 6. Pruebas y gauntlet
 

@@ -1,12 +1,11 @@
-#!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Marca una consulta como convertida en trabajo (presupuesto aceptado, orden o factura).
 
 Una consulta convertida se conserva 10 años (CCyC art. 328) en lugar de anonimizarse a los 24 meses.
 Se identifica por el id del lead o por el correo con el que escribió. Imprime solo la cantidad marcada.
 
-  python3 scripts/marcar_convertida.py --id <id-del-lead>
-  python3 scripts/marcar_convertida.py --email cliente@empresa.com.ar [--fecha 2026-12-20]
+  python3 -m src.infrastructure.cli.marcar_convertida --id <id-del-lead>
+  python3 -m src.infrastructure.cli.marcar_convertida --email cliente@empresa.com.ar [--fecha 2026-12-20]
 
 Hacelo antes de que la consulta cumpla 24 meses: una consulta ya anonimizada no se puede marcar.
 """
@@ -19,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.infrastructure.composicion.leads import get_lead_repository  # noqa: E402
+from src.infrastructure.composicion.leads import get_lead_repository
 
 
 async def _correr(cuando: datetime, lead_id: str | None, email: str | None) -> int:

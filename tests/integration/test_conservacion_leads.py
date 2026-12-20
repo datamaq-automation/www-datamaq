@@ -219,20 +219,20 @@ async def test_los_comandos_cuentan_y_anonimizan_sin_imprimir_datos_personales(t
     entorno = {**os.environ, "DATABASE_URL": str(config.DATABASE_URL)}
 
     def correr(*args: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(  # noqa: S603  # intérprete propio y scripts del repo
+        return subprocess.run(  # noqa: S603  # intérprete propio y módulos del repo
             [sys.executable, *args], cwd=raiz, env=entorno, capture_output=True, text=True, timeout=60, check=False
         )
 
-    seco = correr("scripts/anonimizar_leads.py", "--dry-run")
+    seco = correr("-m", "src.infrastructure.cli.anonimizar_leads", "--dry-run")
     assert "candidatos=1 anonimizados=0" in seco.stdout, seco.stderr
     assert (await _fila(repo, vencida))["email"] == "ana@planta.com.ar"
 
-    real = correr("scripts/anonimizar_leads.py")
+    real = correr("-m", "src.infrastructure.cli.anonimizar_leads")
     assert "candidatos=1 anonimizados=1" in real.stdout, real.stderr
     assert "planta.com.ar" not in real.stdout + real.stderr
     assert (await _fila(repo, vencida))["email"] is None
 
     reciente = await _guardar(repo, _lead(AHORA - timedelta(days=2)))
-    marcada = correr("scripts/marcar_convertida.py", "--id", reciente)
+    marcada = correr("-m", "src.infrastructure.cli.marcar_convertida", "--id", reciente)
     assert marcada.returncode == 0 and "consultas marcadas=1" in marcada.stdout, marcada.stderr
-    assert correr("scripts/marcar_convertida.py", "--id", "no-existe").returncode == 1
+    assert correr("-m", "src.infrastructure.cli.marcar_convertida", "--id", "no-existe").returncode == 1

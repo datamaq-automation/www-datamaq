@@ -1,27 +1,22 @@
-#!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Anonimiza las consultas cuyo plazo de conservación venció (decisión 2026-12-20, repo padre).
 
 - No convertidas en trabajo: a los 24 meses del último contacto.
-- Convertidas (`scripts/marcar_convertida.py`): a los 10 años (CCyC art. 328).
+- Convertidas (`python3 -m src.infrastructure.cli.marcar_convertida`): a los 10 años (CCyC art. 328).
 
 Vacía nombre, empresa, teléfono, correo, mensaje y los identificadores de clic (gclid, gbraid, wbraid,
 fbclid); conserva fecha, línea, localidad, origen y UTM. Es idempotente. Imprime solo conteos.
 
-  python3 scripts/anonimizar_leads.py --dry-run   # solo cuenta
-  python3 scripts/anonimizar_leads.py             # anonimiza
+  python3 -m src.infrastructure.cli.anonimizar_leads --dry-run   # solo cuenta
+  python3 -m src.infrastructure.cli.anonimizar_leads             # anonimiza
 
 Lo programa DevOps con un timer (ver CONTRIBUTING.md); no corre dentro de la app.
 """
 
 import argparse
 import asyncio
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-from src.infrastructure.composicion.leads import crear_anonimizar_leads  # noqa: E402
+from src.infrastructure.composicion.leads import crear_anonimizar_leads
 
 
 async def _correr(dry_run: bool) -> int:
