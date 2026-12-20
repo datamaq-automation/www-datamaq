@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from src.infrastructure.gateways.ga4_measurement_gateway import GA4MeasurementGateway
+from src.adapters.leads.gateways.ga4_measurement_gateway import GA4MeasurementGateway
 
 
 @pytest.mark.asyncio

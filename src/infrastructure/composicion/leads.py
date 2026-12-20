@@ -5,6 +5,7 @@
 # y cualquier otra entrada (por ejemplo, el bot de chat).
 
 from src.adapters.leads.gateways.datamaq_hub_gateway import DatamaqHubGateway
+from src.adapters.leads.gateways.ga4_measurement_gateway import GA4MeasurementGateway
 from src.application.leads.outbox_processor import OutboxNotificationProcessor
 from src.application.leads.use_cases.submit_lead import SubmitLeadUseCase
 from src.domain.leads.ports import NotificationGateway
@@ -13,7 +14,6 @@ from src.infrastructure.gateways.email_notification_gateway import (
     ConsoleNotificationGateway,
     EmailNotificationGateway,
 )
-from src.infrastructure.gateways.ga4_measurement_gateway import GA4MeasurementGateway
 from src.infrastructure.gateways.telegram_notification_gateway import (
     CompositeNotificationGateway,
     TelegramNotificationGateway,
@@ -56,6 +56,8 @@ def get_notification_gateway() -> NotificationGateway:
             GA4MeasurementGateway(
                 measurement_id=config.GA4_MEASUREMENT_ID,
                 api_secret=config.GA4_API_SECRET,
+                base_url=config.BASE_URL,
+                logger=logger,
             )
         )
 

@@ -1,16 +1,12 @@
-"""src/infrastructure/gateways/ga4_measurement_gateway.py — Gateway de Server-Side Tracking para Google Analytics 4 vía Measurement Protocol."""
+"""src/adapters/leads/gateways/ga4_measurement_gateway.py — Gateway de Server-Side Tracking para Google Analytics 4 vía Measurement Protocol."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import logging
 from typing import Any
 
 import httpx
 
 from src.domain.leads.ports import NotificationGateway
-from src.infrastructure.settings import config
-from src.infrastructure.settings.logger import setup_logger
-
-logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
-
 
 # Único valor que habilita el envío a Google (mismo que guarda CookieManager al aceptar).
 CONSENTIMIENTO_ACEPTADO = "accepted"
@@ -31,7 +27,16 @@ class GA4MeasurementGateway(NotificationGateway):
 
     es_alerta_al_equipo = False
 
-    def __init__(self, measurement_id: str, api_secret: str, timeout: float = 5.0) -> None:
+    def __init__(
+        self,
+        measurement_id: str,
+        api_secret: str,
+        timeout: float = 5.0,
+        base_url: str = "",
+        logger: logging.Logger | None = None,
+    ) -> None:
+        self._base_url = base_url
+        self._logger = logger or logging.getLogger(__name__)
         self._measurement_id = measurement_id
         self._api_secret = api_secret
         self._timeout = timeout
@@ -46,7 +51,7 @@ class GA4MeasurementGateway(NotificationGateway):
         event_params: dict[str, Any] = {
             "lead_source": lead_data.get("lead_source") or "formulario_contacto",
             "traffic_source": lead_data.get("traffic_source") or "direct",
-            "page_location": lead_data.get("page_location") or config.BASE_URL,
+            "page_location": lead_data.get("page_location") or self._base_url,
             "engagement_time_msec": 100,
             # Distingue este envío server-to-server (client_id fijo, sin sesión real)
             # del evento homónimo que gtag.js ya manda del lado del cliente, para que
@@ -72,14 +77,14 @@ class GA4MeasurementGateway(NotificationGateway):
             try:
                 response = await client.post(self._endpoint, json=payload)
                 if response.status_code < 300:
-                    logger.info("[GA4MeasurementGateway] Evento generate_lead_server enviado exitosamente a GA4")
+                    self._logger.info("[GA4MeasurementGateway] Evento generate_lead_server enviado exitosamente a GA4")
                     return {
                         "status": "sent",
                         "channel": "ga4_measurement_protocol",
                         "status_code": response.status_code,
                     }
                 else:
-                    logger.warning(
+                    self._logger.warning(
                         "[GA4MeasurementGateway] Respuesta no exitosa de GA4: status=%s, body=%s",
                         response.status_code,
                         response.text,
@@ -90,7 +95,7 @@ class GA4MeasurementGateway(NotificationGateway):
                         "status_code": response.status_code,
                     }
             except Exception as e:
-                logger.warning("[GA4MeasurementGateway] Error no bloqueante al enviar a GA4: %s", e)
+                self._logger.warning("[GA4MeasurementGateway] Error no bloqueante al enviar a GA4: %s", e)
                 return {"status": "error", "channel": "ga4_measurement_protocol", "error": str(e)}
 
     async def notify_whatsapp_click(self, click_data: dict[str, Any]) -> dict[str, Any]:
@@ -101,7 +106,7 @@ class GA4MeasurementGateway(NotificationGateway):
         event_params: dict[str, Any] = {
             "event_category": "engagement",
             "event_label": click_data.get("element") or "whatsapp_cta",
-            "page_location": click_data.get("page_location") or config.BASE_URL,
+            "page_location": click_data.get("page_location") or self._base_url,
             "traffic_source": click_data.get("traffic_source") or "direct",
             "engagement_time_msec": 50,
             # Ídem notify_lead: nombre distinto al evento "whatsapp_click" de gtag.js
@@ -131,5 +136,5 @@ class GA4MeasurementGateway(NotificationGateway):
                     "channel": "ga4_measurement_protocol",
                 }
             except Exception as e:
-                logger.warning("[GA4MeasurementGateway] Error no bloqueante en whatsapp_click: %s", e)
+                self._logger.warning("[GA4MeasurementGateway] Error no bloqueante en whatsapp_click: %s", e)
                 return {"status": "error", "channel": "ga4_measurement_protocol", "error": str(e)}
