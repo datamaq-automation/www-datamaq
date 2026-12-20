@@ -1,13 +1,13 @@
 {% import 'partials/components/icon.html' as icon_macro %}
 {# texto: textos propios de una industria (ver LandingFormTextoModel); sin él, el texto general. #}
-{% macro single_step_contact_form(title, subtitle, cta_button="Solicitar Diagnóstico Express", lead_source="landing_direct", lead_event="", lead_event_label="", texto=None, mostrar_factura=True) %}
+{% macro single_step_contact_form(title, subtitle, cta_button="Solicitar Diagnóstico Express", lead_source="landing_direct", lead_event="", lead_event_label="", texto=None, mostrar_factura=True, nivel_titulo="h3") %}
 {% set t = texto or {} %}
 <div class="tw:p-6 tw:md:p-8 tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-2xl tw:shadow-xl">
     <div class="tw:mb-6">
         <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-cyan-900/30 tw:text-cyan-300 tw:border tw:border-cyan-700/40">
             {{ icon_macro.bootstrap_icon('send-check') }} {{ t.badge or 'Relevamiento Técnico Directo' }}
         </span>
-        <h3 class="tw:text-xl tw:md:text-2xl tw:font-bold tw:text-white tw:mt-3">{{ title }}</h3>
+        <{{ nivel_titulo }} class="tw:text-xl tw:md:text-2xl tw:font-bold tw:text-white tw:mt-3">{{ title }}</{{ nivel_titulo }}>
         <p class="tw:text-sm tw:text-dm-text-muted tw:mt-1">{{ subtitle }}</p>
     </div>
 
