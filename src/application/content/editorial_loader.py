@@ -8,7 +8,7 @@ from typing import Any
 import yaml
 from pydantic import ValidationError
 
-from src.application.content.content_dto import CasoModel, CasosContainerModel, GuiaModel, GuiasContainerModel
+from src.application.content.editorial_dto import CasoModel, CasosContainerModel, GuiaModel, GuiasContainerModel
 from src.application.content.markdown_parser import MarkdownParser
 
 logger = logging.getLogger(__name__)
