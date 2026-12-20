@@ -190,6 +190,7 @@ from src.infrastructure.fastapi.routers.caso_routes import router as caso_router
 from src.infrastructure.fastapi.routers.contact_routes import router as contact_router
 from src.infrastructure.fastapi.routers.course_routes import router as course_router
 from src.infrastructure.fastapi.routers.guia_routes import router as guia_router
+from src.infrastructure.fastapi.routers.indexnow_routes import router as indexnow_router
 from src.infrastructure.fastapi.routers.industry_routes import router as industry_router
 from src.infrastructure.fastapi.routers.landing_routes import router as landing_router
 from src.infrastructure.fastapi.routers.main_routes import router as main_router
@@ -197,6 +198,7 @@ from src.infrastructure.fastapi.routers.seo_routes import router as seo_router
 
 # Eliminamos el prefijo para respetar la estructura de URLs solicitada
 app.include_router(main_router)
+app.include_router(indexnow_router)  # Después de main_router: sus .txt fijos tienen prioridad.
 app.include_router(industry_router)
 app.include_router(contact_router)
 app.include_router(landing_router)

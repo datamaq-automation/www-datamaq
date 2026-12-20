@@ -166,3 +166,9 @@ class TarjetaOgModel(BaseModel):
 class TarjetasOgModel(BaseModel):
     marca: str
     tarjetas: dict[str, TarjetaOgModel] = Field(default_factory=dict[str, TarjetaOgModel])
+
+
+class IndexNowModel(BaseModel):
+    """Contenido de data/config/indexnow.yaml: clave pública del protocolo IndexNow (issue #261)."""
+
+    key: str = Field(pattern=r"^[0-9a-f]{32}$")
