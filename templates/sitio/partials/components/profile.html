@@ -9,7 +9,7 @@
                     <span data-v-236fef00="" class="c-home-eyebrow">{{ profile_data.eyebrow }}</span>
                     {% endif %}
                     <div data-v-236fef00="" class="c-home-profile__avatar-wrap tw:flex">
-                        <img data-v-236fef00="" src="{{ request.url_for('static', path=brand.technician.photo.src.replace('/static/', '')) }}" alt="{{ brand.technician.photo.alt }}" class="c-home-profile__avatar" width="{{ brand.technician.photo.width }}" height="{{ brand.technician.photo.height }}" loading="lazy" decoding="async">
+                        <img data-v-236fef00="" src="{{ url_para('static', path=brand.technician.photo.src.replace('/static/', '')) }}" alt="{{ brand.technician.photo.alt }}" class="c-home-profile__avatar" width="{{ brand.technician.photo.width }}" height="{{ brand.technician.photo.height }}" loading="lazy" decoding="async">
                     </div>
                     {% if profile_data.title %}
                     <h2 data-v-236fef00="" id="perfil-title" class="c-home-profile__name">{{ profile_data.title }}</h2>
