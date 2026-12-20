@@ -78,6 +78,7 @@ async def _purge_loop_claves_envio() -> None:
 @contextlib.asynccontextmanager
 async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
     """Gestiona el inicio y parada ordenada de tareas en segundo plano."""
+    config.require_public_dir()
     worker_task: asyncio.Task[None] | None = None
     if config.OUTBOX_WORKER_ENABLED:
         worker_task = asyncio.create_task(_outbox_worker_loop(), name="outbox_worker_loop")

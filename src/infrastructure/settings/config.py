@@ -5,6 +5,7 @@ import logging
 import os
 import shutil
 import subprocess
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -110,6 +111,17 @@ def require_database_url() -> str:
             "o sqlite+aiosqlite:///data/leads.db en desarrollo."
         )
     return DATABASE_URL
+
+
+def require_public_dir() -> Path:
+    """Verifica que el sitio estático esté generado en PUBLIC_DIR antes de arrancar."""
+    index_path = Path(PUBLIC_DIR) / "index.html"
+    if not index_path.is_file():
+        raise RuntimeError(
+            f"Sitio estático no generado: falta {index_path}. "
+            "Ejecutá './scripts/generar_sitio.sh' antes de iniciar la aplicación."
+        )
+    return Path(PUBLIC_DIR)
 
 
 # Telegram para notificaciones instantáneas de leads
