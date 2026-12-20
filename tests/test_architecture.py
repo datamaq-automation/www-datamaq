@@ -49,6 +49,11 @@ from tests.arquitectura.codigo import (
     verify_no_unstructured_prints,
     verify_relative_path_headers,
 )
+from tests.arquitectura.estructura import (
+    verify_jinja_only_where_loaded,
+    verify_no_composition_in_routers,
+    verify_no_empty_folders,
+)
 
 # ==============================================================================
 # Suite de Pruebas Pytest ("The Constraint Gauntlet")
@@ -144,6 +149,21 @@ def test_relative_path_headers():
     )
 
 
+def test_no_empty_folders() -> None:
+    errors = verify_no_empty_folders()
+    assert not errors, "\n".join(errors)
+
+
+def test_no_composition_in_routers() -> None:
+    errors = verify_no_composition_in_routers()
+    assert not errors, "\n".join(errors)
+
+
+def test_jinja_only_where_loaded() -> None:
+    errors = verify_jinja_only_where_loaded()
+    assert not errors, "\n".join(errors)
+
+
 # ==============================================================================
 # CLI Runner Independiente
 # ==============================================================================
@@ -156,6 +176,9 @@ def main() -> None:
     print("=" * 70)
 
     suites = [
+        ("Estructura: sin carpetas vacías", verify_no_empty_folders()),
+        ("Composición fuera de los routers", verify_no_composition_in_routers()),
+        ("Jinja2 solo donde se carga (excepción SSR)", verify_jinja_only_where_loaded()),
         ("1. Seguridad & Secretos (Cero hardcoded)", verify_no_hardcoded_secrets()),
         (
             "2. Seguridad OWASP: Cero Inyección SQL en text()",
