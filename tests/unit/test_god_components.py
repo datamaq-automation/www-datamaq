@@ -306,7 +306,7 @@ GOD_FUNCTIONS_ALLOWLIST: set[str] = {
     "vista_leccion",  # course_routes.py
     "get_notification_gateway",  # dependencies.py
     "describe_origin",  # telegram_notification_gateway.py
-    "get_cursos_container",  # data_service.py
+    "get_cursos_container",  # lms_loader.py
     "parse_device_info",  # telegram_notification_gateway.py
 }
 
