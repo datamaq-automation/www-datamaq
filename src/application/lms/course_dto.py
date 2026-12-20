@@ -110,3 +110,15 @@ class CourseModel(BaseModel):
 
 class CursosContainerModel(BaseModel):
     cursos: list[CourseModel]
+
+
+class CoursesHeroModel(BaseModel):
+    badge: str
+    title: str
+    subtitle: str
+    assistance_cta_label: str
+    assistance_cta_href: str
+    seo_title: str | None = None
+    """Title SEO completo (se usa tal cual). Si falta, se arma con el título + marca."""
+    meta_description: str | None = None
+    """Meta description SEO. Si falta, se usa el subtítulo o la descripción visible."""
