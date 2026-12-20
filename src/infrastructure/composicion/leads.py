@@ -5,15 +5,15 @@
 # y cualquier otra entrada (por ejemplo, el bot de chat).
 
 from src.adapters.leads.gateways.datamaq_hub_gateway import DatamaqHubGateway
+from src.adapters.leads.gateways.email_notification_gateway import (
+    ConsoleNotificationGateway,
+    EmailNotificationGateway,
+)
 from src.adapters.leads.gateways.ga4_measurement_gateway import GA4MeasurementGateway
 from src.application.leads.outbox_processor import OutboxNotificationProcessor
 from src.application.leads.use_cases.submit_lead import SubmitLeadUseCase
 from src.domain.leads.ports import NotificationGateway
 from src.domain.leads.repositories import LeadRepository
-from src.infrastructure.gateways.email_notification_gateway import (
-    ConsoleNotificationGateway,
-    EmailNotificationGateway,
-)
 from src.infrastructure.gateways.telegram_notification_gateway import (
     CompositeNotificationGateway,
     TelegramNotificationGateway,
@@ -40,6 +40,8 @@ def get_notification_gateway() -> NotificationGateway:
                 username=config.SMTP_USERNAME,
                 password=config.SMTP_PASSWORD,
                 to_email=config.NOTIFICATION_EMAIL,
+                base_url=config.BASE_URL,
+                logger=logger,
             )
         )
 
@@ -75,7 +77,7 @@ def get_notification_gateway() -> NotificationGateway:
             "[dependencies] Ningún canal de notificación configurado (SMTP/Telegram/GA4/Hub) — "
             "usando ConsoleNotificationGateway para desarrollo local."
         )
-        return ConsoleNotificationGateway()
+        return ConsoleNotificationGateway(logger=logger)
 
     if len(active_gateways) == 1:
         return active_gateways[0]
