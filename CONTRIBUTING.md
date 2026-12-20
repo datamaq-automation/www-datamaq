@@ -148,6 +148,18 @@ Marcar la consulta como convertida (presupuesto aceptado, orden o factura) **ant
 2. Un timer de systemd mensual (por ejemplo el día 1 a las 04:30, después del respaldo) que corra `src/infrastructure/cli/anonimizar_leads.py` como el usuario `datamaq`, en la carpeta de la app y con su `.env`. Recomendado: el primer mes con `--dry-run` y revisar el conteo antes de pasar al modo real.
 3. Que el timer avise por Telegram el conteo cuando sea distinto de cero, sin pegar líneas de log con datos.
 
+## Clases de Tailwind: el prefijo `tw:` va primero
+
+Con Tailwind v4 y el prefijo `tw:`, la variante va **después** del prefijo: `tw:hover:underline`,
+`tw:focus:border-dm-accent-orange`, `tw:sm:grid-cols-2`, `tw:group-open:rotate-180`. La forma
+`hover:tw:underline` no genera ningún CSS y falla en silencio: la clase queda en el HTML y no hace nada
+(se descubrió en #262: 372 clases de foco, 30 de hover y 3 breakpoints nunca se habían aplicado).
+`tests/unit/test_prefijo_tailwind.py` recorre `templates/` y `static/js/` y falla con el archivo y la línea.
+
+El foco visible lo da la regla global `:focus-visible` (contorno naranja de 2 px, en `critical.css` e
+`input.css`): no hace falta repetirlo con `focus-visible:ring-*` en cada enlace, y combinarlo con un anillo
+agrega un halo blanco y un contorno doble.
+
 ## IndexNow: envío manual después de publicar
 
 IndexNow avisa a Bing y Yandex de las URLs nuevas o modificadas (issue #261). El sitio ya está verificado en Bing Webmaster Tools. La clave es pública por diseño del protocolo: vive en `data/config/indexnow.yaml` y la app la sirve en `https://datamaq.com.ar/<clave>.txt`.
