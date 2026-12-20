@@ -1,0 +1,98 @@
+"""src/domain/chat/entities.py — Entidades y value objects del bot de atención por chat."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+from dataclasses import dataclass, field, replace
+from enum import StrEnum
+from typing import Any
+
+
+class Paso(StrEnum):
+    """Paso del flujo guiado en el que está una conversación."""
+
+    INICIO = "inicio"
+    LINEA = "linea"
+    LOCALIDAD = "localidad"
+    NOMBRE = "nombre"
+    EMPRESA = "empresa"
+    CONTACTO = "contacto"
+    DESCRIPCION = "descripcion"
+    LISTO = "listo"
+
+
+@dataclass(frozen=True)
+class Opcion:
+    """Opción elegible por el visitante."""
+
+    valor: str
+    titulo: str
+
+
+LINEAS: tuple[Opcion, ...] = (
+    Opcion("electronica_industrial", "Electrónica industrial (gráfica y papelera)"),
+    Opcion("limpieza_condensadores_aa", "Limpieza de condensadores de A/A"),
+    Opcion("control_demanda", "Control de demanda y potencia contratada"),
+    Opcion("factor_potencia", "Factor de potencia y multas por reactiva"),
+    Opcion("otra", "Otra consulta"),
+)
+
+
+@dataclass(frozen=True)
+class EstadoChat:
+    """Lo que el bot sabe de una conversación. Inmutable: cada respuesta devuelve uno nuevo."""
+
+    paso: Paso = Paso.INICIO
+    linea: str = ""
+    localidad: str = ""
+    nombre: str = ""
+    empresa: str = ""
+    contacto: str = ""
+    descripcion: str = ""
+    ultimo_mensaje: str = ""
+    """Id del último mensaje procesado: evita responder dos veces al mismo reintento."""
+    eco: str = ""
+    """Texto de una selección ya respondida, para ignorar el mensaje que el widget pueda repetir."""
+
+    def con(self, **cambios: Any) -> "EstadoChat":
+        return replace(self, **cambios)
+
+
+@dataclass(frozen=True)
+class MensajeBot:
+    """Mensaje que el bot envía; con opciones se muestra como selección."""
+
+    texto: str
+    opciones: tuple[Opcion, ...] = ()
+
+
+@dataclass(frozen=True)
+class SolicitudLead:
+    """Datos reunidos por el bot para registrar la consulta como lead."""
+
+    nombre: str
+    empresa: str
+    contacto: str
+    linea: str
+    localidad: str
+    descripcion: str
+
+
+@dataclass(frozen=True)
+class ContextoChat:
+    """Lo que el bot sabe de afuera de la conversación."""
+
+    localidad_conocida: str = ""
+    cuando_responden: str = "a la brevedad"
+
+
+@dataclass(frozen=True)
+class Respuesta:
+    """Resultado de procesar un mensaje: nuevo estado, qué decir y si hay que pasar a una persona."""
+
+    estado: EstadoChat
+    mensajes: tuple[MensajeBot, ...] = field(default_factory=tuple)
+    derivar: bool = False
+    lead: SolicitudLead | None = None
+
+
+def titulo_de_linea(valor: str) -> str:
+    return next((o.titulo for o in LINEAS if o.valor == valor), valor)

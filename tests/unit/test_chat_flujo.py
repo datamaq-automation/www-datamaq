@@ -1,0 +1,239 @@
+"""tests/unit/test_chat_flujo.py — Flujo guiado del bot con Chatwoot simulado (issue #261)."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+from datetime import datetime
+from typing import Any
+from unittest.mock import MagicMock
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from src.adapters.chat.responders.reglas import ResponderPorReglas
+from src.application.chat.dtos.chatwoot_dto import EntradaChat, EventoChatwootDTO, interpretar
+from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
+from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
+from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Paso, Respuesta
+from src.domain.chat.horario import leer_horario
+from src.domain.chat.ports import ConversacionesChat, ResponderMensaje
+from src.domain.leads.value_objects import LeadSubmissionResult
+
+BA = ZoneInfo("America/Argentina/Buenos_Aires")
+
+
+class ChatSimulado(ConversacionesChat):
+    """Guarda en memoria lo que el bot envía y los atributos de la conversación, como haría Chatwoot."""
+
+    def __init__(self) -> None:
+        self.mensajes: list[MensajeBot] = []
+        self.atributos: dict[str, Any] = {}
+        self.derivaciones: list[list[str]] = []
+
+    async def enviar(self, conversacion_id: int, mensaje: MensajeBot) -> None:
+        self.mensajes.append(mensaje)
+
+    async def guardar_atributos(self, conversacion_id: int, atributos: dict[str, Any]) -> None:
+        self.atributos.update(atributos)
+
+    async def derivar(self, conversacion_id: int, etiquetas: list[str]) -> None:
+        self.derivaciones.append(etiquetas)
+
+
+class LeadsSimulados(SubmitLeadUseCase):
+    def __init__(self) -> None:
+        super().__init__(MagicMock(), MagicMock())
+        self.recibidos: list[SubmitLeadInput] = []
+
+    async def execute(self, input: SubmitLeadInput) -> LeadSubmissionResult:  # noqa: A002
+        self.recibidos.append(input)
+        return LeadSubmissionResult(status="success", lead_id="lead_1", notifications=[], errors=[])
+
+
+def _armar(horario: str = "lun-vie 08:00-18:00 America/Argentina/Buenos_Aires", ahora: datetime | None = None):
+    chat, leads = ChatSimulado(), LeadsSimulados()
+    reloj = ahora or datetime(2026, 12, 21, 10, 0, tzinfo=BA)  # lunes en horario
+    caso = AtenderMensaje(ResponderPorReglas(), chat, leads, leer_horario(horario), lambda: reloj)
+    return caso, chat, leads
+
+
+@pytest.mark.asyncio  # type: ignore
+async def _decir(
+    caso: AtenderMensaje, chat: ChatSimulado, texto: str, n: int, extra: dict[str, Any] | None = None
+) -> str:
+    """Un mensaje del visitante: Chatwoot manda los atributos que guardó antes más los del widget."""
+    return await caso.ejecutar(EntradaChat(7, str(n), texto, {**(extra or {}), **chat.atributos}, False))
+
+
+@pytest.mark.asyncio  # type: ignore
+async def _conversacion_completa(caso: AtenderMensaje, chat: ChatSimulado, extra: dict[str, Any] | None = None) -> None:
+    for n, texto in enumerate(
+        ["hola", "2", "Pilar", "Ana Pérez", "Frío Sur SA", "11 5555 1234", "El aire no enfría"], start=1
+    ):
+        await _decir(caso, chat, texto, n, extra)
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_flujo_completo_registra_el_lead_y_pasa_a_una_persona() -> None:
+    caso, chat, leads = _armar()
+    await _conversacion_completa(caso, chat, {"utm_campaign": "aa-norte", "pagina_origen": "/landing/x"})
+    assert len(leads.recibidos) == 1
+    lead = leads.recibidos[0]
+    assert lead.lead_source == "chat"
+    assert (lead.name, lead.company, lead.phone, lead.email) == ("Ana Pérez", "Frío Sur SA", "11 5555 1234", None)
+    assert lead.geographic_location == "Pilar"
+    assert lead.servicio_interes == "Limpieza de condensadores de A/A"
+    assert lead.utm_campaign == "aa-norte"
+    assert lead.submission_key == "chatwoot-7"
+    assert chat.derivaciones == [["linea-limpieza-condensadores-aa"]]
+    assert chat.atributos["estado_consulta"] == "nuevo"
+    assert chat.atributos["linea_servicio"] == "Limpieza de condensadores de A/A"
+    assert "en breve" in chat.mensajes[-1].texto
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_el_saludo_ofrece_las_cinco_lineas_como_seleccion() -> None:
+    caso, chat, _ = _armar()
+    await _decir(caso, chat, "hola", 1)
+    assert [o.valor for o in chat.mensajes[0].opciones][-1] == "otra"
+    assert len(chat.mensajes[0].opciones) == 5
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_con_localidad_de_la_landing_no_se_pregunta_la_zona() -> None:
+    caso, chat, _ = _armar()
+    await _decir(caso, chat, "hola", 1, {"localidad": "Escobar"})
+    await _decir(caso, chat, "electronica_industrial", 2, {"localidad": "Escobar"})
+    assert chat.atributos["bot_paso"] == "nombre"
+    assert chat.atributos["bot_localidad"] == "Escobar"
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_un_reintento_del_mismo_mensaje_no_responde_dos_veces() -> None:
+    caso, chat, _ = _armar()
+    await _decir(caso, chat, "hola", 1)
+    enviados = len(chat.mensajes)
+    assert await _decir(caso, chat, "hola", 1) == "duplicado"
+    assert len(chat.mensajes) == enviados
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_un_dato_invalido_repite_la_pregunta_sin_avanzar() -> None:
+    caso, chat, _ = _armar()
+    for n, texto in enumerate(["hola", "1", "Tigre", "Ana", "-", "no es un contacto"], start=1):
+        await _decir(caso, chat, texto, n)
+    assert chat.atributos["bot_paso"] == "contacto"
+    assert "teléfono" in chat.mensajes[-1].texto
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_pedir_una_persona_deriva_de_inmediato_y_sin_datos_no_hay_lead() -> None:
+    caso, chat, leads = _armar()
+    await _decir(caso, chat, "hola", 1)
+    await _decir(caso, chat, "1", 2)
+    assert await _decir(caso, chat, "quiero hablar con una persona", 3) == "derivado"
+    assert leads.recibidos == []
+    assert chat.derivaciones == [["linea-electronica-industrial"]]
+
+
+@pytest.mark.parametrize(
+    ("momento", "esperado"),
+    [
+        (datetime(2026, 12, 25, 18, 30, tzinfo=BA), "lunes"),
+        (datetime(2026, 12, 26, 11, 0, tzinfo=BA), "lunes"),
+        (datetime(2026, 12, 22, 18, 0, tzinfo=BA), "mañana"),
+        (datetime(2026, 12, 21, 7, 59, tzinfo=BA), "hoy"),
+    ],
+)
+@pytest.mark.asyncio  # type: ignore
+async def test_fuera_de_horario_dice_cuando_responden_y_registra_igual(momento: datetime, esperado: str) -> None:
+    caso, chat, leads = _armar(ahora=momento)
+    await _conversacion_completa(caso, chat)
+    assert esperado in chat.mensajes[-1].texto
+    assert len(leads.recibidos) == 1
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_sin_horario_configurado_responde_a_la_brevedad() -> None:
+    caso, chat, _ = _armar(horario="")
+    await _conversacion_completa(caso, chat)
+    assert "a la brevedad" in chat.mensajes[-1].texto
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_la_seleccion_del_widget_avanza_y_el_eco_en_texto_se_ignora() -> None:
+    caso, chat, _ = _armar()
+    await _decir(caso, chat, "hola", 1)
+    seleccion = EntradaChat(7, "u90", "control_demanda", dict(chat.atributos), True)
+    assert await caso.ejecutar(seleccion) == "respondido"
+    assert chat.atributos["bot_paso"] == "localidad"
+    assert await caso.ejecutar(EntradaChat(7, "2", "control_demanda", dict(chat.atributos), False)) == "eco"
+    assert chat.atributos["bot_paso"] == "localidad"
+
+
+def _evento(**cambios: Any) -> EventoChatwootDTO:
+    base: dict[str, Any] = {
+        "event": "message_created",
+        "id": 55,
+        "message_type": "incoming",
+        "content": "hola",
+        "content_type": "text",
+        "private": False,
+        "sender": {"id": 3, "name": "Visitante", "type": "contact"},
+        "conversation": {"id": 12, "status": "pending", "custom_attributes": {}},
+        "inbox": {"id": 1, "name": "Web"},
+        "account": {"id": 1, "name": "DataMaq"},
+    }
+    base.update(cambios)
+    return EventoChatwootDTO.model_validate(base)
+
+
+def test_el_mensaje_de_un_visitante_se_atiende() -> None:
+    entrada = interpretar(_evento())
+    assert isinstance(entrada, EntradaChat)
+    assert (entrada.conversacion_id, entrada.mensaje_id, entrada.texto) == (12, "55", "hola")
+
+
+@pytest.mark.parametrize(
+    ("cambios", "motivo"),
+    [
+        ({"message_type": "outgoing"}, "no_entrante"),
+        ({"sender": {"id": 9, "type": "agent_bot"}}, "remitente_no_visitante"),
+        ({"sender": {"id": 9, "type": "user"}}, "remitente_no_visitante"),
+        ({"private": True}, "nota_privada"),
+        ({"conversation": {"id": 12, "status": "open"}}, "conversacion_no_pendiente"),
+        ({"content": "  "}, "sin_texto"),
+        ({"event": "conversation_updated"}, "evento_no_atendido"),
+        ({"event": "message_updated"}, "actualizacion_irrelevante"),
+    ],
+)
+def test_lo_que_no_es_del_visitante_se_ignora_para_evitar_bucles(cambios: dict[str, Any], motivo: str) -> None:
+    assert interpretar(_evento(**cambios)) == motivo
+
+
+def test_la_respuesta_a_una_seleccion_llega_en_message_updated() -> None:
+    evento = _evento(
+        event="message_updated",
+        message_type="outgoing",
+        content_type="input_select",
+        sender={"id": 9, "type": "agent_bot"},
+        content_attributes={"items": [], "submitted_values": [{"title": "Otra consulta", "value": "otra"}]},
+    )
+    entrada = interpretar(evento)
+    assert isinstance(entrada, EntradaChat)
+    assert (entrada.mensaje_id, entrada.texto, entrada.desde_seleccion) == ("u55", "otra", True)
+
+
+class ResponderFijo(ResponderMensaje):
+    """Otro respondedor (p. ej. uno con IA): el caso de uso no cambia al enchufarlo."""
+
+    def responder(self, estado: EstadoChat, entrada: str, contexto: ContextoChat) -> Respuesta:
+        return Respuesta(estado.con(paso=Paso.LINEA), (MensajeBot(f"eco: {entrada}"),))
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_el_puerto_permite_cambiar_el_respondedor_sin_tocar_el_resto() -> None:
+    chat = ChatSimulado()
+    caso = AtenderMensaje(
+        ResponderFijo(), chat, LeadsSimulados(), None, lambda: datetime(2026, 12, 21, 10, 0, tzinfo=BA)
+    )
+    await caso.ejecutar(EntradaChat(7, "1", "hola", {}, False))
+    assert chat.mensajes[0].texto == "eco: hola"

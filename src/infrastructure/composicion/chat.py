@@ -1,0 +1,36 @@
+"""src/infrastructure/composicion/chat.py — Arma el bot de atención por chat. Sin FastAPI."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+from datetime import UTC, datetime
+from functools import lru_cache
+
+from src.adapters.chat.controllers.webhook_controller import ChatwootWebhookController
+from src.adapters.chat.gateways.chatwoot_gateway import ChatwootGateway
+from src.adapters.chat.responders.reglas import ResponderPorReglas
+from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
+from src.domain.chat.horario import leer_horario
+from src.infrastructure.composicion.leads import crear_submit_lead, get_lead_repository, get_notification_gateway
+from src.infrastructure.settings import config
+from src.infrastructure.settings.logger import setup_logger
+
+logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
+
+
+@lru_cache(maxsize=1)
+def obtener_controlador_chat() -> ChatwootWebhookController | None:
+    """None si el bot está apagado: faltan variables de entorno de Chatwoot."""
+    if not config.CHAT_BOT_HABILITADO:
+        return None
+    horario = leer_horario(config.CHAT_HORARIO_ATENCION)
+    if config.CHAT_HORARIO_ATENCION and horario is None:
+        logger.warning("[Chat] CHAT_HORARIO_ATENCION no se pudo leer; se responde «a la brevedad».")
+    atender = AtenderMensaje(
+        responder=ResponderPorReglas(),
+        conversaciones=ChatwootGateway(
+            config.CHATWOOT_API_URL, config.CHATWOOT_ACCOUNT_ID, config.CHATWOOT_BOT_TOKEN, logger
+        ),
+        submit_lead=crear_submit_lead(get_lead_repository(), get_notification_gateway()),
+        horario=horario,
+        ahora=lambda: datetime.now(UTC),
+    )
+    return ChatwootWebhookController(config.CHATWOOT_WEBHOOK_SECRET, atender, logger)
