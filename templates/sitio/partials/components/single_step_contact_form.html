@@ -1,6 +1,6 @@
 {% import 'partials/components/icon.html' as icon_macro %}
 {# texto: textos propios de una industria (ver LandingFormTextoModel); sin él, el texto general. #}
-{% macro single_step_contact_form(title, subtitle, cta_button="Solicitar Diagnóstico Express", lead_source="landing_direct", lead_event="", lead_event_label="", texto=None, mostrar_factura=True, nivel_titulo="h3") %}
+{% macro single_step_contact_form(title, subtitle, cta_button="Solicitar Diagnóstico Express", lead_source="landing_direct", lead_event="", lead_event_label="", texto=None, mostrar_factura=True, nivel_titulo="h3", localidad="Zona Norte GBA") %}
 {% set t = texto or {} %}
 <div class="tw:p-6 tw:md:p-8 tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-2xl tw:shadow-xl">
     <div class="tw:mb-6">
@@ -11,7 +11,7 @@
         <p class="tw:text-sm tw:text-dm-text-muted tw:mt-1">{{ subtitle }}</p>
     </div>
 
-    <form class="tw:grid tw:grid-cols-1 tw:gap-4" novalidate="" aria-busy="false" data-component="contact-form" data-lead-source="{{ lead_source }}" data-localidad="Zona Norte GBA"{% if lead_event %} data-lead-event="{{ lead_event }}"{% endif %}{% if lead_event_label %} data-lead-event-label="{{ lead_event_label }}"{% endif %}>
+    <form class="tw:grid tw:grid-cols-1 tw:gap-4" novalidate="" aria-busy="false" data-component="contact-form" data-lead-source="{{ lead_source }}" data-localidad="{{ localidad }}"{% if lead_event %} data-lead-event="{{ lead_event }}"{% endif %}{% if lead_event_label %} data-lead-event-label="{{ lead_event_label }}"{% endif %}>
         <!-- Campo señuelo Honeypot anti-spam (invisible para usuarios reales) -->
         <div class="tw:hidden" aria-hidden="true" style="display: none !important;">
             <label for="website_url_hp_single">Dejá este campo vacío</label>
