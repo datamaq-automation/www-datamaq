@@ -122,7 +122,7 @@ async def test_course() -> None:
 @pytest.mark.asyncio  # type: ignore
 async def test_techarticle() -> None:
     articulos = (await _nodos())["TechArticle"]
-    assert len(articulos) == 11 + 2, "11 guías y 2 casos"
+    assert len(articulos) == 12 + 2, "12 guías y 2 casos"
     for ruta, a in articulos:
         for prop in ("headline", "image", "datePublished", "dateModified"):
             assert a.get(prop), f"{ruta}: TechArticle sin {prop}"

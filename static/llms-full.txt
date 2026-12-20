@@ -23,6 +23,7 @@
 
 ## 2. Potencia contratada
 - [Potencia contratada T2 y T3 en Edenor y Edesur: cómo revisarla](https://datamaq.com.ar/guias/guia-calculo-potencia-contratada-t2-t3): Cómo leer la factura de Edenor o Edesur, ver si sobra o falta potencia contratada y qué hacer antes de pedir el cambio.
+- [Limpieza de condensadores de aire acondicionado](https://datamaq.com.ar/guias/limpieza-condensador-aire-acondicionado): Por qué un condensador sucio enfría menos y consume más, y cómo limpiarlo bien antes del verano en GBA Norte.
 
 ---
 
