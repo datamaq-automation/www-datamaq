@@ -297,7 +297,7 @@ GOD_CLASSES_ALLOWLIST: set[str] = {
 
 GOD_FUNCTIONS_ALLOWLIST: set[str] = {
     "calcular_presupuesto_obra",  # pricing_service.py
-    "sitemap",  # main_routes.py
+    "sitemap",  # rastreo_routes.py
     "get_contenido",  # data_service.py
     "track_direct_contact",  # contact_routes.py
     "execute",  # submit_lead.py
