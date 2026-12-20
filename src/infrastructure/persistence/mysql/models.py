@@ -43,6 +43,7 @@ class LeadModel(Base):
     __table_args__ = (
         Index("ix_leads_created_status", "created_at", "status"),
         Index("ix_leads_campaign", "utm_campaign", "created_at"),
+        Index("ix_leads_retencion", "anonymized_at", "created_at"),
     )
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
@@ -81,6 +82,8 @@ class LeadModel(Base):
     quoted_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
     closed_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
     rejection_reason: Mapped[str] = mapped_column(Text, nullable=True)
+    converted_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
+    anonymized_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
 
 
 class LeadSubmissionModel(Base):

@@ -15,6 +15,7 @@ from src.adapters.leads.gateways.telegram_notification_gateway import (
     TelegramNotificationGateway,
 )
 from src.application.leads.outbox_processor import OutboxNotificationProcessor
+from src.application.leads.use_cases.anonimizar_leads import AnonimizarLeadsUseCase
 from src.application.leads.use_cases.submit_lead import SubmitLeadUseCase
 from src.domain.leads.ports import NotificationGateway
 from src.domain.leads.repositories import LeadRepository
@@ -98,3 +99,8 @@ def get_outbox_processor() -> OutboxNotificationProcessor:
         repository=get_lead_repository(),
         notification_gateway=get_notification_gateway(),
     )
+
+
+def crear_anonimizar_leads() -> AnonimizarLeadsUseCase:
+    """Caso de uso de conservación (24 meses / 10 años), para el comando que programa DevOps."""
+    return AnonimizarLeadsUseCase(repository=get_lead_repository())

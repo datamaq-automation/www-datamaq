@@ -6,12 +6,13 @@ from dataclasses import asdict
 from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import inspect, text
+from sqlalchemy import bindparam, inspect, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from src.domain.leads.entities import Lead
 from src.domain.leads.repositories import DuplicateSubmissionError, LeadRepository
+from src.domain.leads.retencion import RegistroRetencion
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
@@ -101,6 +102,42 @@ _SELECT_RECENT_CONTACTS_SQL = text("""
 _PURGE_SUBMISSIONS_SQL = text("""
     DELETE FROM lead_submissions WHERE created_at < :cutoff
 """)
+
+_SELECT_RETENCION_SQL = text("""
+    SELECT id, created_at, contacted_at, quoted_at, closed_at, converted_at
+    FROM leads
+    WHERE anonymized_at IS NULL AND created_at < :antes
+""")
+
+# Se vacían los datos personales y los identificadores de clic. Se conservan la fecha, el origen (utm_*,
+# lead_source, traffic_source, landing_slug), la línea (servicio_interes), la localidad (geographic_location),
+# la distribuidora y la potencia, para las estadísticas. La tabla leads no guarda IP.
+_ANONIMIZAR_LEADS_SQL = text("""
+    UPDATE leads
+    SET name = '[anonimizado]', comment = '[anonimizado]',
+        first_name = NULL, last_name = NULL, email = NULL, phone = NULL, company = NULL,
+        gclid = NULL, gbraid = NULL, wbraid = NULL, fbclid = NULL,
+        page_location = NULL, raw_referrer = NULL, user_agent = NULL, captcha_token = NULL,
+        rejection_reason = NULL, anonymized_at = :ahora
+    WHERE id IN :ids AND anonymized_at IS NULL
+""").bindparams(bindparam("ids", expanding=True))
+
+# El payload del outbox repite nombre, teléfono, correo y mensaje del lead.
+_ANONIMIZAR_OUTBOX_SQL = text("""
+    UPDATE lead_notifications_outbox SET payload = '{}', error_message = NULL WHERE lead_id IN :ids
+""").bindparams(bindparam("ids", expanding=True))
+
+_MARCAR_CONVERTIDA_SQL = text("""
+    UPDATE leads SET converted_at = :cuando
+    WHERE anonymized_at IS NULL AND ((:lead_id IS NOT NULL AND id = :lead_id) OR (:email IS NOT NULL AND email = :email))
+""")
+
+
+def _a_fecha(valor: Any) -> datetime | None:
+    """SQLite devuelve las fechas de un SQL crudo como texto; MySQL, como datetime."""
+    if valor is None or isinstance(valor, datetime):
+        return valor
+    return datetime.fromisoformat(str(valor))
 
 
 def _get_engine() -> AsyncEngine:
@@ -259,6 +296,38 @@ class LeadRepositorySQL(LeadRepository):
         async with self._engine.begin() as conn:
             resultado = await conn.execute(_PURGE_SUBMISSIONS_SQL, {"cutoff": older_than})
             return int(resultado.rowcount or 0)
+
+    async def listar_para_retencion(self, creados_antes: datetime) -> list[RegistroRetencion]:
+        """Fechas de los leads sin anonimizar creados antes de `creados_antes`. No trae datos personales."""
+        async with self._engine.connect() as conn:
+            filas = (await conn.execute(_SELECT_RETENCION_SQL, {"antes": creados_antes})).all()
+        registros: list[RegistroRetencion] = []
+        for fila in filas:
+            creado = _a_fecha(fila[1])
+            if creado is not None:
+                registros.append(RegistroRetencion(str(fila[0]), creado, *(_a_fecha(f) for f in fila[2:6])))
+        return registros
+
+    async def anonimizar(self, ids: list[str], ahora: datetime) -> int:
+        """Anonimiza esos leads y limpia el payload de sus notificaciones. Idempotente."""
+        if not ids:
+            return 0
+        async with self._engine.begin() as conn:
+            resultado = await conn.execute(_ANONIMIZAR_LEADS_SQL, {"ids": ids, "ahora": ahora})
+            await conn.execute(_ANONIMIZAR_OUTBOX_SQL, {"ids": ids})
+        cantidad = int(resultado.rowcount or 0)
+        logger.info("[LeadRepositorySQL] Leads anonimizados: %s", cantidad)
+        return cantidad
+
+    async def marcar_convertida(self, cuando: datetime, lead_id: str | None = None, email: str | None = None) -> int:
+        """Marca la consulta como convertida en trabajo: se conserva 10 años en lugar de 24 meses."""
+        if lead_id is None and email is None:
+            return 0
+        async with self._engine.begin() as conn:
+            resultado = await conn.execute(
+                _MARCAR_CONVERTIDA_SQL, {"cuando": cuando, "lead_id": lead_id, "email": email}
+            )
+        return int(resultado.rowcount or 0)
 
     async def mark_outbox_sent(self, outbox_id: int) -> None:
         """Actualiza el registro outbox a 'sent'."""

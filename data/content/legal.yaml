@@ -67,7 +67,8 @@ privacy:
         - "También podemos entregar datos cuando una obligación legal lo exija."
     - title: "5. Conservación"
       paragraphs:
-        - "Las consultas y los registros de clics quedan guardados en nuestra base de datos. Hoy no tenemos un borrado automático ni un plazo fijo de eliminación para ellos, ni para las copias que quedan en el correo y en Telegram."
+        - "Las consultas del formulario y del chat quedan guardadas en nuestra base de datos. Si no se convierten en un trabajo, las anonimizamos a los 24 meses de nuestro último contacto: se vacían tu nombre, empresa, teléfono, correo, mensaje e identificadores de clic, y solo quedan la fecha, la línea de servicio, la localidad y el origen de la visita, que no te identifican y sirven para estadísticas."
+        - "Si la consulta se convierte en un trabajo (presupuesto aceptado, orden o factura), pasa a la documentación del cliente y la conservamos 10 años, el plazo del artículo 328 del Código Civil y Comercial; después la anonimizamos de la misma manera. Un proceso programado en nuestro servidor aplica estos plazos. Los avisos que ya salieron por correo y Telegram no se borran con ese proceso."
         - "Las claves técnicas que evitan registrar dos veces un mismo envío se borran automáticamente; el plazo habitual es de 30 días."
         - "Los registros técnicos del servidor, que pueden incluir tu dirección IP, se borran automáticamente: los del servidor web a los 30 días aproximadamente y los de la aplicación en unas cinco semanas como máximo."
         - "Hacemos copias de respaldo diarias y cifradas de la base de datos. Las del servidor se conservan pocos días y la copia externa se borra pasados 30 días."
@@ -86,6 +87,6 @@ privacy:
       paragraphs:
         - "Si usás el chat del sitio, la conversación se guarda en un sistema propio de DataMaq, alojado en nuestro servidor. No usamos un servicio de chat de terceros."
         - "El chat te pide tu nombre, empresa, teléfono o correo y tu mensaje, además de la línea de servicio y la localidad, solo para responder tu consulta. Hoy las preguntas las hace un asistente automático de reglas, sin inteligencia artificial."
-        - "Lo que escribís en el chat se registra además como una consulta del sitio: se conserva como se explica en la sección 5, sin un plazo fijo ni borrado automático por ahora, y genera los avisos internos de la sección 4."
+        - "Lo que escribís en el chat se registra además como una consulta del sitio: se conserva con los plazos de la sección 5 (24 meses, o 10 años si se convierte en un trabajo) y genera los avisos internos de la sección 4. La conversación, en nuestro sistema de chat, se elimina cuando pasan 24 meses sin actividad, salvo la de los clientes."
         - "El acceso al sistema de chat es solo de DataMaq: los colaboradores externos no lo tienen. Los datos de una consulta solo se comparten con un colaborador en los términos de la sección 4."
         - "Podés pedir acceso, rectificación o supresión de lo que escribiste en el chat a info@datamaq.com.ar, como se indica en la sección 6."
