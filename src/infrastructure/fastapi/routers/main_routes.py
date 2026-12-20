@@ -399,10 +399,12 @@ async def planos_electricos_canonical_alias() -> RedirectResponse:
     return RedirectResponse(url="/landing/planos-electricos", status_code=301)
 
 
-@router.api_route("/bancos-capacitores", methods=["GET", "HEAD"])
 @router.api_route("/normativas", methods=["GET", "HEAD"])
-async def rutas_factor_potencia_retiradas() -> None:
-    """Rutas comerciales y normativas de factor de potencia retiradas sin reemplazo (410 Gone)."""
+async def ruta_normativas_retirada() -> None:
+    """Ruta normativa genérica retirada sin reemplazo (410 Gone).
+
+    /bancos-capacitores se redirige a la landing de factor de potencia (data/config/redirects.yaml).
+    """
     raise HTTPException(status_code=410, detail="Contenido retirado")
 
 

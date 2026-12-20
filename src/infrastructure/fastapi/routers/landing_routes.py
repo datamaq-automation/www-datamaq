@@ -215,13 +215,6 @@ async def landing_planos_electricos_alias() -> RedirectResponse:
     return RedirectResponse(url="/landing/planos-electricos", status_code=301)
 
 
-@router.api_route("/bancos-capacitores", methods=["GET", "HEAD"])
-@router.api_route("/bancos-capacitores.html", methods=["GET", "HEAD"])
-async def landing_bancos_capacitores_retirada() -> None:
-    """Landing de bancos de capacitores retirada sin reemplazo: responde 410 Gone."""
-    raise HTTPException(status_code=410, detail="Landing de Bancos de Capacitores retirada")
-
-
 @router.api_route("/montaje-electromecanico-bt", methods=["GET", "HEAD"])
 async def landing_obras_montaje(
     request: Request,
