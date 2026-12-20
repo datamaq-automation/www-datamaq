@@ -7,6 +7,7 @@ import { captureAndPersistCampaign, updateWhatsAppLinks } from './modules/WhatsA
 import { initDirectContactTracking } from './modules/DirectContactTracker.js';
 import { initEmailProtection } from './modules/EmailProtector.js';
 import { initChatbotWidget } from './modules/ChatbotWidget.js';
+import { initChatwootLauncher } from './modules/ChatwootLauncher.js';
 import * as logger from './modules/logger.js';
 
 /**
@@ -98,6 +99,13 @@ document.addEventListener("DOMContentLoaded", () => {
         initChatbotWidget(APP_CONFIG.apiUrl);
     } catch (e) {
         logger.error("[App] Fallo al inicializar ChatbotWidget:", e);
+    }
+
+    // 3d. Botón de chat de Chatwoot (solo si está configurado; no carga nada hasta el clic)
+    try {
+        initChatwootLauncher();
+    } catch (e) {
+        logger.error("[App] Fallo al inicializar ChatwootLauncher:", e);
     }
 
     // 4. Tracking & Notificaciones WhatsApp (GA4, Google Ads y Notificación Backend a Telegram)
