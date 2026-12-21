@@ -145,8 +145,8 @@ Marcar la consulta como convertida (presupuesto aceptado, orden o factura) **ant
 
 **Lo que crea DevOps en la VPS** (el timer no se programa desde el repo):
 1. Aplicar la migración `10_add_lead_retention` (`alembic upgrade head`) en cada entorno **antes** de habilitar el timer. No afecta a `/ready` ni a los INSERT, así que puede ir antes o después del release.
-2. Un timer de systemd mensual (por ejemplo el día 1 a las 04:30, después del respaldo) que corra `src/infrastructure/cli/anonimizar_leads.py` como el usuario `datamaq`, en la carpeta de la app y con su `.env`. Recomendado: el primer mes con `--dry-run` y revisar el conteo antes de pasar al modo real.
-3. Que el timer avise por Telegram el conteo cuando sea distinto de cero, sin pegar líneas de log con datos.
+2. Un timer de systemd mensual (el día 1 a las 04:50, después del respaldo) que corra `src/infrastructure/cli/anonimizar_leads.py --dry-run` como el usuario `datamaq`, en la carpeta de la app y con su `.env`, manteniendo `--dry-run` fijo hasta que el dueño apruebe el modo real.
+3. Que el timer avise por Telegram todos los meses aunque el conteo sea 0, sin pegar líneas de log con datos.
 
 ## Clases de Tailwind: el prefijo `tw:` va primero
 
