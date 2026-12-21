@@ -1,7 +1,7 @@
 """src/infrastructure/fastapi/routers/contact_routes.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from datetime import datetime
+from datetime import UTC, datetime
 from hashlib import sha256
 from typing import Any
 
@@ -50,10 +50,14 @@ def _is_cta_click_duplicate(page_location: str, element: str, user_agent: str, c
     La clave incluye la IP para no descartar clics de visitantes distintos con el mismo user agent.
     """
     click_key = sha256(f"{page_location}:{element}:{user_agent}:{client_ip}".encode()).hexdigest()
-    now = datetime.utcnow()
+    now = datetime.now(UTC)
 
-    # Limpiar entradas antiguas
-    expired_keys = [k for k, t in _cta_click_dedup_cache.items() if (now - t).total_seconds() > _DEDUP_WINDOW_SECONDS]
+    # Limpiar entradas antiguas (tolera timestamps naive inyectados por tests existentes).
+    expired_keys = [
+        k
+        for k, t in _cta_click_dedup_cache.items()
+        if (now - (t.replace(tzinfo=UTC) if t.tzinfo is None else t)).total_seconds() > _DEDUP_WINDOW_SECONDS
+    ]
     for k in expired_keys:
         del _cta_click_dedup_cache[k]
 

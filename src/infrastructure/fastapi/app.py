@@ -4,7 +4,7 @@
 import asyncio
 import contextlib
 from collections.abc import AsyncIterator
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -64,7 +64,7 @@ async def _purge_loop_claves_envio() -> None:
     while True:
         try:
             await asyncio.sleep(config.SUBMISSION_PURGE_INTERVAL_S)
-            corte = datetime.utcnow() - timedelta(days=config.SUBMISSION_KEY_RETENTION_DAYS)
+            corte = datetime.now(UTC) - timedelta(days=config.SUBMISSION_KEY_RETENTION_DAYS)
             borradas = await get_lead_repository().purge_submission_keys(corte)
             if borradas:
                 logger.info("[SubmissionPurge] Claves de envío purgadas: %s", borradas)
