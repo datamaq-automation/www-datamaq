@@ -3,7 +3,7 @@
 
 import json
 from dataclasses import asdict
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import bindparam, inspect, text
@@ -152,6 +152,11 @@ def _get_engine() -> AsyncEngine:
     return _engine
 
 
+def _utc_naive(dt: datetime) -> datetime:
+    """Normaliza datetime aware a UTC naive para columnas DATETIME de SQLite/MySQL."""
+    return dt.astimezone(UTC).replace(tzinfo=None) if dt.tzinfo is not None else dt
+
+
 def _extract_lead_dict(lead: Lead) -> dict[str, Any]:
     """Serializa la entidad Lead a un diccionario listo para inserción SQL."""
     data = asdict(lead)
@@ -167,7 +172,7 @@ def _extract_lead_dict(lead: Lead) -> dict[str, Any]:
     data["traffic_source"] = lead.traffic_source
     data["user_agent"] = lead.user_agent
     data["geographic_location"] = lead.geographic_location
-    data["created_at"] = lead.created_at
+    data["created_at"] = _utc_naive(lead.created_at)
     data["captcha_token"] = lead.captcha_token
     data["gclid"] = lead.gclid
     data["gbraid"] = lead.gbraid
@@ -288,19 +293,19 @@ class LeadRepositorySQL(LeadRepository):
     async def find_recent_contacts(self, since: datetime) -> list[tuple[str, str | None, str | None]]:
         """Leads creados desde `since` como (id, email, phone), para el respaldo de deduplicación."""
         async with self._engine.connect() as conn:
-            filas = (await conn.execute(_SELECT_RECENT_CONTACTS_SQL, {"since": since})).all()
+            filas = (await conn.execute(_SELECT_RECENT_CONTACTS_SQL, {"since": _utc_naive(since)})).all()
         return [(str(fila[0]), fila[1], fila[2]) for fila in filas]
 
     async def purge_submission_keys(self, older_than: datetime) -> int:
         """Borra las claves de envío anteriores a `older_than` (retención). Devuelve la cantidad borrada."""
         async with self._engine.begin() as conn:
-            resultado = await conn.execute(_PURGE_SUBMISSIONS_SQL, {"cutoff": older_than})
+            resultado = await conn.execute(_PURGE_SUBMISSIONS_SQL, {"cutoff": _utc_naive(older_than)})
             return int(resultado.rowcount or 0)
 
     async def listar_para_retencion(self, creados_antes: datetime) -> list[RegistroRetencion]:
         """Fechas de los leads sin anonimizar creados antes de `creados_antes`. No trae datos personales."""
         async with self._engine.connect() as conn:
-            filas = (await conn.execute(_SELECT_RETENCION_SQL, {"antes": creados_antes})).all()
+            filas = (await conn.execute(_SELECT_RETENCION_SQL, {"antes": _utc_naive(creados_antes)})).all()
         registros: list[RegistroRetencion] = []
         for fila in filas:
             creado = _a_fecha(fila[1])
@@ -313,7 +318,7 @@ class LeadRepositorySQL(LeadRepository):
         if not ids:
             return 0
         async with self._engine.begin() as conn:
-            resultado = await conn.execute(_ANONIMIZAR_LEADS_SQL, {"ids": ids, "ahora": ahora})
+            resultado = await conn.execute(_ANONIMIZAR_LEADS_SQL, {"ids": ids, "ahora": _utc_naive(ahora)})
             await conn.execute(_ANONIMIZAR_OUTBOX_SQL, {"ids": ids})
         cantidad = int(resultado.rowcount or 0)
         logger.info("[LeadRepositorySQL] Leads anonimizados: %s", cantidad)
@@ -325,7 +330,7 @@ class LeadRepositorySQL(LeadRepository):
             return 0
         async with self._engine.begin() as conn:
             resultado = await conn.execute(
-                _MARCAR_CONVERTIDA_SQL, {"cuando": cuando, "lead_id": lead_id, "email": email}
+                _MARCAR_CONVERTIDA_SQL, {"cuando": _utc_naive(cuando), "lead_id": lead_id, "email": email}
             )
         return int(resultado.rowcount or 0)
 
