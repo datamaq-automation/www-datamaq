@@ -3,7 +3,7 @@
 
 import calendar
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 
 NO_CONVERTIDAS_MESES = 24
 CONVERTIDAS_MESES = 120  # 10 años, CCyC art. 328
@@ -36,7 +36,14 @@ class RegistroRetencion:
     def ultimo_contacto(self) -> datetime:
         """La fecha más reciente entre el alta, el contacto, el presupuesto, el cierre y la conversión."""
         fechas = (self.created_at, self.contacted_at, self.quoted_at, self.closed_at, self.converted_at)
-        return max(f for f in fechas if f is not None)
+        return max((f for f in fechas if f is not None), key=_como_utc_aware)
+
+
+def _como_utc_aware(fecha: datetime) -> datetime:
+    """Normaliza fechas naive (leídas de BD) o con tz a UTC aware para comparar sin TypeError."""
+    if fecha.tzinfo is None:
+        return fecha.replace(tzinfo=UTC)
+    return fecha.astimezone(UTC)
 
 
 def sumar_meses(fecha: datetime, meses: int) -> datetime:
@@ -50,4 +57,4 @@ def sumar_meses(fecha: datetime, meses: int) -> datetime:
 def vencio(registro: RegistroRetencion, ahora: datetime, plazos: PlazosConservacion) -> bool:
     """True si pasó MÁS del plazo desde el último contacto (justo en el plazo todavía se conserva)."""
     meses = plazos.convertidas_meses if registro.convertida else plazos.no_convertidas_meses
-    return sumar_meses(registro.ultimo_contacto, meses) < ahora
+    return _como_utc_aware(sumar_meses(registro.ultimo_contacto, meses)) < _como_utc_aware(ahora)

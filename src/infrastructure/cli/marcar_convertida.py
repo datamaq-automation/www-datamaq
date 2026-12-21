@@ -12,7 +12,7 @@
 
 import argparse
 import asyncio
-from datetime import datetime
+from datetime import UTC, datetime
 
 from src.infrastructure.composicion.leads import get_lead_repository
 from src.infrastructure.settings import config
@@ -35,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not args.lead_id and not args.email:
         parser.error("indicá --id o --email")
-    cuando = datetime.fromisoformat(args.fecha) if args.fecha else datetime.utcnow()
+    cuando = datetime.fromisoformat(args.fecha) if args.fecha else datetime.now(UTC)
     return asyncio.run(_correr(cuando, args.lead_id, args.email))
 
 

@@ -4,7 +4,7 @@
 import logging
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from src.domain.leads.entities import Lead
@@ -112,7 +112,7 @@ class SubmitLeadUseCase:
 
         if input.submission_key is None:
             try:
-                candidatos = await self._repository.find_recent_contacts(datetime.utcnow() - VENTANA_DEDUPE_RESPALDO)
+                candidatos = await self._repository.find_recent_contacts(datetime.now(UTC) - VENTANA_DEDUPE_RESPALDO)
             except Exception as exc:  # noqa: BLE001
                 # Si la consulta falla, no se bloquea el envío: la persistencia decidirá.
                 logger.warning("[SubmitLead] Respaldo de deduplicación no disponible: %s", type(exc).__name__)

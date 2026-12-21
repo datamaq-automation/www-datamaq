@@ -5,7 +5,7 @@ La clave se inserta en la misma transacción que el lead y su fila de outbox. Si
 "duplicate" y no notifica de nuevo. Sin clave, se usa el respaldo por correo y teléfono en 10 minutos.
 """
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -210,7 +210,7 @@ async def test_respaldo_sin_clave_fuera_de_ventana_procesa_como_nuevo() -> None:
     caso = SubmitLeadUseCase(repository=repo, notification_gateway=notificador)
 
     await caso.execute(_entrada(clave=None))
-    repo.leads[0].created_at = datetime.utcnow() - timedelta(minutes=11)
+    repo.leads[0].created_at = datetime.now(UTC) - timedelta(minutes=11)
     nuevo = await caso.execute(_entrada(clave=None))
 
     assert nuevo.status == "success"
@@ -238,9 +238,9 @@ async def test_purga_borra_claves_viejas_y_la_clave_purgada_se_procesa_como_nuev
 
     await caso.execute(_entrada(clave=CLAVE_A))
     await caso.execute(_entrada(clave=CLAVE_B, email="otra@example.com", phone="11 1111-2222"))
-    repo.claves[CLAVE_A] = (repo.claves[CLAVE_A][0], datetime.utcnow() - timedelta(days=31))
+    repo.claves[CLAVE_A] = (repo.claves[CLAVE_A][0], datetime.now(UTC) - timedelta(days=31))
 
-    borradas = await repo.purge_submission_keys(datetime.utcnow() - timedelta(days=30))
+    borradas = await repo.purge_submission_keys(datetime.now(UTC) - timedelta(days=30))
 
     assert borradas == 1
     assert CLAVE_A not in repo.claves
@@ -335,7 +335,7 @@ async def test_sqlite_clave_repetida_lanza_duplicado_y_no_inserta_segundo_lead(r
         await repo_sqlite.save_with_outbox(segundo, {"lead_id": str(segundo.id)}, submission_key=CLAVE_A)
 
     assert error.value.lead_id == str(primero.id)
-    recientes = await repo_sqlite.find_recent_contacts(datetime.utcnow() - timedelta(hours=1))
+    recientes = await repo_sqlite.find_recent_contacts(datetime.now(UTC) - timedelta(hours=1))
     assert [lead_id for lead_id, _, _ in recientes] == [str(primero.id)]
 
 
@@ -344,7 +344,7 @@ async def test_sqlite_purga_borra_la_clave_y_permite_procesarla_otra_vez(repo_sq
     lead = _lead_sqlite()
     await repo_sqlite.save_with_outbox(lead, {"lead_id": str(lead.id)}, submission_key=CLAVE_A)
 
-    borradas = await repo_sqlite.purge_submission_keys(datetime.utcnow() + timedelta(days=1))
+    borradas = await repo_sqlite.purge_submission_keys(datetime.now(UTC) + timedelta(days=1))
     assert borradas == 1
 
     otro = _lead_sqlite()
