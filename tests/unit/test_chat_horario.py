@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from src.domain.chat.horario import leer_horario
+from src.domain.chat.value_objects.horario import leer_horario
 
 ZONA = ZoneInfo("America/Argentina/Buenos_Aires")
 HORARIO = leer_horario("lun-vie 08:00-18:00 America/Argentina/Buenos_Aires")

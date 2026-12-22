@@ -13,8 +13,7 @@ from httpx import ASGITransport, AsyncClient
 from starlette.requests import Request
 from starlette.responses import PlainTextResponse
 
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import LeadRepository
+from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_lead_repository, get_notification_gateway
 from src.infrastructure.fastapi.middleware import (

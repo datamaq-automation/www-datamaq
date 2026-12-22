@@ -17,8 +17,7 @@ from src.adapters.leads.gateways.telegram_notification_gateway import (
 from src.application.leads.outbox_processor import OutboxNotificationProcessor
 from src.application.leads.use_cases.anonimizar_leads import AnonimizarLeadsUseCase
 from src.application.leads.use_cases.submit_lead import SubmitLeadUseCase
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import LeadRepository
+from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.infrastructure.persistence.mysql.lead_repository_mysql import LeadRepositorySQL, cerrar_engine
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger

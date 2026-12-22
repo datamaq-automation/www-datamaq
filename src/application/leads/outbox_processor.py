@@ -5,8 +5,7 @@ import json
 import logging
 from typing import Any
 
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import LeadRepository
+from src.domain.leads.ports import LeadRepository, NotificationGateway
 
 logger = logging.getLogger(__name__)
 

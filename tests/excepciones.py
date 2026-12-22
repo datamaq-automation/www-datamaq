@@ -18,36 +18,6 @@ ISSUE_271 = "https://github.com/datamaq-automation/0-datamaq-orquestador/issues/
 EXCEPCIONES: tuple[Excepcion, ...] = (
     Excepcion(
         regla="test_arbol_canonico",
-        ruta="src/adapters/chat/responders/__init__.py",
-        motivo="Pendiente de mover al árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/adapters/chat/responders/reglas.py",
-        motivo="Pendiente de mover al árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/adapters/content/presentador.py",
-        motivo="Pendiente de mover al árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/adapters/lms/presentador.py",
-        motivo="Pendiente de mover al árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/adapters/seo/presentador.py",
-        motivo="Pendiente de mover al árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
         ruta="src/application/chat/chat_mapper.py",
         motivo="Pendiente de mover al árbol canónico.",
         issue=ISSUE_270,
@@ -139,24 +109,6 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
     Excepcion(
         regla="test_arbol_canonico",
         ruta="src/application/seo/seo_loader.py",
-        motivo="Pendiente de mover al árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/domain/chat/horario.py",
-        motivo="Pendiente de mover al árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/domain/leads/repositories.py",
-        motivo="Pendiente de mover al árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/domain/leads/retencion.py",
         motivo="Pendiente de mover al árbol canónico.",
         issue=ISSUE_270,
     ),
@@ -482,12 +434,6 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
         regla="test_deploy_sin_config_real_ni_secretos",
         ruta="deploy/watchdog_leads.timer",
         motivo="Pendiente de convertir en plantilla .ejemplo.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_ports_hygiene",
-        ruta="src/domain/chat/ports.py",
-        motivo="Pendiente de renombrar los puertos.",
         issue=ISSUE_270,
     ),
     Excepcion(

@@ -7,7 +7,7 @@ from typing import Any
 from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Respuesta
 
 
-class ResponderMensaje(ABC):
+class ResponderGateway(ABC):
     """Decide qué contesta el bot. Hoy son reglas guiadas; más adelante puede ser un modelo de IA."""
 
     @abstractmethod
@@ -15,7 +15,7 @@ class ResponderMensaje(ABC):
         raise NotImplementedError
 
 
-class ConversacionesChat(ABC):
+class ConversacionesGateway(ABC):
     """Puerto de salida hacia el chat (Chatwoot): enviar, guardar datos y pasar a una persona."""
 
     @abstractmethod

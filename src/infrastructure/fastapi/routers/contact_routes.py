@@ -15,8 +15,7 @@ from src.application.leads.lead_dto import (
 )
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput
 from src.domain.leads.entities import Lead
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import LeadRepository
+from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.domain.leads.value_objects import ContactInfo, LeadSubmissionResult
 from src.infrastructure.composicion.leads import crear_submit_lead
 from src.infrastructure.external.turnstile_verifier import verificar_token

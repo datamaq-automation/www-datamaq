@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.domain.leads.repositories import LeadRepository
+from src.domain.leads.ports import LeadRepository
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_lead_repository
 from src.infrastructure.settings import config

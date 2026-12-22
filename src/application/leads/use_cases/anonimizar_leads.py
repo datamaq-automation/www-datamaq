@@ -5,8 +5,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from src.domain.leads.repositories import LeadRepository
-from src.domain.leads.retencion import PlazosConservacion, sumar_meses, vencio
+from src.domain.leads.ports import LeadRepository
+from src.domain.leads.services.retencion import PlazosConservacion, sumar_meses, vencio
 
 TAMANO_LOTE = 200
 

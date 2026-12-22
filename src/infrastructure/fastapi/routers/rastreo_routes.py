@@ -9,7 +9,7 @@ import logging
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse, PlainTextResponse, Response
 
-from src.adapters.seo.presentador import renderizar_robots, renderizar_security_txt
+from src.adapters.seo.presenters.presentador import renderizar_robots, renderizar_security_txt
 from src.application.content.data_service import DataService
 from src.infrastructure.fastapi.dependencies import (
     get_cursos_service,

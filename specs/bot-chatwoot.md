@@ -16,14 +16,14 @@ Un bot de www atiende el primer contacto en el chat de Chatwoot: identifica la l
 `src/domain/chat/`:
 - `entities.py`: `Paso` (inicio, línea, localidad, nombre, empresa, contacto, descripción, listo), `EstadoChat` inmutable, `Opcion`, `MensajeBot`, `SolicitudLead`, `ContextoChat`, `Respuesta`, y las cinco `LINEAS`.
 - `horario.py`: `HorarioAtencion` y `leer_horario()`; formato `lun-vie 08:00-18:00 America/Argentina/Buenos_Aires`. Sin feriados.
-- `ports.py`: `ResponderMensaje` (hoy un adaptador de reglas; un modelo de IA se enchufa acá sin tocar el resto) y `ConversacionesChat` (enviar, guardar atributos, derivar).
+- `ports.py`: `ResponderGateway` (hoy un adaptador de reglas; un modelo de IA se enchufa acá sin tocar el resto) y `ConversacionesGateway` (enviar, guardar atributos, derivar).
 
 ## 3. Casos de Uso & DTOs
 
 - `application/chat/dtos/chatwoot_dto.py`: lectura del payload del webhook y `interpretar()`, que decide si un evento se atiende o se ignora.
 - `application/chat/chat_mapper.py`: el estado del bot vive en los atributos de la conversación (`bot_*`), así el servidor no guarda nada.
 - `application/chat/use_cases/atender_mensaje.py`: una vuelta del bot. Reusa `SubmitLeadUseCase` (origen `chat`, clave de envío `chatwoot-<conversación>`).
-- Adaptadores: `adapters/chat/responders/reglas.py` (flujo), `gateways/chatwoot_gateway.py` (API), `controllers/webhook_controller.py` (firma y atención). Router fino: `/integraciones/chatwoot/webhook`. Composición: `infrastructure/composicion/chat.py`.
+- Adaptadores: `adapters/chat/gateways/responder_por_reglas.py` (flujo), `gateways/chatwoot_gateway.py` (API), `controllers/webhook_controller.py` (firma y atención). Router fino: `/integraciones/chatwoot/webhook`. Composición: `infrastructure/composicion/chat.py`.
 
 **Flujo:** saludo y teléfono o email (validación básica) → línea (se omite si la página la trae en el atributo `linea`) → localidad (se omite si la trae en `localidad`) → nombre → empresa → descripción → handoff: estado `open`, etiqueta `linea-<línea>` y aviso de cuándo responde un técnico. Si el visitante escribe «humano», «persona», «agente», «asesor» u «operador», se deriva de inmediato; con el contacto dejado ya hay lead.
 

@@ -1,4 +1,4 @@
-"""src/adapters/chat/responders/reglas.py — Flujo guiado de atención: reglas y botones, sin IA."""
+"""src/adapters/chat/gateways/responder_por_reglas.py — Flujo guiado de atención: reglas y botones, sin IA."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
@@ -14,7 +14,7 @@ from src.domain.chat.entities import (
     SolicitudLead,
     titulo_de_linea,
 )
-from src.domain.chat.ports import ResponderMensaje
+from src.domain.chat.ports import ResponderGateway
 
 _PIDE_PERSONA = re.compile(r"\b(humano|persona|agente|asesor|operador)\b", re.IGNORECASE)
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -49,8 +49,8 @@ def _solicitud(estado: EstadoChat) -> SolicitudLead:
     )
 
 
-class ResponderPorReglas(ResponderMensaje):
-    """Adaptador de reglas del puerto `ResponderMensaje`."""
+class ResponderPorReglas(ResponderGateway):
+    """Adaptador de reglas del puerto `ResponderGateway`."""
 
     def responder(self, estado: EstadoChat, entrada: str, contexto: ContextoChat) -> Respuesta:
         texto = entrada.strip()

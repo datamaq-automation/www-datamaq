@@ -5,9 +5,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from src.adapters.content.presentador import present_contenido
-from src.adapters.lms.presentador import present_caso, present_guia
-from src.adapters.seo.presentador import resolver_titulo_y_descripcion
+from src.adapters.content.presenters.presentador import present_contenido
+from src.adapters.lms.presenters.presentador import present_caso, present_guia
+from src.adapters.seo.presenters.presentador import resolver_titulo_y_descripcion
 from src.application.content.content_dto import ContenidoModel, GuiasHeroModel
 from src.application.content.data_service import DataService
 from src.infrastructure.fastapi.utils import lastmod as lastmod_util

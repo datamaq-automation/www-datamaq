@@ -1,4 +1,4 @@
-"""src/domain/chat/horario.py — Horario de atención y texto de cuándo se responde."""
+"""src/domain/chat/value_objects/horario.py — Horario de atención y texto de cuándo se responde."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re

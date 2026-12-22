@@ -1,4 +1,4 @@
-"""src/adapters/seo/presentador.py"""
+"""src/adapters/seo/presenters/presentador.py"""
 
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import UTC

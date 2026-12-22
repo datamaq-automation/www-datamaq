@@ -529,8 +529,7 @@ async def test_rate_limit_contact():
     """Verifica que el rate limiting responde 429 tras exceder el limite."""
     from unittest.mock import AsyncMock
 
-    from src.domain.leads.ports import NotificationGateway
-    from src.domain.leads.repositories import LeadRepository
+    from src.domain.leads.ports import LeadRepository, NotificationGateway
     from src.infrastructure.fastapi.dependencies import get_lead_repository, get_notification_gateway
     from src.infrastructure.fastapi.middleware import _rate_store
 
