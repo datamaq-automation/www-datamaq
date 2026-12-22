@@ -1,0 +1,45 @@
+# Corpus sintético de intenciones para entrenamiento y clasificación offline de DataMaq.
+# Nunca incluir mensajes reales ni datos de clientes.
+intenciones:
+  persona:
+    - "quiero hablar con un tecnico o asesor"
+    - "pasame con agustin por favor"
+    - "necesito hablar con una persona"
+    - "me atiende un operador humano"
+    - "derivame con ingenieria"
+    - "prefiero hablar por whatsapp con alguien"
+  factor_potencia:
+    - "me llego multa por factor de potencia en edenor"
+    - "tengo coseno fi bajo y recargos en la factura"
+    - "quiero evitar penalidades de energia reactiva"
+    - "necesito diagnostico de reactiva en tablero"
+  potencia_contratada:
+    - "estoy pagando capacidad ociosa de potencia"
+    - "tengo picos de demanda maxima y multas"
+    - "quiero auditar 12 facturas electricas"
+    - "necesito optimizar potencia contratada en t2 o t3"
+  powermeter:
+    - "quiero instalar un analizador powermeter smartplus"
+    - "necesito retrofit iot con gateway modbus o 4 20 ma"
+    - "control automatico de demanda con automate"
+    - "monitoreo de energia en tableros generales"
+  xubio:
+    - "quiero integrar mediciones de planta con xubio"
+    - "conectar telemetria al erp xubio"
+  planos:
+    - "necesito planos electricos unifilares conforme a obra"
+    - "relevamiento de tablero para esquema aea"
+  predios:
+    - "necesito submedicion para inquilinos de un galpon"
+    - "prorrateo de consumo electrico en parque industrial"
+  precios:
+    - "cuanto cuesta instalar powermeter"
+    - "cual es el presupuesto o tarifa de consultoria"
+    - "cobran abono mensual por el monitoreo"
+  cobertura:
+    - "llegan hasta pilar campana o tigre"
+    - "trabajan en zona norte del gba"
+    - "hacen tele peritaje para otras provincias"
+  cursos:
+    - "quiero cotizar una capacitacion in company"
+    - "hacen cursos virtuales para equipo de mantenimiento"
