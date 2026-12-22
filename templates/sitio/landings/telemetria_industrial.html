@@ -45,7 +45,7 @@
 
                 <div class="tw:flex tw:flex-wrap tw:gap-4 tw:pt-2">
                     <a href="#formulario"
-                       class="tw:btn tw:btn-primary tw:text-sm tw:font-bold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                       class="tw:btn tw:btn-primary tw:text-sm tw:font-bold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation">
                         {{ icon_macro.bootstrap_icon('send-fill') }} {{ campaign.form.cta_button }}
                     </a>
                     <a href="https://wa.me/{{ config.WHATSAPP_PHONE }}?text={{ campaign.primary_cta_whatsapp_text | urlencode }}"
@@ -53,7 +53,7 @@
                        data-cta="hero-whatsapp-escape"
                        data-landing="telemetria-industrial"
                        onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_telemetria_industrial'});}"
-                       class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                       class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation">
                         {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
                     </a>
                 </div>
@@ -147,9 +147,9 @@
         <div class="tw:space-y-4">
             {% for faq in campaign.faqs %}
             <details class="tw:p-5 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-xl tw:group">
-                <summary id="faq-trigger-{{ loop.index }}" aria-expanded="false" aria-controls="faq-answer-{{ loop.index }}" class="tw:font-bold tw:text-white tw:cursor-pointer tw:flex tw:items-center tw:justify-between tw:list-none focus-visible:tw:ring-2 focus-visible:tw:ring-offset-2 focus-visible:tw:ring-dm-accent-orange focus-visible:tw:outline-none">
+                <summary id="faq-trigger-{{ loop.index }}" aria-expanded="false" aria-controls="faq-answer-{{ loop.index }}" class="tw:font-bold tw:text-white tw:cursor-pointer tw:flex tw:items-center tw:justify-between tw:list-none">
                     <span>{{ faq.question }}</span>
-                    {{ icon_macro.bootstrap_icon('chevron-down', class='tw:text-dm-text-muted group-open:tw:rotate-180 tw:transition-transform') }}
+                    {{ icon_macro.bootstrap_icon('chevron-down', class='tw:text-dm-text-muted tw:group-open:rotate-180 tw:transition-transform') }}
                 </summary>
                 <div id="faq-answer-{{ loop.index }}" role="region" aria-labelledby="faq-trigger-{{ loop.index }}" class="tw:text-sm tw:text-dm-text-muted tw:mt-3 tw:leading-relaxed tw:pt-3 tw:border-t tw:border-dm-border-0">
                     <p>{{ faq.answer }}</p>

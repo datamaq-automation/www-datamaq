@@ -103,6 +103,63 @@ Sitemap-Lastmod: ignorar
 
 Para un commit ya hecho, agregá su hash completo a `data/config/sitemap_lastmod.yaml`.
 
+## Bot de atención con Chatwoot
+
+El bot atiende el primer contacto del chat y está apagado si falta cualquiera de las cuatro variables. Detalle en `specs/bot-chatwoot.md`.
+
+Variables de entorno (en el `.env` de cada entorno, nunca en git):
+
+| Variable | Qué es |
+|---|---|
+| `CHATWOOT_API_URL` | URL base de Chatwoot, desde donde llega el servidor de www |
+| `CHATWOOT_ACCOUNT_ID` | id de la cuenta |
+| `CHATWOOT_BOT_TOKEN` | token de acceso del agent bot |
+| `CHATWOOT_WEBHOOK_SECRET` | secreto del agent bot, con el que Chatwoot firma el webhook |
+| `CHAT_HORARIO_ATENCION` | `lun-vie 08:00-18:00 America/Argentina/Buenos_Aires`; sin ella el bot responde «a la brevedad» |
+
+Lo que DevOps crea **por entorno** (producción, staging y local; un agent bot por inbox):
+1. Un agent bot con la URL del webhook de ese entorno, `https://<host>/integraciones/chatwoot/webhook`, y copiar su token y su secreto a las variables de arriba.
+2. Asignar el agent bot al inbox «Website» del entorno. Las conversaciones nuevas quedan `pending` mientras atiende el bot.
+3. Las etiquetas `linea-electronica-industrial`, `linea-limpieza-condensadores-aa`, `linea-control-demanda`, `linea-factor-potencia` y `linea-otra`. El bot no las crea; si falta una, lo registra y deriva igual.
+4. Que Chatwoot llegue por red al servidor de www, y www a Chatwoot (`CHATWOOT_API_URL`).
+
+Prueba local con ngrok:
+```bash
+uvicorn src.infrastructure.fastapi.app:app --port 8000
+ngrok http 8000
+```
+En el agent bot del inbox local, usar `https://<subdominio>.ngrok-free.app/integraciones/chatwoot/webhook`. Con las variables definidas en tu `.env` local, escribir en el widget y mirar el log: el bot responde, guarda los datos en los atributos de la conversación y, al terminar, la pasa a `open` y registra el lead con origen `chat`. Sin firma válida el webhook responde 401.
+
+## Conservación de consultas: anonimización y conversión
+
+Plazos (decisión del dueño, 2026-12-20): las consultas no convertidas en trabajo se anonimizan a los 24 meses del último contacto; las convertidas se conservan 10 años. Detalle en `specs/conservacion-leads.md`.
+
+Comandos (desde la raíz de la app, con su `.env`; solo imprimen conteos):
+```bash
+python3 -m src.infrastructure.cli.anonimizar_leads --dry-run     # cuenta lo que se anonimizaría, sin tocar nada
+python3 -m src.infrastructure.cli.anonimizar_leads               # anonimiza
+python3 -m src.infrastructure.cli.marcar_convertida --id <id-del-lead>
+python3 -m src.infrastructure.cli.marcar_convertida --email <correo> [--fecha AAAA-MM-DD]
+```
+Marcar la consulta como convertida (presupuesto aceptado, orden o factura) **antes** de que cumpla 24 meses: una ya anonimizada no se puede marcar.
+
+**Lo que crea DevOps en la VPS** (el timer no se programa desde el repo):
+1. Aplicar la migración `10_add_lead_retention` (`alembic upgrade head`) en cada entorno **antes** de habilitar el timer. No afecta a `/ready` ni a los INSERT, así que puede ir antes o después del release.
+2. Un timer de systemd mensual (por ejemplo el día 1 a las 04:30, después del respaldo) que corra `src/infrastructure/cli/anonimizar_leads.py` como el usuario `datamaq`, en la carpeta de la app y con su `.env`. Recomendado: el primer mes con `--dry-run` y revisar el conteo antes de pasar al modo real.
+3. Que el timer avise por Telegram el conteo cuando sea distinto de cero, sin pegar líneas de log con datos.
+
+## Clases de Tailwind: el prefijo `tw:` va primero
+
+Con Tailwind v4 y el prefijo `tw:`, la variante va **después** del prefijo: `tw:hover:underline`,
+`tw:focus:border-dm-accent-orange`, `tw:sm:grid-cols-2`, `tw:group-open:rotate-180`. La forma
+`hover:tw:underline` no genera ningún CSS y falla en silencio: la clase queda en el HTML y no hace nada
+(se descubrió en #262: 372 clases de foco, 30 de hover y 3 breakpoints nunca se habían aplicado).
+`tests/unit/test_prefijo_tailwind.py` recorre `templates/` y `static/js/` y falla con el archivo y la línea.
+
+El foco visible lo da la regla global `:focus-visible` (contorno naranja de 2 px, en `critical.css` e
+`input.css`): no hace falta repetirlo con `focus-visible:ring-*` en cada enlace, y combinarlo con un anillo
+agrega un halo blanco y un contorno doble.
+
 ## IndexNow: envío manual después de publicar
 
 IndexNow avisa a Bing y Yandex de las URLs nuevas o modificadas (issue #261). El sitio ya está verificado en Bing Webmaster Tools. La clave es pública por diseño del protocolo: vive en `data/config/indexnow.yaml` y la app la sirve en `https://datamaq.com.ar/<clave>.txt`.

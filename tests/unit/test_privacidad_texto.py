@@ -34,7 +34,7 @@ def test_declara_cloudflare_web_analytics_sin_consentimiento() -> None:
 
 def test_no_niega_terceros_ni_promete_plazos_que_no_se_ejecutan() -> None:
     texto = _texto_privacidad()
-    for frase in ("No compartimos tus datos", "24 meses", "10 años", "12 meses", "anonimiz"):
+    for frase in ("No compartimos tus datos", "12 meses", "no tenemos un borrado automático"):
         assert frase not in texto, frase
 
 
@@ -55,3 +55,53 @@ def test_el_formulario_no_promete_un_borrador_que_no_se_guarda() -> None:
     assert "borrador temporal" not in (REPO_ROOT / "data/content/home_sections.yaml").read_text(encoding="utf-8")
     notas = [v["privacy_note"] for v in home.values() if isinstance(v, dict) and "privacy_note" in v]
     assert notas == ["Usamos tus datos como se describe en la Política de privacidad (datamaq.com.ar/privacidad)."]
+
+
+def test_describe_el_chat_de_atencion() -> None:
+    """El chat guarda la conversación en un sistema propio, pide datos y remite a conservación y derechos."""
+    datos = yaml.safe_load((REPO_ROOT / "data/content/legal.yaml").read_text(encoding="utf-8"))
+    chat = next(s for s in datos["privacy"]["sections"] if "Chat" in s["title"])
+    texto = " ".join(chat["paragraphs"])
+    for fragmento in (
+        "sistema propio de DataMaq",
+        "alojado en nuestro servidor",
+        "nombre, empresa, teléfono o correo y tu mensaje",
+        "responder tu consulta",
+        "sección 5",
+        "colaboradores externos",
+        "acceso, rectificación o supresión",
+        "info@datamaq.com.ar",
+    ):
+        assert fragmento in texto, fragmento
+
+
+def test_cookies_declara_lo_que_guarda_el_chat() -> None:
+    """Sección 7: nombre, duración y finalidad de lo que el chat crea, y que es recién al abrirlo (#261)."""
+    datos = yaml.safe_load((REPO_ROOT / "data/content/legal.yaml").read_text(encoding="utf-8"))
+    cookies = next(s for s in datos["privacy"]["sections"] if s["title"].startswith("7."))
+    texto = " ".join(cookies["paragraphs"])
+    for fragmento in (
+        "cw_conversation",
+        "365 días",
+        "retomar tu conversación",
+        "chatwoot_",
+        "24 horas",
+        "botón Chatear",
+        "aunque hayas rechazado",
+    ):
+        assert fragmento in texto, fragmento
+
+
+def test_los_plazos_de_conservacion_son_los_que_ejecuta_el_codigo() -> None:
+    """La sección 5 promete lo que src/infrastructure/cli/anonimizar_leads.py hace: 24 meses y 10 años (decisión 2026-12-20)."""
+    from src.domain.leads.retencion import CONVERTIDAS_MESES, NO_CONVERTIDAS_MESES
+
+    datos = yaml.safe_load((REPO_ROOT / "data/content/legal.yaml").read_text(encoding="utf-8"))
+    secciones = {s["title"][0]: " ".join(s["paragraphs"]) for s in datos["privacy"]["sections"]}
+    conservacion, chat = secciones["5"], secciones["8"]
+    assert f"{NO_CONVERTIDAS_MESES} meses" in conservacion
+    assert f"{CONVERTIDAS_MESES // 12} años" in conservacion
+    assert "artículo 328" in conservacion
+    assert "anonimizamos" in conservacion
+    assert "sección 5" in chat
+    assert f"{NO_CONVERTIDAS_MESES} meses" in chat

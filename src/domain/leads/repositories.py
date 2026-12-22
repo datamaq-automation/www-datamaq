@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Any
 
 from src.domain.leads.entities import Lead
+from src.domain.leads.retencion import RegistroRetencion
 
 
 class DuplicateSubmissionError(Exception):
@@ -51,6 +52,18 @@ class LeadRepository(ABC):
         dejaba leads sin alerta si fallaba el segundo paso), así que se lanza NotImplementedError.
         """
         raise NotImplementedError("save_with_outbox debe implementarse de forma atómica")
+
+    async def listar_para_retencion(self, creados_antes: datetime) -> list[RegistroRetencion]:
+        """Fechas de los leads aún sin anonimizar creados antes de `creados_antes` (sin datos personales)."""
+        raise NotImplementedError
+
+    async def anonimizar(self, ids: list[str], ahora: datetime) -> int:
+        """Vacía los datos personales y los identificadores de clic de esos leads. Idempotente. Devuelve cuántos."""
+        raise NotImplementedError
+
+    async def marcar_convertida(self, cuando: datetime, lead_id: str | None = None, email: str | None = None) -> int:
+        """Marca como convertida(s) la consulta por id o por email. Devuelve cuántas filas cambió."""
+        raise NotImplementedError
 
     async def mark_outbox_sent(self, outbox_id: int) -> None:
         """Marca una notificación del outbox como enviada exitosamente."""

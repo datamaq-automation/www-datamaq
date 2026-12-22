@@ -4,7 +4,7 @@
  */
 
 const CLASE_OPCION =
-    'tw:text-left tw:p-2.5 tw:rounded-xl tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 hover:tw:border-dm-accent-orange tw:text-xs tw:text-white tw:transition-colors';
+    'tw:text-left tw:p-2.5 tw:rounded-xl tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:hover:border-dm-accent-orange tw:text-xs tw:text-white tw:transition-colors';
 
 /**
  * Un paso del chatbot: título y un botón por opción.

@@ -23,9 +23,10 @@ interface Window {
     gtag?: (...args: any[]) => void;
     clarity?: (...args: any[]) => void;
     turnstile?: { reset: (widget: Element) => void };
+    chatwootSettings?: { hideMessageBubble: boolean; position: 'left' | 'right'; type: 'standard' };
     chatwootSDK?: { run: (config: { websiteToken: string; baseUrl: string }) => void };
     $chatwoot?: {
-        toggle: (state?: 'open' | 'close') => void;
+        toggle: (state?: 'open' | 'close' | 'toggle') => void;
         setCustomAttributes: (attributes: Record<string, string>) => void;
     };
 }

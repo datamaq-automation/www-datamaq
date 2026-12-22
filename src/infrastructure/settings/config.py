@@ -76,6 +76,20 @@ def chatwoot_habilitado(base_url: str, website_token: str) -> bool:
 
 CHATWOOT_ENABLED = chatwoot_habilitado(CHATWOOT_BASE_URL, CHATWOOT_WEBSITE_TOKEN)
 
+# Bot de atención (Agent Bot de Chatwoot). Apagado salvo que estén las cuatro: el webhook responde 404.
+CHATWOOT_API_URL = (os.getenv("CHATWOOT_API_URL") or "").strip().rstrip("/")
+CHATWOOT_ACCOUNT_ID = (os.getenv("CHATWOOT_ACCOUNT_ID") or "").strip()
+CHATWOOT_BOT_TOKEN = (os.getenv("CHATWOOT_BOT_TOKEN") or "").strip()
+CHATWOOT_WEBHOOK_SECRET = (os.getenv("CHATWOOT_WEBHOOK_SECRET") or "").strip()
+CHAT_BOT_HABILITADO = bool(
+    CHATWOOT_API_URL.startswith(("https://", "http://"))
+    and CHATWOOT_ACCOUNT_ID
+    and CHATWOOT_BOT_TOKEN
+    and CHATWOOT_WEBHOOK_SECRET
+)
+# Horario en que atiende una persona (P-11). Sin la variable, el bot responde «a la brevedad».
+CHAT_HORARIO_ATENCION = (os.getenv("CHAT_HORARIO_ATENCION") or "").strip()
+
 BASE_URL = os.getenv("BASE_URL") or "https://datamaq.com.ar"
 
 # SPA de telemetría desacoplada (app.datamaq.com.ar)
