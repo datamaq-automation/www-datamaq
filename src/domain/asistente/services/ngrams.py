@@ -175,7 +175,7 @@ def generar_frase(
     maximo_tokens: int = 12,
 ) -> str:
     """Genera una frase determinista muestreando transiciones de n-grams."""
-    rng = random.Random(semilla)
+    rng = random.Random(semilla)  # noqa: S311 - muestreo determinista de n-grams, no criptografico
     ctx = (INICIO,) * max(0, modelo.n - 1)
     salida: list[str] = []
     for _ in range(maximo_tokens):
