@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from tests.arquitectura.estructura import (
+from tests.unit.arquitectura.estructura import (
     EXCEPCIONES_DECLARADAS,
     verify_jinja_only_where_loaded,
     verify_no_composition_in_routers,
@@ -53,3 +53,11 @@ def test_detecta_jinja_fuera_del_modulo_permitido(tmp_path: Path) -> None:
 
 def test_tailwind_esta_declarada_y_ssr_removida() -> None:
     assert set(EXCEPCIONES_DECLARADAS) == {"tailwind"}
+
+
+def test_los_routers_del_repo_no_componen_dependencias() -> None:
+    assert not verify_no_composition_in_routers()
+
+
+def test_jinja_solo_donde_se_carga_en_el_repo() -> None:
+    assert not verify_jinja_only_where_loaded()

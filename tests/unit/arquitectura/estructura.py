@@ -1,4 +1,4 @@
-"""tests/arquitectura/estructura.py — Carpetas vacías, composición en routers y uso de Jinja2."""
+"""tests/unit/arquitectura/estructura.py — Carpetas vacías, composición en routers y uso de Jinja2."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import ast
 import os
 from pathlib import Path
 
-from tests.arquitectura.comun import extract_imports, find_project_root, parse_ast_safely
+from tests.unit.arquitectura.comun import extract_imports, find_project_root, parse_ast_safely
 
 # Excepciones declaradas a la §4.2 de la plantilla de estructura. Motivo y alcance en
 # `decisions/2026-12-20_www-estructura-srs-excepciones.md` (repo orquestador).
