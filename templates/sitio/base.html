@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
     {% block head %}{% endblock %}
+    {# Antes de cualquier módulo: versiona también lo que cada uno importa. #}
+    <script type="importmap">{{ {"imports": mapa_de_modulos()} | tojson }}</script>
 </head>
 <body>
     <div id="app" data-v-app="">

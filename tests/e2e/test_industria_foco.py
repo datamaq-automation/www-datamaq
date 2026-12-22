@@ -229,6 +229,8 @@ async def test_sin_iconos_de_fuente_que_la_pagina_no_carga(ruta: str) -> None:
 async def test_la_landing_no_nombra_un_chatbot_que_no_existe() -> None:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
         html = (await ac.get(LANDING)).text
+    # El import map lista archivos, no es texto de la página.
+    html = re.sub(r'<script type="importmap">.*?</script>', "", html, flags=re.S)
     assert "chatbot" not in html.lower()
 
 
