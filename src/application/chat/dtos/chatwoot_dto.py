@@ -31,6 +31,8 @@ class EventoChatwootDTO(_Base):
     content: str | None = None
     content_type: str | None = None
     content_attributes: dict[str, Any] = Field(default_factory=dict[str, Any])
+    attachments: list[Any] | None = None
+    """Archivos del mensaje (`Message#webhook_data` de Chatwoot v4.21.0); solo importa si hay alguno."""
     private: bool | None = False
     sender: RemitenteDTO | None = None
     conversation: ConversacionDTO | None = None
@@ -45,6 +47,7 @@ class EntradaChat:
     texto: str
     atributos: dict[str, Any]
     desde_seleccion: bool
+    con_adjunto: bool = False
 
 
 def _valor_elegido(content_attributes: dict[str, Any]) -> str:
@@ -64,9 +67,10 @@ def _de_mensaje(evento: EventoChatwootDTO, conversacion: ConversacionDTO, remite
     if remitente in ("agent_bot", "user"):
         return "remitente_no_visitante"
     texto = (evento.content or "").strip()
-    if not texto:
+    con_adjunto = bool(evento.attachments)
+    if not texto and not con_adjunto:
         return "sin_texto"
-    return EntradaChat(conversacion.id, str(evento.id), texto, conversacion.custom_attributes, False)
+    return EntradaChat(conversacion.id, str(evento.id), texto, conversacion.custom_attributes, False, con_adjunto)
 
 
 def _de_seleccion(evento: EventoChatwootDTO, conversacion: ConversacionDTO) -> EntradaChat | str:
