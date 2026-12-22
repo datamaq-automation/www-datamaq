@@ -78,6 +78,6 @@ El **código** de este repositorio (Python, plantillas, CSS, JavaScript, scripts
 
 - Los textos editoriales y comerciales, cursos, lecciones, cuestionarios, guías y casos, estén en [`data/`](data), en las plantillas, en `static/llms*.txt` o en la documentación.
 - Las imágenes.
-- Los logotipos y la marca DataMaq (ver [`TRADEMARKS.md`](TRADEMARKS.md)).
+- Los logotipos y la marca DataMaq (ver [`docs/referencia/trademarks.md`](docs/referencia/trademarks.md)).
 
 Los componentes y las marcas de terceros conservan sus propias licencias y titulares.

@@ -1,4 +1,4 @@
-"""tests/arquitectura/comun.py — Utilidades AST compartidas por las verificaciones."""
+"""tests/unit/arquitectura/comun.py — Utilidades AST compartidas por las verificaciones."""
 
 from __future__ import annotations
 
