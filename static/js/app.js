@@ -164,7 +164,16 @@ export function initFaqAccordions() {
  * @param {HTMLElement} el
  * @returns {void}
  */
-function medirClicWhatsApp(el) {
+export function medirClicWhatsApp(el) {
+    // Evento propio de la landing (antes un onclick en la plantilla): sale antes que whatsapp_click.
+    const eventoPropio = el.getAttribute('data-evento');
+    if (eventoPropio && typeof window.gtag === 'function') {
+        window.gtag('event', eventoPropio, {
+            event_category: 'lead',
+            event_label: el.getAttribute('data-evento-etiqueta') || ''
+        });
+    }
+
         // Determinar el botón / elemento específico presionado
         // Prioridad: data-cta > CSS classes > aria-label > default
         let elementName = 'Botón WhatsApp';

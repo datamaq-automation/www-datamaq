@@ -52,7 +52,7 @@
                        target="_blank" rel="noopener noreferrer"
                        data-cta="hero-whatsapp-escape"
                        data-landing="planos-electricos"
-                       onclick="if(window.gtag){gtag('event', 'conversion_whatsapp_planos', {'event_category': 'lead', 'event_label': 'whatsapp_planos'});}"
+                       data-evento="conversion_whatsapp_planos" data-evento-etiqueta="whatsapp_planos"
                        class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation">
                         {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
                     </a>
@@ -145,7 +145,7 @@
                                    data-landing="planos-electricos"
                                    href="https://wa.me/{{ config.WHATSAPP_PHONE }}?text=Hola%20Agust%C3%ADn!%20Te%20contacto%20para%20cotizar%20planos%20el%C3%A9ctricos%20en%20planta."
                                    target="_blank" rel="noopener noreferrer"
-                                   onclick="if(window.gtag){gtag('event', 'conversion_whatsapp_planos', {'event_category': 'lead', 'event_label': 'whatsapp_planos_form'});}"
+                                   data-evento="conversion_whatsapp_planos" data-evento-etiqueta="whatsapp_planos_form"
                                    class="tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:text-xs tw:font-semibold tw:text-emerald-400 tw:hover:underline tw:min-h-[48px] tw:touch-manipulation">
                                     {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
                                 </a>

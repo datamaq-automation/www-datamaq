@@ -115,17 +115,12 @@ const reemplazarEnlaces = (boton, alIrAWhatsApp) => {
     const enlaces = document.querySelectorAll(`a[href*="wa.me/${telefono}"]:not([data-canal="whatsapp"])`);
     enlaces.forEach((enlace) => {
         rotularComoChat(enlace, boton.dataset.ctaTexto || '');
-        // La medición propia del enlace (onclick) es de WhatsApp: solo corre si termina en WhatsApp.
-        const medicionPropia = enlace.onclick;
-        enlace.onclick = null;
         enlace.addEventListener('click', (evento) => {
             if (estado === 'fallido') {
-                medicionPropia?.call(enlace, evento);
                 return;
             }
             evento.preventDefault();
             abrirChat(boton, 'open', () => {
-                medicionPropia?.call(enlace, evento);
                 alIrAWhatsApp(enlace);
                 // Misma pestaña: abrir una nueva después de esperar la bloquearía el navegador.
                 window.location.assign(enlace.href);
