@@ -25,11 +25,11 @@ export function initAsistenteWidget() {
     const mensajesEl = document.getElementById('dm-asistente-mensajes');
     const opcionesEl = document.getElementById('dm-asistente-opciones');
     const contactoEl = document.getElementById('dm-asistente-contacto');
-    const formEl = /** @type {HTMLFormElement | null} */ (document.getElementById('dm-asistente-form'));
+    const enviarBtn = document.getElementById('dm-asistente-enviar');
     const inputEl = /** @type {HTMLInputElement | null} */ (document.getElementById('dm-asistente-input'));
     const audioBtn = document.getElementById('dm-asistente-audio');
 
-    if (!fab || !panel || !mensajesEl || !opcionesEl || !contactoEl || !formEl || !inputEl) {
+    if (!fab || !panel || !mensajesEl || !opcionesEl || !contactoEl || !enviarBtn || !inputEl) {
         return;
     }
 
@@ -119,9 +119,15 @@ export function initAsistenteWidget() {
         fab.setAttribute('aria-expanded', 'false');
     });
 
-    formEl.addEventListener('submit', (ev) => {
-        ev.preventDefault();
+    enviarBtn.addEventListener('click', () => {
         void enviarTexto(inputEl.value);
+    });
+
+    inputEl.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+            ev.preventDefault();
+            void enviarTexto(inputEl.value);
+        }
     });
 
     audioBtn?.addEventListener('click', async () => {

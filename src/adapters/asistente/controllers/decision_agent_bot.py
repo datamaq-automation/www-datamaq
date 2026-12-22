@@ -1,4 +1,5 @@
-"""Controlador de decisión para eventos entrantes del Agent Bot de Chatwoot."""
+"""src/adapters/asistente/controllers/decision_agent_bot.py — Controlador de decisión del Agent Bot."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -80,6 +81,68 @@ def _es_saliente_humano(evento: Mapping[str, Any], estado: EstadoBotController |
     return True
 
 
+def _silenciar_si_humano(
+    evento: Mapping[str, Any],
+    remota_id: str,
+    almacen: EstadosBotMemoriaController,
+    chatwoot: CanalChatwootGateway | None,
+    contadores: ContadoresController,
+) -> bool:
+    est_actual = almacen.obtener(remota_id)
+    if not _es_saliente_humano(evento, est_actual):
+        return False
+    if est_actual is None:
+        sesion = chatwoot.estado.sesion_de(remota_id) if chatwoot else None
+        est_actual = EstadoBotController(sesion_id=sesion or remota_id, silenciado=True)
+    else:
+        est_actual.silenciado = True
+    almacen.guardar(remota_id, est_actual)
+    contadores.inc("silenciados_humano")
+    return True
+
+
+def _obtener_o_crear_estado(
+    remota_id: str,
+    almacen: EstadosBotMemoriaController,
+    conversar: ConversarUseCase,
+    chatwoot: CanalChatwootGateway | None,
+) -> EstadoBotController:
+    est = almacen.obtener(remota_id)
+    if est is not None:
+        return est
+    sesion = chatwoot.estado.sesion_de(remota_id) if chatwoot else None
+    if not sesion:
+        sesion = conversar.iniciar().id
+        if chatwoot is not None:
+            chatwoot.estado.vincular(sesion, remota_id, remota_id)
+    est = EstadoBotController(sesion_id=sesion)
+    almacen.guardar(remota_id, est)
+    return est
+
+
+def _publicar_respuesta(
+    remota_id: str,
+    est: EstadoBotController,
+    turno: Turno,
+    responder: ResponderAgentBotGateway,
+    textos: Mapping[str, str],
+    politica: PoliticaWhatsApp | None,
+    notificador: NotificadorLike | None,
+) -> None:
+    texto_salida = renderizar_respuesta(turno.respuesta, textos)
+    if politica is not None and turno.motivo_derivacion and turno.motivo_derivacion in politica.motivos:
+        enlace = politica.enlace(est.sesion_id, turno.motivo_derivacion)
+        if enlace:
+            texto_salida = f"{texto_salida}\nWhatsApp directo: {enlace}"
+    msg_id = responder.responder(remota_id, texto_salida)
+    if msg_id:
+        est.ids_propios.add(msg_id)
+    if turno.motivo_derivacion:
+        responder.etiquetar(remota_id, _ETIQUETA_DERIVACION.get(turno.motivo_derivacion, turno.motivo_derivacion))
+    if notificador is not None:
+        notificador.notificar(est.sesion_id, {"tipo": "bot", "contenido": texto_salida})
+
+
 def procesar_evento(
     evento: Mapping[str, Any],
     conversar: ConversarUseCase,
@@ -96,64 +159,25 @@ def procesar_evento(
     almacen = estados or EstadosBotMemoriaController()
     conv = evento.get("conversation")
     remota_id_raw = str(cast(Mapping[str, Any], conv).get("id", "")).strip() if isinstance(conv, Mapping) else ""
-
-    if remota_id_raw:
-        est_actual = almacen.obtener(remota_id_raw)
-        if _es_saliente_humano(evento, est_actual):
-            if est_actual is None:
-                sesion = chatwoot.estado.sesion_de(remota_id_raw) if chatwoot else None
-                est_actual = EstadoBotController(sesion_id=sesion or remota_id_raw, silenciado=True)
-            else:
-                est_actual.silenciado = True
-            almacen.guardar(remota_id_raw, est_actual)
-            contadores.inc("silenciados_humano")
-            return False
+    if remota_id_raw and _silenciar_si_humano(evento, remota_id_raw, almacen, chatwoot, contadores):
+        return False
 
     datos = _es_mensaje_visitante(evento)
     if datos is None:
         return False
     remota_id, contenido = datos
-
-    est = almacen.obtener(remota_id)
-    if est is not None and est.silenciado:
+    est = _obtener_o_crear_estado(remota_id, almacen, conversar, chatwoot)
+    if est.silenciado:
         contadores.inc("omitidos_silencio")
         return False
 
-    if est is None:
-        sesion = chatwoot.estado.sesion_de(remota_id) if chatwoot else None
-        if not sesion:
-            turno_ini = conversar.iniciar()
-            sesion = turno_ini.id
-            if chatwoot is not None:
-                chatwoot.estado.vincular(sesion, remota_id, remota_id)
-        est = EstadoBotController(sesion_id=sesion)
-        almacen.guardar(remota_id, est)
-
-    turno: Turno | None = conversar.mensaje(est.sesion_id, contenido)
+    turno = conversar.mensaje(est.sesion_id, contenido)
     if turno is None:
-        turno_ini = conversar.iniciar()
-        est.sesion_id = turno_ini.id
+        est.sesion_id = conversar.iniciar().id
         turno = conversar.mensaje(est.sesion_id, contenido)
-        if turno is None:
-            return False
+    if turno is None:
+        return False
 
-    texto_salida = renderizar_respuesta(turno.respuesta, textos)
-    if (
-        politica is not None
-        and turno.motivo_derivacion
-        and turno.motivo_derivacion in politica.motivos
-    ):
-        enlace = politica.enlace(est.sesion_id, turno.motivo_derivacion)
-        if enlace:
-            texto_salida = f"{texto_salida}\nWhatsApp directo: {enlace}"
-
-    msg_id = responder.responder(remota_id, texto_salida)
-    if msg_id:
-        est.ids_propios.add(msg_id)
-    if turno.motivo_derivacion:
-        etiqueta = _ETIQUETA_DERIVACION.get(turno.motivo_derivacion, turno.motivo_derivacion)
-        responder.etiquetar(remota_id, etiqueta)
-    if notificador is not None:
-        notificador.notificar(est.sesion_id, {"tipo": "bot", "contenido": texto_salida})
+    _publicar_respuesta(remota_id, est, turno, responder, textos, politica, notificador)
     contadores.inc("respondidos_agent_bot")
     return True

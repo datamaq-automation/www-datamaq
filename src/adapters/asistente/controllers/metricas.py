@@ -1,4 +1,5 @@
-"""Contadores de observabilidad del Agent Bot."""
+"""src/adapters/asistente/controllers/metricas.py — Módulo asistente DataMaq."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 

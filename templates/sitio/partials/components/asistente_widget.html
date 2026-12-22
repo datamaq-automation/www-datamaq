@@ -23,13 +23,14 @@
     <div id="dm-asistente-contacto"></div>
     {% if phone %}
     <a href="https://wa.me/{{ phone }}"
+       data-cta="asistente_whatsapp"
        target="_blank"
        rel="noopener noreferrer"
        class="c-asistente-wa-link">
         Prefiero hablar directo por WhatsApp
     </a>
     {% endif %}
-    <form id="dm-asistente-form" class="c-asistente-panel__form">
+    <div id="dm-asistente-form" class="c-asistente-panel__form">
         <input id="dm-asistente-input"
                type="text"
                maxlength="500"
@@ -38,7 +39,7 @@
                aria-label="Mensaje para el asistente"
                class="c-asistente-panel__input">
         <button id="dm-asistente-audio" type="button" class="c-asistente-panel__btn" aria-label="Grabar audio">Audio</button>
-        <button type="submit" class="c-asistente-panel__btn c-asistente-panel__btn--enviar">Enviar</button>
-    </form>
+        <button id="dm-asistente-enviar" type="button" class="c-asistente-panel__btn c-asistente-panel__btn--enviar">Enviar</button>
+    </div>
 </aside>
 {% endmacro %}

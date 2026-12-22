@@ -1,4 +1,5 @@
-"""Puertos del dominio del asistente conversacional DataMaq."""
+"""src/domain/asistente/ports.py — Puertos del dominio del asistente conversacional DataMaq."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -7,14 +8,7 @@ from datetime import datetime
 from typing import Protocol
 
 from src.domain.asistente.entities import Conversacion
-from src.domain.asistente.value_objects import CatalogoDataMaq, MensajeOperador
-
-
-class TarifasGateway(Protocol):
-    """Provee el catálogo de servicios y tarifas aprobadas desde data/content/planes.yaml."""
-
-    def catalogo(self) -> CatalogoDataMaq:
-        ...
+from src.domain.asistente.value_objects import MensajeOperador
 
 
 class ConversacionesRepository(Protocol):

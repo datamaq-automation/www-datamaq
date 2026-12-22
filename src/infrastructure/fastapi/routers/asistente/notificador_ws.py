@@ -1,4 +1,5 @@
-"""Gestor de colas WebSocket por sesión para mensajes en tiempo real del asistente."""
+"""src/infrastructure/fastapi/routers/asistente/notificador_ws.py — Módulo asistente DataMaq."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 

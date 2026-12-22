@@ -1,4 +1,5 @@
-"""Value objects del dominio del asistente conversacional DataMaq."""
+"""src/domain/asistente/value_objects.py — Módulo asistente DataMaq."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 

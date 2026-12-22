@@ -1,4 +1,5 @@
-"""Gateway YAML de tarifas vigentes leídas desde data/content/planes.yaml."""
+"""src/adapters/asistente/gateways/tarifas_yaml.py — Gateway YAML de tarifas vigentes."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -7,11 +8,10 @@ from typing import Any, cast
 
 import yaml
 
-from src.domain.asistente.ports import TarifasGateway
 from src.domain.asistente.value_objects import CatalogoDataMaq, TarifaPlan
 
 
-class TarifasYamlGateway(TarifasGateway):
+class TarifasYamlGateway:
     """Lee planes y precios aprobados desde data/content/planes.yaml."""
 
     def __init__(self, ruta_planes: Path) -> None:

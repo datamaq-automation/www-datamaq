@@ -1,4 +1,5 @@
-"""Tests de integración para SQLite y API FastAPI del asistente DataMaq."""
+"""tests/integration/test_asistente_api.py — Tests de integración para SQLite y API FastAPI."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from src.adapters.asistente.controllers.decision_agent_bot import PoliticaWhatsA
 from src.adapters.asistente.gateways.chatwoot_memoria import EstadoChatwootEnMemoria
 from src.adapters.asistente.gateways.faq_yaml import cargar_faq, cargar_textos
 from src.adapters.asistente.gateways.tarifas_yaml import TarifasYamlGateway
+from src.application.asistente.use_cases.clasificar_audio import ClasificarAudioUseCase
 from src.application.asistente.use_cases.conversar import ConversarUseCase
 from src.application.asistente.use_cases.registrar_lead import RegistrarLeadAsistenteUseCase
 from src.domain.asistente.ports import CanalChatwootGateway, ResponderAgentBotGateway
@@ -25,8 +27,8 @@ from src.domain.asistente.services.habla import normalizar_amplitud, recortar_si
 from src.domain.asistente.services.hmm import ClasificadorHMM, entrenar_hmm_izquierda_derecha
 from src.domain.asistente.value_objects import MensajeOperador, SenalAudio
 from src.domain.leads.value_objects import LeadSubmissionResult
-from src.infrastructure.fastapi.routers.asistente.api import crear_router_asistente
-from src.infrastructure.persistence.sqlite.asistente_repo import (
+from src.infrastructure.fastapi.routers.asistente.api import ConfigRouterAsistente, crear_router_asistente
+from src.infrastructure.persistence.repositories.asistente_repository import (
     SqliteConversacionesRepository,
     SqliteEstadoChatwootRepository,
 )
@@ -116,16 +118,18 @@ def _crear_app_prueba(tmp_path: Path) -> tuple[Any, _AgentBotStub, _CanalStub]:
     agente = _AgentBotStub()
 
     router = crear_router_asistente(
-        conversar,
-        textos,
-        registrar_lead=registrar_lead,
-        modelo_audio=modelo_audio,
-        umbral_audio=0.5,
-        chatwoot=canal,
-        agente_bot=agente,
-        secreto_webhook="sec-wh",
-        secreto_agent_bot="sec-ab",
-        politica=PoliticaWhatsApp(motivos=frozenset({"pide_persona"}), enlace=lambda s, m: f"https://wa.me/1?s={s}"),
+        ConfigRouterAsistente(
+            conversar=conversar,
+            textos=textos,
+            registrar_lead=registrar_lead,
+            clasificar_audio=ClasificarAudioUseCase(modelo_audio),
+            umbral_audio=0.5,
+            chatwoot=canal,
+            agente_bot=agente,
+            secreto_webhook="sec-wh",
+            secreto_agent_bot="sec-ab",
+            politica=PoliticaWhatsApp(motivos=frozenset({"pide_persona"}), enlace=lambda s, m: f"https://wa.me/1?s={s}"),
+        )
     )
     app = FastAPI()
     app.include_router(router)

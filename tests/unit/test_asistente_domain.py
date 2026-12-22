@@ -1,4 +1,5 @@
-"""Tests unitarios del dominio del asistente conversacional DataMaq."""
+"""tests/unit/test_asistente_domain.py — Tests unitarios del dominio del asistente."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 

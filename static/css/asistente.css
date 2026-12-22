@@ -1,6 +1,6 @@
 /* ==========================================================================
    Widget del Asistente Técnico DataMaq
-   Usa exclusivamente tokens de static/css/src/tokens.css (#0c092f / #ff6a00).
+   Usa exclusivamente tokens de static/css/src/tokens.css.
    ========================================================================== */
 
 .c-asistente-fab {
@@ -20,7 +20,7 @@
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 12px 28px rgba(var(--dm-shadow-rgb), 0.45);
+    box-shadow: 0 12px 28px var(--dm-bg-0);
     transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -52,7 +52,7 @@
     background: var(--dm-surface-0);
     border: 1px solid var(--dm-border-1);
     border-radius: var(--dm-radius-1);
-    box-shadow: 0 20px 44px rgba(var(--dm-shadow-rgb), 0.65);
+    box-shadow: 0 20px 44px var(--dm-bg-0);
     overflow: hidden;
 }
 
@@ -209,9 +209,9 @@
 }
 
 .c-asistente-panel__btn--grabando {
-    background: #b91c1c;
-    border-color: #ef4444;
-    color: #ffffff;
+    background: var(--dm-accent-orange);
+    border-color: var(--dm-data-cyan);
+    color: var(--dm-bg-0);
 }
 
 .c-asistente-wa-link {
@@ -220,7 +220,7 @@
     padding: 0.45rem 0.75rem;
     border-radius: 0.5rem;
     background: var(--dm-status-green);
-    color: #082311;
+    color: var(--dm-bg-0);
     font-size: 0.8rem;
     font-weight: 700;
     text-align: center;

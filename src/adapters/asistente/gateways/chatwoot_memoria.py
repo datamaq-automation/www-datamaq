@@ -1,4 +1,5 @@
-"""Repositorio en memoria para vínculo sesión web <-> Chatwoot (fallback/tests)."""
+"""src/adapters/asistente/gateways/chatwoot_memoria.py — Repositorio en memoria para vínculo Chatwoot."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -22,13 +23,16 @@ class EstadoChatwootEnMemoria(EstadoChatwootRepository):
         self._sesiones[remota_id] = sesion_id
 
     def remota_de(self, sesion_id: str) -> str | None:
-        return self._remotas.get(sesion_id)
+        clave = sesion_id.strip()
+        return self._remotas.get(clave) if clave else None
 
     def source_de(self, sesion_id: str) -> str | None:
-        return self._sources.get(sesion_id)
+        clave = sesion_id.strip()
+        return self._sources.get(clave) if clave else None
 
     def sesion_de(self, remota_id: str) -> str | None:
-        return self._sesiones.get(remota_id)
+        clave = remota_id.strip()
+        return self._sesiones.get(clave) if clave else None
 
     def encolar(self, sesion_id: str, mensaje: MensajeOperador) -> bool:
         vistos = self._vistos.setdefault(sesion_id, set())

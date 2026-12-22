@@ -1,4 +1,5 @@
-"""Gateway HTTP hacia Chatwoot para sincronizar conversaciones web y operador."""
+"""src/adapters/asistente/gateways/chatwoot_http.py — Módulo asistente DataMaq."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 

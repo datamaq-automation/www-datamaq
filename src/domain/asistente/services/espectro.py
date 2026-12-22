@@ -1,6 +1,5 @@
+"""src/domain/asistente/services/espectro.py — Servicio de dominio del asistente DataMaq."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# src/domain/asistente/services/espectro.py
-"""Análisis espectral en Python puro: FFT/DFT, espectrograma y MFCC (#300)."""
 
 from __future__ import annotations
 

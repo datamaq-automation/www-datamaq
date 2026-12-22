@@ -1,4 +1,5 @@
-"""Tests unitarios de aplicación y adaptadores del asistente DataMaq."""
+"""tests/unit/test_asistente_app_adapters.py — Tests unitarios de aplicación y adaptadores."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 

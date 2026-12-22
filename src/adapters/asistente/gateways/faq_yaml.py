@@ -1,4 +1,5 @@
-"""Carga de FAQ, intenciones y textos del asistente desde YAML."""
+"""src/adapters/asistente/gateways/faq_yaml.py — Módulo asistente DataMaq."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 

@@ -1,4 +1,5 @@
-"""Repositorios SQLite para conversaciones, no entendidos y estado Chatwoot del asistente."""
+"""src/infrastructure/persistence/repositories/asistente_repository.py — Módulo asistente DataMaq."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 

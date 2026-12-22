@@ -1,4 +1,5 @@
-"""Caso de uso para registrar un lead calificado desde el asistente conversacional."""
+"""src/application/asistente/use_cases/registrar_lead.py — Módulo asistente DataMaq."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 

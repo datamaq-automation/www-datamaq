@@ -1,4 +1,5 @@
-"""Entidades y máquina de diálogo del asistente conversacional DataMaq."""
+"""src/domain/asistente/entities.py — Entidades y máquina de diálogo del asistente DataMaq."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -164,6 +165,27 @@ def contacto_recibido(conv: Conversacion) -> Paso:
     return Paso(conversacion=nueva, respuesta=Respuesta(clave="cierre_derivacion"))
 
 
+def _turno_por_estado(
+    actualizada: Conversacion,
+    con_slots: Conversacion,
+    palabras: set[str],
+    nuevos: Slots,
+    avanzo: bool,
+    intencion: str,
+    catalogo: CatalogoDataMaq,
+) -> Paso:
+    if actualizada.estado == "confirmacion" and not avanzo:
+        return _confirmacion(con_slots, palabras, catalogo)
+    if actualizada.estado == "contacto":
+        clave = "cierre_derivacion" if nuevos.contacto else "pedir_contacto"
+        return contacto_recibido(con_slots) if nuevos.contacto else Paso(conversacion=con_slots, respuesta=Respuesta(clave=clave))
+    if avanzo:
+        return _siguiente_pregunta(replace(con_slots, fallos=0))
+    if actualizada.estado == "saludo" and intencion in {"saludo", "otro"} and len(palabras) <= 3:
+        return Paso(conversacion=replace(con_slots, estado="consulta"), respuesta=Respuesta(clave="saludo", opciones=_OPCIONES_SERVICIO))
+    return _sin_avance(con_slots)
+
+
 def responder(
     conv: Conversacion,
     texto: TextoNormalizado,
@@ -173,33 +195,12 @@ def responder(
 ) -> Paso:
     """Avanza un turno de la máquina de diálogo según intención, slots y estado actual."""
     actualizada = replace(conv, mensajes=conv.mensajes + 1)
-    if intencion == "persona":
+    if intencion == "persona" or actualizada.estado == "derivada":
         return _derivar(actualizada, "pide_persona", "derivar_persona")
-    if actualizada.estado == "derivada":
-        return Paso(conversacion=actualizada, respuesta=Respuesta(clave="derivar_persona"))
     if actualizada.estado == "cierre":
         return Paso(conversacion=actualizada, respuesta=Respuesta(clave="cierre_derivacion"))
 
     palabras = set(texto.palabras)
     combinados = _combinar(actualizada.slots, nuevos)
     avanzo = combinados != actualizada.slots
-    con_slots = replace(actualizada, slots=combinados)
-
-    if actualizada.estado == "confirmacion" and not avanzo:
-        return _confirmacion(con_slots, palabras, catalogo)
-
-    if actualizada.estado == "contacto":
-        if nuevos.contacto:
-            return contacto_recibido(con_slots)
-        return Paso(conversacion=con_slots, respuesta=Respuesta(clave="pedir_contacto"))
-
-    if avanzo:
-        return _siguiente_pregunta(replace(con_slots, fallos=0))
-
-    if actualizada.estado == "saludo" and intencion in {"saludo", "otro"} and len(palabras) <= 3:
-        return Paso(
-            conversacion=replace(con_slots, estado="consulta"),
-            respuesta=Respuesta(clave="saludo", opciones=_OPCIONES_SERVICIO),
-        )
-
-    return _sin_avance(con_slots)
+    return _turno_por_estado(actualizada, replace(actualizada, slots=combinados), palabras, nuevos, avanzo, intencion, catalogo)

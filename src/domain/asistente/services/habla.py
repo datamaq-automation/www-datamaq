@@ -1,6 +1,5 @@
+"""src/domain/asistente/services/habla.py — Servicio de dominio del asistente DataMaq."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# src/domain/asistente/services/habla.py
-"""Puerto de entrada y procesamiento acústico DTW de señales del habla (#277)."""
 
 from __future__ import annotations
 

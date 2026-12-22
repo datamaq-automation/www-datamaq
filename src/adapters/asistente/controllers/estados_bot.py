@@ -1,4 +1,5 @@
-"""Controladores de estado por conversación para evitar eco o pisar al operador humano."""
+"""src/adapters/asistente/controllers/estados_bot.py — Controladores de estado del Agent Bot."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -21,10 +22,11 @@ class EstadosBotMemoriaController:
         self._estados: dict[str, EstadoBotController] = {}
 
     def obtener(self, remota_id: str) -> EstadoBotController | None:
-        return self._estados.get(remota_id)
+        clave = remota_id.strip()
+        return self._estados.get(clave) if clave else None
 
     def guardar(self, remota_id: str, estado: EstadoBotController) -> None:
-        self._estados[remota_id] = estado
+        self._estados[remota_id.strip()] = estado
 
 
 class EstadoCompartidoBotController:

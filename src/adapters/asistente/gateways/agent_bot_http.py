@@ -1,4 +1,5 @@
-"""Gateway HTTP para publicar respuestas y etiquetas como Agent Bot de Chatwoot."""
+"""src/adapters/asistente/gateways/agent_bot_http.py — Módulo asistente DataMaq."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
