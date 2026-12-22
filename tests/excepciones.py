@@ -210,56 +210,14 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
     ),
     Excepcion(
         regla="test_js_html_reglas",
-        ruta="templates/sitio/cursos/lesson.html",
-        motivo="Pendiente de pasar los manejadores y scripts en línea a JS.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_js_html_reglas",
-        ruta="templates/sitio/landings/adquisicion_datos_produccion.html",
-        motivo="Pendiente de pasar los manejadores y scripts en línea a JS.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_js_html_reglas",
-        ruta="templates/sitio/landings/calidad_energia.html",
-        motivo="Pendiente de pasar los manejadores y scripts en línea a JS.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_js_html_reglas",
-        ruta="templates/sitio/landings/eficiencia_energetica.html",
-        motivo="Pendiente de pasar los manejadores y scripts en línea a JS.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_js_html_reglas",
-        ruta="templates/sitio/landings/obras_montaje.html",
-        motivo="Pendiente de pasar los manejadores y scripts en línea a JS.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_js_html_reglas",
-        ruta="templates/sitio/landings/planos_electricos.html",
-        motivo="Pendiente de pasar los manejadores y scripts en línea a JS.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_js_html_reglas",
-        ruta="templates/sitio/landings/telemetria_industrial.html",
-        motivo="Pendiente de pasar los manejadores y scripts en línea a JS.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_js_html_reglas",
         ruta="templates/sitio/partials/head.html",
-        motivo="Pendiente de pasar los manejadores y scripts en línea a JS.",
+        motivo="Configuración y arranque de medición en línea: moverlos cambia el orden de carga.",
         issue=ISSUE_270,
     ),
     Excepcion(
         regla="test_js_html_reglas",
         ruta="templates/sitio/partials/scripts.html",
-        motivo="Pendiente de pasar los manejadores y scripts en línea a JS.",
+        motivo="Configuración y arranque de medición en línea: moverlos cambia el orden de carga.",
         issue=ISSUE_270,
     ),
     Excepcion(

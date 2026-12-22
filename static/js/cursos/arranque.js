@@ -7,7 +7,7 @@
 
 import { error as logError } from '../compartido/logger.js';
 import { alternarLeccion, claveDeProgreso, porcentaje } from './dominio.js';
-import { initCodeCopyButtons, initQuiz, marcarCompletada, pintarProgreso, pintarSidebar } from './vista.js';
+import { initCodeCopyButtons, initEcuaciones, initQuiz, marcarCompletada, pintarProgreso, pintarSidebar } from './vista.js';
 
 export class CourseManager {
     constructor() {
@@ -83,6 +83,7 @@ export class CourseManager {
         }
 
         // Inicializar lógica de cuestionario interactivo
+        initEcuaciones();
         initQuiz(() => this.completarLeccionActual());
 
         // Inicializar botones de copiar para bloques de código

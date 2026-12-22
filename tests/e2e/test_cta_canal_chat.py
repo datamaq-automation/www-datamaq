@@ -71,7 +71,7 @@ def test_el_mapa_de_lineas_usa_valores_del_bot() -> None:
 
 
 _HARNESS = """
-const registro = { gtag: [], chat: [], ido: [], medido: 0, propia: 0, prevenidos: [] };
+const registro = { gtag: [], chat: [], ido: [], medido: 0, prevenidos: [] };
 const escuchas = {};
 const sesion = {};
 let clicEnlace = null;
@@ -81,7 +81,7 @@ const boton = {
     addEventListener: () => {},
 };
 const enlace = {
-    href: 'https://wa.me/5411?text=hola', textContent: 'Ver más', onclick: () => { registro.propia += 1; },
+    href: 'https://wa.me/5411?text=hola', textContent: 'Ver más',
     addEventListener: (tipo, fn) => { clicEnlace = fn; },
 };
 let script = null;
@@ -148,7 +148,7 @@ def test_el_enlace_abre_el_chat_pasa_la_linea_y_mide_el_registro_una_vez(tmp_pat
     atributos = {"pagina_origen": "/landing/factor-potencia", "linea": "factor_potencia"}
     assert salida["chat"] == [atributos, "open"]
     assert salida["gtag"] == ["chat_open", "chat_lead_registrado"]
-    assert (salida["ido"], salida["medido"], salida["propia"]) == ([], 0, 0)
+    assert (salida["ido"], salida["medido"]) == ([], 0)
 
 
 def test_sin_consentimiento_el_registro_no_se_mide(tmp_path: Path) -> None:
@@ -159,5 +159,4 @@ def test_si_el_chat_no_carga_el_boton_va_a_whatsapp(tmp_path: Path) -> None:
     salida = _ejecutar(tmp_path, "falla")
     assert salida["ido"] == ["https://wa.me/5411?text=hola"]
     assert salida["medido"] == 1
-    assert salida["propia"] == 2  # al caer y en el clic siguiente, que ya es el enlace normal
     assert salida["prevenidos"] == [True]
