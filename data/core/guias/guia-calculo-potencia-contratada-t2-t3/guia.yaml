@@ -61,4 +61,6 @@ formulario:
   tarifas: ["T2", "T3 BT", "T3 MT", "No sé"]
   comentario_label: "Mensaje"
   comentario_placeholder: "Ej. Queremos saber si nos sobra potencia contratada."
-enlaces_relacionados: []
+enlaces_relacionados:
+- label: Control de demanda y potencia contratada
+  url: /landing/control-demanda
