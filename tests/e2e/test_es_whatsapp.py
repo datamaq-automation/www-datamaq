@@ -1,4 +1,4 @@
-"""tests/e2e/test_cta_canal_chat.py — Interruptor whatsapp|chat de los botones de contacto (#261)."""
+"""tests/e2e/test_es_whatsapp.py — Interruptor ES_WHATSAPP de los botones de contacto (#261)."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
@@ -19,8 +19,8 @@ from src.infrastructure.settings import config
 JS_DIR = Path(__file__).resolve().parent.parent.parent / "static" / "js"
 
 
-def _configurar(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, canal: str, widget: bool = True) -> None:
-    monkeypatch.setattr(config, "CTA_CANAL", canal)
+def _configurar(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, es_whatsapp: bool, widget: bool = True) -> None:
+    monkeypatch.setattr(config, "ES_WHATSAPP", es_whatsapp)
     monkeypatch.setattr(config, "CHATWOOT_BASE_URL", "https://chat.example.test" if widget else "")
     monkeypatch.setattr(config, "CHATWOOT_WEBSITE_TOKEN", "token-de-prueba" if widget else "")
     monkeypatch.setattr(config, "CHATWOOT_ENABLED", widget)
@@ -34,14 +34,14 @@ async def _pedir(ruta: str) -> Response:
 
 
 @pytest.mark.asyncio  # type: ignore
-@pytest.mark.parametrize(("canal", "widget"), [("whatsapp", True), ("chat", False)])
+@pytest.mark.parametrize(("es_whatsapp", "widget"), [(True, True), (False, False)])
 async def test_sin_modo_chat_efectivo_todo_sigue_en_whatsapp(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, canal: str, widget: bool
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, es_whatsapp: bool, widget: bool
 ) -> None:
-    _configurar(monkeypatch, tmp_path, canal, widget)
+    _configurar(monkeypatch, tmp_path, es_whatsapp, widget)
     contacto = (await _pedir("/contact")).text
     assert "c-whatsapp-fab" in contacto
-    assert "data-cta-canal" not in contacto
+    assert "data-es-whatsapp" not in contacto
     assert "contacto whatsapp secundario" not in contacto
     assert "Consultar por chat" not in (await _pedir("/privacidad")).text
     assert "Chat del sitio" not in (await _pedir("/llms.txt")).text
@@ -51,9 +51,9 @@ async def test_sin_modo_chat_efectivo_todo_sigue_en_whatsapp(
 async def test_en_modo_chat_cambian_el_boton_flotante_contacto_privacidad_y_llms(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    _configurar(monkeypatch, tmp_path, "chat")
+    _configurar(monkeypatch, tmp_path, False)
     contacto = (await _pedir("/contact")).text
-    assert 'data-cta-canal="chat"' in contacto
+    assert 'data-es-whatsapp="false"' in contacto
     assert 'class="c-whatsapp-fab' not in contacto
     assert 'data-canal="whatsapp"' in contacto
     assert "¿Preferís WhatsApp? Escribinos" in contacto
@@ -63,6 +63,26 @@ async def test_en_modo_chat_cambian_el_boton_flotante_contacto_privacidad_y_llms
         texto = (await _pedir(ruta)).text
         assert "Chat del sitio" in texto
         assert "WhatsApp Directo (Prioritario)" not in texto
+
+
+@pytest.mark.parametrize(
+    ("entorno", "esperado"),
+    [({}, True), ({"ES_WHATSAPP": ""}, True), ({"ES_WHATSAPP": "true"}, True), ({"ES_WHATSAPP": "false"}, False)],
+)
+def test_valores_admitidos_de_es_whatsapp(entorno: dict[str, str], esperado: bool) -> None:
+    assert config.leer_es_whatsapp(entorno) is esperado
+
+
+@pytest.mark.parametrize("valor", ["False", "TRUE", "0", "no", "chat", " false"])
+def test_cualquier_otro_valor_impide_arrancar(valor: str) -> None:
+    with pytest.raises(RuntimeError, match="ES_WHATSAPP"):
+        config.leer_es_whatsapp({"ES_WHATSAPP": valor})
+
+
+@pytest.mark.parametrize("valor", ["", "whatsapp", "chat"])
+def test_cta_canal_definida_impide_arrancar_y_nombra_la_nueva(valor: str) -> None:
+    with pytest.raises(RuntimeError, match="ES_WHATSAPP"):
+        config.leer_es_whatsapp({"CTA_CANAL": valor, "ES_WHATSAPP": "true"})
 
 
 def test_el_mapa_de_lineas_usa_valores_del_bot() -> None:
@@ -76,7 +96,7 @@ const escuchas = {};
 const sesion = {};
 let clicEnlace = null;
 const boton = {
-    dataset: { chatwootBaseUrl: 'https://chat.example.test', chatwootToken: 'tok', ctaCanal: 'chat',
+    dataset: { chatwootBaseUrl: 'https://chat.example.test', chatwootToken: 'tok', esWhatsapp: 'false',
         ctaTexto: 'Consultar por chat', whatsappPhone: '5411', chatLineas: '{"/landing/factor-potencia":"factor_potencia"}' },
     addEventListener: () => {},
 };

@@ -1,5 +1,5 @@
-# Canal de los botones de contacto (decisión 2026-12-22). El interruptor es la variable CTA_CANAL.
-# Los textos de este archivo solo se muestran con CTA_CANAL=chat y el widget de Chatwoot configurado.
+# Canal de los botones de contacto (decisión 2026-12-22). El interruptor es la variable ES_WHATSAPP.
+# Los textos de este archivo solo se muestran con ES_WHATSAPP=false y el widget de Chatwoot configurado.
 texto_cta: "Consultar por chat"
 enlace_whatsapp_contacto: "¿Preferís WhatsApp? Escribinos"
 

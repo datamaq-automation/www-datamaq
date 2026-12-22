@@ -5,6 +5,7 @@ import logging
 import os
 import shutil
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -78,13 +79,24 @@ def chatwoot_habilitado(base_url: str, website_token: str) -> bool:
 
 CHATWOOT_ENABLED = chatwoot_habilitado(CHATWOOT_BASE_URL, CHATWOOT_WEBSITE_TOKEN)
 
-# Canal de los botones de contacto: "whatsapp" (por defecto) o "chat" (decisión 2026-12-22).
-CTA_CANAL = (os.getenv("CTA_CANAL") or "whatsapp").strip().lower()
+
+def leer_es_whatsapp(entorno: Mapping[str, str]) -> bool:
+    """`ES_WHATSAPP`: "true" (o vacía o ausente) o "false". Cualquier otra cosa impide arrancar."""
+    if "CTA_CANAL" in entorno:
+        raise RuntimeError('CTA_CANAL ya no se usa: borrala y definí ES_WHATSAPP="true" o "false".')
+    valor = entorno.get("ES_WHATSAPP", "")
+    if valor not in ("", "true", "false"):
+        raise RuntimeError(f'ES_WHATSAPP debe ser "true" o "false", no {valor!r}.')
+    return valor != "false"
+
+
+# Canal de los botones de contacto: WhatsApp (por defecto) o el chat (decisión 2026-12-22).
+ES_WHATSAPP = leer_es_whatsapp(os.environ)
 
 
 def chat_reemplaza_whatsapp() -> bool:
-    """Solo con el interruptor en "chat" y el widget configurado; si no, todo sigue yendo a WhatsApp."""
-    return CTA_CANAL == "chat" and CHATWOOT_ENABLED
+    """Solo con ES_WHATSAPP en false y el widget configurado; si no, todo sigue yendo a WhatsApp."""
+    return not ES_WHATSAPP and CHATWOOT_ENABLED
 
 
 # Bot de atención (Agent Bot de Chatwoot). Apagado salvo que estén las cuatro: el webhook responde 404.

@@ -130,6 +130,17 @@ ngrok http 8000
 ```
 En el agent bot del inbox local, usar `https://<subdominio>.ngrok-free.app/integraciones/chatwoot/webhook`. Con las variables definidas en tu `.env` local, escribir en el widget y mirar el log: el bot responde, guarda los datos en los atributos de la conversación y, al terminar, la pasa a `open` y registra el lead con origen `chat`. Sin firma válida el webhook responde 401.
 
+## Canal de los botones de contacto (`ES_WHATSAPP`)
+
+`true` (por defecto, también vacío o ausente): WhatsApp. `false`: chat de Chatwoot, con caída a WhatsApp si el widget no está configurado o no carga. Solo valen `true` y `false` en minúsculas; otro valor, o `CTA_CANAL` todavía definida, impiden arrancar (`deploy-server.sh` lo detecta antes de reiniciar).
+
+`public/` es HTML pregenerado: **cambiar la variable exige regenerarlo y reiniciar**. Reiniciar solo cambia `llms*.txt` y deja las páginas como estaban. En el directorio de la aplicación:
+
+```bash
+./scripts/generar_sitio.sh          # lee .env
+sudo systemctl restart <servicio>   # en la VPS lo corre DevOps, con la confirmación del dueño
+```
+
 ## Conservación de consultas: anonimización y conversión
 
 Plazos (decisión del dueño, 2026-12-20): las consultas no convertidas en trabajo se anonimizan a los 24 meses del último contacto; las convertidas se conservan 10 años. Detalle en `specs/conservacion-leads.md`.

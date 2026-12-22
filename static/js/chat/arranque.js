@@ -139,7 +139,7 @@ export function initChatwootLauncher(alIrAWhatsApp = () => {}) {
     if (!boton?.dataset.chatwootBaseUrl || !boton.dataset.chatwootToken) {
         return;
     }
-    const modoChat = boton.dataset.ctaCanal === 'chat';
+    const modoChat = boton.dataset.esWhatsapp === 'false';
     const irAWhatsApp = () => {
         alIrAWhatsApp(boton);
         const texto = encodeURIComponent(buildDynamicWhatsAppMessage());
