@@ -8,7 +8,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 
-from src.application.leads.lead_dto import (
+from src.application.leads.dtos.lead_dto import (
     ContactSubmitPayload,
     DirectContactPayload,
     WhatsAppClickPayload,

@@ -16,8 +16,8 @@ import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
 from src.adapters.seo.presenters.presentador import renderizar_plantilla_geo
-from src.application.content.data_service import DataService
-from src.application.seo.seo_dto import PlantillaGeoModel
+from src.application.content.use_cases.data_service import DataService
+from src.application.seo.dtos.seo_dto import PlantillaGeoModel
 from src.infrastructure.fastapi.app import app
 
 MARCA = "DataMaq"

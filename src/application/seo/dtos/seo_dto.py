@@ -1,4 +1,4 @@
-"""src/application/seo/seo_dto.py — DTOs de Pydantic para el subdominio de SEO y contenido geolocalizado."""
+"""src/application/seo/dtos/seo_dto.py — DTOs de Pydantic para el subdominio de SEO y contenido geolocalizado."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from pydantic import AwareDatetime, BaseModel, Field, model_validator

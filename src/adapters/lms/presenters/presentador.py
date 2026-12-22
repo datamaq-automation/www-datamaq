@@ -4,8 +4,8 @@
 from pathlib import Path
 from typing import Any
 
-from src.application.content.content_dto import CasoModel, GuiaModel
-from src.application.lms.course_dto import CourseModel
+from src.application.content.dtos.content_dto import CasoModel, GuiaModel
+from src.application.lms.dtos.course_dto import CourseModel
 
 
 def present_course(course: CourseModel) -> dict[str, Any]:

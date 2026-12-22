@@ -1,4 +1,4 @@
-"""src/application/seo/seo_loader.py"""
+"""src/application/seo/use_cases/seo_loader.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
@@ -6,7 +6,7 @@ from typing import Any, cast
 
 import yaml
 
-from src.application.seo.seo_dto import (
+from src.application.seo.dtos.seo_dto import (
     IndexNowModel,
     LandingContentModel,
     PlantillasGeoModel,

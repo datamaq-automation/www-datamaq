@@ -1,4 +1,4 @@
-"""src/application/chat/chat_mapper.py — Estado del bot en los atributos de la conversación de Chatwoot."""
+"""src/application/chat/mappers/chat_mapper.py — Estado del bot en los atributos de la conversación de Chatwoot."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from typing import Any

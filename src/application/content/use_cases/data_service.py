@@ -1,4 +1,4 @@
-"""src/application/content/data_service.py"""
+"""src/application/content/use_cases/data_service.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
@@ -6,17 +6,17 @@ from typing import Any
 
 import yaml
 
-from src.application.content.content_dto import (
+from src.application.content.dtos.content_dto import (
     ContenidoModel,
     IndustriaModel,
     LandingCampaignModel,
     LandingCampaignsContainerModel,
     TelemetryPlanModel,
 )
-from src.application.content.editorial_loader import EditorialLoader
-from src.application.content.pricing_service import PricingService
-from src.application.lms.lms_loader import LmsLoader
-from src.application.seo.seo_loader import SeoLoader
+from src.application.content.use_cases.editorial_loader import EditorialLoader
+from src.application.content.use_cases.pricing_service import PricingService
+from src.application.lms.use_cases.lms_loader import LmsLoader
+from src.application.seo.use_cases.seo_loader import SeoLoader
 
 
 class DataService(SeoLoader, LmsLoader, EditorialLoader):

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.data_service import DataService
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.utils import lastmod
 from src.infrastructure.fastapi.utils.lastmod import parsear_git_log, ultima_fecha
@@ -136,7 +136,7 @@ def test_trailer_se_lee_del_historial_real() -> None:
 
 
 def test_lista_de_commits_ignorados_es_valida() -> None:
-    from src.application.content.data_service import DataService
+    from src.application.content.use_cases.data_service import DataService
 
     ignorados = DataService().get_commits_ignorados_lastmod()
     assert "2bedbb79503b189e6a6baa51f8afae4ded598405" in ignorados

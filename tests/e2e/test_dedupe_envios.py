@@ -13,7 +13,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 
-from src.application.leads.lead_dto import ContactSubmitPayload
+from src.application.leads.dtos.lead_dto import ContactSubmitPayload
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.leads.entities import Lead
 from src.domain.leads.ports import LeadRepository, NotificationGateway

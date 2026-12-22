@@ -1,9 +1,9 @@
-"""src/application/content/content_dto.py — DTOs del contenido general; reexporta los de cada contexto."""
+"""src/application/content/dtos/content_dto.py — DTOs del contenido general; reexporta los de cada contexto."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from pydantic import BaseModel, Field
 
-from src.application.content.editorial_dto import (
+from src.application.content.dtos.editorial_dto import (
     CAMPOS_SERIE,
     MARCADOR_PENDIENTE,
     CasesFormModel,
@@ -17,9 +17,9 @@ from src.application.content.editorial_dto import (
     GuiasHeroModel,
     campos_con_marcador,
 )
-from src.application.leads.lead_dto import ContactModel
-from src.application.lms.course_dto import CoursesHeroModel
-from src.application.seo.landing_dto import (
+from src.application.leads.dtos.lead_dto import ContactModel
+from src.application.lms.dtos.course_dto import CoursesHeroModel
+from src.application.seo.dtos.landing_dto import (
     FaqItemModel,
     LandingBenefitModel,
     LandingCampaignModel,
@@ -28,7 +28,7 @@ from src.application.seo.landing_dto import (
     LandingPillModel,
     LandingProofItemModel,
 )
-from src.application.seo.seo_dto import IndustriaModel, SeoModel
+from src.application.seo.dtos.seo_dto import IndustriaModel, SeoModel
 
 __all__ = [
     "AboutModel",

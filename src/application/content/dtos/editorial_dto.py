@@ -1,4 +1,4 @@
-"""src/application/content/editorial_dto.py — DTOs de Pydantic de casos y guías."""
+"""src/application/content/dtos/editorial_dto.py — DTOs de Pydantic de casos y guías."""
 
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -7,7 +7,7 @@ from typing import Literal, cast
 
 from pydantic import BaseModel, Field, model_validator
 
-from src.application.seo.seo_dto import LandingFormTextoModel, LandingLinkModel
+from src.application.seo.dtos.seo_dto import LandingFormTextoModel, LandingLinkModel
 
 
 class CasesFormModel(LandingFormTextoModel):

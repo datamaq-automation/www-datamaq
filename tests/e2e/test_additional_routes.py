@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock
 import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
-from src.application.content.content_dto import ContenidoModel
-from src.application.content.data_service import DataService
+from src.application.content.dtos.content_dto import ContenidoModel
+from src.application.content.use_cases.data_service import DataService
 from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_contenido, get_lead_repository, get_notification_gateway

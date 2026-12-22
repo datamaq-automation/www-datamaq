@@ -1,9 +1,9 @@
-"""src/application/lms/course_mapper.py"""
+"""src/application/lms/mappers/course_mapper.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from typing import Any
 
-from src.application.lms.course_dto import (
+from src.application.lms.dtos.course_dto import (
     CourseModel,
     InstructorModel,
 )

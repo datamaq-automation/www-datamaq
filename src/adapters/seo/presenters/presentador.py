@@ -4,7 +4,7 @@
 from datetime import UTC
 from typing import Any
 
-from src.application.seo.seo_dto import PlantillaGeoModel, RobotsModel, SecurityTxtModel
+from src.application.seo.dtos.seo_dto import PlantillaGeoModel, RobotsModel, SecurityTxtModel
 
 
 def resolver_titulo_y_descripcion(

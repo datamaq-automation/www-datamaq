@@ -8,9 +8,9 @@ from typing import Any
 from src.adapters.content.presenters.presentador import present_contenido
 from src.adapters.lms.presenters.presentador import present_course
 from src.adapters.seo.presenters.presentador import resolver_titulo_y_descripcion
-from src.application.content.content_dto import ContenidoModel
-from src.application.content.data_service import DataService
-from src.application.lms.course_dto import LessonModel, QuizModel
+from src.application.content.dtos.content_dto import ContenidoModel
+from src.application.content.use_cases.data_service import DataService
+from src.application.lms.dtos.course_dto import LessonModel, QuizModel
 from src.infrastructure.plantillas.ctx_sitio import canonica_ruta
 
 

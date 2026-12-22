@@ -4,7 +4,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 
-from src.application.content.content_dto import IndustriaModel
+from src.application.content.dtos.content_dto import IndustriaModel
 from src.infrastructure.fastapi.dependencies import get_industrias, respuesta_publica
 
 router = APIRouter()

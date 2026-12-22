@@ -13,8 +13,8 @@ import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
 from src.adapters.seo.presenters.presentador import resolver_titulo_y_descripcion
-from src.application.content.content_dto import CasoModel, GuiaModel, LandingCampaignModel
-from src.application.content.data_service import DataService
+from src.application.content.dtos.content_dto import CasoModel, GuiaModel, LandingCampaignModel
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.ctx_editorial import (
     contexto_detalle_caso,

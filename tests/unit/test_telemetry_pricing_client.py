@@ -10,8 +10,8 @@ import httpx
 import pytest
 
 from src.adapters.content.gateways.telemetry_pricing_gateway import TelemetryPricingGateway
-from src.application.content.pricing_dto import PresupuestoCalculadoDTO
-from src.application.content.pricing_service import PricingService
+from src.application.content.dtos.pricing_dto import PresupuestoCalculadoDTO
+from src.application.content.use_cases.pricing_service import PricingService
 from src.infrastructure.composicion.pricing import crear_pricing_service
 from src.infrastructure.settings import config
 

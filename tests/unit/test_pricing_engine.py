@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from src.application.content.pricing_service import PricingService
+from src.application.content.use_cases.pricing_service import PricingService
 
 SAMPLE_PRICING_YAML = """
 config:

@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from src.application.leads.lead_dto import ContactSubmitPayload
+from src.application.leads.dtos.lead_dto import ContactSubmitPayload
 from src.application.leads.use_cases.submit_lead import SubmitLeadUseCase
 from src.infrastructure.fastapi.routers.contact_routes import _build_lead_input  # type: ignore
 from tests.arbol_js import url_con_dobles

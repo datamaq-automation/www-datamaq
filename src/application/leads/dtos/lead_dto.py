@@ -1,4 +1,4 @@
-"""src/application/leads/lead_dto.py — DTOs de Pydantic para el subdominio de leads y contacto."""
+"""src/application/leads/dtos/lead_dto.py — DTOs de Pydantic para el subdominio de leads y contacto."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from pydantic import BaseModel, EmailStr, Field

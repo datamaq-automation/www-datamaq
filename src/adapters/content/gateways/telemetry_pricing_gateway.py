@@ -9,7 +9,7 @@ from typing import Any
 
 import httpx
 
-from src.application.content.pricing_dto import PresupuestoCalculadoDTO
+from src.application.content.dtos.pricing_dto import PresupuestoCalculadoDTO
 
 
 class TelemetryPricingGateway:

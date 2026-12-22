@@ -10,8 +10,8 @@ import yaml
 from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 
-from src.application.content.content_dto import CAMPOS_SERIE, CasoModel
-from src.application.content.data_service import DataService
+from src.application.content.dtos.content_dto import CAMPOS_SERIE, CasoModel
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_cursos_service
 from src.infrastructure.plantillas.generador import generar_sitio_publico

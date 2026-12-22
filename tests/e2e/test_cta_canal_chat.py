@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient, Response
 
-from src.application.content.data_service import DataService
+from src.application.content.use_cases.data_service import DataService
 from src.domain.chat.entities import LINEAS
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.generador import generar_sitio_publico

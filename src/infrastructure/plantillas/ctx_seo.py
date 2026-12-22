@@ -12,9 +12,9 @@ from src.adapters.seo.presenters.presentador import (
     renderizar_plantilla_geo,
     seo_de_plantilla,
 )
-from src.application.content.content_dto import ContenidoModel
-from src.application.content.data_service import DataService
-from src.application.seo.seo_dto import LandingContentModel, PlantillasGeoModel
+from src.application.content.dtos.content_dto import ContenidoModel
+from src.application.content.use_cases.data_service import DataService
+from src.application.seo.dtos.seo_dto import LandingContentModel, PlantillasGeoModel
 from src.infrastructure.plantillas.ctx_sitio import canonica_ruta
 
 CAMPANIA_FOCO = "electronica-industrial-grafica-papelera"

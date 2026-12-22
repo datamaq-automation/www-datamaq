@@ -34,7 +34,7 @@ def test_conventional_commits_y_exclusiones() -> None:
         "a.webp",
     ):
         assert es_archivo_excluido_tamanio(excluido)
-    assert not es_archivo_excluido_tamanio("src/application/content/pricing_service.py")
+    assert not es_archivo_excluido_tamanio("src/application/content/use_cases/pricing_service.py")
     assert parsear_numstat("12\t4\tsrc/app.py\n-\t-\timg.png\n") == [
         CambioArchivo("src/app.py", 16, False),
         CambioArchivo("img.png", 0, True),
@@ -58,10 +58,10 @@ def test_pr_valido_y_violaciones_con_overrides() -> None:
     bad = evaluar_politica_pr(
         titulo="Cambios varios",
         commits=["WIP arreglo"],
-        archivos=["scripts/verificar_politica_pr.py", "src/application/content/pricing_service.py"],
+        archivos=["scripts/verificar_politica_pr.py", "src/application/content/use_cases/pricing_service.py"],
         cambios_por_archivo=[
             CambioArchivo("scripts/verificar_politica_pr.py", 300),
-            CambioArchivo("src/application/content/pricing_service.py", 260),
+            CambioArchivo("src/application/content/use_cases/pricing_service.py", 260),
         ],
     )
     assert not bad.ok and len(bad.errores) == 4
@@ -70,7 +70,7 @@ def test_pr_valido_y_violaciones_con_overrides() -> None:
         titulo="chore(ci): migración excepcional",
         cuerpo="Tamaño justificado: migración.\nCapas justificadas: script acoplado.",
         commits=["chore(ci): migración excepcional"],
-        archivos=["scripts/verificar_politica_pr.py", "src/application/content/pricing_service.py"],
+        archivos=["scripts/verificar_politica_pr.py", "src/application/content/use_cases/pricing_service.py"],
         cambios_por_archivo=[CambioArchivo("scripts/verificar_politica_pr.py", 620)],
     )
     assert ovr.ok and len(ovr.advertencias) == 2
@@ -114,8 +114,8 @@ def test_hook_aviso_pr_valido_violacion_y_cli() -> None:
 
     def _bad(_b: str, _h: str, _c: Path | None) -> dict[str, Any]:
         return {
-            "archivos": ["scripts/verificar_politica_pr.py", "src/application/content/pricing_service.py"],
-            "cambios_por_archivo": [CambioArchivo("src/application/content/pricing_service.py", 600)],
+            "archivos": ["scripts/verificar_politica_pr.py", "src/application/content/use_cases/pricing_service.py"],
+            "cambios_por_archivo": [CambioArchivo("src/application/content/use_cases/pricing_service.py", 600)],
             "commits": ["sin prefijo"],
         }
 
