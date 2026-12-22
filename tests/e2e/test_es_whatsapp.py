@@ -85,6 +85,21 @@ def test_cta_canal_definida_impide_arrancar_y_nombra_la_nueva(valor: str) -> Non
         config.leer_es_whatsapp({"CTA_CANAL": valor, "ES_WHATSAPP": "true"})
 
 
+@pytest.mark.asyncio  # type: ignore
+async def test_en_modo_chat_los_textos_junto_a_los_botones_no_dicen_por_whatsapp(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _configurar(monkeypatch, tmp_path, False)
+    paginas = [f.read_text(encoding="utf-8") for f in tmp_path.rglob("*.html")]
+    canal = DataService(data_dir=str(config.DATA_DIR)).get_canal_contacto()
+    for cambio in canal["paginas"]:
+        # Si el texto de origen cambia, el reemplazo deja de aplicarse sin avisar.
+        assert not any(cambio["buscar"] in html for html in paginas), cambio["buscar"]
+        assert any(cambio["reemplazar"] in html for html in paginas), cambio["reemplazar"]
+    contacto = (await _pedir("/contact")).text
+    assert f'data-texto-error-envio="{canal["texto_error_envio"]}"' in contacto
+
+
 def test_el_mapa_de_lineas_usa_valores_del_bot() -> None:
     mapa = DataService(data_dir=str(config.DATA_DIR)).get_canal_contacto()["lineas_por_pagina"]
     assert set(mapa.values()) <= {o.valor for o in LINEAS}
