@@ -16,6 +16,9 @@ RUTAS = [
     "/industria/grafica",
     "/industria/papelera",
     "/guias/guia-calculo-potencia-contratada-t2-t3",
+    "/landing/factor-potencia",
+    "/landing/control-demanda",
+    "/guias/limpieza-condensador-aire-acondicionado",
 ]
 
 

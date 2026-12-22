@@ -72,7 +72,7 @@
 
         {% if t.distribuidoras %}
         <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4">
-            {% for campo, etiqueta, opciones in [("distribuidora", t.distribuidora_label, t.distribuidoras), ("tarifa", t.tarifa_label, t.tarifas)] %}
+            {% for campo, etiqueta, opciones in [(t.campo_distribuidora or "distribuidora", t.distribuidora_label, t.distribuidoras), (t.campo_tarifa or "tarifa", t.tarifa_label, t.tarifas)] %}
             <div>
                 <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-{{ campo }}">{{ etiqueta }}</label>
                 <select id="landing-{{ campo }}" name="{{ campo }}"

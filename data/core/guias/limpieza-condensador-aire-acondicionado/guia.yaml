@@ -83,18 +83,23 @@ content: |
   Comercios, oficinas y plantas industriales con equipos split, piso-techo o roof-top en GBA Norte. Si el equipo forma parte de la producción, la limpieza se programa fuera de la línea.
 
   Si además querés revisar el consumo de la planta, la [eficiencia energética de la planta](/landing/eficiencia-energetica) es el siguiente paso.
+servicio:
+  nombre: Limpieza de condensadores de aire acondicionado
+  zona_servida: 'GBA Norte: Zona Norte GBA, Pilar, Garín, Tigre, Campana, San Martín'
 formulario:
   title: Pedí la limpieza de tu condensador
   subtitle: Contanos qué equipo tenés y dónde está. Te respondemos por WhatsApp con la limpieza o un diagnóstico.
   badge: Limpieza o diagnóstico
   cta_button: Pedir limpieza o diagnóstico
   cta_arriba_label: Pedir limpieza
+  campo_distribuidora: equipo
   distribuidora_label: Tipo de equipo
   distribuidoras:
   - Split
   - Piso-techo
   - Roof-top
   - Otro
+  campo_tarifa: lugar
   tarifa_label: Lugar
   tarifas:
   - Comercio

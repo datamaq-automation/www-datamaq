@@ -118,6 +118,19 @@
     </div>
 </section>
 
+{% if guia.servicio %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": {{ guia.servicio.nombre | tojson }},
+  "provider": { "@id": "{{ config.BASE_URL.rstrip('/') }}/#organization" },
+  "areaServed": {{ guia.servicio.zona_servida | tojson }},
+  "url": {{ seo.canonical_url | tojson }},
+  "description": {{ seo.description | tojson }}
+}
+</script>
+{% endif %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
