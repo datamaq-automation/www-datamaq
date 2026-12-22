@@ -216,6 +216,18 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
     ),
     Excepcion(
         regla="test_js_html_reglas",
+        ruta="templates/sitio/base.html",
+        motivo="El import map de los módulos solo puede ir en línea.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_js_html_reglas",
+        ruta="templates/sitio/preview.html",
+        motivo="El import map de los módulos solo puede ir en línea.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_js_html_reglas",
         ruta="templates/sitio/partials/scripts.html",
         motivo="Configuración y arranque de medición en línea: moverlos cambia el orden de carga.",
         issue=ISSUE_270,

@@ -84,6 +84,21 @@ def url_para(nombre: str, **params: Any) -> str:
     raise ValueError(f"Ruta desconocida en url_para: {nombre}")
 
 
+# Puntos de entrada: su `<script src>` ya lleva versión y ningún módulo los importa.
+_ENTRADAS_JS = ("static/js/app.js", "static/js/cursos/arranque.js", "static/js/preview-telemetry.js")
+
+
+def mapa_de_modulos() -> dict[str, str]:
+    """Import map: cada módulo importable de static/js con su `?v=<hash>`.
+
+    Los `import` relativos no llevan versión y se cachean horas: tras un despliegue, un visitante
+    combinaba HTML nuevo con módulos viejos.
+    """
+    modulos = (a.as_posix() for a in Path(config.STATIC_DIR, "js").rglob("*.js"))
+    rutas = sorted(f"/{m}" for m in modulos if m not in _ENTRADAS_JS)
+    return {ruta: con_version(ruta) for ruta in rutas}
+
+
 def crear_entorno(templates_dir: str | Path | None = None, data_dir: str | Path | None = None) -> Environment:
     """Construye el entorno Jinja2 único para renderizado de plantillas."""
     dir_plantillas = str(templates_dir or config.TEMPLATES_DIR)
@@ -106,6 +121,7 @@ def crear_entorno(templates_dir: str | Path | None = None, data_dir: str | Path 
     env.filters["con_version"] = con_version
 
     env.globals["static_version"] = get_static_version
+    env.globals["mapa_de_modulos"] = mapa_de_modulos
     env.globals["config"] = config
     env.globals["canal_contacto"] = data_service.get_canal_contacto()
     env.globals["settings"] = config
