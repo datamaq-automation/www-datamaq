@@ -22,6 +22,11 @@ from src.application.seo.seo_loader import SeoLoader
 class DataService(SeoLoader, LmsLoader, EditorialLoader):
     """Contenido del sitio. SEO, cursos, casos y guías se heredan de su cargador."""
 
+    def get_canal_contacto(self) -> dict[str, Any]:
+        """Textos y mapa de líneas para los botones de contacto (data/config/canal_contacto.yaml)."""
+        with open(os.path.join(self.data_dir, "config", "canal_contacto.yaml"), encoding="utf-8") as f:
+            return yaml.safe_load(f) or {}
+
     def __init__(self, data_dir: str | None = None) -> None:
         SeoLoader.__init__(self, data_dir)
         LmsLoader.__init__(self, data_dir)

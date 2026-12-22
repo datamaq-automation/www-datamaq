@@ -107,6 +107,7 @@ def crear_entorno(templates_dir: str | Path | None = None, data_dir: str | Path 
 
     env.globals["static_version"] = get_static_version
     env.globals["config"] = config
+    env.globals["canal_contacto"] = data_service.get_canal_contacto()
     env.globals["settings"] = config
     env.globals["year"] = datetime.now().year
     env.globals["commit_sha"] = config.GIT_COMMIT_SHA

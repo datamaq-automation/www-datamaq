@@ -36,3 +36,18 @@ export const botonDeChat = () => /** @type {HTMLElement | null} */ (document.que
  * @returns {string | null | undefined} Localidad declarada por la página.
  */
 export const localidadDeLaPagina = () => document.querySelector('[data-localidad]')?.getAttribute('data-localidad');
+
+/**
+ * En modo chat, el texto que nombraba a WhatsApp pasa a nombrar el chat. Los demás botones quedan igual.
+ * @param {HTMLElement} enlace
+ * @param {string} texto
+ * @returns {void}
+ */
+export const rotularComoChat = (enlace, texto) => {
+    if (!/whatsapp/i.test(enlace.textContent || '')) {
+        return;
+    }
+    const plantilla = /** @type {HTMLTemplateElement | null} */ (document.querySelector('template[data-chat-cta-icono]'));
+    const icono = plantilla ? [plantilla.content.cloneNode(true)] : [];
+    enlace.replaceChildren(...icono, document.createTextNode(` ${texto}`));
+};

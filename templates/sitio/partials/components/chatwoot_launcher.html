@@ -7,11 +7,20 @@
         data-component="chatwoot-launcher"
         data-chatwoot-base-url="{{ config.CHATWOOT_BASE_URL }}"
         data-chatwoot-token="{{ config.CHATWOOT_WEBSITE_TOKEN }}"
+        data-chat-lineas='{{ canal_contacto.lineas_por_pagina | tojson }}'
+        {% if config.chat_reemplaza_whatsapp() %}
+        data-cta-canal="chat"
+        data-cta-texto="{{ canal_contacto.texto_cta }}"
+        data-whatsapp-phone="{{ config.WHATSAPP_PHONE }}"
+        {% endif %}
         class="c-chat-fab"
         aria-label="Chatear con DataMaq"
         title="Chatear con DataMaq">
     {{ icon_macro.bootstrap_icon('chat-dots-fill') }}
     <span>Chatear</span>
 </button>
+{% if config.chat_reemplaza_whatsapp() %}
+<template data-chat-cta-icono>{{ icon_macro.bootstrap_icon('chat-dots-fill') }}</template>
+{% endif %}
 {% endif %}
 {% endmacro %}

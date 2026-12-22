@@ -1,0 +1,27 @@
+# Canal de los botones de contacto (decisión 2026-12-22). El interruptor es la variable CTA_CANAL.
+# Los textos de este archivo solo se muestran con CTA_CANAL=chat y el widget de Chatwoot configurado.
+texto_cta: "Consultar por chat"
+enlace_whatsapp_contacto: "¿Preferís WhatsApp? Escribinos"
+
+# Línea de servicio que se le pasa al bot según la página (valores de LINEAS en src/domain/chat/entities.py).
+lineas_por_pagina:
+  /landing/electronica-industrial-grafica-papelera: electronica_industrial
+  /landing/control-demanda: control_demanda
+  /landing/factor-potencia: factor_potencia
+  /guias/limpieza-condensador-aire-acondicionado: limpieza_condensadores_aa
+  /guias/control-automatico-cargas-no-criticas-picos-demanda: control_demanda
+  /guias/detectar-potencia-contratada-de-mas: control_demanda
+  /guias/guia-calculo-potencia-contratada-t2-t3: control_demanda
+  /guias/recontratacion-potencia-t3-mt-a-bt: control_demanda
+
+# Reemplazos en /privacidad.
+privacidad:
+  - buscar: "hasta que tocás el botón Chatear;"
+    reemplazar: "hasta que tocás un botón de chat («Chatear» o «Consultar por chat»);"
+
+# Reemplazos en llms.txt y llms-full.txt.
+llms:
+  - buscar: "- **WhatsApp Directo (Prioritario):**"
+    reemplazar: "- **Chat del sitio (Prioritario):** los botones de contacto de datamaq.com.ar abren el chat; si no carga, abren WhatsApp.\n- **WhatsApp Directo:**"
+  - buscar: "- **WhatsApp Directo (Atención Inmediata por Agustín Bustos):**"
+    reemplazar: "- **Chat del sitio:** los botones de contacto de datamaq.com.ar abren el chat; si no carga, abren WhatsApp.\n- **WhatsApp Directo (Agustín Bustos):**"

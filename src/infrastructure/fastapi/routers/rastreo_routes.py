@@ -44,14 +44,25 @@ async def humans() -> FileResponse:
     return FileResponse(config.HUMANS_TXT_PATH, media_type="text/plain")
 
 
+def _llms(ruta: str, contenido: DataService) -> Response:
+    """llms*.txt tal cual está en disco; en modo chat se ajusta lo que dice del canal de contacto."""
+    if not config.chat_reemplaza_whatsapp():
+        return FileResponse(ruta, media_type="text/plain; charset=utf-8")
+    with open(ruta, encoding="utf-8") as f:
+        texto = f.read()
+    for cambio in contenido.get_canal_contacto()["llms"]:
+        texto = texto.replace(cambio["buscar"], cambio["reemplazar"])
+    return PlainTextResponse(texto, media_type="text/plain; charset=utf-8")
+
+
 @router.api_route("/llms.txt", methods=["GET", "HEAD"])
-async def llms_txt() -> FileResponse:
-    return FileResponse(config.LLMS_TXT_PATH, media_type="text/plain; charset=utf-8")
+async def llms_txt(cursos_service: DataService = Depends(get_cursos_service)) -> Response:
+    return _llms(config.LLMS_TXT_PATH, cursos_service)
 
 
 @router.api_route("/llms-full.txt", methods=["GET", "HEAD"])
-async def llms_full_txt() -> FileResponse:
-    return FileResponse(config.LLMS_FULL_TXT_PATH, media_type="text/plain; charset=utf-8")
+async def llms_full_txt(cursos_service: DataService = Depends(get_cursos_service)) -> Response:
+    return _llms(config.LLMS_FULL_TXT_PATH, cursos_service)
 
 
 @router.api_route("/google1be4ebe73ffd0291.html", methods=["GET", "HEAD"])

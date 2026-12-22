@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 3d. Botón de chat de Chatwoot (solo si está configurado; no carga nada hasta el clic)
     try {
-        initChatwootLauncher();
+        initChatwootLauncher(medirClicWhatsApp);
     } catch (e) {
         logger.error("[App] Fallo al inicializar ChatwootLauncher:", e);
     }
@@ -112,98 +112,9 @@ document.addEventListener("DOMContentLoaded", () => {
         /** @type {NodeListOf<HTMLAnchorElement>} */
         const whatsappElements = document.querySelectorAll('a[href*="wa.me"], a.c-whatsapp-fab');
         whatsappElements.forEach((el) => {
-            el.addEventListener('click', () => {
-                // Determinar el botón / elemento específico presionado
-                // Prioridad: data-cta > CSS classes > aria-label > default
-                let elementName = 'Botón WhatsApp';
-                const ctaAttr = el.getAttribute('data-cta');
-                const landingAttr = el.getAttribute('data-landing');
-
-                if (ctaAttr) {
-                    // data-cta presente: usar con landing si está disponible
-                    elementName = ctaAttr.charAt(0).toUpperCase() + ctaAttr.slice(1); // Capitalizar
-                    if (landingAttr) {
-                        elementName += ` (${landingAttr.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())})`;
-                    }
-                } else if (el.classList.contains('c-whatsapp-fab') || el.closest('.c-whatsapp-fab')) {
-                    elementName = 'Botón Flotante (FAB)';
-                } else if (el.closest('.c-hero') || el.closest('.hero') || el.closest('[data-section="hero"]')) {
-                    elementName = 'Hero CTA (Portada / Encabezado)';
-                } else if (el.closest('.c-contact') || window.location.pathname.includes('/contact')) {
-                    elementName = 'Página de Contacto';
-                } else if (el.closest('footer')) {
-                    elementName = 'Footer';
-                } else if (el.getAttribute('aria-label')) {
-                    elementName = el.getAttribute('aria-label') || 'Botón WhatsApp';
-                }
-
-                // GA4: Disparo nativo de evento de interacción
-                if (typeof window.gtag === 'function') {
-                    window.gtag('event', 'whatsapp_click', {
-                        event_category: 'engagement',
-                        event_label: elementName,
-                        page_location: window.location.href,
-                        transport_type: 'beacon'
-                    });
-                }
-
-                if (window.dataLayer && typeof window.dataLayer.push === 'function') {
-                    window.dataLayer.push({
-                        event: 'whatsapp_click'
-                    });
-                }
-
-                // Microsoft Clarity: Indexación personalizada para filtrar sesiones de alta intención
-                if (typeof window.clarity === 'function') {
-                    try {
-                        window.clarity('set', 'lead_intent', 'whatsapp_click');
-                    } catch (_) {}
-                }
-
-                // Google Ads: conversión de WhatsApp
-                if (window.APP_CONFIG?.googleAdsWhatsappConversionId
-                    && window.APP_CONFIG.googleAdsWhatsappConversionId !== "None"
-                    && typeof window.gtag === 'function') {
-                    window.gtag('event', 'conversion', {
-                        send_to: window.APP_CONFIG.googleAdsWhatsappConversionId
-                    });
-                }
-
-                // Notificación instantánea a Backend / Telegram con Atribución y Consentimiento
-                const attribution = getAttributionSource();
-                const consent = localStorage.getItem('userConsent') || 'pending';
-                const campaignData = captureAndPersistCampaign();
-                const landingSlug = el.getAttribute('data-landing');
-                const ctaElementAttr = el.getAttribute('data-cta');
-
-                /** @type {import('./types.js').WhatsAppClickPayload} */
-                const payloadObj = {
-                    pageLocation: window.location.href,
-                    trafficSource: attribution,
-                    element: elementName,
-                    cookieConsent: consent,
-                    utmSource: campaignData?.utmSource || null,
-                    utmMedium: campaignData?.utmMedium || null,
-                    utmCampaign: campaignData?.utmCampaign || null,
-                    gclid: campaignData?.gclid || null,
-                    gbraid: campaignData?.gbraid || null,
-                    wbraid: campaignData?.wbraid || null,
-                    rawReferrer: getRawReferrer(),
-                    landingSlug: landingSlug,
-                    ctaElement: ctaElementAttr
-                };
-                const payload = JSON.stringify(payloadObj);
-
-                if (navigator.sendBeacon) {
-                    navigator.sendBeacon('/api/v1/events/whatsapp-click', new Blob([payload], { type: 'application/json' }));
-                } else {
-                    fetch('/api/v1/events/whatsapp-click', {
-                        method: 'POST',
-                        body: payload,
-                        headers: { 'Content-Type': 'application/json' },
-                        keepalive: true
-                    }).catch(() => {});
-                }
+            el.addEventListener('click', (evento) => {
+                // En modo chat el clic abre el chat (preventDefault): no es un clic a WhatsApp.
+                if (!evento.defaultPrevented) medirClicWhatsApp(el);
             });
         });
     } catch (e) {
@@ -246,4 +157,103 @@ export function initFaqAccordions() {
     } catch (e) {
         logger.error("[App] Fallo al inicializar acordeones FAQ accesibles:", e);
     }
+}
+
+/**
+ * Mide un clic que termina en WhatsApp: GA4, dataLayer, Clarity, Ads y aviso al backend.
+ * @param {HTMLElement} el
+ * @returns {void}
+ */
+function medirClicWhatsApp(el) {
+        // Determinar el botón / elemento específico presionado
+        // Prioridad: data-cta > CSS classes > aria-label > default
+        let elementName = 'Botón WhatsApp';
+        const ctaAttr = el.getAttribute('data-cta');
+        const landingAttr = el.getAttribute('data-landing');
+
+        if (ctaAttr) {
+            // data-cta presente: usar con landing si está disponible
+            elementName = ctaAttr.charAt(0).toUpperCase() + ctaAttr.slice(1); // Capitalizar
+            if (landingAttr) {
+                elementName += ` (${landingAttr.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())})`;
+            }
+        } else if (el.classList.contains('c-whatsapp-fab') || el.closest('.c-whatsapp-fab')) {
+            elementName = 'Botón Flotante (FAB)';
+        } else if (el.closest('.c-hero') || el.closest('.hero') || el.closest('[data-section="hero"]')) {
+            elementName = 'Hero CTA (Portada / Encabezado)';
+        } else if (el.closest('.c-contact') || window.location.pathname.includes('/contact')) {
+            elementName = 'Página de Contacto';
+        } else if (el.closest('footer')) {
+            elementName = 'Footer';
+        } else if (el.getAttribute('aria-label')) {
+            elementName = el.getAttribute('aria-label') || 'Botón WhatsApp';
+        }
+
+        // GA4: Disparo nativo de evento de interacción
+        if (typeof window.gtag === 'function') {
+            window.gtag('event', 'whatsapp_click', {
+                event_category: 'engagement',
+                event_label: elementName,
+                page_location: window.location.href,
+                transport_type: 'beacon'
+            });
+        }
+
+        if (window.dataLayer && typeof window.dataLayer.push === 'function') {
+            window.dataLayer.push({
+                event: 'whatsapp_click'
+            });
+        }
+
+        // Microsoft Clarity: Indexación personalizada para filtrar sesiones de alta intención
+        if (typeof window.clarity === 'function') {
+            try {
+                window.clarity('set', 'lead_intent', 'whatsapp_click');
+            } catch (_) {}
+        }
+
+        // Google Ads: conversión de WhatsApp
+        if (window.APP_CONFIG?.googleAdsWhatsappConversionId
+            && window.APP_CONFIG.googleAdsWhatsappConversionId !== "None"
+            && typeof window.gtag === 'function') {
+            window.gtag('event', 'conversion', {
+                send_to: window.APP_CONFIG.googleAdsWhatsappConversionId
+            });
+        }
+
+        // Notificación instantánea a Backend / Telegram con Atribución y Consentimiento
+        const attribution = getAttributionSource();
+        const consent = localStorage.getItem('userConsent') || 'pending';
+        const campaignData = captureAndPersistCampaign();
+        const landingSlug = el.getAttribute('data-landing');
+        const ctaElementAttr = el.getAttribute('data-cta');
+
+        /** @type {import('./types.js').WhatsAppClickPayload} */
+        const payloadObj = {
+            pageLocation: window.location.href,
+            trafficSource: attribution,
+            element: elementName,
+            cookieConsent: consent,
+            utmSource: campaignData?.utmSource || null,
+            utmMedium: campaignData?.utmMedium || null,
+            utmCampaign: campaignData?.utmCampaign || null,
+            gclid: campaignData?.gclid || null,
+            gbraid: campaignData?.gbraid || null,
+            wbraid: campaignData?.wbraid || null,
+            rawReferrer: getRawReferrer(),
+            landingSlug: landingSlug,
+            ctaElement: ctaElementAttr
+        };
+        const payload = JSON.stringify(payloadObj);
+
+        if (navigator.sendBeacon) {
+            navigator.sendBeacon('/api/v1/events/whatsapp-click', new Blob([payload], { type: 'application/json' }));
+        } else {
+            fetch('/api/v1/events/whatsapp-click', {
+                method: 'POST',
+                body: payload,
+                headers: { 'Content-Type': 'application/json' },
+                keepalive: true
+            }).catch(() => {});
+        }
 }

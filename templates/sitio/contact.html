@@ -26,7 +26,12 @@
 {% call contact_section_macro.contact_section(content.contact) %}
 {{ contact_macro.contact_form(content.contact) }}
 {% endcall %}
-
+{% if config.chat_reemplaza_whatsapp() %}
+<p class="tw:text-center tw:text-sm tw:pb-8">
+    <a data-cta="contacto whatsapp secundario" data-canal="whatsapp" class="tw:text-dm-text-muted tw:underline"
+       href="https://wa.me/{{ config.WHATSAPP_PHONE }}" target="_blank" rel="noopener noreferrer">{{ canal_contacto.enlace_whatsapp_contacto }}</a>
+</p>
+{% endif %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
