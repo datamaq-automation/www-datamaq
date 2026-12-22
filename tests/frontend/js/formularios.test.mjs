@@ -29,3 +29,9 @@ test('los detalles se anteponen al comentario y la zona elegida pesa más', () =
 test('la clave de envío es un UUID v4', () => {
     assert.match(generarClaveEnvio(), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 });
+
+test('equipo y lugar van al detalle, sin ocupar distribuidora ni tarifa', () => {
+    const datos = armarPayload(leer({ equipo: 'Split', lugar: 'Oficina' }), contexto);
+    assert.equal(datos.comment, '[Tipo de equipo: Split | Lugar: Oficina]');
+    assert.equal(datos.distribuidora, null);
+});

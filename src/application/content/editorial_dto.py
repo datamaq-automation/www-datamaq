@@ -131,12 +131,22 @@ class GuiaFormularioModel(BaseModel):
     """Texto del botón que, al inicio de la guía, baja hasta el formulario."""
     empresa_placeholder: str | None = None
     opcion_vacia: str = "Elegí una opción"
+    campo_distribuidora: Literal["distribuidora", "equipo"] = "distribuidora"
+    """Nombre del primer selector. "equipo" viaja solo en el detalle, no en la columna distribuidora."""
+    campo_tarifa: Literal["tarifa", "lugar"] = "tarifa"
     distribuidora_label: str
     distribuidoras: list[str]
     tarifa_label: str
     tarifas: list[str]
     comentario_label: str
     comentario_placeholder: str | None = None
+
+
+class GuiaServicioModel(BaseModel):
+    """Servicio que ofrece la guía, para el JSON-LD Service."""
+
+    nombre: str
+    zona_servida: str
 
 
 class GuiaModel(BaseModel):
@@ -156,6 +166,7 @@ class GuiaModel(BaseModel):
     meta_description: str | None = None
     """Meta description SEO. Si falta, se usa el resumen o el subtítulo."""
     formulario: GuiaFormularioModel | None = None
+    servicio: GuiaServicioModel | None = None
     enlaces_relacionados: list[LandingLinkModel] | None = None
     """None: bloque de servicios por defecto. Lista (aun vacía): solo esos enlaces, y sin bloque si está vacía."""
 
