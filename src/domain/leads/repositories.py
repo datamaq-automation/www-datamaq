@@ -87,6 +87,10 @@ class LeadRepository(ABC):
         """Devuelve (lead_id, email, phone) de los leads creados desde `since`, para el respaldo de deduplicación."""
         return []
 
+    async def completar_por_clave(self, submission_key: str, lead: Lead) -> int:
+        """Actualiza nombre, empresa, mensaje, localidad y servicio del lead de esa clave de envío."""
+        return 0
+
     async def purge_submission_keys(self, older_than: datetime) -> int:
         """Borra las claves de envío anteriores a `older_than`. Devuelve la cantidad borrada."""
         return 0

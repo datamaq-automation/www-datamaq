@@ -28,5 +28,6 @@ interface Window {
     $chatwoot?: {
         toggle: (state?: 'open' | 'close' | 'toggle') => void;
         setCustomAttributes: (attributes: Record<string, string>) => void;
+        setConversationCustomAttributes: (attributes: Record<string, string>) => void;
     };
 }

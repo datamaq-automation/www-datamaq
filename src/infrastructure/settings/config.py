@@ -78,6 +78,15 @@ def chatwoot_habilitado(base_url: str, website_token: str) -> bool:
 
 CHATWOOT_ENABLED = chatwoot_habilitado(CHATWOOT_BASE_URL, CHATWOOT_WEBSITE_TOKEN)
 
+# Canal de los botones de contacto: "whatsapp" (por defecto) o "chat" (decisión 2026-12-22).
+CTA_CANAL = (os.getenv("CTA_CANAL") or "whatsapp").strip().lower()
+
+
+def chat_reemplaza_whatsapp() -> bool:
+    """Solo con el interruptor en "chat" y el widget configurado; si no, todo sigue yendo a WhatsApp."""
+    return CTA_CANAL == "chat" and CHATWOOT_ENABLED
+
+
 # Bot de atención (Agent Bot de Chatwoot). Apagado salvo que estén las cuatro: el webhook responde 404.
 CHATWOOT_API_URL = (os.getenv("CHATWOOT_API_URL") or "").strip().rstrip("/")
 CHATWOOT_ACCOUNT_ID = (os.getenv("CHATWOOT_ACCOUNT_ID") or "").strip()

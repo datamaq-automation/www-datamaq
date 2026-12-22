@@ -62,6 +62,11 @@ class MensajeBot:
 
     texto: str
     opciones: tuple[Opcion, ...] = ()
+    marca: str = ""
+    """Señal para el sitio (no la ve el visitante), p. ej. que la consulta quedó registrada."""
+
+
+MARCA_CONSULTA_REGISTRADA = "consulta_registrada"
 
 
 @dataclass(frozen=True)
@@ -81,6 +86,7 @@ class ContextoChat:
     """Lo que el bot sabe de afuera de la conversación."""
 
     localidad_conocida: str = ""
+    linea_conocida: str = ""
     cuando_responden: str = "a la brevedad"
 
 

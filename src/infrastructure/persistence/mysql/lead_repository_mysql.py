@@ -99,6 +99,13 @@ _SELECT_RECENT_CONTACTS_SQL = text("""
     SELECT id, email, phone FROM leads WHERE created_at >= :since
 """)
 
+_COMPLETAR_SQL = text("""
+    UPDATE leads
+       SET name = :name, company = :company, comment = :comment,
+           geographic_location = :geographic_location, servicio_interes = :servicio_interes
+     WHERE id IN (SELECT lead_id FROM lead_submissions WHERE submission_key = :submission_key)
+""")
+
 _PURGE_SUBMISSIONS_SQL = text("""
     DELETE FROM lead_submissions WHERE created_at < :cutoff
 """)
@@ -304,6 +311,14 @@ class LeadRepositorySQL(LeadRepository):
         async with self._engine.connect() as conn:
             filas = (await conn.execute(_SELECT_RECENT_CONTACTS_SQL, {"since": _utc_naive(since)})).all()
         return [(str(fila[0]), fila[1], fila[2]) for fila in filas]
+
+    async def completar_por_clave(self, submission_key: str, lead: Lead) -> int:
+        data = _extract_lead_dict(lead)
+        columnas = ("name", "company", "comment", "geographic_location", "servicio_interes")
+        parametros = {columna: data[columna] for columna in columnas}
+        async with self._engine.begin() as conn:
+            resultado = await conn.execute(_COMPLETAR_SQL, {**parametros, "submission_key": submission_key})
+            return int(resultado.rowcount or 0)
 
     async def purge_submission_keys(self, older_than: datetime) -> int:
         """Borra las claves de envío anteriores a `older_than` (retención). Devuelve la cantidad borrada."""

@@ -42,6 +42,9 @@ class ChatwootGateway(ConversacionesChat):
         if mensaje.opciones:
             cuerpo["content_type"] = "input_select"
             cuerpo["content_attributes"] = {"items": [{"title": o.titulo, "value": o.valor} for o in mensaje.opciones]}
+        if mensaje.marca:
+            # El widget entrega content_attributes al sitio en `chatwoot:on-message`.
+            cuerpo.setdefault("content_attributes", {})["datamaq_evento"] = mensaje.marca
         await self._post(conversacion_id, "messages", cuerpo)
 
     async def guardar_atributos(self, conversacion_id: int, atributos: dict[str, Any]) -> None:

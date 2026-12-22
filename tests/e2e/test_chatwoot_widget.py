@@ -121,7 +121,7 @@ const script = registro.scripts[0];
 window.chatwootSDK = { run: (o) => { registro.run.push(o); registro.ajustes.push(window.chatwootSettings); } };
 script.onload();
 window.$chatwoot = {
-    setCustomAttributes: (a) => registro.chat.push(['atributos', a]),
+    setConversationCustomAttributes: (a) => registro.chat.push(['atributos', a]),
     toggle: (estado) => registro.chat.push(['toggle', estado]),
 };
 escuchas['chatwoot:ready']();
