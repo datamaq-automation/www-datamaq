@@ -19,7 +19,7 @@ from src.application.leads.use_cases.anonimizar_leads import AnonimizarLeadsUseC
 from src.application.leads.use_cases.submit_lead import SubmitLeadUseCase
 from src.domain.leads.ports import NotificationGateway
 from src.domain.leads.repositories import LeadRepository
-from src.infrastructure.persistence.mysql.lead_repository_mysql import LeadRepositorySQL
+from src.infrastructure.persistence.mysql.lead_repository_mysql import LeadRepositorySQL, cerrar_engine
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
@@ -28,6 +28,11 @@ logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
 
 def get_lead_repository() -> LeadRepository:
     return LeadRepositorySQL()
+
+
+async def cerrar_persistencia() -> None:
+    """Libera las conexiones a la base al terminar un comando."""
+    await cerrar_engine()
 
 
 def get_notification_gateway() -> NotificationGateway:
