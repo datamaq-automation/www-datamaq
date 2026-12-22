@@ -157,6 +157,7 @@ async def http_exception_handler(request: Request, exc: HTTPException) -> Any:
 
 
 # --- Registro de Routers ---
+from src.infrastructure.composicion.asistente import obtener_router_asistente
 from src.infrastructure.fastapi.routers.caso_routes import router as caso_router
 from src.infrastructure.fastapi.routers.chatwoot_routes import router as chatwoot_router
 from src.infrastructure.fastapi.routers.contact_routes import router as contact_router
@@ -175,6 +176,7 @@ app.include_router(salud_router)
 app.include_router(main_router)
 app.include_router(rastreo_router)
 app.include_router(chatwoot_router)
+app.include_router(obtener_router_asistente())
 app.include_router(indexnow_router)  # Después de main_router: sus .txt fijos tienen prioridad.
 app.include_router(industry_router)
 app.include_router(contact_router)
