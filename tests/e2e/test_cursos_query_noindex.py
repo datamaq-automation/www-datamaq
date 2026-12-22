@@ -11,7 +11,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.fastapi.utils.seo import query_no_canonica
+from src.infrastructure.plantillas.urls_seo import query_no_canonica
 
 BASE = "https://datamaq.com.ar"
 

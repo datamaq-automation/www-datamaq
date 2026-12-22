@@ -1,4 +1,4 @@
-"""src/infrastructure/persistence/mysql/lead_repository_mysql.py"""
+"""src/infrastructure/persistence/repositories/lead_repository_mysql.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
@@ -234,7 +234,7 @@ class LeadRepositorySQL(LeadRepository):
         data = _extract_lead_dict(lead)
         logger.debug("[LeadRepositorySQL] Guardando lead %s", data["id"])
         async with self._engine.begin() as conn:
-            from src.infrastructure.persistence.mysql.models import Base
+            from src.infrastructure.persistence.models.leads import Base
 
             await conn.run_sync(Base.metadata.create_all)
             await conn.execute(_INSERT_SQL, data)
@@ -249,7 +249,7 @@ class LeadRepositorySQL(LeadRepository):
         """Registra la notificación en el outbox para entrega confiable."""
         outbox_data = _outbox_params(lead_id, notification_payload, channel)
         async with self._engine.begin() as conn:
-            from src.infrastructure.persistence.mysql.models import Base
+            from src.infrastructure.persistence.models.leads import Base
 
             await conn.run_sync(Base.metadata.create_all)
             result = await conn.execute(_INSERT_OUTBOX_SQL, outbox_data)
@@ -276,7 +276,7 @@ class LeadRepositorySQL(LeadRepository):
         # create_all va en una transacción propia, antes de la atómica: en MySQL las sentencias DDL
         # hacen COMMIT implícito y romperían la atomicidad si corrieran dentro de ella.
         async with self._engine.begin() as conn:
-            from src.infrastructure.persistence.mysql.models import Base
+            from src.infrastructure.persistence.models.leads import Base
 
             await conn.run_sync(Base.metadata.create_all)
         try:

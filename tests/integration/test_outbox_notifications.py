@@ -11,8 +11,8 @@ from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitL
 from src.domain.leads.entities import Lead
 from src.domain.leads.ports import NotificationGateway
 from src.domain.leads.value_objects import ContactInfo
-from src.infrastructure.persistence.mysql import lead_repository_mysql
-from src.infrastructure.persistence.mysql.lead_repository_mysql import LeadRepositorySQL
+from src.infrastructure.persistence.repositories import lead_repository_mysql
+from src.infrastructure.persistence.repositories.lead_repository_mysql import LeadRepositorySQL
 from src.infrastructure.settings import config
 
 

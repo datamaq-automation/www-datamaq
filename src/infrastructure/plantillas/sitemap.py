@@ -7,7 +7,7 @@ from collections.abc import Callable
 from typing import Any
 
 from src.application.content.use_cases.data_service import DataService
-from src.infrastructure.fastapi.utils import lastmod as lastmod_util
+from src.infrastructure.plantillas import lastmod as lastmod_util
 from src.infrastructure.settings import config
 
 _LANDINGS_SITEMAP: tuple[str, ...] = (

@@ -16,7 +16,7 @@ import pytest
 from alembic.config import Config
 
 from alembic import command
-from src.infrastructure.persistence.mysql.models import Base
+from src.infrastructure.persistence.models.leads import Base
 from src.infrastructure.settings import config
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent

@@ -96,7 +96,7 @@ async def test_urls_absolutas_propias_usan_base_url(monkeypatch: pytest.MonkeyPa
 
 
 def test_url_absoluta(monkeypatch: pytest.MonkeyPatch) -> None:
-    from src.infrastructure.fastapi.utils.seo import url_absoluta
+    from src.infrastructure.plantillas.urls_seo import url_absoluta
 
     monkeypatch.setattr(config, "BASE_URL", _BASE_DE_PRUEBA + "/")
     assert url_absoluta("/static/og.webp") == f"{_BASE_DE_PRUEBA}/static/og.webp"

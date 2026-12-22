@@ -13,7 +13,7 @@ La Ley 25.326 (art. 4, inc. 7) pide destruir los datos que dejan de ser necesari
 
 ## 2. Cómo se guardan hoy los leads (verificado en el código)
 
-Tabla `leads` (`src/infrastructure/persistence/mysql/models.py`), una fila por consulta, más dos tablas que cuelgan de ella.
+Tabla `leads` (`src/infrastructure/persistence/models/leads.py`), una fila por consulta, más dos tablas que cuelgan de ella.
 
 | Grupo | Columnas |
 |---|---|
