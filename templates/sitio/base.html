@@ -16,6 +16,8 @@
             {% block fab %}{% endblock %}
             {% from 'partials/components/chatwoot_launcher.html' import chatwoot_launcher %}
             {{ chatwoot_launcher() }}
+            {% from 'partials/components/asistente_widget.html' import asistente_widget %}
+            {{ asistente_widget(config.WHATSAPP_PHONE) }}
             {% block dock %}{% endblock %}
             {% block footer %}{% endblock %}
             {% block cookie_banner %}{% endblock %}
