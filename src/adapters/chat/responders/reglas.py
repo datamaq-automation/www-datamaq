@@ -19,6 +19,8 @@ from src.domain.chat.ports import ResponderMensaje
 _PIDE_PERSONA = re.compile(r"\b(humano|persona|agente|asesor|operador)\b", re.IGNORECASE)
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _SIN_EMPRESA = {"-", "no", "ninguna", "particular", "no tengo", "n/a"}
+_CONTACTO_ILEGIBLE = "No pude leer ese dato. Pasame un teléfono con característica o un email."
+_PREGUNTA_CONTACTO = "¿A qué teléfono o email te contactamos? Así te podemos responder aunque se corte el chat."
 
 
 def _contacto_valido(texto: str) -> bool:
@@ -36,6 +38,17 @@ def _pregunta_linea(prefijo: str = "") -> MensajeBot:
     return MensajeBot(f"{prefijo}¿Sobre qué servicio es tu consulta?", LINEAS)
 
 
+def _solicitud(estado: EstadoChat) -> SolicitudLead:
+    return SolicitudLead(
+        nombre=estado.nombre,
+        empresa=estado.empresa,
+        contacto=estado.contacto,
+        linea=titulo_de_linea(estado.linea) if estado.linea else "",
+        localidad=estado.localidad,
+        descripcion=estado.descripcion or "Consulta por chat",
+    )
+
+
 class ResponderPorReglas(ResponderMensaje):
     """Adaptador de reglas del puerto `ResponderMensaje`."""
 
@@ -43,42 +56,55 @@ class ResponderPorReglas(ResponderMensaje):
         texto = entrada.strip()
         if estado.paso is Paso.INICIO:
             saludo = "¡Hola! Soy el asistente de DataMaq. Te hago unas preguntas para que un técnico te responda con todo claro. "
-            return Respuesta(estado.con(paso=Paso.LINEA), (_pregunta_linea(saludo),))
+            return Respuesta(estado.con(paso=Paso.CONTACTO), (MensajeBot(saludo + _PREGUNTA_CONTACTO),))
+        if estado.paso is Paso.CONTACTO and _contacto_valido(texto):
+            return self._contacto(estado, texto, contexto)
         if estado.paso is Paso.LINEA:
             return self._linea(estado, texto, contexto)
         if _PIDE_PERSONA.search(texto):
             return self._derivar(estado, contexto, "Te paso con una persona del equipo.")
+        if estado.paso is Paso.CONTACTO:
+            return Respuesta(estado, (MensajeBot(_CONTACTO_ILEGIBLE),))
+        if estado.paso is Paso.DESCRIPCION:
+            return self._descripcion(estado, texto, contexto)
+        return self._ficha(estado, texto)
+
+    def _ficha(self, estado: EstadoChat, texto: str) -> Respuesta:
+        """Localidad, nombre y empresa."""
         if estado.paso is Paso.LOCALIDAD:
             return self._dato(estado, texto, "localidad", Paso.NOMBRE, "¿Cómo te llamás?", 2)
         if estado.paso is Paso.NOMBRE:
-            return self._dato(
-                estado,
-                texto,
-                "nombre",
-                Paso.EMPRESA,
-                "¿De qué empresa o planta nos escribís? (si es particular, escribí «no»)",
-                2,
-            )
+            pregunta = "¿De qué empresa o planta nos escribís? (si es particular, escribí «no»)"
+            return self._dato(estado, texto, "nombre", Paso.EMPRESA, pregunta, 2)
         if estado.paso is Paso.EMPRESA:
-            empresa = "" if texto.lower() in _SIN_EMPRESA else texto
-            return Respuesta(
-                estado.con(paso=Paso.CONTACTO, empresa=empresa),
-                (MensajeBot("¿A qué teléfono o email te contactamos?"),),
-            )
-        if estado.paso is Paso.CONTACTO:
-            return self._contacto(estado, texto)
-        if estado.paso is Paso.DESCRIPCION:
-            return self._descripcion(estado, texto, contexto)
+            return self._empresa(estado, texto)
         return Respuesta(estado)
 
-    def _contacto(self, estado: EstadoChat, texto: str) -> Respuesta:
-        if not _contacto_valido(texto):
-            return Respuesta(
-                estado, (MensajeBot("No pude leer ese dato. Pasame un teléfono con característica o un email."),)
-            )
+    def _empresa(self, estado: EstadoChat, texto: str) -> Respuesta:
+        empresa = "" if texto.lower() in _SIN_EMPRESA else texto
         return Respuesta(
-            estado.con(paso=Paso.DESCRIPCION, contacto=texto),
+            estado.con(paso=Paso.DESCRIPCION, empresa=empresa),
             (MensajeBot("Contanos en pocas palabras qué necesitás resolver."),),
+        )
+
+    def _contacto(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
+        """Con el contacto ya se registra el lead: quien cierre el chat después no se pierde."""
+        conocida = contexto.linea_conocida if any(o.valor == contexto.linea_conocida for o in LINEAS) else ""
+        nuevo = estado.con(
+            contacto=texto,
+            linea=estado.linea or conocida,
+            localidad=estado.localidad or contexto.localidad_conocida,
+        )
+        if not nuevo.linea:
+            return Respuesta(nuevo.con(paso=Paso.LINEA), (_pregunta_linea("¡Gracias! "),), lead=_solicitud(nuevo))
+        siguiente = self._despues_de_linea(nuevo, "¡Gracias!")
+        return Respuesta(siguiente.estado, siguiente.mensajes, lead=_solicitud(nuevo))
+
+    def _despues_de_linea(self, estado: EstadoChat, apertura: str) -> Respuesta:
+        if estado.localidad:
+            return Respuesta(estado.con(paso=Paso.NOMBRE), (MensajeBot(f"{apertura} ¿Cómo te llamás?"),))
+        return Respuesta(
+            estado.con(paso=Paso.LOCALIDAD), (MensajeBot(f"{apertura} ¿En qué localidad está la planta o el lugar?"),)
         )
 
     def _descripcion(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
@@ -95,12 +121,7 @@ class ResponderPorReglas(ResponderMensaje):
         if opcion is None:
             return Respuesta(estado, (_pregunta_linea("No te entendí. "),))
         localidad = estado.localidad or contexto.localidad_conocida
-        nuevo = estado.con(linea=opcion.valor, localidad=localidad)
-        if localidad:
-            return Respuesta(nuevo.con(paso=Paso.NOMBRE), (MensajeBot("Perfecto. ¿Cómo te llamás?"),))
-        return Respuesta(
-            nuevo.con(paso=Paso.LOCALIDAD), (MensajeBot("Perfecto. ¿En qué localidad está la planta o el lugar?"),)
-        )
+        return self._despues_de_linea(estado.con(linea=opcion.valor, localidad=localidad), "Perfecto.")
 
     def _dato(
         self, estado: EstadoChat, texto: str, campo: str, siguiente: Paso, pregunta: str, minimo: int
@@ -111,14 +132,5 @@ class ResponderPorReglas(ResponderMensaje):
 
     def _derivar(self, estado: EstadoChat, contexto: ContextoChat, apertura: str) -> Respuesta:
         cierre = f"{apertura} Un técnico de DataMaq te responde {contexto.cuando_responden}."
-        lead = None
-        if estado.contacto and estado.nombre:
-            lead = SolicitudLead(
-                nombre=estado.nombre,
-                empresa=estado.empresa,
-                contacto=estado.contacto,
-                linea=titulo_de_linea(estado.linea) if estado.linea else "",
-                localidad=estado.localidad,
-                descripcion=estado.descripcion or "Consulta por chat",
-            )
+        lead = _solicitud(estado) if estado.contacto else None
         return Respuesta(estado.con(paso=Paso.LISTO), (MensajeBot(cierre),), derivar=True, lead=lead)

@@ -4,6 +4,7 @@
 import logging
 import re
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime
 
 from src.application.chat.chat_mapper import (
@@ -14,13 +15,21 @@ from src.application.chat.chat_mapper import (
 )
 from src.application.chat.dtos.chatwoot_dto import EntradaChat
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
-from src.domain.chat.entities import ContextoChat, EstadoChat, Paso, Respuesta, SolicitudLead
+from src.domain.chat.entities import (
+    MARCA_CONSULTA_REGISTRADA,
+    ContextoChat,
+    EstadoChat,
+    Paso,
+    Respuesta,
+    SolicitudLead,
+)
 from src.domain.chat.horario import A_LA_BREVEDAD, HorarioAtencion
 from src.domain.chat.ports import ConversacionesChat, ResponderMensaje
 
 logger = logging.getLogger(__name__)
 
 ORIGEN_LEAD = "chat"
+NOMBRE_PENDIENTE = "Visitante del chat"
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -31,7 +40,7 @@ def _o_none(valor: object) -> str | None:
 def _lead_de(solicitud: SolicitudLead, entrada: EntradaChat) -> SubmitLeadInput:
     es_email = bool(_EMAIL.match(solicitud.contacto))
     return SubmitLeadInput(
-        name=solicitud.nombre,
+        name=solicitud.nombre or NOMBRE_PENDIENTE,
         comment=solicitud.descripcion,
         email=solicitud.contacto if es_email else None,
         phone=None if es_email else solicitud.contacto,
@@ -52,7 +61,7 @@ def _es_eco(entrada: EntradaChat, estado: EstadoChat) -> bool:
 
 
 def _acaba_de_saludar(estado: EstadoChat) -> bool:
-    return estado.paso is Paso.LINEA and not estado.linea
+    return estado.paso is Paso.CONTACTO and not estado.contacto
 
 
 class AtenderMensaje:
@@ -84,7 +93,11 @@ class AtenderMensaje:
             return "eco"
 
         cuando = self._horario.cuando_responden(self._ahora()) if self._horario else A_LA_BREVEDAD
-        contexto = ContextoChat(str(entrada.atributos.get("localidad") or ""), cuando)
+        contexto = ContextoChat(
+            localidad_conocida=str(entrada.atributos.get("localidad") or ""),
+            linea_conocida=str(entrada.atributos.get("linea") or ""),
+            cuando_responden=cuando,
+        )
         respuesta = self._responder.responder(estado, entrada.texto, contexto)
         nuevo = respuesta.estado.con(
             ultimo_mensaje=entrada.mensaje_id,
@@ -101,10 +114,19 @@ class AtenderMensaje:
             atributos.update(atributos_de_registro(nuevo))
         # Primero se marca el mensaje como atendido: un reintento de Chatwoot no duplica respuestas.
         await self._conversaciones.guardar_atributos(entrada.conversacion_id, atributos)
-        if respuesta.lead is not None:
-            resultado = await self._submit_lead.execute(_lead_de(respuesta.lead, entrada))
-            logger.info("[Chat] Lead de chat: conversacion=%s estado=%s", entrada.conversacion_id, resultado.status)
-        for mensaje in respuesta.mensajes:
+        mensajes = list(respuesta.mensajes)
+        if respuesta.lead is not None and await self._registrar(respuesta.lead, entrada) and mensajes:
+            mensajes[0] = replace(mensajes[0], marca=MARCA_CONSULTA_REGISTRADA)
+        for mensaje in mensajes:
             await self._conversaciones.enviar(entrada.conversacion_id, mensaje)
         if respuesta.derivar:
             await self._conversaciones.derivar(entrada.conversacion_id, etiqueta_de_linea(nuevo.linea))
+
+    async def _registrar(self, solicitud: SolicitudLead, entrada: EntradaChat) -> bool:
+        """Registra el lead, o completa el ya registrado. True solo si es un registro nuevo y quedó guardado."""
+        datos = _lead_de(solicitud, entrada)
+        resultado = await self._submit_lead.execute(datos)
+        logger.info("[Chat] Lead de chat: conversacion=%s estado=%s", entrada.conversacion_id, resultado.status)
+        if resultado.status == "duplicate":
+            await self._submit_lead.completar(datos)
+        return resultado.status in {"success", "partial_success"}

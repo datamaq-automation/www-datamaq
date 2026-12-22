@@ -25,7 +25,9 @@ Un bot de www atiende el primer contacto en el chat de Chatwoot: identifica la l
 - `application/chat/use_cases/atender_mensaje.py`: una vuelta del bot. Reusa `SubmitLeadUseCase` (origen `chat`, clave de envío `chatwoot-<conversación>`).
 - Adaptadores: `adapters/chat/responders/reglas.py` (flujo), `gateways/chatwoot_gateway.py` (API), `controllers/webhook_controller.py` (firma y atención). Router fino: `/integraciones/chatwoot/webhook`. Composición: `infrastructure/composicion/chat.py`.
 
-**Flujo:** saludo y línea → localidad (se omite si la landing la trae en el atributo `localidad`) → nombre → empresa → teléfono o email (validación básica) → descripción → handoff: estado `open`, etiqueta `linea-<línea>` y aviso de cuándo responde un técnico. Si el visitante escribe «humano», «persona», «agente», «asesor» u «operador», se deriva de inmediato; con datos completos también se registra el lead.
+**Flujo:** saludo y teléfono o email (validación básica) → línea (se omite si la página la trae en el atributo `linea`) → localidad (se omite si la trae en `localidad`) → nombre → empresa → descripción → handoff: estado `open`, etiqueta `linea-<línea>` y aviso de cuándo responde un técnico. Si el visitante escribe «humano», «persona», «agente», «asesor» u «operador», se deriva de inmediato; con el contacto dejado ya hay lead.
+
+**Registro en dos tiempos (2026-12-22):** al recibir el contacto se registra el lead (nombre «Visitante del chat» hasta saberlo) y sale el aviso interno; al derivar se completan nombre, empresa, mensaje, localidad y servicio del mismo lead (`completar_por_clave`), sin un segundo aviso. El mensaje del bot que confirma un registro nuevo lleva `content_attributes.datamaq_evento = "consulta_registrada"`, que el sitio usa para medir.
 
 **Decisiones:**
 - **Autenticación:** Chatwoot 4.21.0 firma el webhook con HMAC-SHA256 sobre `<timestamp>.<cuerpo>` (cabeceras `X-Chatwoot-Timestamp` y `X-Chatwoot-Signature: sha256=<hex>`) usando el secreto del agent bot. Se verifica con comparación en tiempo constante y se rechaza una marca de tiempo de más de 5 minutos.

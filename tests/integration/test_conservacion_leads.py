@@ -279,3 +279,21 @@ def test_los_comandos_cierran_el_pool_antes_de_cerrar_el_loop(
 
     assert cerrados == [True]
     assert lead_repository_mysql._engine is None  # type: ignore[reportPrivateUsage]
+
+
+def test_completar_por_clave_actualiza_solo_el_lead_de_esa_clave() -> None:
+    async def escenario() -> tuple[int, int, dict[str, Any]]:
+        repo = LeadRepositorySQL()
+        parcial, otro = _lead(AHORA), _lead(AHORA)
+        await repo.save_with_outbox(parcial, {}, submission_key="chatwoot-7")
+        await repo.save_with_outbox(otro, {}, submission_key="chatwoot-8")
+        completo = Lead.create(contact=ContactInfo(name="Juan", company="Frío Sur"), comment="No enfría")
+        tocados = await repo.completar_por_clave("chatwoot-7", completo)
+        ninguno = await repo.completar_por_clave("chatwoot-99", completo)
+        assert (await _fila(repo, str(otro.id)))["comment"] != "No enfría"
+        return tocados, ninguno, await _fila(repo, str(parcial.id))
+
+    tocados, ninguno, fila = asyncio.run(escenario())
+    assert (tocados, ninguno) == (1, 0)
+    assert (fila["name"], fila["company"], fila["comment"]) == ("Juan", "Frío Sur", "No enfría")
+    assert fila["email"] == "ana@planta.com.ar"  # el contacto no se pisa

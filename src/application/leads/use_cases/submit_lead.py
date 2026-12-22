@@ -261,6 +261,15 @@ class SubmitLeadUseCase:
                 await self._repository.mark_outbox_failed(outbox_id, str(exc))
         return notifications, errors
 
+    async def completar(self, input: SubmitLeadInput) -> None:
+        """Completa el lead ya registrado con la misma clave de envío (el chat junta datos de a poco)."""
+        if input.submission_key is None:
+            return
+        try:
+            await self._repository.completar_por_clave(input.submission_key, _crear_entidad_lead(input))
+        except Exception as exc:  # noqa: BLE001
+            logger.error("[SubmitLead] No se pudo completar el lead: error=%s", type(exc).__name__)  # noqa: TRY400
+
     async def execute(self, input: SubmitLeadInput) -> LeadSubmissionResult:
         """Ejecuta el envío completo: valida señuelo/duplicado, persiste y notifica."""
         if input.honeypot and input.honeypot.strip():
