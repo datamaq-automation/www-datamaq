@@ -12,7 +12,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
-from tests.arbol_js import url_con_dobles
+from tests.unit.soporte.arbol_js import url_con_dobles
 
 _DOBLES_FORM = {
     "atribucion/arranque.js": "export const getAttributionSource = () => '';",

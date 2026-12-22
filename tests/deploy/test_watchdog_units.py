@@ -13,7 +13,7 @@ TIMER = "watchdog_leads.timer"
 def _unit(nombre: str) -> configparser.ConfigParser:
     cp = configparser.ConfigParser(strict=False, interpolation=None)
     cp.optionxform = str  # type: ignore[assignment,method-assign]  # systemd distingue mayúsculas
-    cp.read_string((DEPLOY / nombre).read_text(encoding="utf-8"))
+    cp.read_string((DEPLOY / f"{nombre}.ejemplo").read_text(encoding="utf-8"))
     return cp
 
 
@@ -44,7 +44,7 @@ def test_timer_dispara_el_servicio_que_existe() -> None:
     unidad = _unit(TIMER)["Timer"]["Unit"]
 
     assert unidad == SERVICIO
-    assert (DEPLOY / unidad).is_file()
+    assert (DEPLOY / f"{unidad}.ejemplo").is_file()
 
 
 def test_units_no_declaran_secretos_en_claro() -> None:

@@ -48,32 +48,20 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
     ),
     Excepcion(
         regla="test_arbol_canonico",
-        ruta="tests/arbol_js.py",
-        motivo="Pendiente de mover al árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
         ruta="tests/fixtures/casos/reemplazo-de-prueba/caso.yaml",
-        motivo="Pendiente de mover al árbol canónico.",
+        motivo="Datos de prueba; el árbol solo admite .py en tests/.",
         issue=ISSUE_270,
     ),
     Excepcion(
         regla="test_arbol_canonico",
         ruta="tests/fixtures/casos/reemplazo-incompleto/caso.yaml",
-        motivo="Pendiente de mover al árbol canónico.",
+        motivo="Datos de prueba; el árbol solo admite .py en tests/.",
         issue=ISSUE_270,
     ),
     Excepcion(
         regla="test_arbol_canonico",
         ruta="tests/frontend/js/cargar.mjs",
-        motivo="Pendiente de mover al árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="tests/sitemap_datos.py",
-        motivo="Pendiente de mover al árbol canónico.",
+        motivo="Cargador de las pruebas JS, no es una prueba.",
         issue=ISSUE_270,
     ),
     Excepcion(
@@ -276,12 +264,6 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
     ),
     Excepcion(
         regla="test_convenciones_scripts_shell",
-        ruta="run.sh",
-        motivo="Pendiente de adaptar a la convención.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_convenciones_scripts_shell",
         ruta="scripts/deploy-server.sh",
         motivo="Lo usa el despliegue: no se toca hasta después del release.",
         issue=ISSUE_271,
@@ -297,18 +279,6 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
         ruta="scripts/quality_gate.sh",
         motivo="Lo usa el despliegue: no se toca hasta después del release.",
         issue=ISSUE_271,
-    ),
-    Excepcion(
-        regla="test_deploy_sin_config_real_ni_secretos",
-        ruta="deploy/watchdog_leads.service",
-        motivo="Pendiente de convertir en plantilla .ejemplo.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_deploy_sin_config_real_ni_secretos",
-        ruta="deploy/watchdog_leads.timer",
-        motivo="Pendiente de convertir en plantilla .ejemplo.",
-        issue=ISSUE_270,
     ),
     Excepcion(
         regla="test_links_relativos_existen_sin_file_ni_anclas_de_linea",

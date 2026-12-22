@@ -16,7 +16,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
-from tests.sitemap_datos import rutas_del_sitemap
+from tests.unit.soporte.sitemap_datos import rutas_del_sitemap
 
 
 def _extract_breadcrumbs(html_text: str) -> list[dict[str, Any]]:

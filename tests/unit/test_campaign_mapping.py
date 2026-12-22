@@ -16,7 +16,7 @@ from urllib.parse import unquote
 
 import pytest
 
-from tests.arbol_js import url_modulo
+from tests.unit.soporte.arbol_js import url_modulo
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 WHATSAPP_JS = REPO_ROOT / "static/js/whatsapp/dominio.js"

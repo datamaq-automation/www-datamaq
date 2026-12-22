@@ -13,7 +13,7 @@ from src.infrastructure.fastapi.dependencies import get_contenido
 from src.infrastructure.plantillas.ctx_sitio import contexto_contacto
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
 from src.infrastructure.settings import config
-from tests.arbol_js import fuentes
+from tests.unit.soporte.arbol_js import fuentes
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 STATIC_JS = REPO_ROOT / "static/js"

@@ -12,7 +12,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
 from src.infrastructure.fastapi.app import app
-from tests.sitemap_datos import rutas_del_sitemap
+from tests.unit.soporte.sitemap_datos import rutas_del_sitemap
 
 TITLE_MAX = 62
 DESCRIPTION_MIN, DESCRIPTION_MAX = 70, 160
