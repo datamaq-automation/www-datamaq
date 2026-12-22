@@ -1,4 +1,4 @@
-"""src/adapters/content/presentador.py"""
+"""src/adapters/content/presenters/presentador.py"""
 
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from typing import Any

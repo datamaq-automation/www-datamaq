@@ -23,8 +23,8 @@ from src.domain.chat.entities import (
     Respuesta,
     SolicitudLead,
 )
-from src.domain.chat.horario import A_LA_BREVEDAD, HorarioAtencion
-from src.domain.chat.ports import ConversacionesChat, ResponderMensaje
+from src.domain.chat.ports import ConversacionesGateway, ResponderGateway
+from src.domain.chat.value_objects.horario import A_LA_BREVEDAD, HorarioAtencion
 
 logger = logging.getLogger(__name__)
 
@@ -69,8 +69,8 @@ class AtenderMensaje:
 
     def __init__(
         self,
-        responder: ResponderMensaje,
-        conversaciones: ConversacionesChat,
+        responder: ResponderGateway,
+        conversaciones: ConversacionesGateway,
         submit_lead: SubmitLeadUseCase,
         horario: HorarioAtencion | None,
         ahora: Callable[[], datetime],

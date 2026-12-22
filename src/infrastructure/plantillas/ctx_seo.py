@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from src.adapters.content.presentador import present_contenido
-from src.adapters.seo.presentador import (
+from src.adapters.content.presenters.presentador import present_contenido
+from src.adapters.seo.presenters.presentador import (
     localidad_y_municipio,
     nombre_geo,
     renderizar_plantilla_geo,

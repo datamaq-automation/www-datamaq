@@ -1,4 +1,4 @@
-"""src/domain/leads/retencion.py — Plazos de conservación de las consultas (decisión 2026-12-20)."""
+"""src/domain/leads/services/retencion.py — Plazos de conservación de las consultas (decisión 2026-12-20)."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import calendar

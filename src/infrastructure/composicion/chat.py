@@ -6,9 +6,9 @@ from functools import lru_cache
 
 from src.adapters.chat.controllers.webhook_controller import ChatwootWebhookController
 from src.adapters.chat.gateways.chatwoot_gateway import ChatwootGateway
-from src.adapters.chat.responders.reglas import ResponderPorReglas
+from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
-from src.domain.chat.horario import leer_horario
+from src.domain.chat.value_objects.horario import leer_horario
 from src.infrastructure.composicion.leads import crear_submit_lead, get_lead_repository, get_notification_gateway
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger

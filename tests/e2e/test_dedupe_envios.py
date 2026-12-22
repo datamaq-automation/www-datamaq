@@ -16,9 +16,8 @@ from pydantic import ValidationError
 from src.application.leads.lead_dto import ContactSubmitPayload
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.leads.entities import Lead
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import DuplicateSubmissionError, LeadRepository
-from src.domain.leads.value_objects import ContactInfo
+from src.domain.leads.ports import LeadRepository, NotificationGateway
+from src.domain.leads.value_objects import ContactInfo, DuplicateSubmissionError
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_lead_repository, get_notification_gateway
 from src.infrastructure.persistence.mysql import lead_repository_mysql

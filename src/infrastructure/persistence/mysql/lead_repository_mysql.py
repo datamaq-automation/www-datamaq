@@ -11,8 +11,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from src.domain.leads.entities import Lead
-from src.domain.leads.repositories import DuplicateSubmissionError, LeadRepository
-from src.domain.leads.retencion import RegistroRetencion
+from src.domain.leads.ports import LeadRepository
+from src.domain.leads.services.retencion import RegistroRetencion
+from src.domain.leads.value_objects import DuplicateSubmissionError
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 

@@ -8,9 +8,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from src.domain.leads.entities import Lead
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import DuplicateSubmissionError, LeadRepository
-from src.domain.leads.value_objects import ContactInfo, LeadSubmissionResult
+from src.domain.leads.ports import LeadRepository, NotificationGateway
+from src.domain.leads.value_objects import ContactInfo, DuplicateSubmissionError, LeadSubmissionResult
 
 logger = logging.getLogger(__name__)
 

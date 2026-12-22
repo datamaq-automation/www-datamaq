@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from src.application.leads.use_cases.anonimizar_leads import AnonimizarLeadsUseCase
 from src.domain.leads.entities import Lead
-from src.domain.leads.retencion import sumar_meses
+from src.domain.leads.services.retencion import sumar_meses
 from src.domain.leads.value_objects import ContactInfo
 from src.infrastructure.persistence.mysql import lead_repository_mysql
 from src.infrastructure.persistence.mysql.lead_repository_mysql import LeadRepositorySQL

@@ -94,7 +94,7 @@ def test_cookies_declara_lo_que_guarda_el_chat() -> None:
 
 def test_los_plazos_de_conservacion_son_los_que_ejecuta_el_codigo() -> None:
     """La sección 5 promete lo que src/infrastructure/cli/anonimizar_leads.py hace: 24 meses y 10 años (decisión 2026-12-20)."""
-    from src.domain.leads.retencion import CONVERTIDAS_MESES, NO_CONVERTIDAS_MESES
+    from src.domain.leads.services.retencion import CONVERTIDAS_MESES, NO_CONVERTIDAS_MESES
 
     datos = yaml.safe_load((REPO_ROOT / "data/content/legal.yaml").read_text(encoding="utf-8"))
     secciones = {s["title"][0]: " ".join(s["paragraphs"]) for s in datos["privacy"]["sections"]}

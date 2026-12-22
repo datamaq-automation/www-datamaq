@@ -7,10 +7,10 @@ from typing import Any
 import httpx
 
 from src.domain.chat.entities import MensajeBot
-from src.domain.chat.ports import ConversacionesChat
+from src.domain.chat.ports import ConversacionesGateway
 
 
-class ChatwootGateway(ConversacionesChat):
+class ChatwootGateway(ConversacionesGateway):
     """Un bot puede enviar mensajes, cambiar el estado, guardar atributos y etiquetar; no puede editar contactos."""
 
     def __init__(

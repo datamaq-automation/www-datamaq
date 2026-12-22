@@ -9,19 +9,19 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from src.adapters.chat.responders.reglas import ResponderPorReglas
+from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
 from src.application.chat.dtos.chatwoot_dto import EntradaChat, EventoChatwootDTO, interpretar
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Paso, Respuesta
-from src.domain.chat.horario import leer_horario
-from src.domain.chat.ports import ConversacionesChat, ResponderMensaje
+from src.domain.chat.ports import ConversacionesGateway, ResponderGateway
+from src.domain.chat.value_objects.horario import leer_horario
 from src.domain.leads.value_objects import LeadSubmissionResult
 
 BA = ZoneInfo("America/Argentina/Buenos_Aires")
 
 
-class ChatSimulado(ConversacionesChat):
+class ChatSimulado(ConversacionesGateway):
     """Guarda en memoria lo que el bot envía y los atributos de la conversación, como haría Chatwoot."""
 
     def __init__(self) -> None:
@@ -261,7 +261,7 @@ def test_la_respuesta_a_una_seleccion_llega_en_message_updated() -> None:
     assert (entrada.mensaje_id, entrada.texto, entrada.desde_seleccion) == ("u55", "otra", True)
 
 
-class ResponderFijo(ResponderMensaje):
+class ResponderFijo(ResponderGateway):
     """Otro respondedor (p. ej. uno con IA): el caso de uso no cambia al enchufarlo."""
 
     def responder(self, estado: EstadoChat, entrada: str, contexto: ContextoChat) -> Respuesta:

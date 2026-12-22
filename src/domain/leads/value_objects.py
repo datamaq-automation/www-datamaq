@@ -49,3 +49,14 @@ class LeadSubmissionResult:
     @property
     def submit_status(self) -> str:
         return self.status
+
+
+class DuplicateSubmissionError(Exception):
+    """La clave de envío ya fue procesada: el lead original es `lead_id`.
+
+    No es un fallo de persistencia: el visitante reintentó un envío que ya quedó registrado.
+    """
+
+    def __init__(self, lead_id: str) -> None:
+        super().__init__("submission_key ya procesada")
+        self.lead_id = lead_id

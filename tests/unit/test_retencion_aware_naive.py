@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from src.domain.leads.retencion import PlazosConservacion, RegistroRetencion, vencio
+from src.domain.leads.services.retencion import PlazosConservacion, RegistroRetencion, vencio
 
 
 def test_vencio_compara_fechas_naive_de_bd_con_ahora_utc_aware() -> None:
