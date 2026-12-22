@@ -17,7 +17,7 @@ from httpx import ASGITransport, AsyncClient
 
 from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
-from tests.sitemap_datos import rutas_del_sitemap
+from tests.unit.soporte.sitemap_datos import rutas_del_sitemap
 
 _COMILLA = r"""["']"""
 _ROBOTS = re.compile(rf"<meta name={_COMILLA}robots{_COMILLA} content={_COMILLA}([^\"']*)")

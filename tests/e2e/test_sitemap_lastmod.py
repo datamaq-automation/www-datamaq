@@ -15,7 +15,7 @@ from src.infrastructure.plantillas.lastmod import parsear_git_log, ultima_fecha
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
 from src.infrastructure.plantillas.sitemap import contexto_sitemap
 from src.infrastructure.settings import config
-from tests.sitemap_datos import rutas_del_sitemap
+from tests.unit.soporte.sitemap_datos import rutas_del_sitemap
 
 LOG = (
     "\x002026-11-28\n\ndata/core/guias/a/guia.yaml\ndata/meta/geografia.yaml\n"

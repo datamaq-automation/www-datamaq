@@ -1,4 +1,4 @@
-"""tests/arbol_js.py — Copia static/js a un directorio temporal para importar los módulos desde Node.
+"""tests/unit/soporte/arbol_js.py — Copia static/js a un directorio temporal para importar los módulos desde Node.
 
 El package.json del repo es commonjs, así que Node no puede importar static/js en su lugar. La copia
 conserva los imports relativos, que una data URL no resuelve.
@@ -10,7 +10,7 @@ import tempfile
 from functools import lru_cache
 from pathlib import Path
 
-JS_DIR = Path(__file__).resolve().parent.parent / "static" / "js"
+JS_DIR = Path(__file__).resolve().parents[3] / "static" / "js"
 
 
 def _nueva_copia() -> Path:

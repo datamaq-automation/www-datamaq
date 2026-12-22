@@ -1,4 +1,4 @@
-"""tests/sitemap_datos.py — Rutas que el sitemap debe publicar, calculadas desde data/."""
+"""tests/unit/soporte/sitemap_datos.py — Rutas que el sitemap debe publicar, calculadas desde data/."""
 
 from pathlib import Path
 

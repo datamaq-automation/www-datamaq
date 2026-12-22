@@ -15,8 +15,8 @@ from typing import Any
 
 import pytest
 
-from tests.arbol_js import url_modulo
-from tests.sitemap_datos import rutas_del_sitemap
+from tests.unit.soporte.arbol_js import url_modulo
+from tests.unit.soporte.sitemap_datos import rutas_del_sitemap
 
 SENALES = ("ad_storage", "analytics_storage", "ad_user_data", "ad_personalization")
 

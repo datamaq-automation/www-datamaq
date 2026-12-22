@@ -16,7 +16,7 @@ from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitL
 from src.domain.leads.entities import Lead
 from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.infrastructure.fastapi.app import app
-from tests.arbol_js import url_con_dobles
+from tests.unit.soporte.arbol_js import url_con_dobles
 
 _DOBLES_FORM = {
     "atribucion/arranque.js": "export const getAttributionSource = () => '';",

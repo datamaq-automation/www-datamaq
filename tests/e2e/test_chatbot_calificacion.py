@@ -12,7 +12,7 @@ from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitL
 from src.domain.leads.entities import Lead
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.settings import config
-from tests.arbol_js import url_modulo
+from tests.unit.soporte.arbol_js import url_modulo
 
 
 class _RepoStub:

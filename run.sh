@@ -1,4 +1,6 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# run.sh — Servidor de desarrollo local.
+set -euo pipefail
 
 # Configuración del puerto (por defecto 8001 para convivir con datamaq-telemetry en 8000)
 # Uso: ./run.sh [--debug] [PUERTO]
@@ -29,10 +31,10 @@ if [ "$DEBUG_MODE" -eq 1 ]; then
 fi
 
 # Detener proceso ocupando el puerto configurado
-PIDS=$(lsof -t -i:$PORT)
-if [ ! -z "$PIDS" ]; then
+mapfile -t PIDS < <(lsof -t -i:"$PORT" || true)
+if [ "${#PIDS[@]}" -gt 0 ]; then
   echo "Deteniendo procesos en puerto $PORT"
-  kill -9 $PIDS 2>/dev/null
+  kill -9 "${PIDS[@]}" 2>/dev/null || true
 fi
 
 VENV_DIR="venv"
@@ -44,12 +46,14 @@ if [ ! -d "$VENV_DIR" ]; then
   "$VENV_DIR/bin/pip" install -r requirements.txt
 fi
 
+# shellcheck disable=SC1091
 source "$VENV_DIR/bin/activate"
 
-if ! python3 -c "import uvicorn" 2>/dev/null; then
+if ! python3 -m uvicorn --version >/dev/null 2>&1; then
   echo "Dependencias no encontradas. Instalando desde requirements.txt..."
   pip install -r requirements.txt
 fi
 
-export PYTHONPATH=$PYTHONPATH:$(pwd)
+PYTHONPATH="${PYTHONPATH:-}:$(pwd)"
+export PYTHONPATH
 python3 -m uvicorn src.infrastructure.fastapi.app:app --reload --reload-dir src --reload-dir data --port "$PORT"
