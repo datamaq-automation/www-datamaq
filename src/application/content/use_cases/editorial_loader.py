@@ -1,4 +1,4 @@
-"""src/application/content/editorial_loader.py"""
+"""src/application/content/use_cases/editorial_loader.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging
@@ -8,8 +8,8 @@ from typing import Any
 import yaml
 from pydantic import ValidationError
 
-from src.application.content.editorial_dto import CasoModel, CasosContainerModel, GuiaModel, GuiasContainerModel
-from src.application.content.markdown_parser import MarkdownParser
+from src.application.content.dtos.editorial_dto import CasoModel, CasosContainerModel, GuiaModel, GuiasContainerModel
+from src.application.content.use_cases.markdown_parser import MarkdownParser
 
 logger = logging.getLogger(__name__)
 

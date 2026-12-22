@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
 from src.adapters.lms.presenters.presentador import present_course
-from src.application.content.data_service import DataService
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
 
 REDIRECTS = DataService().get_redirects()

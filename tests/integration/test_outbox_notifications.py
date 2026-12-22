@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from src.application.leads.outbox_processor import OutboxNotificationProcessor
+from src.application.leads.use_cases.outbox_processor import OutboxNotificationProcessor
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.leads.entities import Lead
 from src.domain.leads.ports import NotificationGateway

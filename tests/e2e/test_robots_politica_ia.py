@@ -14,7 +14,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 from pydantic import ValidationError
 
-from src.application.seo.seo_dto import RobotsModel
+from src.application.seo.dtos.seo_dto import RobotsModel
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.settings import config
 

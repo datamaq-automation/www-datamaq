@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.data_service import DataService
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.ctx_sitio import contexto_home
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico

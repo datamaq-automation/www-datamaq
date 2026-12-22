@@ -7,13 +7,13 @@ from collections.abc import Callable
 from dataclasses import replace
 from datetime import datetime
 
-from src.application.chat.chat_mapper import (
+from src.application.chat.dtos.chatwoot_dto import EntradaChat
+from src.application.chat.mappers.chat_mapper import (
     atributos_de_registro,
     atributos_desde_estado,
     estado_desde_atributos,
     etiqueta_de_linea,
 )
-from src.application.chat.dtos.chatwoot_dto import EntradaChat
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.chat.entities import (
     MARCA_CONSULTA_REGISTRADA,

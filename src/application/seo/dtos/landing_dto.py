@@ -1,10 +1,10 @@
-"""src/application/seo/landing_dto.py — DTOs de Pydantic de las campañas de landing."""
+"""src/application/seo/dtos/landing_dto.py — DTOs de Pydantic de las campañas de landing."""
 
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from pydantic import BaseModel, Field
 
-from src.application.seo.seo_dto import LandingLinkModel
+from src.application.seo.dtos.seo_dto import LandingLinkModel
 
 
 class FaqItemModel(BaseModel):

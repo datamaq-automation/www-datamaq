@@ -1,4 +1,4 @@
-"""src/application/leads/outbox_processor.py — Procesador de reintentos para Transactional Outbox (ISO 9001 §8.2.3)."""
+"""src/application/leads/use_cases/outbox_processor.py — Procesador de reintentos para Transactional Outbox (ISO 9001 §8.2.3)."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json

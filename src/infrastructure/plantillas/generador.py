@@ -7,8 +7,8 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from src.application.content.content_dto import ContenidoModel
-from src.application.content.data_service import DataService
+from src.application.content.dtos.content_dto import ContenidoModel
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.plantillas.ctx_cursos import (
     contexto_detalle_curso,
     contexto_instructor,

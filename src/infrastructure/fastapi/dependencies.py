@@ -6,9 +6,9 @@ from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.types import Scope
 
-from src.application.content.content_dto import ContenidoModel
-from src.application.content.data_service import DataService
-from src.application.seo.seo_dto import LandingContentModel, PlantillasGeoModel
+from src.application.content.dtos.content_dto import ContenidoModel
+from src.application.content.use_cases.data_service import DataService
+from src.application.seo.dtos.seo_dto import LandingContentModel, PlantillasGeoModel
 from src.infrastructure.composicion.leads import get_lead_repository as get_lead_repository
 from src.infrastructure.composicion.leads import get_notification_gateway as get_notification_gateway
 from src.infrastructure.composicion.leads import get_outbox_processor as get_outbox_processor

@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.data_service import DataService
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.utils.seo import OG_POR_DEFECTO, og_raster
 

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from typing import Any
 
-from src.application.content.content_dto import ContenidoModel
+from src.application.content.dtos.content_dto import ContenidoModel
 
 
 def present_contenido(contenido: ContenidoModel) -> dict[str, Any]:

@@ -8,8 +8,8 @@ from typing import Any
 from src.adapters.content.presenters.presentador import present_contenido
 from src.adapters.lms.presenters.presentador import present_caso, present_guia
 from src.adapters.seo.presenters.presentador import resolver_titulo_y_descripcion
-from src.application.content.content_dto import ContenidoModel, GuiasHeroModel
-from src.application.content.data_service import DataService
+from src.application.content.dtos.content_dto import ContenidoModel, GuiasHeroModel
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.utils import lastmod as lastmod_util
 from src.infrastructure.plantillas.ctx_sitio import canonica_ruta
 

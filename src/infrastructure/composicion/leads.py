@@ -14,8 +14,8 @@ from src.adapters.leads.gateways.ga4_measurement_gateway import GA4MeasurementGa
 from src.adapters.leads.gateways.telegram_notification_gateway import (
     TelegramNotificationGateway,
 )
-from src.application.leads.outbox_processor import OutboxNotificationProcessor
 from src.application.leads.use_cases.anonimizar_leads import AnonimizarLeadsUseCase
+from src.application.leads.use_cases.outbox_processor import OutboxNotificationProcessor
 from src.application.leads.use_cases.submit_lead import SubmitLeadUseCase
 from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.infrastructure.persistence.mysql.lead_repository_mysql import LeadRepositorySQL, cerrar_engine

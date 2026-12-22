@@ -11,16 +11,16 @@ from pydantic import ValidationError
 # Asegurar que el path del proyecto esté en el PYTHONPATH
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src.application.content.content_dto import (
+from src.application.content.dtos.content_dto import (
     BrandModel,
     CasoModel,
     ContentModel,
     FooterModel,
     LegalPagesModel,
 )
-from src.application.content.data_service import DataService
-from src.application.lms.course_dto import CourseModel
-from src.application.seo.seo_dto import LandingContentModel, SeoModel, TarjetasOgModel
+from src.application.content.use_cases.data_service import DataService
+from src.application.lms.dtos.course_dto import CourseModel
+from src.application.seo.dtos.seo_dto import LandingContentModel, SeoModel, TarjetasOgModel
 
 
 def get_default_value_for_type(type_name: str) -> Any:

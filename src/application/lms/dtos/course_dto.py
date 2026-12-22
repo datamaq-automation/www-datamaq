@@ -1,4 +1,4 @@
-"""src/application/lms/course_dto.py — DTOs de Pydantic para el subdominio de cursos (LMS), lecciones e instructores."""
+"""src/application/lms/dtos/course_dto.py — DTOs de Pydantic para el subdominio de cursos (LMS), lecciones e instructores."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from typing import Literal

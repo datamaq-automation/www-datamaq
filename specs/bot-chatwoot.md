@@ -21,7 +21,7 @@ Un bot de www atiende el primer contacto en el chat de Chatwoot: identifica la l
 ## 3. Casos de Uso & DTOs
 
 - `application/chat/dtos/chatwoot_dto.py`: lectura del payload del webhook y `interpretar()`, que decide si un evento se atiende o se ignora.
-- `application/chat/chat_mapper.py`: el estado del bot vive en los atributos de la conversación (`bot_*`), así el servidor no guarda nada.
+- `application/chat/mappers/chat_mapper.py`: el estado del bot vive en los atributos de la conversación (`bot_*`), así el servidor no guarda nada.
 - `application/chat/use_cases/atender_mensaje.py`: una vuelta del bot. Reusa `SubmitLeadUseCase` (origen `chat`, clave de envío `chatwoot-<conversación>`).
 - Adaptadores: `adapters/chat/gateways/responder_por_reglas.py` (flujo), `gateways/chatwoot_gateway.py` (API), `controllers/webhook_controller.py` (firma y atención). Router fino: `/integraciones/chatwoot/webhook`. Composición: `infrastructure/composicion/chat.py`.
 

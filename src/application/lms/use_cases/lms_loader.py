@@ -1,4 +1,4 @@
-"""src/application/lms/lms_loader.py"""
+"""src/application/lms/use_cases/lms_loader.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import os
@@ -6,8 +6,8 @@ from typing import Any
 
 import yaml
 
-from src.application.content.markdown_parser import MarkdownParser
-from src.application.lms.course_dto import (
+from src.application.content.use_cases.markdown_parser import MarkdownParser
+from src.application.lms.dtos.course_dto import (
     CourseModel,
     CursosContainerModel,
     InstructoresContainerModel,
@@ -15,7 +15,7 @@ from src.application.lms.course_dto import (
     LessonModel,
     QuizModel,
 )
-from src.application.lms.course_mapper import to_course_model
+from src.application.lms.mappers.course_mapper import to_course_model
 
 ANIOS_ESCOLARES_ALUMNOS: tuple[int, ...] = (4, 5, 6)
 
