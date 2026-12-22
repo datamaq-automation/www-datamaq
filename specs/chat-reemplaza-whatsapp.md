@@ -14,6 +14,7 @@ Un interruptor, `ES_WHATSAPP` (`true` por defecto, también vacío o ausente; `f
 - En `/contact` queda un enlace secundario a WhatsApp (`data-canal="whatsapp"`), que no se intercepta.
 - Al bot se le pasan `pagina_origen`, `utm_campaign`, `localidad` y `linea` como atributos de la **conversación** (`setConversationCustomAttributes`). El mapa de líneas y los textos están en `data/config/canal_contacto.yaml`.
 - `/privacidad` y `llms*.txt` nombran el chat como canal de los botones.
+- Los textos junto a un botón de chat dejan de decir «por WhatsApp» (lista `paginas` de `canal_contacto.yaml`, aplicada al renderizar). Se conservan los rótulos que piden el teléfono o WhatsApp del visitante, las promesas de respuesta a un formulario y el enlace secundario de `/contact`.
 - Con `public/` pre-generado, cambiar la variable exige regenerar (lo hace el despliegue) y reiniciar.
 
 ## 3. Medición

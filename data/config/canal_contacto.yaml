@@ -14,6 +14,27 @@ lineas_por_pagina:
   /guias/guia-calculo-potencia-contratada-t2-t3: control_demanda
   /guias/recontratacion-potencia-t3-mt-a-bt: control_demanda
 
+# Mensaje de error del formulario (static/js/formularios).
+texto_error_envio: "Hubo un inconveniente al enviar la consulta. Podés escribirnos por el chat del sitio."
+
+# Reemplazos en el HTML de las páginas: textos junto a un botón de chat. Los rótulos de los botones los cambia el JS.
+# Los rótulos de teléfono y las respuestas "por WhatsApp" a un formulario no van: siguen siendo ciertos.
+paginas:
+  - buscar: "Escribime por WhatsApp o completá el formulario"
+    reemplazar: "Escribime por el chat o completá el formulario"
+  - buscar: "informe de distribuidora por WhatsApp."
+    reemplazar: "informe de distribuidora por el chat."
+  - buscar: "datos básicos de tu proceso por WhatsApp."
+    reemplazar: "datos básicos de tu proceso por el chat."
+  - buscar: "Envianos el documento técnico por WhatsApp o correo."
+    reemplazar: "Envianos el documento técnico por el chat o por correo."
+  - buscar: "por formulario, WhatsApp o correo"
+    reemplazar: "por formulario, chat o correo"
+  - buscar: "escribinos directamente por WhatsApp."
+    reemplazar: "escribinos directamente por el chat."
+  - buscar: "contactarnos directamente por WhatsApp."
+    reemplazar: "contactarnos directamente por el chat."
+
 # Reemplazos en /privacidad.
 privacidad:
   - buscar: "hasta que tocás el botón Chatear;"

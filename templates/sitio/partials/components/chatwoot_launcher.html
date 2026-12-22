@@ -11,6 +11,7 @@
         {% if config.chat_reemplaza_whatsapp() %}
         data-es-whatsapp="false"
         data-cta-texto="{{ canal_contacto.texto_cta }}"
+        data-texto-error-envio="{{ canal_contacto.texto_error_envio }}"
         data-whatsapp-phone="{{ config.WHATSAPP_PHONE }}"
         {% endif %}
         class="c-chat-fab"
