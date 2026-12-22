@@ -15,7 +15,7 @@
 {% import "partials/breadcrumb_jsonld.html" as breadcrumb_macro %}
 
 {% block head %}
-{{ seo_macro.head_seo(request=request, seo_data=seo, brand=brand) }}
+{{ seo_macro.head_seo(request=request, seo_data=seo, brand=brand, zona_servida=campaign.zona_servida) }}
 {% endblock %}
 
 {% block header %}
