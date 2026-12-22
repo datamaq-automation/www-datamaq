@@ -9,8 +9,9 @@
         data-chatwoot-token="{{ config.CHATWOOT_WEBSITE_TOKEN }}"
         data-chat-lineas='{{ canal_contacto.lineas_por_pagina | tojson }}'
         {% if config.chat_reemplaza_whatsapp() %}
-        data-cta-canal="chat"
+        data-es-whatsapp="false"
         data-cta-texto="{{ canal_contacto.texto_cta }}"
+        data-texto-error-envio="{{ canal_contacto.texto_error_envio }}"
         data-whatsapp-phone="{{ config.WHATSAPP_PHONE }}"
         {% endif %}
         class="c-chat-fab"

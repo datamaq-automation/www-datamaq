@@ -97,6 +97,7 @@ class AtenderMensaje:
             localidad_conocida=str(entrada.atributos.get("localidad") or ""),
             linea_conocida=str(entrada.atributos.get("linea") or ""),
             cuando_responden=cuando,
+            con_adjunto=entrada.con_adjunto,
         )
         respuesta = self._responder.responder(estado, entrada.texto, contexto)
         nuevo = respuesta.estado.con(

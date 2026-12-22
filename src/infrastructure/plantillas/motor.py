@@ -129,8 +129,15 @@ def obtener_entorno() -> Environment:
 
 def renderizar(plantilla: str, contexto: dict[str, Any]) -> str:
     """Renderiza una plantilla Jinja2 con el contexto provisto."""
-    template = obtener_entorno().get_template(plantilla)
-    return template.render(**contexto)
+    html = obtener_entorno().get_template(plantilla).render(**contexto)
+    return _con_textos_de_chat(html) if config.chat_reemplaza_whatsapp() else html
+
+
+def _con_textos_de_chat(html: str) -> str:
+    """En modo chat, los textos junto a los botones dejan de nombrar WhatsApp (data/config/canal_contacto.yaml)."""
+    for cambio in DataService(data_dir=str(config.DATA_DIR)).get_canal_contacto()["paginas"]:
+        html = html.replace(cambio["buscar"], cambio["reemplazar"])
+    return html
 
 
 def ruta_archivo_publico(ruta_web: str, public_dir: str | Path | None = None) -> Path:

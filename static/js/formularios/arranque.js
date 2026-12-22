@@ -260,7 +260,9 @@ export class FormManager {
             if (this.prevBtn) {
                 this.prevBtn.disabled = false;
             }
-            pintarError(this.form, 'Hubo un inconveniente al enviar la consulta. Podés escribirnos directo por WhatsApp al +54 11 5629 7160.');
+            // En modo chat el botón de chat trae su propio texto.
+            const textoDeChat = this.form.ownerDocument?.querySelector('[data-component="chatwoot-launcher"]')?.getAttribute('data-texto-error-envio');
+            pintarError(this.form, textoDeChat || 'Hubo un inconveniente al enviar la consulta. Podés escribirnos directo por WhatsApp al +54 11 5629 7160.');
         }
     }
 }

@@ -5,7 +5,7 @@
 
 ## 1. Objetivo y Contexto
 
-Un interruptor, `CTA_CANAL=whatsapp|chat` (por defecto `whatsapp`), decide adónde llevan los botones de contacto. El modo chat rige solo si además el widget está configurado. Se revierte cambiando la variable.
+Un interruptor, `ES_WHATSAPP` (`true` por defecto, también vacío o ausente; `false` para el chat), decide adónde llevan los botones de contacto. Solo admite `true` o `false` en minúsculas: otro valor impide arrancar, igual que dejar definida la anterior `CTA_CANAL`. El modo chat rige solo si además el widget está configurado. Se revierte cambiando la variable.
 
 ## 2. Comportamiento en modo chat
 
@@ -14,6 +14,7 @@ Un interruptor, `CTA_CANAL=whatsapp|chat` (por defecto `whatsapp`), decide adón
 - En `/contact` queda un enlace secundario a WhatsApp (`data-canal="whatsapp"`), que no se intercepta.
 - Al bot se le pasan `pagina_origen`, `utm_campaign`, `localidad` y `linea` como atributos de la **conversación** (`setConversationCustomAttributes`). El mapa de líneas y los textos están en `data/config/canal_contacto.yaml`.
 - `/privacidad` y `llms*.txt` nombran el chat como canal de los botones.
+- Los textos junto a un botón de chat dejan de decir «por WhatsApp» (lista `paginas` de `canal_contacto.yaml`, aplicada al renderizar). Se conservan los rótulos que piden el teléfono o WhatsApp del visitante, las promesas de respuesta a un formulario y el enlace secundario de `/contact`.
 - Con `public/` pre-generado, cambiar la variable exige regenerar (lo hace el despliegue) y reiniciar.
 
 ## 3. Medición
@@ -22,10 +23,10 @@ Un interruptor, `CTA_CANAL=whatsapp|chat` (por defecto `whatsapp`), decide adón
 
 ## 4. Pruebas
 
-`tests/e2e/test_cta_canal_chat.py`, `tests/unit/test_chat_flujo.py`, `tests/integration/test_conservacion_leads.py`.
+`tests/e2e/test_es_whatsapp.py`, `tests/unit/test_chat_flujo.py`, `tests/integration/test_conservacion_leads.py`.
 
 Validación diferida contra un Chatwoot real (v4.21.0, verificado solo en su código): el evento `chatwoot:on-message` con `content_attributes`, y que los atributos de conversación lleguen al webhook con el primer mensaje.
 
 ## 5. Para activarlo (dueño / DevOps)
 
-Widget y bot de Chatwoot publicados y configurados, `CTA_CANAL=chat`, y marcar `chat_lead_registrado` como conversión en GA4 y Ads antes de bajar `whatsapp_click`.
+Widget y bot de Chatwoot publicados y configurados, `ES_WHATSAPP=false`, regenerar `public/` y reiniciar, y marcar `chat_lead_registrado` como conversión en GA4 y Ads antes de bajar `whatsapp_click`.

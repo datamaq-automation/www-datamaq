@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
+from dataclasses import replace
 
 from src.domain.chat.entities import (
     LINEAS,
@@ -21,6 +22,17 @@ _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _SIN_EMPRESA = {"-", "no", "ninguna", "particular", "no tengo", "n/a"}
 _CONTACTO_ILEGIBLE = "No pude leer ese dato. Pasame un teléfono con característica o un email."
 _PREGUNTA_CONTACTO = "¿A qué teléfono o email te contactamos? Así te podemos responder aunque se corte el chat."
+_PREGUNTA_LOCALIDAD = "¿En qué localidad está la planta o el lugar?"
+_PREGUNTA_NOMBRE = "¿Cómo te llamás?"
+_PREGUNTA_EMPRESA = "¿De qué empresa o planta nos escribís? (si es particular, escribí «no»)"
+_PREGUNTAS = {
+    Paso.CONTACTO: _PREGUNTA_CONTACTO,
+    Paso.LOCALIDAD: _PREGUNTA_LOCALIDAD,
+    Paso.NOMBRE: _PREGUNTA_NOMBRE,
+    Paso.EMPRESA: _PREGUNTA_EMPRESA,
+}
+_ACUSE_ARCHIVO = MensajeBot("Recibí el archivo, lo ve el técnico junto con tu consulta.")
+_SOLO_ARCHIVO = "Envió un archivo"
 
 
 def _contacto_valido(texto: str) -> bool:
@@ -54,6 +66,28 @@ class ResponderPorReglas(ResponderGateway):
 
     def responder(self, estado: EstadoChat, entrada: str, contexto: ContextoChat) -> Respuesta:
         texto = entrada.strip()
+        if contexto.con_adjunto:
+            return self._con_archivo(estado, texto, contexto)
+        return self._por_texto(estado, texto, contexto)
+
+    def _con_archivo(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
+        """Se acusa recibo siempre; sin texto, además se pide lo que falta, para que no quede sin respuesta."""
+        if estado.paso is Paso.DESCRIPCION and len(texto) < 5:
+            respuesta = self._derivar(estado.con(descripcion=_SOLO_ARCHIVO), contexto, "¡Gracias! Ya tengo todo.")
+        elif estado.paso is Paso.LISTO:
+            respuesta = self._derivar(estado, contexto, "Te paso con una persona del equipo.")
+        elif texto or estado.paso is Paso.INICIO:
+            respuesta = self._por_texto(estado, texto, contexto)
+        elif estado.paso is Paso.LINEA:
+            respuesta = Respuesta(estado, (_pregunta_linea(),))
+        else:
+            respuesta = Respuesta(estado, (MensajeBot(_PREGUNTAS[estado.paso]),))
+        # Al empezar, primero el saludo.
+        mensajes = list(respuesta.mensajes)
+        mensajes.insert(1 if estado.paso is Paso.INICIO else 0, _ACUSE_ARCHIVO)
+        return replace(respuesta, mensajes=tuple(mensajes))
+
+    def _por_texto(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
         if estado.paso is Paso.INICIO:
             saludo = "¡Hola! Soy el asistente de DataMaq. Te hago unas preguntas para que un técnico te responda con todo claro. "
             return Respuesta(estado.con(paso=Paso.CONTACTO), (MensajeBot(saludo + _PREGUNTA_CONTACTO),))
@@ -72,10 +106,9 @@ class ResponderPorReglas(ResponderGateway):
     def _ficha(self, estado: EstadoChat, texto: str) -> Respuesta:
         """Localidad, nombre y empresa."""
         if estado.paso is Paso.LOCALIDAD:
-            return self._dato(estado, texto, "localidad", Paso.NOMBRE, "¿Cómo te llamás?", 2)
+            return self._dato(estado, texto, "localidad", Paso.NOMBRE, _PREGUNTA_NOMBRE, 2)
         if estado.paso is Paso.NOMBRE:
-            pregunta = "¿De qué empresa o planta nos escribís? (si es particular, escribí «no»)"
-            return self._dato(estado, texto, "nombre", Paso.EMPRESA, pregunta, 2)
+            return self._dato(estado, texto, "nombre", Paso.EMPRESA, _PREGUNTA_EMPRESA, 2)
         if estado.paso is Paso.EMPRESA:
             return self._empresa(estado, texto)
         return Respuesta(estado)
@@ -102,10 +135,8 @@ class ResponderPorReglas(ResponderGateway):
 
     def _despues_de_linea(self, estado: EstadoChat, apertura: str) -> Respuesta:
         if estado.localidad:
-            return Respuesta(estado.con(paso=Paso.NOMBRE), (MensajeBot(f"{apertura} ¿Cómo te llamás?"),))
-        return Respuesta(
-            estado.con(paso=Paso.LOCALIDAD), (MensajeBot(f"{apertura} ¿En qué localidad está la planta o el lugar?"),)
-        )
+            return Respuesta(estado.con(paso=Paso.NOMBRE), (MensajeBot(f"{apertura} {_PREGUNTA_NOMBRE}"),))
+        return Respuesta(estado.con(paso=Paso.LOCALIDAD), (MensajeBot(f"{apertura} {_PREGUNTA_LOCALIDAD}"),))
 
     def _descripcion(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
         if len(texto) < 5:
