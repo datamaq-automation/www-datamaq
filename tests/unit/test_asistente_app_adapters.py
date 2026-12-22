@@ -19,7 +19,10 @@ from src.adapters.asistente.gateways.tarifas_yaml import TarifasYamlGateway
 from src.application.asistente.dtos.audio import ClasificarAudioRequest
 from src.application.asistente.use_cases.clasificar_audio import ClasificarAudioUseCase
 from src.application.asistente.use_cases.conversar import ConversarUseCase
-from src.application.asistente.use_cases.registrar_lead import RegistrarLeadAsistenteInput, RegistrarLeadAsistenteUseCase
+from src.application.asistente.use_cases.registrar_lead import (
+    RegistrarLeadAsistenteInput,
+    RegistrarLeadAsistenteUseCase,
+)
 from src.domain.asistente.entities import Conversacion
 from src.domain.asistente.ports import ConversacionesRepository, ResponderAgentBotGateway
 from src.domain.asistente.services.espectro import extraer_mfcc

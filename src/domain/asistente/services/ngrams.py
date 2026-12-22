@@ -119,8 +119,7 @@ class ClasificadorNGrams:
             por_clase[clase].append(texto)
         total = max(1, len(ejemplos))
         modelos = {
-            clase: ModeloNGram.entrenar(textos, n=n, k_suavizado=k_suavizado)
-            for clase, textos in por_clase.items()
+            clase: ModeloNGram.entrenar(textos, n=n, k_suavizado=k_suavizado) for clase, textos in por_clase.items()
         }
         priors = {clase: math.log(len(textos) / total) for clase, textos in por_clase.items()}
         return cls(modelos=modelos, log_priors=priors)
@@ -128,8 +127,7 @@ class ClasificadorNGrams:
     def puntuar(self, texto: str) -> dict[str, float]:
         """Devuelve el puntaje logarítmico para cada clase."""
         return {
-            clase: self.log_priors[clase] + modelo.log_probabilidad(texto)
-            for clase, modelo in self.modelos.items()
+            clase: self.log_priors[clase] + modelo.log_probabilidad(texto) for clase, modelo in self.modelos.items()
         }
 
     def probabilidades(self, texto: str) -> dict[str, float]:

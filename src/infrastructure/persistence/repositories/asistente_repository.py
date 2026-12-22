@@ -217,5 +217,7 @@ class SqliteEstadoChatwootRepository(EstadoChatwootRepository):
         total = len(filas)
         if desde >= total:
             return ([], total)
-        mensajes = [MensajeOperador(id_remoto=str(f[0]), contenido=str(f[1]), creado_en=str(f[2])) for f in filas[desde:]]
+        mensajes = [
+            MensajeOperador(id_remoto=str(f[0]), contenido=str(f[1]), creado_en=str(f[2])) for f in filas[desde:]
+        ]
         return (mensajes, total)

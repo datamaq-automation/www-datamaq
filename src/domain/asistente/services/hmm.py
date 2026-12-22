@@ -74,9 +74,7 @@ def _paso_viterbi(
             range(len(nombres)),
             key=lambda i: previos[i] + modelo.log_transicion(nombres[i], estado.nombre),
         )
-        mejor_score = (
-            previos[mejor_idx] + modelo.log_transicion(nombres[mejor_idx], estado.nombre) + emision
-        )
+        mejor_score = previos[mejor_idx] + modelo.log_transicion(nombres[mejor_idx], estado.nombre) + emision
         actuales.append(mejor_score)
         punteros.append(mejor_idx)
     return actuales, punteros
@@ -87,9 +85,7 @@ def viterbi(modelo: ModeloHMM, observaciones: Sequence[Sequence[float]]) -> Resu
     if not modelo.estados or not observaciones:
         raise ValueError("el modelo y las observaciones no pueden estar vacíos")
     nombres = [e.nombre for e in modelo.estados]
-    scores = [
-        modelo.log_inicial(e.nombre) + e.log_verosimilitud(observaciones[0]) for e in modelo.estados
-    ]
+    scores = [modelo.log_inicial(e.nombre) + e.log_verosimilitud(observaciones[0]) for e in modelo.estados]
     tabla_punteros: list[list[int]] = []
     for obs in observaciones[1:]:
         scores, punteros = _paso_viterbi(modelo, scores, obs)
@@ -112,10 +108,7 @@ def _estadisticas_segmento(
     dim = len(vectores[0])
     n = len(vectores)
     medias = tuple(sum(v[d] for v in vectores) / n for d in range(dim))
-    varianzas = tuple(
-        max(_VAR_ENTRENAMIENTO, sum((v[d] - medias[d]) ** 2 for v in vectores) / n)
-        for d in range(dim)
-    )
+    varianzas = tuple(max(_VAR_ENTRENAMIENTO, sum((v[d] - medias[d]) ** 2 for v in vectores) / n) for d in range(dim))
     return medias, varianzas
 
 
@@ -176,8 +169,7 @@ class PrediccionHMM:
 def _modelo_a_dict(modelo: ModeloHMM) -> dict[str, Any]:
     return {
         "estados": [
-            {"nombre": e.nombre, "medias": list(e.medias), "varianzas": list(e.varianzas)}
-            for e in modelo.estados
+            {"nombre": e.nombre, "medias": list(e.medias), "varianzas": list(e.varianzas)} for e in modelo.estados
         ],
         "inicial": dict(modelo.inicial),
         "transicion": {k: dict(v) for k, v in modelo.transicion.items()},
@@ -194,9 +186,7 @@ def _modelo_desde_dict(datos: Mapping[str, Any]) -> ModeloHMM:
         for e in datos["estados"]
     )
     inicial = {str(k): float(v) for k, v in datos["inicial"].items()}
-    transicion = {
-        str(k): {str(d): float(p) for d, p in v.items()} for k, v in datos["transicion"].items()
-    }
+    transicion = {str(k): {str(d): float(p) for d, p in v.items()} for k, v in datos["transicion"].items()}
     return ModeloHMM(estados, inicial, transicion)
 
 
@@ -207,10 +197,7 @@ class ClasificadorHMM:
     modelos: Mapping[str, ModeloHMM]
 
     def puntuar(self, observaciones: Sequence[Sequence[float]]) -> dict[str, float]:
-        return {
-            etiqueta: viterbi(modelo, observaciones).log_probabilidad
-            for etiqueta, modelo in self.modelos.items()
-        }
+        return {etiqueta: viterbi(modelo, observaciones).log_probabilidad for etiqueta, modelo in self.modelos.items()}
 
     def predecir(self, observaciones: Sequence[Sequence[float]]) -> str:
         puntajes = self.puntuar(observaciones)

@@ -82,7 +82,9 @@ class _CanalStub(CanalChatwootGateway):
     def enviar_audio(self, sesion_id: str, audio_wav: bytes, nombre: str = "consulta.wav") -> None:
         self.audios.append(audio_wav)
 
-    def actualizar_contacto(self, sesion_id: str, *, nombre: str, email: str, celular: str, atributos: Any = None) -> None:
+    def actualizar_contacto(
+        self, sesion_id: str, *, nombre: str, email: str, celular: str, atributos: Any = None
+    ) -> None:
         pass
 
     def mensajes_operador(self, sesion_id: str, *, desde: int = 0) -> tuple[list[MensajeOperador], int]:
@@ -110,8 +112,12 @@ def _crear_app_prueba(tmp_path: Path) -> tuple[Any, _AgentBotStub, _CanalStub]:
 
     frec = 8000
     muestras = tuple(0.5 * math.sin(2.0 * math.pi * 440.0 * i / frec) for i in range(1600))
-    tramas = extraer_mfcc(normalizar_amplitud(recortar_silencios(SenalAudio(muestras=muestras, frecuencia_muestreo=frec))))
-    modelo_audio = ClasificadorHMM(modelos={"powermeter": entrenar_hmm_izquierda_derecha("powermeter", [tramas, tramas])})
+    tramas = extraer_mfcc(
+        normalizar_amplitud(recortar_silencios(SenalAudio(muestras=muestras, frecuencia_muestreo=frec)))
+    )
+    modelo_audio = ClasificadorHMM(
+        modelos={"powermeter": entrenar_hmm_izquierda_derecha("powermeter", [tramas, tramas])}
+    )
 
     estado_cw = EstadoChatwootEnMemoria()
     canal = _CanalStub(estado_cw)
@@ -128,7 +134,9 @@ def _crear_app_prueba(tmp_path: Path) -> tuple[Any, _AgentBotStub, _CanalStub]:
             agente_bot=agente,
             secreto_webhook="sec-wh",
             secreto_agent_bot="sec-ab",
-            politica=PoliticaWhatsApp(motivos=frozenset({"pide_persona"}), enlace=lambda s, m: f"https://wa.me/1?s={s}"),
+            politica=PoliticaWhatsApp(
+                motivos=frozenset({"pide_persona"}), enlace=lambda s, m: f"https://wa.me/1?s={s}"
+            ),
         )
     )
     app = FastAPI()

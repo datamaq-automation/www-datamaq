@@ -27,10 +27,7 @@ def generar_tono(
 ) -> SenalAudio:
     """Sintetiza una señal senoidal pura para prácticas de laboratorio."""
     total = max(0, int(duracion_seg * frecuencia_muestreo))
-    muestras = tuple(
-        amplitud * math.sin(2.0 * math.pi * frecuencia_hz * i / frecuencia_muestreo)
-        for i in range(total)
-    )
+    muestras = tuple(amplitud * math.sin(2.0 * math.pi * frecuencia_hz * i / frecuencia_muestreo) for i in range(total))
     return SenalAudio(muestras=muestras, frecuencia_muestreo=frecuencia_muestreo)
 
 
@@ -69,9 +66,7 @@ def tasa_cruces_por_cero(trama: Sequence[float]) -> float:
     if len(trama) < 2:
         return 0.0
     cruces = sum(
-        1
-        for i in range(1, len(trama))
-        if (trama[i] >= 0.0 > trama[i - 1]) or (trama[i] < 0.0 <= trama[i - 1])
+        1 for i in range(1, len(trama)) if (trama[i] >= 0.0 > trama[i - 1]) or (trama[i] < 0.0 <= trama[i - 1])
     )
     return cruces / (len(trama) - 1)
 
@@ -148,9 +143,7 @@ def distancia_dtw(
     dp[0][0] = 0.0
     for i in range(1, n + 1):
         for j in range(1, m + 1):
-            costo = math.sqrt(
-                sum((a - b) ** 2 for a, b in zip(seq_a[i - 1], seq_b[j - 1], strict=True))
-            )
+            costo = math.sqrt(sum((a - b) ** 2 for a, b in zip(seq_a[i - 1], seq_b[j - 1], strict=True)))
             dp[i][j] = costo + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
     return dp[n][m] / (n + m)
 

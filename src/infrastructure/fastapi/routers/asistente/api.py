@@ -81,16 +81,15 @@ def _decodificar_wav_bytes(crudo: bytes) -> SenalAudio:
     total_muestras = len(frames) // 2
     enteros = struct.unpack(f"<{total_muestras}h", frames)
     if canales > 1:
-        mono = tuple(
-            sum(enteros[i : i + canales]) / (canales * 32768.0)
-            for i in range(0, len(enteros), canales)
-        )
+        mono = tuple(sum(enteros[i : i + canales]) / (canales * 32768.0) for i in range(0, len(enteros), canales))
     else:
         mono = tuple(v / 32768.0 for v in enteros)
     return SenalAudio(muestras=mono, frecuencia_muestreo=frecuencia)
 
 
-def _turno_a_json(turno: Turno, textos: Mapping[str, str], *, extra: Mapping[str, object] | None = None) -> JSONResponse:
+def _turno_a_json(
+    turno: Turno, textos: Mapping[str, str], *, extra: Mapping[str, object] | None = None
+) -> JSONResponse:
     cuerpo: dict[str, object] = {
         "id": turno.id,
         "estado": turno.estado,
@@ -129,7 +128,9 @@ def _respuesta_audio_no_entendido(id_: str, cfg: ConfigRouterAsistente) -> JSONR
         content={
             "id": id_,
             "estado": cfg.conversar.estado_actual(id_),
-            "mensaje": cfg.textos.get("audio_no_entendido", "No pude distinguir el audio. ¿Podés escribir tu consulta?"),
+            "mensaje": cfg.textos.get(
+                "audio_no_entendido", "No pude distinguir el audio. ¿Podés escribir tu consulta?"
+            ),
             "clave": "audio_no_entendido",
             "opciones": [],
             "fue_entendido": False,
@@ -188,7 +189,9 @@ def _registrar_rutas_audio_y_contacto(router: APIRouter, cfg: ConfigRouterAsiste
         try:
             senal = _decodificar_wav_bytes(crudo)
         except Exception:
-            return JSONResponse(status_code=400, content={"detail": "No se pudo decodificar el archivo WAV PCM 16-bit."})
+            return JSONResponse(
+                status_code=400, content={"detail": "No se pudo decodificar el archivo WAV PCM 16-bit."}
+            )
         CONTADORES_AGENT_BOT.inc("mensajes_audio")
         if cfg.chatwoot is not None:
             cfg.chatwoot.enviar_audio(id_, crudo, nombre="consulta.wav")
@@ -212,7 +215,11 @@ def _registrar_rutas_audio_y_contacto(router: APIRouter, cfg: ConfigRouterAsiste
         )
         return JSONResponse(
             status_code=200,
-            content={"registrado": res.registrado, "estado": res.estado, "mensaje": cfg.textos.get("cierre_derivacion", res.mensaje)},
+            content={
+                "registrado": res.registrado,
+                "estado": res.estado,
+                "mensaje": cfg.textos.get("cierre_derivacion", res.mensaje),
+            },
         )
 
 
@@ -224,7 +231,10 @@ def _registrar_rutas_tiempo_real(router: APIRouter, cfg: ConfigRouterAsistente, 
         mensajes, nuevo_cursor = cfg.chatwoot.mensajes_operador(id_, desde=cursor)
         return JSONResponse(
             status_code=200,
-            content={"mensajes": [{"id": m.id_remoto, "contenido": m.contenido, "creado_en": m.creado_en} for m in mensajes], "cursor": nuevo_cursor},
+            content={
+                "mensajes": [{"id": m.id_remoto, "contenido": m.contenido, "creado_en": m.creado_en} for m in mensajes],
+                "cursor": nuevo_cursor,
+            },
         )
 
     @router.websocket("/conversaciones/{id_}/ws")
@@ -287,7 +297,9 @@ def _registrar_rutas_chatwoot(
 ) -> None:
     @router.post("/agent-bot")
     async def agent_bot_webhook(request: Request) -> JSONResponse:
-        if cfg.secreto_agent_bot and not verificar_token_webhook(cfg.secreto_agent_bot, request.headers.get("x-chatwoot-token", "")):
+        if cfg.secreto_agent_bot and not verificar_token_webhook(
+            cfg.secreto_agent_bot, request.headers.get("x-chatwoot-token", "")
+        ):
             return JSONResponse(status_code=403, content={"detail": "Token inválido."})
         if cfg.agente_bot is None:
             return JSONResponse(status_code=503, content={"detail": "Agent Bot de Chatwoot no configurado."})

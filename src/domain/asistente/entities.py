@@ -134,7 +134,9 @@ def _confirmacion(conv: Conversacion, palabras: set[str], catalogo: CatalogoData
         if conv.slots.tarifa == "T1":
             nueva = replace(conv, estado="contacto", fallos=0)
             return Paso(conversacion=nueva, respuesta=Respuesta(clave="aviso_t1"))
-        precio = catalogo.precio_de("instalacion-hardware" if conv.slots.servicio == "powermeter" else "consultoria-energia")
+        precio = catalogo.precio_de(
+            "instalacion-hardware" if conv.slots.servicio == "powermeter" else "consultoria-energia"
+        )
         nueva = replace(conv, estado="contacto", fallos=0)
         return Paso(
             conversacion=nueva,
@@ -178,11 +180,18 @@ def _turno_por_estado(
         return _confirmacion(con_slots, palabras, catalogo)
     if actualizada.estado == "contacto":
         clave = "cierre_derivacion" if nuevos.contacto else "pedir_contacto"
-        return contacto_recibido(con_slots) if nuevos.contacto else Paso(conversacion=con_slots, respuesta=Respuesta(clave=clave))
+        return (
+            contacto_recibido(con_slots)
+            if nuevos.contacto
+            else Paso(conversacion=con_slots, respuesta=Respuesta(clave=clave))
+        )
     if avanzo:
         return _siguiente_pregunta(replace(con_slots, fallos=0))
     if actualizada.estado == "saludo" and intencion in {"saludo", "otro"} and len(palabras) <= 3:
-        return Paso(conversacion=replace(con_slots, estado="consulta"), respuesta=Respuesta(clave="saludo", opciones=_OPCIONES_SERVICIO))
+        return Paso(
+            conversacion=replace(con_slots, estado="consulta"),
+            respuesta=Respuesta(clave="saludo", opciones=_OPCIONES_SERVICIO),
+        )
     return _sin_avance(con_slots)
 
 
@@ -203,4 +212,6 @@ def responder(
     palabras = set(texto.palabras)
     combinados = _combinar(actualizada.slots, nuevos)
     avanzo = combinados != actualizada.slots
-    return _turno_por_estado(actualizada, replace(actualizada, slots=combinados), palabras, nuevos, avanzo, intencion, catalogo)
+    return _turno_por_estado(
+        actualizada, replace(actualizada, slots=combinados), palabras, nuevos, avanzo, intencion, catalogo
+    )

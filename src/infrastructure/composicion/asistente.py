@@ -30,7 +30,9 @@ from src.infrastructure.persistence.repositories.asistente_repository import (
 from src.infrastructure.settings import config
 
 
-def _construir_chatwoot(estado_cw: SqliteEstadoChatwootRepository) -> tuple[CanalChatwootGateway | None, ResponderAgentBotGateway | None]:
+def _construir_chatwoot(
+    estado_cw: SqliteEstadoChatwootRepository,
+) -> tuple[CanalChatwootGateway | None, ResponderAgentBotGateway | None]:
     if not (config.CHATWOOT_API_URL and config.CHATWOOT_ACCOUNT_ID and config.CHATWOOT_BOT_TOKEN):
         return (None, None)
     agente = AgentBotHttpGateway(

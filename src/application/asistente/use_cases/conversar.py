@@ -118,7 +118,10 @@ class ConversarUseCase:
                 return turno_faq
 
         paso: Paso = responder(conv, norm, slots, intencion, self._catalogo)
-        fue_entendido = paso.respuesta.clave not in {"derivar_no_entiende", "no_entendido"} and not paso.respuesta.clave.startswith("aclarar_")
+        fue_entendido = paso.respuesta.clave not in {
+            "derivar_no_entiende",
+            "no_entendido",
+        } and not paso.respuesta.clave.startswith("aclarar_")
         if not fue_entendido and norm.enmascarado:
             self._repo.registrar_no_entendido(norm.enmascarado, self._ahora())
 

@@ -106,10 +106,7 @@ def banco_filtros_mel(
 def _dct_tipo_2(valores: Sequence[float], n_coef: int) -> tuple[float, ...]:
     total = len(valores)
     escala = math.pi / total
-    return tuple(
-        sum(valores[m] * math.cos(escala * (m + 0.5) * k) for m in range(total))
-        for k in range(n_coef)
-    )
+    return tuple(sum(valores[m] * math.cos(escala * (m + 0.5) * k) for m in range(total)) for k in range(n_coef))
 
 
 def mfcc_trama(
@@ -125,8 +122,7 @@ def mfcc_trama(
     potencia = [mag * mag / len(trama) for mag in magnitud_espectro(trama)]
     filtros = banco_filtros_mel(n_filtros, len(trama), frecuencia_muestreo)
     energias_log = [
-        math.log(max(_EPSILON, sum(p * w for p, w in zip(potencia, filtro, strict=True))))
-        for filtro in filtros
+        math.log(max(_EPSILON, sum(p * w for p, w in zip(potencia, filtro, strict=True)))) for filtro in filtros
     ]
     return _dct_tipo_2(energias_log, n_coef)
 
@@ -141,7 +137,4 @@ def extraer_mfcc(
 ) -> tuple[tuple[float, ...], ...]:
     """Extrae la secuencia de vectores MFCC de una señal enmarcada."""
     tramas = enmarcar(senal, tamano_trama=tamano_trama, salto=salto)
-    return tuple(
-        mfcc_trama(trama, senal.frecuencia_muestreo, n_filtros=n_filtros, n_coef=n_coef)
-        for trama in tramas
-    )
+    return tuple(mfcc_trama(trama, senal.frecuencia_muestreo, n_filtros=n_filtros, n_coef=n_coef) for trama in tramas)

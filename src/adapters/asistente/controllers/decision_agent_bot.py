@@ -23,8 +23,7 @@ _ETIQUETA_DERIVACION: dict[str, str] = {
 
 
 class NotificadorLike(Protocol):
-    def notificar(self, sesion_id: str, payload: dict[str, str]) -> None:
-        ...
+    def notificar(self, sesion_id: str, payload: dict[str, str]) -> None: ...
 
 
 @dataclass(frozen=True)

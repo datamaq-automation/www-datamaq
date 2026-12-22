@@ -56,7 +56,11 @@ class ChatwootHttpGateway(CanalChatwootGateway):
                 c_res = client.post(
                     f"{self._base}/api/v1/accounts/{self._account_id}/contacts",
                     headers=self._headers,
-                    json={"inbox_id": int(self._inbox_id), "name": f"Visitante {sesion_id[:8]}", "identifier": sesion_id},
+                    json={
+                        "inbox_id": int(self._inbox_id),
+                        "name": f"Visitante {sesion_id[:8]}",
+                        "identifier": sesion_id,
+                    },
                 )
                 c_res.raise_for_status()
                 c_data: dict[str, Any] = c_res.json()

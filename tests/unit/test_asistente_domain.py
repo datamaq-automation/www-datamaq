@@ -49,7 +49,13 @@ def test_extraer_slots_datamaq_y_clasificar() -> None:
 def test_dialogo_completo_hasta_cierre_y_t1() -> None:
     cat = _catalogo_prueba()
     conv = Conversacion()
-    paso1 = responder(conv, normalizar("Quiero instalar Powermeter en T2 en Garín"), extraer(normalizar("Quiero instalar Powermeter en T2 en Garín"), cat), "powermeter", cat)
+    paso1 = responder(
+        conv,
+        normalizar("Quiero instalar Powermeter en T2 en Garín"),
+        extraer(normalizar("Quiero instalar Powermeter en T2 en Garín"), cat),
+        "powermeter",
+        cat,
+    )
     assert paso1.conversacion.estado == "confirmacion"
     assert paso1.respuesta.clave == "confirmar_resumen"
     assert "Garin" in resumen(paso1.conversacion.slots)
@@ -72,7 +78,13 @@ def test_dialogo_aviso_t1_y_derivacion_persona() -> None:
     p2 = responder(p1.conversacion, normalizar("confirmo"), extraer(normalizar("confirmo"), cat), "otro", cat)
     assert p2.respuesta.clave == "aviso_t1"
 
-    p_persona = responder(Conversacion(), normalizar("pasame con un asesor humano"), extraer(normalizar("pasame con un asesor humano"), cat), "persona", cat)
+    p_persona = responder(
+        Conversacion(),
+        normalizar("pasame con un asesor humano"),
+        extraer(normalizar("pasame con un asesor humano"), cat),
+        "persona",
+        cat,
+    )
     assert p_persona.conversacion.estado == "derivada"
     assert p_persona.respuesta.clave == "derivar_persona"
 
