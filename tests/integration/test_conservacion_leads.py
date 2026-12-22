@@ -4,6 +4,8 @@ Usa el repositorio real sobre SQLite: 24 meses si no se convirtieron, 10 años s
 los datos personales y los identificadores de clic se vacían y la fecha, el origen y las UTM quedan.
 """
 
+import asyncio
+import importlib
 import json
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -11,6 +13,7 @@ from typing import Any
 
 import pytest
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from src.application.leads.use_cases.anonimizar_leads import AnonimizarLeadsUseCase
 from src.domain.leads.entities import Lead
@@ -252,3 +255,27 @@ def test_anonimizar_leads_rechaza_opciones_desconocidas() -> None:
     with pytest.raises(SystemExit) as salida:
         main(["--borrar-todo"])
     assert salida.value.code == 2
+
+
+@pytest.mark.parametrize(
+    ("modulo", "argumentos"),
+    [("anonimizar_leads", ["--dry-run"]), ("marcar_convertida", ["--id", "no-existe"])],
+)
+def test_los_comandos_cierran_el_pool_antes_de_cerrar_el_loop(
+    modulo: str, argumentos: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cerrados: list[bool] = []
+    original = AsyncEngine.dispose
+
+    async def dispose(self: AsyncEngine, close: bool = True) -> None:
+        cerrados.append(asyncio.get_running_loop().is_running())
+        await original(self, close)
+
+    monkeypatch.setattr(AsyncEngine, "dispose", dispose)
+
+    asyncio.run(_guardar(LeadRepositorySQL(), _lead(AHORA)))  # crea las tablas
+
+    importlib.import_module(f"src.infrastructure.cli.{modulo}").main(argumentos)
+
+    assert cerrados == [True]
+    assert lead_repository_mysql._engine is None  # type: ignore[reportPrivateUsage]

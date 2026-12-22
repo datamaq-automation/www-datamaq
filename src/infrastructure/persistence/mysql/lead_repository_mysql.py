@@ -152,6 +152,15 @@ def _get_engine() -> AsyncEngine:
     return _engine
 
 
+async def cerrar_engine() -> None:
+    """Cierra el pool. Los comandos lo llaman antes de que termine asyncio.run: si no, aiomysql intenta
+    cerrar las conexiones con el loop ya cerrado ("RuntimeError: Event loop is closed")."""
+    global _engine
+    if _engine is not None:
+        await _engine.dispose()
+        _engine = None
+
+
 def _utc_naive(dt: datetime) -> datetime:
     """Normaliza datetime aware a UTC naive para columnas DATETIME de SQLite/MySQL."""
     return dt.astimezone(UTC).replace(tzinfo=None) if dt.tzinfo is not None else dt
