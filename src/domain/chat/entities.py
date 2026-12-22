@@ -88,6 +88,8 @@ class ContextoChat:
     localidad_conocida: str = ""
     linea_conocida: str = ""
     cuando_responden: str = "a la brevedad"
+    con_adjunto: bool = False
+    """El mensaje trae un archivo."""
 
 
 @dataclass(frozen=True)

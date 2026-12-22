@@ -308,3 +308,74 @@ async def test_si_falta_la_etiqueta_se_deriva_igual_y_se_registra(caplog: Any) -
         httpx.AsyncClient = original  # type: ignore[misc]
     assert llamadas == ["labels", "toggle_status"]
     assert "token-de-prueba" not in caplog.text
+
+
+ACUSE = "Recibí el archivo, lo ve el técnico junto con tu consulta."
+
+
+async def _adjuntar(caso: AtenderMensaje, chat: ChatSimulado, n: int, texto: str = "") -> list[str]:
+    """Un mensaje con archivo; devuelve lo que contestó el bot."""
+    antes = len(chat.mensajes)
+    await caso.ejecutar(EntradaChat(7, str(n), texto, dict(chat.atributos), False, True))
+    return [m.texto for m in chat.mensajes[antes:]]
+
+
+@pytest.mark.parametrize(
+    ("previos", "pregunta"),
+    [
+        (["hola"], "teléfono o email"),
+        (["hola", "11 5555 1234"], "¿Sobre qué servicio"),
+        (["hola", "11 5555 1234", "2"], "localidad"),
+        (["hola", "11 5555 1234", "2", "Pilar"], "¿Cómo te llamás?"),
+        (["hola", "11 5555 1234", "2", "Pilar", "Ana"], "empresa o planta"),
+    ],
+)
+@pytest.mark.asyncio  # type: ignore
+async def test_un_archivo_solo_se_acusa_y_repite_lo_que_falta(previos: list[str], pregunta: str) -> None:
+    caso, chat, _ = _armar()
+    for n, texto in enumerate(previos, start=1):
+        await _decir(caso, chat, texto, n)
+    paso = chat.atributos["bot_paso"]
+    contestado = await _adjuntar(caso, chat, 50)
+    assert contestado[0] == ACUSE
+    assert pregunta in contestado[1]
+    assert chat.atributos["bot_paso"] == paso
+    assert chat.derivaciones == []
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_si_el_primer_mensaje_es_un_archivo_saluda_acusa_y_pide_el_contacto() -> None:
+    caso, chat, _ = _armar()
+    contestado = await _adjuntar(caso, chat, 1)
+    assert "teléfono o email" in contestado[0]
+    assert contestado[1] == ACUSE
+    assert chat.atributos["bot_paso"] == "contacto"
+
+
+@pytest.mark.parametrize("texto", ["", "ok"])
+@pytest.mark.asyncio  # type: ignore
+async def test_en_la_descripcion_el_archivo_alcanza_para_derivar(texto: str) -> None:
+    caso, chat, leads = _armar()
+    for n, previo in enumerate(["hola", "11 5555 1234", "2", "Pilar", "Ana", "Frío Sur"], start=1):
+        await _decir(caso, chat, previo, n)
+    contestado = await _adjuntar(caso, chat, 50, texto)
+    assert contestado[0] == ACUSE
+    assert "Un técnico de DataMaq te responde" in contestado[1]
+    assert len(chat.derivaciones) == 1
+    assert leads.completados[-1].comment == "Envió un archivo"
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_texto_con_archivo_sigue_el_flujo_y_tambien_se_acusa() -> None:
+    caso, chat, leads = _armar()
+    await _decir(caso, chat, "hola", 1)
+    contestado = await _adjuntar(caso, chat, 2, "11 5555 1234")
+    assert contestado[0] == ACUSE
+    assert chat.atributos["bot_paso"] == "linea"
+    assert [e.phone for e in leads.recibidos] == ["11 5555 1234"]
+
+
+def test_un_mensaje_que_es_solo_un_archivo_se_atiende() -> None:
+    entrada = interpretar(_evento(content=None, attachments=[{"id": 1, "file_type": "file"}]))
+    assert isinstance(entrada, EntradaChat)
+    assert (entrada.texto, entrada.con_adjunto) == ("", True)

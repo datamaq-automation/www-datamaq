@@ -56,3 +56,7 @@ Un bot de www atiende el primer contacto en el chat de Chatwoot: identifica la l
 ## 6. Criterios del Gauntlet
 
 `./scripts/quality_gate.sh` en verde (ruff, pyright, arquitectura, pruebas con cobertura ≥ 85 %). Sin cambios en la CSP. Validación diferida: prueba de punta a punta contra Chatwoot real cuando exista el inbox de staging.
+
+## Archivos adjuntos
+
+El webhook trae `attachments` cuando el mensaje tiene archivos (`Message#webhook_data`, Chatwoot v4.21.0). El bot siempre acusa recibo. Sin texto, además repite lo que falta según el paso; en la descripción el archivo alcanza y deriva. Con texto, sigue el flujo normal. Límite: antes de derivar la conversación sigue `pending`, así que si la persona abandona ahí, el archivo queda sin que nadie lo vea.
