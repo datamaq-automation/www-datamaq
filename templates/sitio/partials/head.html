@@ -1,4 +1,4 @@
-{% macro head_seo(request, seo_data, brand, page_type='website', robots='index,follow', ofertas=None) %}
+{% macro head_seo(request, seo_data, brand, page_type='website', robots='index,follow', ofertas=None, zona_servida=None) %}
     <meta charset='UTF-8'>
     <link rel='icon' href='{{ url_para('static', path='favicon.svg') }}' type='image/svg+xml'>
     <link rel='manifest' href='{{ url_para('static', path='manifest.json') }}'>
@@ -120,6 +120,7 @@
                     {"@type": "AdministrativeArea", "name": "Campana"},
                     {"@type": "AdministrativeArea", "name": "San Martín"},
                     {"@type": "AdministrativeArea", "name": "Zona Norte GBA"},
+                    {% if zona_servida and 'CABA' in zona_servida %}{"@type": "AdministrativeArea", "name": "CABA"},{% endif %}
                     {"@type": "AdministrativeArea", "name": "Gran Buenos Aires"}
                 ],
                 "founder": {
@@ -192,7 +193,7 @@
                     "contactType": "Soporte técnico y ventas",
                     {% if config.WHATSAPP_PHONE %}"telephone": "+{{ config.WHATSAPP_PHONE }}",{% endif %}
                     "email": {{ brand.contactEmail | tojson }},
-                    "areaServed": "Zona Norte GBA, Pilar, Garín, Tigre, Campana, San Martín",
+                    "areaServed": {{ (zona_servida or "Zona Norte GBA, Pilar, Garín, Tigre, Campana, San Martín") | tojson }},
                     "availableLanguage": "Spanish"
                 }
             },

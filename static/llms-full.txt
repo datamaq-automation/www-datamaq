@@ -23,6 +23,32 @@
 
 ## 2. Potencia contratada
 - [Potencia contratada T2 y T3 en Edenor y Edesur: cómo revisarla](https://datamaq.com.ar/guias/guia-calculo-potencia-contratada-t2-t3): Cómo leer la factura de Edenor o Edesur, ver si sobra o falta potencia contratada y qué hacer antes de pedir el cambio.
+
+---
+
+## Factor de potencia y energía reactiva (CABA y GBA)
+
+- Medición de la energía reactiva y del factor de potencia con la planta en funcionamiento, y revisión de los cargos por reactiva en la factura de Edenor o Edesur.
+- Especificación de la compensación (banco de capacitores fijo o automático, según cómo varíe la carga) y medición posterior con registro por escrito.
+- La exigencia está regulada por la Res. ENRE 628/2024; los umbrales y recargos se confirman con la distribuidora antes de cotizar.
+- [Factor de potencia y multas por energía reactiva](https://datamaq.com.ar/landing/factor-potencia)
+
+---
+
+## Control de demanda y potencia contratada (CABA y GBA)
+
+- En Edenor y Edesur, la demanda máxima es la potencia media integrada en ventanas de 15 minutos; superar la potencia contratada agrega un recargo sobre el excedente. EDELAP tiene otras reglas y se analiza aparte.
+- Revisión de la potencia contratada con la demanda medida en planta. Antes de automatizar se evalúan medidas sin costo, como escalonar arranques.
+- Control automático que desconecta cargas no críticas, con la lógica acordada por escrito con el jefe de planta.
+- [Control de demanda y potencia contratada](https://datamaq.com.ar/landing/control-demanda)
+
+---
+
+## Limpieza de condensadores de aire acondicionado (GBA Norte)
+
+- El condensador es el intercambiador de la unidad exterior (no un capacitor). Sucio, el equipo enfría menos, consume más y puede cortar por alta presión en verano.
+- Limpieza con el equipo desenergizado y agua a presión moderada, con revisión del ventilador y del drenaje. La recarga de gas o la reparación de fugas quedan fuera de la limpieza.
+- Para comercios, oficinas y plantas industriales con equipos split, piso-techo o roof-top.
 - [Limpieza de condensadores de aire acondicionado](https://datamaq.com.ar/guias/limpieza-condensador-aire-acondicionado): Por qué un condensador sucio enfría menos y consume más, y cómo limpiarlo bien antes del verano en GBA Norte.
 
 ---

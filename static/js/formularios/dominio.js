@@ -44,6 +44,8 @@ export function armarPayload(getVal, contexto) {
     const servicio = getVal('contacto-servicio') || getVal('servicio');
     const tarifa = getVal('contacto-tarifa') || getVal('tarifa');
     const maquinas = getVal('contacto-maquinas') || getVal('maquinas');
+    const equipo = getVal('equipo');
+    const lugar = getVal('lugar');
     const distribuidora = getVal('contacto-distribuidora') || getVal('distribuidora');
     const potenciaKw = getVal('contacto-potencia') || getVal('potencia') || getVal('potencia_kw') || getVal('potencia_suministro');
     let comment = getVal('contacto-comentario') || getVal('comentario') || getVal('comment');
@@ -55,6 +57,8 @@ export function armarPayload(getVal, contexto) {
     if (tarifa) extraDetails.push(`Tarifa: ${tarifa}`);
     if (distribuidora) extraDetails.push(`Distribuidora: ${distribuidora}`);
     if (potenciaKw) extraDetails.push(`Potencia: ${potenciaKw} kW`);
+    if (equipo) extraDetails.push(`Tipo de equipo: ${equipo}`);
+    if (lugar) extraDetails.push(`Lugar: ${lugar}`);
     if (maquinas) extraDetails.push(`Máquinas / Variables: ${maquinas}`);
     if (extraDetails.length > 0) {
         comment = comment ? `[${extraDetails.join(' | ')}]\n${comment}` : `[${extraDetails.join(' | ')}]`;
