@@ -11,7 +11,7 @@ es irregular (LinkedIn y algunos clientes de WhatsApp). Por eso:
   (ffmpeg).
 
 La plantilla mapea cada og_image a su raster con el filtro ``og_raster``
-(src/infrastructure/fastapi/utils/seo.py). Los archivos generados se commitean: el
+(src/infrastructure/plantillas/urls_seo.py). Los archivos generados se commitean: el
 servidor no necesita Chrome ni ffmpeg.
 
 Uso: ``python3 scripts/build_og_images.py`` desde la raíz del repo. Requiere

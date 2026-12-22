@@ -23,8 +23,8 @@ from src.infrastructure.fastapi.middleware import (
     request_id_middleware,
     security_headers_middleware,
 )
-from src.infrastructure.fastapi.utils.seo import destino_redireccion
 from src.infrastructure.plantillas.motor import leer_pagina_publica
+from src.infrastructure.plantillas.urls_seo import destino_redireccion
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 

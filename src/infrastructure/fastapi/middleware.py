@@ -13,7 +13,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 
 from src.infrastructure.fastapi.csp import build_csp
 from src.infrastructure.fastapi.utils.red import es_nodo_cloudflare
-from src.infrastructure.fastapi.utils.seo import destino_redireccion
+from src.infrastructure.plantillas.urls_seo import destino_redireccion
 from src.infrastructure.settings import config
 
 logger = logging.getLogger(config.LOGGER_NAME)

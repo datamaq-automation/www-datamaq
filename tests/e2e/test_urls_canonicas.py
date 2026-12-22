@@ -11,7 +11,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.fastapi.utils.seo import destino_redireccion
+from src.infrastructure.plantillas.urls_seo import destino_redireccion
 
 BASE = "https://datamaq.com.ar"
 # Archivo de verificación de Search Console: su nombre con .html lo fija Google.

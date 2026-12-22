@@ -1,4 +1,4 @@
-"""src/infrastructure/fastapi/utils/lastmod.py — lastmod real por URL del sitemap (issue #107).
+"""src/infrastructure/plantillas/lastmod.py — lastmod real por URL del sitemap (issue #107).
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 Google usa <lastmod> solo si es consistente y verificablemente preciso (Search

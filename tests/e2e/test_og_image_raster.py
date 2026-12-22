@@ -16,7 +16,7 @@ from httpx import ASGITransport, AsyncClient
 
 from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.fastapi.utils.seo import OG_POR_DEFECTO, og_raster
+from src.infrastructure.plantillas.urls_seo import OG_POR_DEFECTO, og_raster
 
 
 def _meta(html: str, clave: str) -> str | None:
@@ -112,7 +112,7 @@ async def test_og_image_versionada_por_hash_del_archivo() -> None:
 
 
 def test_con_version_no_toca_rutas_que_no_son_archivos() -> None:
-    from src.infrastructure.fastapi.utils.seo import con_version
+    from src.infrastructure.plantillas.urls_seo import con_version
 
     assert con_version("/static/og/no-existe.png") == "/static/og/no-existe.png"
     assert con_version("https://www.linkedin.com/x.png") == "https://www.linkedin.com/x.png"

@@ -5,7 +5,7 @@ from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
-from src.infrastructure.persistence.mysql.models import Base
+from src.infrastructure.persistence.models.leads import Base
 from src.infrastructure.settings import config as app_config
 
 # Objeto de configuración de Alembic

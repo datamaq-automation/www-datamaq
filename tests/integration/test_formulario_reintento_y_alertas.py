@@ -19,8 +19,8 @@ from src.adapters.leads.gateways.ga4_measurement_gateway import GA4MeasurementGa
 from src.application.leads.use_cases.outbox_processor import OutboxNotificationProcessor
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.leads.ports import NotificationGateway
-from src.infrastructure.persistence.mysql import lead_repository_mysql
-from src.infrastructure.persistence.mysql.lead_repository_mysql import LeadRepositorySQL
+from src.infrastructure.persistence.repositories import lead_repository_mysql
+from src.infrastructure.persistence.repositories.lead_repository_mysql import LeadRepositorySQL
 from src.infrastructure.settings import config
 from tests.arbol_js import url_con_dobles
 

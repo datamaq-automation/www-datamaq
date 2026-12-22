@@ -19,7 +19,7 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
     Excepcion(
         regla="test_arbol_canonico",
         ruta="src/infrastructure/external/turnstile_verifier.py",
-        motivo="Pendiente de mover al árbol canónico.",
+        motivo="Pasarlo a gateway exige inyectarle la configuración.",
         issue=ISSUE_270,
     ),
     Excepcion(
@@ -42,38 +42,8 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
     ),
     Excepcion(
         regla="test_arbol_canonico",
-        ruta="src/infrastructure/fastapi/utils/lastmod.py",
-        motivo="Pieza web sin lugar en el árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
         ruta="src/infrastructure/fastapi/utils/red.py",
         motivo="Pieza web sin lugar en el árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/infrastructure/fastapi/utils/seo.py",
-        motivo="Pieza web sin lugar en el árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/infrastructure/persistence/mysql/__init__.py",
-        motivo="Pendiente de mover al árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/infrastructure/persistence/mysql/lead_repository_mysql.py",
-        motivo="Pendiente de mover al árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/infrastructure/persistence/mysql/models.py",
-        motivo="Pendiente de mover al árbol canónico.",
         issue=ISSUE_270,
     ),
     Excepcion(

@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from src.application.content.use_cases.data_service import DataService
-from src.infrastructure.fastapi.utils.seo import canonical_url, con_version, og_raster, url_absoluta
+from src.infrastructure.plantillas.urls_seo import canonical_url, con_version, og_raster, url_absoluta
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 

@@ -6,8 +6,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.dependencies import get_cursos_service, respuesta_publica
-from src.infrastructure.fastapi.utils.seo import destino_redireccion, query_no_canonica
 from src.infrastructure.plantillas.motor import leer_pagina_publica
+from src.infrastructure.plantillas.urls_seo import destino_redireccion, query_no_canonica
 
 router = APIRouter(prefix="/cursos", tags=["cursos"])
 

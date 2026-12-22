@@ -1,4 +1,4 @@
-"""src/infrastructure/fastapi/utils/seo.py"""
+"""src/infrastructure/plantillas/urls_seo.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import hashlib

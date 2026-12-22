@@ -26,7 +26,7 @@ from src.domain.leads.value_objects import ContactInfo
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_lead_repository, get_notification_gateway
 from src.infrastructure.fastapi.middleware import _rate_store  # type: ignore[reportPrivateUsage]
-from src.infrastructure.persistence.mysql import lead_repository_mysql
+from src.infrastructure.persistence.repositories import lead_repository_mysql
 from tests.arbol_js import url_modulo
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent

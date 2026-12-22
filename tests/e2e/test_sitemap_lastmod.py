@@ -10,8 +10,8 @@ from httpx import ASGITransport, AsyncClient
 
 from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.fastapi.utils import lastmod
-from src.infrastructure.fastapi.utils.lastmod import parsear_git_log, ultima_fecha
+from src.infrastructure.plantillas import lastmod
+from src.infrastructure.plantillas.lastmod import parsear_git_log, ultima_fecha
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
 from src.infrastructure.plantillas.sitemap import contexto_sitemap
 from src.infrastructure.settings import config
