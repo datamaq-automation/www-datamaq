@@ -29,7 +29,7 @@ def _zona_enviada(dataset: dict[str, str], campos: dict[str, dict[str, str]]) ->
         "globalThis.window = { location: { href: 'https://datamaq.com.ar/' } };\n"
         "globalThis.document = { querySelector: () => null };\n"
         "globalThis.HTMLInputElement = class {}; globalThis.HTMLTextAreaElement = class {};\n"
-        f"const yo = {{ form: {{ dataset: {json.dumps(dataset)}, querySelector: (s) => campos[s] || null }},"
+        f"const yo = {{ form: {{ dataset: {json.dumps(dataset)}, querySelector: (s) => campos[s] || null, querySelectorAll: () => [] }},"
         " submissionKey: 'k' };\n"
         "const datos = m.FormManager.prototype.collectData.call(yo);\n"
         "process.stdout.write(JSON.stringify(datos.geographicLocation));\n"

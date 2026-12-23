@@ -96,3 +96,50 @@ def test_las_landings_respetan_sus_campos_obligatorios(abrir: AbrirPagina, ruta:
     expect(formulario.locator("[aria-invalid=true]").first).to_be_focused()
     assert enviados == []
     assert "?" not in pagina.url  # no hubo envío nativo del formulario
+
+
+# Lo que cada landing pide además de los datos comunes, y con qué nombre tiene que llegar.
+LANDINGS = {
+    "/landing/calidad-energia": ("landing_calidad_energia", {"nivel_tension": "Nivel de Tensión / Suministro"}),
+    "/landing/montaje-electromecanico-bt": (
+        "landing_obras_montaje",
+        {"tipo_obra": "Tipo de Proyecto", "potencia_estimada": "Potencia Estimada (kVA)"},
+    ),
+    "/landing/planos-electricos": ("landing_planos_electricos", {"tableros_estimados": "Cant. de Tableros"}),
+    "/landing/eficiencia-energetica": ("landing_eficiencia_energetica", {}),
+}
+
+
+@pytest.mark.parametrize("ruta", LANDINGS)
+def test_lo_que_la_landing_pide_llega_en_la_consulta(abrir: AbrirPagina, ruta: str) -> None:
+    """Se pedían seis campos que nunca se enviaban, entre ellos el mensaje de una landing (#283)."""
+    origen, propios = LANDINGS[ruta]
+    pagina = abrir(ruta, 390)
+    enviados = _interceptar(pagina, 201)
+    formulario = pagina.locator('form[data-component="contact-form"]')
+    expect(formulario).to_have_count(1)
+    expect(formulario.locator(".cf-turnstile")).to_have_count(1)
+    formulario.locator('[name="nombre"]').fill("Prueba Automática")
+    formulario.locator('[name="telefono"]').fill("11 5555-0000")
+    formulario.locator('[name="empresa"]').fill("Planta de prueba")
+    # Una lista sin tocar no se manda como si fuera una respuesta.
+    assert formulario.locator("select").evaluate_all("ls => ls.map(l => l.value).filter(Boolean)") == []
+    esperado: list[str] = []
+    for nombre, etiqueta in propios.items():
+        campo = formulario.locator(f'[name="{nombre}"]')
+        campo.select_option(index=1)
+        esperado.append(f"{etiqueta}: {campo.input_value()}")
+    for lista in formulario.locator("select").all():
+        if not lista.input_value():
+            lista.select_option(index=1)
+    if ruta.endswith("planos-electricos"):
+        formulario.get_by_label("Sí (Edenor/ART)").check()
+        esperado.append("¿Requiere Firma Matriculada?: si")
+    else:
+        formulario.locator("textarea").fill("Mensaje de la prueba")
+        esperado.append("Mensaje de la prueba")
+    formulario.locator('button[type="submit"]').click()
+    expect(pagina.get_by_role("status").filter(has_text="enviada con éxito")).to_be_visible()
+    assert len(enviados) == 1
+    assert enviados[0]["leadSource"] == origen
+    assert [e for e in esperado if e not in enviados[0]["comment"]] == []

@@ -159,6 +159,21 @@
    ========================================================================== */
 @import "tailwindcss" prefix(tw);
 
+/* Colores de marca para las utilidades (tw:bg-dm-surface, tw:text-dm-text-muted…). Sin esto la clase queda en el
+   HTML y no hace nada. `inline`: la utilidad apunta al token, que se define una sola vez en tokens.css. */
+@theme inline {
+    --color-dm-bg: var(--dm-bg-0);
+    --color-dm-bg-0: var(--dm-bg-0);
+    --color-dm-bg-1: var(--dm-bg-1);
+    --color-dm-surface: var(--dm-surface-0);
+    --color-dm-text-0: var(--dm-text-0);
+    --color-dm-text-muted: var(--dm-text-muted);
+    --color-dm-border: var(--dm-border-0);
+    --color-dm-border-0: var(--dm-border-0);
+    --color-dm-border-1: var(--dm-border-1);
+    --color-dm-accent-orange: var(--dm-accent-orange);
+}
+
 /* ==========================================================================
    4. CLASES DE COMPONENTES ADICIONALES (Estilo Tailwind components)
    ========================================================================== */

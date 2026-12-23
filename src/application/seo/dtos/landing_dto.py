@@ -2,6 +2,8 @@
 
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from src.application.seo.dtos.seo_dto import LandingLinkModel
@@ -17,6 +19,32 @@ class LandingBenefitModel(BaseModel):
     text: str
 
 
+class LandingOpcionModel(BaseModel):
+    valor: str
+    etiqueta: str | None = None
+
+
+class LandingCampoModel(BaseModel):
+    """Campo de selección propio de una landing. Lo elegido viaja en el comentario del lead, con su etiqueta."""
+
+    nombre: str
+    etiqueta: str
+    ayuda: str
+    requerido: bool = True
+    tipo: Literal["lista", "opciones"] = "lista"
+    opciones: list[LandingOpcionModel] = Field(min_length=2)
+    elegida: str | None = None
+
+
+class LandingWhatsappModel(BaseModel):
+    """Enlace a WhatsApp debajo del botón, con su evento de medición."""
+
+    texto: str
+    landing: str
+    evento: str
+    evento_etiqueta: str
+
+
 class LandingFormModel(BaseModel):
     title: str
     subtitle: str
@@ -26,6 +54,16 @@ class LandingFormModel(BaseModel):
     maquinas: list[str] = Field(default_factory=list[str])
     comentario_label: str | None = None
     comentario_placeholder: str | None = None
+    badge: str | None = None
+    badge_icono: str | None = None
+    nombre_placeholder: str | None = None
+    empresa_requerida: bool = False
+    campos: list[LandingCampoModel] = Field(default_factory=list[LandingCampoModel])
+    opcion_vacia: str = "Elegí una opción"
+    con_comentario: bool = True
+    ocultos: dict[str, str] = Field(default_factory=dict[str, str])
+    whatsapp: LandingWhatsappModel | None = None
+    nota: str | None = None
 
 
 class LandingProofItemModel(BaseModel):
