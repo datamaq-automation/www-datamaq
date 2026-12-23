@@ -21,8 +21,7 @@
         class="c-chat-fab"
         aria-label="Chatear con DataMaq"
         title="Chatear con DataMaq">
-    {{ icon_macro.bootstrap_icon('chat-dots-fill') }}
-    <span>Chatear</span>
+    {% include 'partials/components/burbuja_icono.html' %}
 </button>
 <template data-chat-cta-icono>{{ icon_macro.bootstrap_icon('chat-dots-fill') }}</template>
 {% endif %}

@@ -57,7 +57,8 @@ async def test_configurado_muestra_boton_sin_cargar_nada_antes_del_clic(
     assert 'data-component="chatwoot-launcher"' in html
     assert f'data-chatwoot-base-url="{CHAT}"' in html
     assert 'data-chatwoot-token="token-de-prueba"' in html
-    assert "<span>Chatear</span>" in html
+    assert 'aria-label="Chatear con DataMaq"' in html  # la burbuja no lleva texto: el nombre lo da la etiqueta
+    assert "<span>Chatear</span>" not in html
     assert html.count('data-component="chatwoot-launcher"') == 1
     assert 'class="c-whatsapp-fab' not in html  # un solo botón flotante (#275)
     # Nada del proveedor en el HTML inicial: ni SDK ni llamada de arranque, y sin cookies.

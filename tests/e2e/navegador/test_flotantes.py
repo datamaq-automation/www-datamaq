@@ -81,6 +81,21 @@ def test_hay_un_solo_boton_flotante_segun_es_whatsapp(abrir: AbrirPagina, varian
         assert list(_tapado(abrir(ruta, 390, variante))) == [esperado], ruta
 
 
+ASPECTO = """e => {
+    const s = getComputedStyle(e), c = e.getBoundingClientRect(), i = e.querySelector("svg").getBoundingClientRect();
+    return [c.x, c.y, c.width, c.height, i.width, s.backgroundColor, s.color, s.borderRadius,
+        e.querySelector("path").getAttribute("d"), e.textContent.trim()];
+}"""
+
+
+@pytest.mark.parametrize("ancho", [320, 1366])
+def test_la_burbuja_es_la_misma_en_modo_chat_y_en_modo_whatsapp(abrir: AbrirPagina, ancho: int) -> None:
+    whatsapp = abrir("/contact", ancho, "whatsapp").locator(".c-whatsapp-fab").evaluate(ASPECTO)
+    chat = abrir("/contact", ancho, "chat").locator(".c-chat-fab").evaluate(ASPECTO)
+    assert chat == whatsapp
+    assert chat[2] == chat[3] >= 48
+
+
 @pytest.mark.parametrize("ancho", [320, 390])
 def test_con_el_banner_el_boton_flotante_cede_ante_la_accion_principal(abrir: AbrirPagina, ancho: int) -> None:
     pagina = abrir("/landing/factor-potencia", ancho, banner=True)
