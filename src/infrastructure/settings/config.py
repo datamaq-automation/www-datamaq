@@ -165,10 +165,6 @@ TELEMETRY_WS_URL = os.getenv(
     "TELEMETRY_WS_URL",
     "wss://api.datamaq.com.ar/ws/live" if not DEBUG else "ws://localhost:8000/ws/live",
 )
-# La delegación de presupuestos queda apagada si faltan la URL o el token (D23).
-DATAMAQ_TELEMETRY_URL: str | None = os.getenv("DATAMAQ_TELEMETRY_URL", "").strip() or None
-# Sin valor por defecto: sin la variable no se envía credencial (telemetría responde 401 y se calcula local).
-DATAMAQ_INTERNAL_SERVICE_TOKEN: str | None = os.getenv("DATAMAQ_INTERNAL_SERVICE_TOKEN", "").strip() or None
 
 # GA4 Measurement Protocol (Server-Side Conversion Tracking; en staging se suprime)
 GA4_MEASUREMENT_ID = None if IS_STAGING else os.getenv("GA4_MEASUREMENT_ID", None)
