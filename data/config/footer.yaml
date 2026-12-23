@@ -13,6 +13,8 @@ navigation_groups:
         href: "/contact"
   - title: "Servicios Industriales"
     links:
+      - label: "Instalación de Medidores Powermeter"
+        href: "/landing/instalacion-powermeter"
       - label: "Eficiencia Energética (ISO 50001, sin certificación)"
         href: "/landing/eficiencia-energetica"
       - label: "Montaje Electromecánico en Baja Tensión"

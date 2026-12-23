@@ -13,7 +13,7 @@ from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
 from src.application.chat.dtos.chatwoot_dto import EntradaChat, EventoChatwootDTO, interpretar
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
-from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Paso, Prioridad, Respuesta
+from src.domain.chat.entities import LINEAS, ContextoChat, EstadoChat, MensajeBot, Paso, Prioridad, Respuesta
 from src.domain.chat.ports import ConversacionesGateway, ResponderGateway
 from src.domain.leads.value_objects import LeadSubmissionResult
 
@@ -72,7 +72,7 @@ async def _decir(
 @pytest.mark.asyncio  # type: ignore
 async def _conversacion_completa(caso: AtenderMensaje, chat: ChatSimulado, extra: dict[str, Any] | None = None) -> None:
     for n, texto in enumerate(
-        ["hola", "11 5555 1234", "2", "Pilar", "Ana Pérez", "Frío Sur SA", "El aire no enfría"], start=1
+        ["hola", "11 5555 1234", "3", "Pilar", "Ana Pérez", "Frío Sur SA", "El aire no enfría"], start=1
     ):
         await _decir(caso, chat, texto, n, extra)
 
@@ -105,7 +105,7 @@ async def test_el_saludo_pide_el_contacto_y_despues_ofrece_las_lineas() -> None:
     assert "teléfono o email" in chat.mensajes[0].texto
     await _decir(caso, chat, "11 5555 1234", 2)
     assert [o.valor for o in chat.mensajes[1].opciones][-1] == "otra"
-    assert len(chat.mensajes[1].opciones) == 7
+    assert len(chat.mensajes[1].opciones) == len(LINEAS)
 
 
 @pytest.mark.asyncio  # type: ignore
@@ -141,7 +141,7 @@ async def test_con_la_linea_elegida_pedir_una_persona_deriva_de_inmediato() -> N
     caso, chat, leads = _armar()
     await _decir(caso, chat, "hola", 1)
     await _decir(caso, chat, "11 5555 1234", 2)
-    await _decir(caso, chat, "1", 3)
+    await _decir(caso, chat, "2", 3)
     assert await _decir(caso, chat, "quiero hablar con una persona", 4) == "derivado"
     assert len(leads.completados) == 1
     assert chat.derivaciones == [["linea-electronica-industrial"]]
@@ -299,9 +299,9 @@ async def _adjuntar(caso: AtenderMensaje, chat: ChatSimulado, n: int, texto: str
     [
         (["hola"], "teléfono o email"),
         (["hola", "11 5555 1234"], "¿Sobre qué servicio"),
-        (["hola", "11 5555 1234", "2"], "localidad"),
-        (["hola", "11 5555 1234", "2", "Pilar"], "¿Cómo te llamás?"),
-        (["hola", "11 5555 1234", "2", "Pilar", "Ana"], "empresa o planta"),
+        (["hola", "11 5555 1234", "3"], "localidad"),
+        (["hola", "11 5555 1234", "3", "Pilar"], "¿Cómo te llamás?"),
+        (["hola", "11 5555 1234", "3", "Pilar", "Ana"], "empresa o planta"),
     ],
 )
 @pytest.mark.asyncio  # type: ignore
@@ -330,7 +330,7 @@ async def test_si_el_primer_mensaje_es_un_archivo_saluda_acusa_y_pide_el_contact
 @pytest.mark.asyncio  # type: ignore
 async def test_en_la_descripcion_el_archivo_alcanza_para_derivar(texto: str) -> None:
     caso, chat, leads = _armar()
-    for n, previo in enumerate(["hola", "11 5555 1234", "2", "Pilar", "Ana", "Frío Sur"], start=1):
+    for n, previo in enumerate(["hola", "11 5555 1234", "3", "Pilar", "Ana", "Frío Sur"], start=1):
         await _decir(caso, chat, previo, n)
     contestado = await _adjuntar(caso, chat, 50, texto)
     assert contestado[0] == ACUSE
@@ -359,7 +359,7 @@ def test_un_mensaje_que_es_solo_un_archivo_se_atiende() -> None:
 async def test_dos_mensajes_seguidos_no_se_pisan_ni_repiten_la_pregunta() -> None:
     """Los dos webhooks salen con los atributos de antes de que el bot atienda el primero."""
     caso, chat, _ = _armar()
-    for n, texto in enumerate(["hola", "11 5555 1234", "2"], start=1):
+    for n, texto in enumerate(["hola", "11 5555 1234", "3"], start=1):
         await _decir(caso, chat, texto, n)
     viejos = dict(chat.atributos)
     await caso.ejecutar(EntradaChat(7, "4", "Garín", viejos, False))

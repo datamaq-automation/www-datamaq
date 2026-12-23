@@ -15,7 +15,7 @@ from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
 from src.application.chat.dtos.chatwoot_dto import EntradaChat
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.chat.use_cases.medir_contencion import medir_contencion
-from src.domain.chat.entities import FUERA_DE_ALCANCE, ContextoChat, EstadoChat, Paso, Prioridad, Respuesta
+from src.domain.chat.entities import FUERA_DE_ALCANCE, LINEAS, ContextoChat, EstadoChat, Paso, Prioridad, Respuesta
 from src.infrastructure.cli import medir_contencion as cli_contencion
 from src.infrastructure.composicion.chat import crear_responder
 from tests.unit.test_chat_flujo import ChatSimulado, LeadsSimulados
@@ -226,7 +226,7 @@ def test_quien_ya_conto_su_consulta_no_la_repite() -> None:
 def test_un_saludo_no_es_la_consulta(texto: str) -> None:
     respuesta = BOT.responder(EstadoChat(), texto, SALUDADO)
     assert respuesta.estado == EstadoChat()
-    assert len(respuesta.mensajes[0].opciones) == 7
+    assert len(respuesta.mensajes[0].opciones) == len(LINEAS)
 
 
 def test_empezar_por_una_opcion_o_pidiendo_una_persona() -> None:

@@ -6,6 +6,7 @@ enlace_whatsapp_contacto: "¿Preferís WhatsApp? Escribinos"
 # Línea de servicio que se le pasa al bot según la página (valores de LINEAS en src/domain/chat/entities.py).
 lineas_por_pagina:
   /landing/electronica-industrial-grafica-papelera: electronica_industrial
+  /landing/instalacion-powermeter: instalacion_powermeter
   /landing/control-demanda: control_demanda
   /landing/factor-potencia: factor_potencia
   /landing/calidad-energia: calidad_energia

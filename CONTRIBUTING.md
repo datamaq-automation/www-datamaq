@@ -129,7 +129,7 @@ Variables de entorno (en el `.env` de cada entorno, nunca en git):
 Lo que DevOps crea **por entorno** (producción, staging y local; un agent bot por inbox):
 1. Un agent bot con la URL del webhook de ese entorno, `https://<host>/integraciones/chatwoot/webhook`, y copiar su token y su secreto a las variables de arriba.
 2. Asignar el agent bot al inbox «Website» del entorno. Las conversaciones nuevas quedan `pending` mientras atiende el bot.
-3. Las etiquetas `linea-electronica-industrial`, `linea-limpieza-condensadores-aa`, `linea-control-demanda`, `linea-factor-potencia`, `linea-otra` y `fuera-de-alcance`. El bot no las crea; si falta una, lo registra y deriva igual.
+3. Las etiquetas `linea-electronica-industrial`, `linea-limpieza-condensadores-aa`, `linea-control-demanda`, `linea-factor-potencia`, `linea-instalacion-powermeter`, `linea-calidad-energia`, `linea-banco-capacitores`, `linea-otra` y `fuera-de-alcance`. El bot no las crea; si falta una, lo registra y deriva igual.
 4. Que Chatwoot llegue por red al servidor de www, y www a Chatwoot (`CHATWOOT_API_URL`).
 
 Prueba local con ngrok:

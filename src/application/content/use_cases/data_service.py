@@ -197,23 +197,7 @@ class DataService(SeoLoader, LmsLoader, EditorialLoader):
         return self._cached_landings
 
     def get_landing_campaign(self, slug: str) -> LandingCampaignModel | None:
-        campaigns = self.get_landing_campaigns()
-        if slug == "calidad-energia":
-            return campaigns.calidad_energia
-        elif slug == "telemetria-industrial":
-            return campaigns.telemetria_industrial
-        elif slug == "adquisicion-datos-produccion":
-            return campaigns.adquisicion_datos_produccion
-        elif slug == "planos-electricos":
-            return campaigns.planos_electricos
-        elif slug == "montaje-electromecanico-bt":
-            return campaigns.obras_montaje
-        elif slug == "eficiencia-energetica":
-            return campaigns.eficiencia_energetica
-        elif slug == "electronica-industrial-grafica-papelera":
-            return campaigns.electronica_industrial_grafica_papelera
-        elif slug == "factor-potencia":
-            return campaigns.factor_potencia
-        elif slug == "control-demanda":
-            return campaigns.control_demanda
-        return None
+        # La clave del YAML es el slug con guiones bajos, salvo donde el slug cambió (#242).
+        clave = {"montaje-electromecanico-bt": "obras_montaje"}.get(slug, slug.replace("-", "_"))
+        campania = getattr(self.get_landing_campaigns(), clave, None)
+        return campania if isinstance(campania, LandingCampaignModel) else None
