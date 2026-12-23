@@ -127,5 +127,47 @@ class Respuesta:
     """Solo al derivar."""
 
 
+@dataclass(frozen=True)
+class SesionChat:
+    """Conversación del visitante. `contacto` es secreto: quien lo tiene puede leerla."""
+
+    contacto: str
+    conversacion: int
+
+
+class Autor(StrEnum):
+    """Quién escribió un mensaje, visto desde el sitio."""
+
+    VISITANTE = "visitante"
+    DATAMAQ = "datamaq"
+
+
+@dataclass(frozen=True)
+class ArchivoVisible:
+    nombre: str
+    url: str
+
+
+@dataclass(frozen=True)
+class MensajeVisible:
+    """Mensaje tal como se le muestra al visitante."""
+
+    id: int
+    autor: Autor
+    texto: str
+    enviado: int
+    """Segundos desde 1970 (UTC)."""
+    opciones: tuple[str, ...] = ()
+    archivos: tuple[ArchivoVisible, ...] = ()
+    marca: str = ""
+
+
+@dataclass(frozen=True)
+class ArchivoRecibido:
+    nombre: str
+    tipo: str
+    contenido: bytes
+
+
 def titulo_de_linea(valor: str) -> str:
     return next((o.titulo for o in LINEAS if o.valor == valor), valor)

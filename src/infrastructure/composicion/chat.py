@@ -6,7 +6,9 @@ from functools import lru_cache
 from pathlib import Path
 
 from src.adapters.asistente.gateways.faq_yaml import cargar_faq, cargar_textos
+from src.adapters.chat.controllers.chat_web_controller import ChatWebController
 from src.adapters.chat.controllers.webhook_controller import ChatwootWebhookController
+from src.adapters.chat.gateways.bandeja_gateway import BandejaGateway
 from src.adapters.chat.gateways.chatwoot_gateway import ChatwootGateway
 from src.adapters.chat.gateways.conocimiento_faq import ConocimientoFaq
 from src.adapters.chat.gateways.responder_con_preguntas import ResponderConPreguntas
@@ -46,3 +48,10 @@ def obtener_controlador_chat() -> ChatwootWebhookController | None:
         ahora=lambda: datetime.now(UTC),
     )
     return ChatwootWebhookController(config.CHATWOOT_WEBHOOK_SECRET, atender, logger)
+
+
+def crear_chat_web() -> ChatWebController | None:
+    """None si el panel propio está apagado (`config.chat_propio_habilitado`)."""
+    if not config.chat_propio_habilitado():
+        return None
+    return ChatWebController(BandejaGateway(config.CHATWOOT_API_URL, config.CHATWOOT_INBOX_IDENTIFIER, logger))

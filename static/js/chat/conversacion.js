@@ -1,0 +1,261 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/**
+ * @fileoverview Chat propio: abre el panel, manda lo que escribe la persona y trae las respuestas.
+ * Se descarga recién con el primer clic en un botón de chat.
+ */
+
+import { enviarArchivo, enviarTexto, leerMensajes } from './api.js';
+import { archivoAdmitido, esperaEntreLecturas } from './dominio.js';
+import { agrupar, ajustarAlto, crearBurbuja, elementosDelPanel, marcarFallida, pintarOpciones } from './panel.js';
+
+/** @typedef {import('./api.js').MensajeChat} MensajeChat */
+/** @typedef {import('./api.js').Envio} Envio */
+
+/**
+ * @param {HTMLElement} panel
+ * @param {{
+ *   boton: HTMLElement,
+ *   origen: () => Record<string, string>,
+ *   alRegistrar: (conversacion: number) => void
+ * }} opciones
+ * @returns {{ alternar: () => void, abrir: () => void }}
+ */
+export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
+    const ui = elementosDelPanel(panel);
+    const textos = panel.dataset;
+    const enCelular = window.matchMedia('(max-width: 767.98px)');
+    /** @type {Set<number>} */
+    const vistos = new Set();
+    let enviosEnCurso = 0;
+    let ultimaNovedad = Date.now();
+    let historialLeido = false;
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let proximaLectura;
+    /** @type {HTMLElement} */
+    let volverA = boton;
+
+    const abierto = () => !panel.hidden;
+    const irAlFinal = () => { ui.mensajes.scrollTop = ui.mensajes.scrollHeight; };
+
+    /** @param {boolean} falla */
+    const mostrarFalla = (falla) => {
+        ui.error.textContent = falla ? textos.errorConexion ?? '' : '';
+        ui.whatsapp.hidden = !falla;
+    };
+
+    /** @param {number | null} conversacion @param {MensajeChat[]} mensajes */
+    const mostrar = (conversacion, mensajes) => {
+        const nuevos = mensajes.filter((m) => !vistos.has(m.id));
+        if (!nuevos.length) {
+            return;
+        }
+        nuevos.forEach((m) => {
+            vistos.add(m.id);
+            ui.mensajes.append(crearBurbuja(m, 'enviado'));
+            // Lo que ya estaba en el historial se midió cuando pasó.
+            if (historialLeido && m.marca === 'consulta_registrada' && conversacion) {
+                alRegistrar(conversacion);
+            }
+        });
+        const ultimo = mensajes[mensajes.length - 1];
+        pintarOpciones(ui.opciones, ultimo.autor === 'datamaq' ? ultimo.opciones : [], mandarTexto);
+        ultimaNovedad = Date.now();
+        agrupar(ui.mensajes);
+        irAlFinal();
+    };
+
+    const leer = async () => {
+        clearTimeout(proximaLectura);
+        // Con un envío en curso se espera: su mensaje llegaría por los dos lados y se vería repetido.
+        if (!enviosEnCurso && !document.hidden) {
+            try {
+                const { conversacion, mensajes } = await leerMensajes();
+                if (!enviosEnCurso) {
+                    mostrar(conversacion, mensajes);
+                    historialLeido = true;
+                }
+                mostrarFalla(false);
+            } catch {
+                mostrarFalla(true);
+            }
+        }
+        programar();
+    };
+
+    const programar = () => {
+        clearTimeout(proximaLectura);
+        if (abierto()) {
+            proximaLectura = setTimeout(leer, esperaEntreLecturas(Date.now() - ultimaNovedad));
+        }
+    };
+
+    /**
+     * Muestra el mensaje al instante y lo confirma cuando responde el servidor.
+     * @param {{ texto: string, archivo?: string }} contenido
+     * @param {() => Promise<Envio>} enviar
+     */
+    const mandar = async ({ texto, archivo }, enviar) => {
+        /** @type {MensajeChat} */
+        const provisorio = {
+            id: 0,
+            autor: 'visitante',
+            texto,
+            enviado: Date.now() / 1000,
+            opciones: [],
+            archivos: archivo ? [{ nombre: archivo, url: '' }] : [],
+            marca: '',
+        };
+        const burbuja = crearBurbuja(provisorio, 'enviando');
+        ui.mensajes.append(burbuja);
+        pintarOpciones(ui.opciones, [], mandarTexto);
+        agrupar(ui.mensajes);
+        irAlFinal();
+        enviosEnCurso += 1;
+        try {
+            const { mensaje } = await enviar();
+            if (mensaje) {
+                vistos.add(mensaje.id);
+            }
+            burbuja.replaceWith(crearBurbuja(mensaje ?? provisorio, 'enviado'));
+            mostrarFalla(false);
+        } catch {
+            marcarFallida(burbuja, textos.errorEnvio ?? '', () => {
+                burbuja.remove();
+                mandar({ texto, archivo }, enviar);
+            });
+            ui.whatsapp.hidden = false;
+        } finally {
+            enviosEnCurso -= 1;
+            ultimaNovedad = Date.now();
+            agrupar(ui.mensajes);
+            irAlFinal();
+            programar();
+        }
+    };
+
+    /** @param {string} texto */
+    const mandarTexto = (texto) => {
+        mandar({ texto }, () => enviarTexto(texto, origen()));
+    };
+
+    /** El teclado del celular achica la parte visible, no la página: el panel sigue a la parte visible. */
+    const seguirTeclado = () => {
+        const vista = window.visualViewport;
+        if (vista && enCelular.matches) {
+            panel.style.setProperty('--chat-alto', `${vista.height}px`);
+            panel.style.top = `${vista.offsetTop}px`;
+        } else {
+            panel.style.removeProperty('--chat-alto');
+            panel.style.top = '';
+        }
+    };
+
+    const ocultar = () => {
+        if (!abierto()) {
+            return;
+        }
+        panel.hidden = true;
+        clearTimeout(proximaLectura);
+        boton.setAttribute('aria-expanded', 'false');
+        document.documentElement.classList.remove('con-chat-abierto');
+        volverA.focus();
+    };
+
+    /** En celular, abrir agrega una entrada al historial: así «atrás» cierra el chat y no abandona la página. */
+    const cerrar = () => {
+        if (window.history.state?.chat) {
+            window.history.back();
+        }
+        ocultar();
+    };
+
+    const abrir = () => {
+        if (abierto()) {
+            return;
+        }
+        volverA = document.activeElement instanceof HTMLElement && document.activeElement !== document.body
+            ? document.activeElement : boton;
+        panel.hidden = false;
+        boton.setAttribute('aria-expanded', 'true');
+        document.documentElement.classList.add('con-chat-abierto');
+        panel.setAttribute('aria-modal', String(enCelular.matches));
+        if (enCelular.matches) {
+            window.history.pushState({ chat: true }, '');
+        }
+        seguirTeclado();
+        // En celular no se enfoca el campo: abriría el teclado y taparía el aviso y lo ya conversado.
+        (enCelular.matches ? ui.mensajes : ui.campo).focus();
+        irAlFinal();
+        ultimaNovedad = Date.now();
+        leer();
+    };
+
+    ui.cerrar.addEventListener('click', cerrar);
+    window.addEventListener('popstate', ocultar);
+    window.visualViewport?.addEventListener('resize', seguirTeclado);
+    window.visualViewport?.addEventListener('scroll', seguirTeclado);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && abierto()) {
+            leer();
+        }
+    });
+    panel.addEventListener('keydown', (evento) => {
+        if (evento.key === 'Escape') {
+            cerrar();
+        } else if (evento.key === 'Tab' && enCelular.matches) {
+            retenerFoco(evento, panel);
+        }
+    });
+    ui.form.addEventListener('submit', (evento) => {
+        evento.preventDefault();
+        const texto = ui.campo.value.trim();
+        if (texto) {
+            ui.campo.value = '';
+            ajustarAlto(ui.campo);
+            ui.campo.focus();
+            mandarTexto(texto);
+        }
+    });
+    ui.campo.addEventListener('input', () => ajustarAlto(ui.campo));
+    ui.campo.addEventListener('keydown', (evento) => {
+        if (evento.key === 'Enter' && !evento.shiftKey && !evento.isComposing) {
+            evento.preventDefault();
+            ui.form.requestSubmit();
+        }
+    });
+    ui.archivo.addEventListener('change', () => {
+        const archivo = ui.archivo.files?.[0];
+        ui.archivo.value = '';
+        if (!archivo) {
+            return;
+        }
+        const admitido = archivoAdmitido(archivo);
+        ui.error.textContent = admitido ? '' : textos.errorArchivo ?? '';
+        if (admitido) {
+            mandar({ texto: '', archivo: archivo.name }, () => enviarArchivo(archivo, origen()));
+        }
+    });
+
+    return { abrir, alternar: () => (abierto() ? cerrar() : abrir()) };
+};
+
+/**
+ * A pantalla completa, Tab no puede llevar a lo que quedó tapado.
+ * @param {KeyboardEvent} evento
+ * @param {HTMLElement} panel
+ * @returns {void}
+ */
+const retenerFoco = (evento, panel) => {
+    /** @type {HTMLElement[]} */
+    const enfocables = [...panel.querySelectorAll(/** @type {'button'} */ ('button, a[href], input, textarea, [tabindex="0"]'))]
+        .filter((e) => e.getClientRects().length > 0);
+    const [primero] = enfocables;
+    const ultimo = enfocables[enfocables.length - 1];
+    if (evento.shiftKey && document.activeElement === primero) {
+        evento.preventDefault();
+        ultimo.focus();
+    } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault();
+        primero.focus();
+    }
+};

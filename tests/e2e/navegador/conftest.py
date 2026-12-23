@@ -25,6 +25,14 @@ VARIANTES: dict[str, dict[str, object]] = {
     # Chatwoot configurado pero con ES_WHATSAPP=true: no tiene que aparecer un segundo botón.
     "whatsapp_con_widget": {"ES_WHATSAPP": True, "CHATWOOT_ENABLED": True, "ASISTENTE_HABILITADO": False},
     "chat": {"ES_WHATSAPP": False, "CHATWOOT_ENABLED": True, "ASISTENTE_HABILITADO": False},
+    # Panel propio: el widget puede seguir configurado y no se usa.
+    "chat_propio": {
+        "ES_WHATSAPP": False,
+        "CHATWOOT_ENABLED": True,
+        "ASISTENTE_HABILITADO": False,
+        "CHATWOOT_INBOX_IDENTIFIER": "bandeja-de-prueba",
+        "CHATWOOT_API_URL": "https://chat.example.test",
+    },
     "asistente": {"ES_WHATSAPP": True, "CHATWOOT_ENABLED": False, "ASISTENTE_HABILITADO": True},
 }
 
@@ -147,6 +155,7 @@ def abrir(
     abiertas: list[Page] = []
 
     def _abrir(ruta: str, ancho: int, variante: str = "whatsapp", banner: bool = False) -> Page:
+        monkeypatch.setattr(config, "CHATWOOT_INBOX_IDENTIFIER", "")
         for nombre, valor in VARIANTES[variante].items():
             monkeypatch.setattr(config, nombre, valor)
         widget = bool(VARIANTES[variante]["CHATWOOT_ENABLED"])

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * @fileoverview Botón de chat de Chatwoot con carga a pedido (decisión 2026-12-20).
- * Antes del clic no se inyecta ningún script de Chatwoot ni se escribe cookie o storage,
+ * @fileoverview Botón de chat con carga a pedido: el panel propio o, si no está configurado, el widget de Chatwoot.
+ * Antes del clic no se descarga ningún código de chat ni se escribe cookie o storage,
  * por el consentimiento fail-closed (decisión 2026-10-25).
  */
 
@@ -50,12 +50,61 @@ const medir = (nombre) => {
  */
 const alRecibirMensaje = (evento) => {
     const conversacion = conversacionRegistrada(/** @type {CustomEvent} */ (evento).detail);
-    if (!conversacion || window.localStorage.getItem('userConsent') !== 'accepted') {
+    if (conversacion) {
+        medirRegistro(conversacion);
+    }
+};
+
+/**
+ * @param {string} conversacion
+ * @returns {void}
+ */
+const medirRegistro = (conversacion) => {
+    if (window.localStorage.getItem('userConsent') !== 'accepted') {
         return;
     }
     const clave = `dm_chat_registrado_${conversacion}`;
     if (!window.sessionStorage.getItem(clave) && medir('chat_lead_registrado')) {
         window.sessionStorage.setItem(clave, '1');
+    }
+};
+
+/** @type {Promise<{ abrir: () => void, alternar: () => void }> | null} */
+let chatPropio = null;
+
+/**
+ * Abre el panel propio; la primera vez descarga su código.
+ * @param {HTMLElement} boton
+ * @param {'open' | 'toggle'} accion
+ * @param {(() => void) | null} alFallar
+ * @returns {Promise<void>}
+ */
+const abrirChatPropio = async (boton, accion, alFallar) => {
+    const panel = document.getElementById('dm-chat');
+    if (!chatPropio) {
+        medir('chat_open');
+        chatPropio = import('./conversacion.js').then(({ crearConversacion }) => {
+            if (!panel) {
+                throw new Error('Falta el panel de chat');
+            }
+            return crearConversacion(panel, {
+                boton,
+                origen: atributosDeOrigen,
+                alRegistrar: (conversacion) => medirRegistro(String(conversacion)),
+            });
+        });
+    }
+    try {
+        const chat = await chatPropio;
+        if (accion === 'open') {
+            chat.abrir();
+        } else {
+            chat.alternar();
+        }
+    } catch {
+        chatPropio = null;
+        logWarn('[Chat] No se pudo cargar el panel.');
+        alFallar?.();
     }
 };
 
@@ -67,6 +116,10 @@ const alRecibirMensaje = (evento) => {
  * @returns {void}
  */
 const abrirChat = (boton, accion, alFallar) => {
+    if (boton.dataset.chatPropio) {
+        abrirChatPropio(boton, accion, alFallar);
+        return;
+    }
     const { chatwootBaseUrl: baseUrl = '', chatwootToken: websiteToken = '' } = boton.dataset;
     if (estado === 'cargando') {
         return;
@@ -136,7 +189,7 @@ const reemplazarEnlaces = (boton, alIrAWhatsApp) => {
  */
 export function initChatwootLauncher(alIrAWhatsApp = () => {}) {
     const boton = botonDeChat();
-    if (!boton?.dataset.chatwootBaseUrl || !boton.dataset.chatwootToken) {
+    if (!boton || (!boton.dataset.chatPropio && !(boton.dataset.chatwootBaseUrl && boton.dataset.chatwootToken))) {
         return;
     }
     const modoChat = boton.dataset.esWhatsapp === 'false';
