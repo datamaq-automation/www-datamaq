@@ -1,3 +1,12 @@
+/* Detalle plegado: el resumen queda a la vista y el resto a un toque. */
+.c-home-hero__actions a,.c-home-service-card__cta{justify-content:center;text-align:center}
+.c-home-mas>summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:2.75rem;cursor:pointer;list-style:none;font-weight:600;color:rgb(var(--dm-accent-orange-rgb))}
+.c-home-mas>summary::-webkit-details-marker{display:none}
+.c-home-mas>summary::after{content:"";flex:none;width:.5rem;height:.5rem;margin-right:.3rem;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.c-home-mas[open]>summary{margin-bottom:.75rem}
+.c-home-mas[open]>summary::after{transform:rotate(225deg)}
+.c-home-mas .c-home-service-card__description{margin:0 0 1rem}
+.c-home-mas>summary:focus-visible{outline:2px solid rgb(var(--dm-accent-orange-rgb));outline-offset:2px}
 .c-home-faq__stack{display:grid;gap:1rem}
 .c-home-faq__item{border:1px solid rgba(var(--dm-text-0-rgb),.1);border-radius:1.25rem;background:rgba(var(--dm-surface-0-rgb),.9);overflow:hidden}
 .c-home-faq__summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.2rem 1.25rem;color:var(--dm-text-0);font-weight:700}
@@ -5,9 +14,7 @@
 .c-home-faq__toggle{display:inline-flex;align-items:center;justify-content:center;color:rgb(var(--dm-accent-orange-rgb));transition:transform .24s ease}
 .c-home-faq__item[open] .c-home-faq__toggle{transform:rotate(180deg)}
 .c-home-faq__answer{margin:0;padding:0 1.25rem 1.25rem;color:rgba(var(--dm-text-0-rgb),.74);line-height:1.65}@media(max-width:575.98px){.c-home-faq__summary,.c-home-faq__answer{padding-inline:1rem}}
-.c-home-hero__trust-inline{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .75rem;margin-top:1rem}
 .c-home-hero__trust-logo{flex:0 0 auto;height:clamp(1.6rem,2.7vw,2.05rem);width:auto;opacity:.78;filter:grayscale(1) brightness(1.4)}
-.c-home-hero__trust-chip{border-radius:999px;padding:.48rem .8rem;border:1px solid rgba(var(--dm-text-0-rgb),.16);background:rgba(var(--dm-text-0-rgb),.06);color:rgba(var(--dm-text-0-rgb),.8);font-size:.79rem}
 .app-shell--home{--floating-cta-height: 5.35rem;--fab-offset: 6.4rem;background:radial-gradient(circle at top left,rgba(var(--dm-data-cyan-rgb),.16),transparent 30%),linear-gradient(180deg,var(--dm-bg-0) 0%,var(--dm-bg-1) 38%,var(--dm-bg-2) 100%);color:var(--dm-text-0)}
 .c-home-main{position:relative}
 .c-home-header{position:sticky;top:0;z-index:var(--z-index-header);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(var(--dm-bg-0-rgb),.82);border-bottom:1px solid rgba(var(--dm-text-0-rgb),.1)}
@@ -75,7 +82,6 @@
 .c-home-hero__signals{display:grid;gap:.7rem;margin:1.5rem 0 0;padding:0;list-style:none}
 .c-home-hero__signals li{position:relative;padding-left:1.2rem;color:rgba(var(--dm-text-0-rgb),.84)}
 .c-home-hero__signals li:before{content:"";position:absolute;left:0;top:.65rem;width:.42rem;height:.42rem;border-radius:999px;background:rgb(var(--dm-accent-orange-rgb))}
-.app-shell--variant-direct .c-home-hero__signals li:nth-child(n+3){display:none}
 .c-home-hero__media-card{padding:1.15rem}
 .c-home-hero__media-label,
 .c-home-profile__section-label{margin:0 0 .85rem;color:rgba(var(--dm-text-0-rgb),.6);text-transform:uppercase;letter-spacing:.18em;font-size:.7rem;font-weight:700}
@@ -216,6 +222,15 @@
 .c-home-process__step-number{display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;border-radius:999px;background:rgba(var(--dm-accent-orange-rgb),.16);color:rgb(var(--dm-accent-orange-rgb));font-size:1.15rem;font-weight:800}
 .c-home-process__step-title{font-size:1.1rem;font-weight:700;color:var(--dm-text-0);margin:0}
 .c-home-process__step-text{color:rgba(var(--dm-text-0-rgb),.72);line-height:1.55;margin:0}
+/* En celular: número al lado del título, y guías y cursos solo con el título (el resumen está en su página). */
+@media(max-width:575.98px){
+.c-home-process__steps,#guias .c-home-casos__grid,.c-home-cursos__grid{gap:.75rem}
+.c-home-process__step-card{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.6rem .75rem;padding:1rem}
+.c-home-process__step-number{width:2rem;height:2rem;font-size:1rem}
+.c-home-process__step-text{grid-column:1/-1}
+#guias .c-home-caso-card,.c-home-curso-card{padding:1rem}
+#guias .c-home-caso-card__summary,.c-home-curso-card__description{display:none}
+}
 
 /* Cases home section */
 .c-home-casos{background:linear-gradient(180deg,rgba(var(--dm-bg-0-rgb),.92),rgba(var(--dm-surface-0-rgb),.92))}

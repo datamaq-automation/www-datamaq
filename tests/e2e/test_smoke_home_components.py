@@ -24,9 +24,9 @@ async def test_home_renders_with_all_key_sections():
     assert "Asesoramiento Energético" in html or "Ingeniería de Datos" in html
     assert "Retrofit IoT" in html
 
-    # Proof strip
-    assert "c-home-proof-strip" in html
-    assert "Hablo tres idiomas" in html
+    # Los tres idiomas se cuentan una sola vez, en el encabezado; la franja que los repetía queda en localidades (#279).
+    assert "c-home-proof-strip" not in html
+    assert "Idioma del dinero" in html
     assert "Y los enseño" in html
 
     # Servicios
