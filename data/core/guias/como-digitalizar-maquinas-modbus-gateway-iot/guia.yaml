@@ -1,15 +1,15 @@
 slug: "como-digitalizar-maquinas-modbus-gateway-iot"
 title: "Retrofit IoT Industrial: Cómo conectar pirómetros, balanzas y variadores VFD a la nube y sistemas de gestión"
 seo_title: "Retrofit IoT: pirómetros, balanzas y VFD a la nube | DataMaq"
-meta_description: "Digitalización de maquinaria existente sin recambiar PLCs ni tableros, con Powermeter Gateway multiprotocolo (Modbus RS485, 4-20mA, 0-10V)."
+meta_description: "Digitalización de maquinaria existente sin recambiar PLCs ni tableros, con Powermeter Gateway (Modbus) y Automate (4-20 mA)."
 category: "Automatización & Retrofit IoT"
 reading_time: "4 min de lectura"
-summary: "Digitalización de maquinaria existente en planta sin recambios costosos de PLCs ni nuevos tableros. Uso de Powermeter Gateway multiprotocolo (Modbus RS485, 4-20mA, 0-10V) y telemetría de variables de proceso."
+summary: "Digitalización de maquinaria existente en planta sin recambios costosos de PLCs ni nuevos tableros. Uso de Powermeter Gateway para equipos con Modbus, Powermeter Automate para señales analógicas de 4-20 mA, y telemetría de variables de proceso."
 problem: "Maquinaria industrial aislada o analógica (hornos, tolvas, extrusoras) cuyos datos operativos se anotan manualmente en planillas de papel, impidiendo el costeo en tiempo real y la detección de fallas."
-solution: "Montaje de Powermeter Gateway en riel DIN para capturar señales analógicas y tramas Modbus, transmitiendo variables de proceso a la nube y a sistemas de gestión vía API REST."
+solution: "Montaje en riel DIN de Powermeter Gateway para tramas Modbus y de Powermeter Automate para señales analógicas, transmitiendo variables de proceso a la nube y a sistemas de gestión vía API REST."
 key_takeaways:
   - "Cero inversión en recambio de maquinaria (Cero CAPEX): se digitaliza el equipo actual."
-  - "Conectividad universal: Modbus RS485 (RTU), lazos de corriente 4-20mA y entradas 0-10V."
+  - "Dos caminos según la máquina: Modbus con Gateway, o señales de 4-20 mA con Automate."
   - "Telemetría en tiempo real accesible desde celular y PC, con plataforma Cloud gratuita e histórico completo incluidos con el equipo."
   - "Integración con sistemas de gestión para imputación de costos energéticos y productivos."
 published_at: "2026-08-27"
@@ -27,19 +27,19 @@ content: |
 
   ---
 
-  ## 2. Powermeter Gateway: El Puente Universal de Datos
+  ## 2. Gateway o Automate: Según la Señal de la Máquina
 
-  El **Powermeter Gateway** es un concentrador multiprotocolo de montaje en riel DIN diseñado para entornos industriales severos:
+  Los dos equipos se montan en riel DIN. Se elige según la señal que la máquina ya entrega:
 
-  * **Puerto RS485 Modbus RTU:** Permite conectar hasta 32 dispositivos en bus (variadores de frecuencia Schneider / WEG / Delta, pirómetros Novus / Autonics, controladores de temperatura y centrales de alarma).
-  * **Entradas Analógicas (4-20 mA y 0-10 V):** Lectura directa de transmisores de presión, sensores de nivel por ultrasonido, caudalímetros y termocuplas PT100.
-  * **Entradas Digitales de Pulsos:** Conteo de ciclos mecánicos, conteo de piezas y estados de marcha/parada de línea.
+  * **Powermeter Gateway, para equipos con Modbus:** Lee Modbus RTU (RS485) y Modbus TCP. No mide por sí mismo: toma los datos de equipos que ya los entregan (variadores de frecuencia Schneider / WEG / Delta, pirómetros Novus / Autonics, controladores de temperatura y centrales de alarma).
+  * **Powermeter Automate, para señales analógicas:** Lee transmisores de 4-20 mA, por ejemplo de presión, nivel, caudal o temperatura.
+  * **Powermeter Automate, para señales digitales y de pulsos:** Conteo de ciclos mecánicos, conteo de piezas y estados de marcha/parada de línea.
 
   ---
 
   ## 3. De la Trama Binaria a la Pantalla del Celular
 
-  1. **Captura en Tablero:** El Gateway lee las tramas de los variadores y sensores en planta.
+  1. **Captura en Tablero:** El Gateway lee las tramas Modbus y el Automate, las señales analógicas y digitales.
   2. **Enlace Seguro:** Transmite los datos vía Ethernet o Wi-Fi industrial con encriptación TLS.
   3. **Visualización Gráfica:** Los operarios y jefes de planta acceden al dashboard web en tiempo real sin pagar licencias de software privativas ($0 SaaS).
 
@@ -47,7 +47,7 @@ content: |
 
   ## 4. Integración con Sistemas de Gestión (ERP)
 
-  Como servicio complementario, DataMaq programa la conexión directa entre la telemetría del Gateway y sistemas de gestión contable vía API REST:
+  Como servicio complementario, DataMaq programa la conexión directa entre la telemetría y sistemas de gestión contable vía API REST:
 
   * **Costeo Directo por Lote:** Imputación automática del costo energético real de cada orden de producción según los kWh medidos en el tablero seccional de la máquina.
   * **Control de Mermas:** Cruce entre los kilos pesados en balanzas conectadas por Modbus y las unidades facturadas en el ERP.

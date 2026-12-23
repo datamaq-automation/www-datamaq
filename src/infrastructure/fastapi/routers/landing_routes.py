@@ -43,6 +43,11 @@ LANDINGS: tuple[Landing, ...] = (
     ),
     Landing("factor-potencia", "landings/factor_potencia.html", "Landing de Factor de Potencia no encontrada"),
     Landing("control-demanda", "landings/control_demanda.html", "Landing de Control de Demanda no encontrada"),
+    Landing(
+        "instalacion-powermeter",
+        "landings/instalacion_powermeter.html",
+        "Landing de Instalación de Powermeter no encontrada",
+    ),
 )
 
 # 301 desde el slug anterior (#242): la landing ya no trata de subestaciones.

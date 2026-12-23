@@ -11,6 +11,7 @@ from src.infrastructure.plantillas import lastmod as lastmod_util
 from src.infrastructure.settings import config
 
 _LANDINGS_SITEMAP: tuple[str, ...] = (
+    "instalacion-powermeter",
     "calidad-energia",
     "factor-potencia",
     "control-demanda",

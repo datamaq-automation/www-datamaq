@@ -18,6 +18,7 @@ RUTAS = [
     "/guias/guia-calculo-potencia-contratada-t2-t3",
     "/landing/factor-potencia",
     "/landing/control-demanda",
+    "/landing/instalacion-powermeter",
     "/guias/limpieza-condensador-aire-acondicionado",
 ]
 

@@ -20,7 +20,7 @@ no_entendido: "No llegué a entender eso. Podés preguntarme sobre Powermeter, f
 audio_no_entendido: "No pude distinguir el comando de audio con claridad. ¿Podés escribir tu consulta o repetirla más cerca del micrófono?"
 audio_clasificado: "Audio procesado ({etiqueta}). {respuesta}"
 
-faq_powermeter_equipos: "Trabajamos con la suite Powermeter (compra directa a fábrica): SmartPlus (analizador de energía, potencia y cos φ), Gateway (retrofit IoT vía Modbus RS485 / 4-20mA / 0-10V) y Automate (control automático de picos de demanda y bancos de capacitores)."
+faq_powermeter_equipos: "Trabajamos con la suite Powermeter (compra directa a fábrica): SmartPlus (medidor trifásico de energía, potencia y cos φ), Smart Pro (analizador de red para varios circuitos, con armónicos y THD), Gateway (lee por Modbus los equipos que ya tenés) y Automate (control de picos de demanda y bancos de capacitores, y lectura de sensores de 4-20 mA)."
 faq_factor_potencia: "Realizamos diagnóstico en carga con analizador Powermeter para eliminar multas por cos φ < 0,95 (Res. ENRE 544/2024) y especificar el banco de capacitores exacto."
 faq_potencia_contratada: "Auditamos tus últimas 12 facturas y demanda en planta para eliminar capacidad ociosa y recargos por excesos (Res. ENRE 303/2025), incluyendo análisis de recategorización T3 MT a BT."
 faq_cobertura: "Atendemos en campo en Zona Norte del GBA (Garín, Pilar, Escobar, Tigre, Campana, San Martín y alrededores). Además realizamos Tele-Peritaje Forense de facturas y capacitaciones de forma 100% remota en todo el país."
