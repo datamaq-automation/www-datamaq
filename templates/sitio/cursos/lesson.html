@@ -44,7 +44,7 @@
             {% for seccion in curso.sections %}
                 {% set seccion_loop = loop %}
                 <div class="c-lesson-sidebar-section-group" style="display: flex; flex-direction: column;">
-                    <div class="c-lesson-sidebar-section-title" style="padding: 0.75rem 1.25rem; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--dm-data-cyan); background-color: rgba(var(--dm-bg-1-rgb), 0.15); border-bottom: 1px solid var(--dm-border-0);">
+                    <div class="c-lesson-sidebar-section-title" style="padding: 0.75rem 1.25rem; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--dm-data-cyan); background-color: rgba(var(--dm-surface-0-rgb), 0.15); border-bottom: 1px solid var(--dm-border-0);">
                         {{ seccion.title }}
                     </div>
                     {% for chapter in seccion.chapters %}

@@ -162,8 +162,8 @@ img {
         --tw-font-weight: var(--tw-font-weight-medium);
         font-weight: var(--tw-font-weight-medium);
         transition-property: all;
-        transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
-        transition-duration: var(--tw-duration, var(--default-transition-duration));
+        transition-timing-function: var(--tw-ease, ease);
+        transition-duration: var(--tw-duration, .15s);
         --tw-duration: .2s;
         justify-content: center;
         align-items: center;
@@ -180,8 +180,8 @@ img {
         --tw-font-weight: var(--tw-font-weight-medium);
         font-weight: var(--tw-font-weight-medium);
         transition-property: all;
-        transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
-        transition-duration: var(--tw-duration, var(--default-transition-duration));
+        transition-timing-function: var(--tw-ease, ease);
+        transition-duration: var(--tw-duration, .15s);
         --tw-duration: .2s;
         color: #0c092f;
         background-color: #ff6a00;
@@ -206,8 +206,8 @@ img {
     }
 
     .tw\:btn-outline {
-        border: 1px solid var(--color-dm-border);
-        color: var(--color-dm-text-0);
+        border: 1px solid var(--dm-border-1);
+        color: var(--dm-text-0);
         border-radius: .75rem;
         padding: .75rem 1.5rem;
         min-height: 3rem;
@@ -216,30 +216,6 @@ img {
 
     .tw\:btn-outline:hover {
         background-color: #ffffff0d;
-    }
-
-    .tw\:form-label {
-        color: var(--color-dm-text-muted);
-        margin-bottom: .5rem;
-        font-size: .875rem;
-        font-weight: 600;
-        display: block;
-    }
-
-    .tw\:form-control {
-        background-color: var(--color-dm-surface);
-        border: 1px solid var(--color-dm-border);
-        width: 100%;
-        color: var(--color-dm-text-0);
-        border-radius: .75rem;
-        outline: none;
-        padding: .75rem 1rem;
-        transition: all .2s;
-    }
-
-    .tw\:form-control:focus {
-        border-color: var(--color-dm-primary);
-        box-shadow: 0 0 0 2px #ff6a0080;
     }
 }
 

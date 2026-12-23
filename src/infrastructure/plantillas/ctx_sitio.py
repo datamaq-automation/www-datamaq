@@ -66,10 +66,6 @@ def contexto_contacto(contenido: ContenidoModel) -> tuple[str, dict[str, Any]]:
         "content": content_data,
         "seo": seo,
         "footer": presented.get("footer"),
-        "contact_hero": {
-            "title": f"{contact_data['title']} con {brand_data['brandName']}",
-            "subtitle": contact_data["subtitle"],
-        },
     }
 
 
