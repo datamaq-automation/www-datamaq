@@ -33,9 +33,9 @@ def test_todo_el_css_propio_esta_en_una_capa() -> None:
     carpeta = ROOT / "static/css"
     entrada = (carpeta / "src/input.css").read_text(encoding="utf-8")
     for hoja in carpeta.glob("*.css"):
-        if hoja.name not in ("index.css", "asistente.css"):
+        if hoja.name not in ("index.css", "asistente.css", "chat.css"):
             assert f'@import "../{hoja.name}" layer(components);' in entrada
-    for nombre in ("src/input.css", "src/critical.css", "src/tokens.css", "asistente.css"):
+    for nombre in ("src/input.css", "src/critical.css", "src/tokens.css", "asistente.css", "chat.css"):
         assert _reglas_fuera_de_capa((carpeta / nombre).read_text(encoding="utf-8")) == [], nombre
 
 

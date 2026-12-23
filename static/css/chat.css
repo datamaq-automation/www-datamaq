@@ -1,0 +1,269 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Panel de chat propio. Primero celular: pantalla completa; desde 768 px, tarjeta flotante.
+   Los colores son del chat y no del sitio: la persona reconoce una mensajería y sabe cómo usarla. */
+@layer components {
+    .c-chat {
+        position: fixed;
+        inset: 0;
+        z-index: 1200;
+        display: flex;
+        flex-direction: column;
+        height: var(--chat-alto, 100dvh);
+        background: var(--dm-chat-fondo);
+        color: var(--dm-chat-texto);
+        font-size: 1rem;
+        line-height: 1.4;
+    }
+
+    .c-chat[hidden],
+    .c-chat [hidden] {
+        display: none;
+    }
+
+    .c-chat__cabecera {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        padding: calc(.4rem + env(safe-area-inset-top)) .75rem .4rem .25rem;
+        background: var(--dm-chat-barra);
+    }
+
+    .c-chat__avatar {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        background: var(--dm-accent-orange);
+        color: var(--dm-chat-fondo);
+    }
+
+    .c-chat__quien {
+        min-width: 0;
+    }
+
+    .c-chat__titulo {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 600;
+        line-height: 1.25;
+        color: inherit;
+    }
+
+    .c-chat__estado {
+        margin: 0;
+        font-size: .8rem;
+        color: var(--dm-chat-tenue);
+    }
+
+    .c-chat__icono {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: var(--dm-chat-tenue);
+        cursor: pointer;
+    }
+
+    .c-chat__mensajes {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: .2rem;
+        padding: .75rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .c-chat__aviso {
+        align-self: center;
+        max-width: 34ch;
+        margin: 0 0 .5rem;
+        padding: .4rem .75rem;
+        border-radius: .6rem;
+        background: var(--dm-chat-aviso);
+        color: var(--dm-chat-tenue);
+        font-size: .8rem;
+        text-align: center;
+    }
+
+    .c-chat a {
+        color: var(--dm-chat-enlace);
+        text-decoration: underline;
+    }
+
+    .c-chat__burbuja {
+        position: relative;
+        max-width: 82%;
+        width: fit-content;
+        padding: .4rem .6rem .3rem;
+        border-radius: .6rem;
+        background: var(--dm-chat-barra);
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+
+    .c-chat__burbuja--propia {
+        align-self: flex-end;
+        background: var(--dm-chat-propio);
+    }
+
+    /* La primera burbuja de cada grupo lleva la punta y se separa del autor anterior. */
+    .c-chat__burbuja--primera {
+        margin-top: .5rem;
+        border-top-left-radius: 0;
+    }
+
+    .c-chat__burbuja--propia.c-chat__burbuja--primera {
+        border-top-left-radius: .6rem;
+        border-top-right-radius: 0;
+    }
+
+    .c-chat__burbuja--primera::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -.5rem;
+        border: .25rem solid transparent;
+        border-top-color: var(--dm-chat-barra);
+        border-right-color: var(--dm-chat-barra);
+    }
+
+    .c-chat__burbuja--propia.c-chat__burbuja--primera::before {
+        left: auto;
+        right: -.5rem;
+        border-color: var(--dm-chat-propio) transparent transparent var(--dm-chat-propio);
+    }
+
+    .c-chat__pie {
+        float: right;
+        margin: .35rem 0 0 .75rem;
+        font-size: .7rem;
+        line-height: 1;
+        color: var(--dm-chat-hora);
+    }
+
+    .c-chat__reintentar {
+        display: block;
+        min-height: 2.75rem;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--dm-chat-falla);
+        font: inherit;
+        font-size: .85rem;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    /* Con el teclado abierto queda poco alto: las opciones se desplazan antes de tapar la conversación. */
+    .c-chat__opciones {
+        display: grid;
+        gap: .4rem;
+        flex: none;
+        max-height: 50%;
+        padding: 0 .75rem;
+        overflow-y: auto;
+    }
+
+    .c-chat__opciones:not(:empty) {
+        padding-bottom: .5rem;
+    }
+
+    .c-chat__opcion {
+        min-height: 2.75rem;
+        padding: .5rem 1rem;
+        border: 1px solid var(--dm-chat-campo);
+        border-radius: .75rem;
+        background: var(--dm-chat-barra);
+        color: var(--dm-chat-opcion);
+        font: inherit;
+        font-size: .95rem;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .c-chat__error {
+        margin: 0;
+        padding: 0 1rem;
+        font-size: .85rem;
+        color: var(--dm-chat-falla);
+    }
+
+    .c-chat__whatsapp {
+        align-self: center;
+        padding: .7rem 1rem;
+        font-weight: 600;
+    }
+
+    .c-chat__form {
+        display: flex;
+        align-items: flex-end;
+        gap: .35rem;
+        padding: .4rem .5rem calc(.4rem + env(safe-area-inset-bottom)) .25rem;
+        background: var(--dm-chat-barra);
+    }
+
+    /* 16 px como mínimo: con menos, iOS agranda la página al tocar el campo. */
+    .c-chat__campo {
+        flex: 1;
+        min-width: 0;
+        min-height: 2.75rem;
+        max-height: 7.5rem;
+        padding: .65rem 1rem;
+        border: 0;
+        border-radius: 1.4rem;
+        background: var(--dm-chat-campo);
+        color: inherit;
+        font: inherit;
+        font-size: 1rem;
+        resize: none;
+    }
+
+    .c-chat__campo::placeholder {
+        color: var(--dm-chat-tenue);
+        opacity: 1;
+    }
+
+    .c-chat__enviar {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 0;
+        border-radius: 50%;
+        background: var(--dm-chat-accion);
+        color: var(--dm-chat-fondo);
+        cursor: pointer;
+    }
+
+    .c-chat :is(button, a, textarea, .c-chat__mensajes):focus-visible,
+    .c-chat__adjuntar:focus-within {
+        outline: 2px solid var(--dm-chat-texto);
+        outline-offset: -2px;
+    }
+
+    @media (max-width: 767.98px) {
+        .con-chat-abierto {
+            overflow: hidden;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .c-chat {
+            inset: auto 1.5rem 5.75rem auto;
+            width: 24rem;
+            height: min(38rem, calc(100dvh - 7.5rem));
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: var(--ui-shadow-md);
+        }
+    }
+}

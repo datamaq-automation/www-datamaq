@@ -17,6 +17,22 @@ lineas_por_pagina:
 # Mensaje de error del formulario (static/js/formularios).
 texto_error_envio: "Hubo un inconveniente al enviar la consulta. Podés escribirnos por el chat del sitio."
 
+# Panel de chat propio (templates/sitio/partials/components/chat_panel.html).
+panel:
+  titulo: "DataMaq"
+  estado: "Asistente automático y equipo técnico"
+  bienvenida: "Escribí tu consulta. Te responde el asistente automático y después un técnico."
+  privacidad: "Usamos lo que escribís para responderte."
+  privacidad_enlace: "Política de privacidad"
+  campo: "Mensaje"
+  enviar: "Enviar mensaje"
+  adjuntar: "Adjuntar foto o PDF"
+  cerrar: "Cerrar chat"
+  error_envio: "No se envió. Tocá para reintentar."
+  error_archivo: "Se aceptan fotos (JPG, PNG o WebP) y PDF de hasta 10 MB."
+  error_conexion: "Sin conexión con el chat. Seguimos intentando."
+  whatsapp: "Seguir por WhatsApp"
+
 # Reemplazos en el HTML de las páginas: textos junto a un botón de chat. Los rótulos de los botones los cambia el JS.
 # Los rótulos de teléfono y las respuestas "por WhatsApp" a un formulario no van: siguen siendo ciertos.
 paginas:

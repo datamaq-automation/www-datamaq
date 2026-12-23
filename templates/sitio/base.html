@@ -23,6 +23,10 @@
             {# Sin botones no se dibuja: una región vacía sería ruido para el lector de pantalla. #}
             {% if flotantes | trim %}
             <aside class="c-flotantes" aria-label="Contacto directo">{{ flotantes }}</aside>
+            {% if config.chat_propio_habilitado() %}
+            {% from 'partials/components/chat_panel.html' import chat_panel %}
+            {{ chat_panel(canal_contacto.panel) }}
+            {% endif %}
             {% endif %}
             {% block dock %}{% endblock %}
             {% block footer %}{% endblock %}

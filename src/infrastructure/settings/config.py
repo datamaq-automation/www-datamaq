@@ -97,11 +97,6 @@ def leer_es_whatsapp(entorno: Mapping[str, str]) -> bool:
 ES_WHATSAPP = leer_es_whatsapp(os.environ)
 
 
-def chat_reemplaza_whatsapp() -> bool:
-    """Solo con ES_WHATSAPP en false y el widget configurado; si no, todo sigue yendo a WhatsApp."""
-    return not ES_WHATSAPP and CHATWOOT_ENABLED
-
-
 # Bot de atención (Agent Bot de Chatwoot). Apagado salvo que estén las cuatro: el webhook responde 404.
 CHATWOOT_API_URL = (os.getenv("CHATWOOT_API_URL") or "").strip().rstrip("/")
 CHATWOOT_ACCOUNT_ID = (os.getenv("CHATWOOT_ACCOUNT_ID") or "").strip()
@@ -113,6 +108,20 @@ CHAT_BOT_HABILITADO = bool(
     and CHATWOOT_BOT_TOKEN
     and CHATWOOT_WEBHOOK_SECRET
 )
+# Panel de chat propio: identificador de la bandeja de tipo API de Chatwoot. Solo lo usa el servidor.
+CHATWOOT_INBOX_IDENTIFIER = (os.getenv("CHATWOOT_INBOX_IDENTIFIER") or "").strip()
+
+
+def chat_propio_habilitado() -> bool:
+    """El panel propio reemplaza al widget: exige ES_WHATSAPP en false y la bandeja API configurada."""
+    return not ES_WHATSAPP and bool(CHATWOOT_INBOX_IDENTIFIER) and CHATWOOT_API_URL.startswith(("https://", "http://"))
+
+
+def chat_reemplaza_whatsapp() -> bool:
+    """Solo con ES_WHATSAPP en false y un chat configurado (propio o widget); si no, todo sigue yendo a WhatsApp."""
+    return not ES_WHATSAPP and (CHATWOOT_ENABLED or chat_propio_habilitado())
+
+
 # Horario en que atiende una persona (P-11). Por defecto L a V de 8 a 18 (decisión 2026-12-20).
 CHAT_HORARIO_ATENCION = (
     os.getenv("CHAT_HORARIO_ATENCION") or "lun-vie 08:00-18:00 America/Argentina/Buenos_Aires"

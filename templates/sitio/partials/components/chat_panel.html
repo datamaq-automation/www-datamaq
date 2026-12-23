@@ -1,0 +1,37 @@
+{% import 'partials/components/icon.html' as icon_macro %}
+{# Panel de chat propio: en celular ocupa toda la pantalla; desde 768 px flota abajo a la derecha. #}
+{% macro chat_panel(textos) %}
+<div id="dm-chat" class="c-chat" role="dialog" aria-labelledby="dm-chat-titulo" hidden
+     data-error-envio="{{ textos.error_envio }}"
+     data-error-archivo="{{ textos.error_archivo }}"
+     data-error-conexion="{{ textos.error_conexion }}">
+    <div class="c-chat__cabecera">
+        <button type="button" class="c-chat__icono" data-chat-cerrar aria-label="{{ textos.cerrar }}">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+        </button>
+        <span class="c-chat__avatar" aria-hidden="true">{{ icon_macro.bootstrap_icon('terminal-fill') }}</span>
+        <div class="c-chat__quien">
+            <h2 id="dm-chat-titulo" class="c-chat__titulo">{{ textos.titulo }}</h2>
+            <p class="c-chat__estado">{{ textos.estado }}</p>
+        </div>
+    </div>
+    <div class="c-chat__mensajes" data-chat-mensajes role="log" aria-label="Conversación" tabindex="0">
+        <p class="c-chat__aviso">{{ textos.privacidad }} <a href="/privacidad" target="_blank" rel="noopener">{{ textos.privacidad_enlace }}</a></p>
+        <p class="c-chat__aviso">{{ textos.bienvenida }}</p>
+    </div>
+    <div class="c-chat__opciones" data-chat-opciones role="group" aria-label="Respuestas sugeridas"></div>
+    <p class="c-chat__error" data-chat-error role="status"></p>
+    <a class="c-chat__whatsapp" data-chat-whatsapp data-canal="whatsapp" data-cta="chat sin conexión" href="https://wa.me/{{ config.WHATSAPP_PHONE }}" hidden>{{ textos.whatsapp }}</a>
+    <form class="c-chat__form" data-chat-form>
+        <label class="c-chat__icono c-chat__adjuntar">
+            <span class="tw:sr-only">{{ textos.adjuntar }}</span>
+            <input type="file" class="tw:sr-only" data-chat-archivo accept="image/jpeg,image/png,image/webp,application/pdf">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>
+        </label>
+        <textarea class="c-chat__campo" data-chat-campo rows="1" maxlength="2000" aria-label="{{ textos.campo }}" placeholder="{{ textos.campo }}" enterkeyhint="send"></textarea>
+        <button type="submit" class="c-chat__enviar" aria-label="{{ textos.enviar }}">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M2.5 21 22 12 2.5 3v7l13 2-13 2z"/></svg>
+        </button>
+    </form>
+</div>
+{% endmacro %}
