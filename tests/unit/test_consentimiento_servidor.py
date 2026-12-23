@@ -73,9 +73,9 @@ def test_el_formulario_manda_la_decision_guardada(almacen: str, esperado: str) -
         f"const m = await import({json.dumps(url_con_dobles('formularios/arranque.js', _DOBLES_FORM))});\n"
         f"globalThis.localStorage = {almacen};\n"
         "globalThis.window = { location: { href: 'https://datamaq.com.ar/' } };\n"
-        "globalThis.document = { querySelector: () => null };\n"
+        "globalThis.document = { querySelector: () => null, querySelectorAll: () => [] };\n"
         "globalThis.HTMLInputElement = class {}; globalThis.HTMLTextAreaElement = class {};\n"
-        "const yo = { form: { dataset: {}, querySelector: () => null }, submissionKey: 'k' };\n"
+        "const yo = { form: { dataset: {}, querySelector: () => null, querySelectorAll: () => [] }, submissionKey: 'k' };\n"
         "process.stdout.write(JSON.stringify(m.FormManager.prototype.collectData.call(yo).cookieConsent));\n"
     )
     res = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True)

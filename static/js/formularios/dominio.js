@@ -28,6 +28,7 @@ export function generarClaveEnvio() {
  *   campaignData: import('../types.js').CampaignData | null,
  *   captchaToken: string | null,
  *   zonaElegida: string,
+ *   camposPropios: string[],
  *   dataset: DOMStringMap,
  *   createdAt: string,
  *   pageLocation: string,
@@ -60,6 +61,7 @@ export function armarPayload(getVal, contexto) {
     if (equipo) extraDetails.push(`Tipo de equipo: ${equipo}`);
     if (lugar) extraDetails.push(`Lugar: ${lugar}`);
     if (maquinas) extraDetails.push(`Máquinas / Variables: ${maquinas}`);
+    extraDetails.push(...contexto.camposPropios);
     if (extraDetails.length > 0) {
         comment = comment ? `[${extraDetails.join(' | ')}]\n${comment}` : `[${extraDetails.join(' | ')}]`;
     }

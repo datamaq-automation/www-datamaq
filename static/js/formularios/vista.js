@@ -58,6 +58,20 @@ export function leerCaptcha(form, getVal) {
 }
 
 /**
+ * Campos propios de una página (nivel de tensión, tipo de obra…): viajan en el comentario con su nombre.
+ *
+ * @param {HTMLFormElement} form
+ * @returns {string[]} «Etiqueta: valor», en el orden del formulario.
+ */
+export function leerCamposPropios(form) {
+    /** @type {NodeListOf<HTMLInputElement | HTMLSelectElement>} */
+    const campos = form.querySelectorAll('[data-detalle]');
+    return [...campos]
+        .filter((campo) => campo.value && (campo.type !== 'radio' || /** @type {HTMLInputElement} */ (campo).checked))
+        .map((campo) => `${campo.dataset.detalle}: ${campo.value}`);
+}
+
+/**
  * La zona que la persona elige (campo visible) pesa más que el valor fijo de la
  * plantilla (data-localidad). Un input oculto no es una elección.
  *

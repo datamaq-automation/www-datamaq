@@ -19,7 +19,7 @@ def _reglas_fuera_de_capa(css: str) -> list[str]:
     for i, caracter in enumerate(limpio):
         if caracter == "{":
             selector = limpio[inicio:i].rsplit(";", 1)[-1].strip()
-            if nivel == 0 and not selector.startswith(("@layer", ":root", "@font-face", "@keyframes")):
+            if nivel == 0 and not selector.startswith(("@layer", "@theme", ":root", "@font-face", "@keyframes")):
                 sueltas.append(selector)
             nivel += 1
         elif caracter == "}":
@@ -66,3 +66,16 @@ def test_no_se_usan_tokens_sin_definir() -> None:
     # Con valor de respaldo, `var(--x, ...)`, la ausencia está prevista.
     faltan = {(f, token) for f, texto in textos.items() for token in re.findall(r"var\((--[\w-]+)\s*\)", texto)}
     assert sorted((f, token) for f, token in faltan if token not in definidos) == []
+
+
+def test_las_clases_de_color_de_marca_tienen_css() -> None:
+    """Eran 447 usos sin efecto: tarjetas transparentes y texto secundario en blanco (#283)."""
+    css = (ROOT / "static/css/index.css").read_text(encoding="utf-8").replace("\\", "")
+    fuentes = [*(ROOT / "templates").rglob("*.html"), *(ROOT / "static/js").rglob("*.js")]
+    clases = {
+        clase
+        for fuente in fuentes
+        for clase in re.findall(r"tw:(?:[a-z-]+:)*(?:bg|text|border)-dm-[a-z0-9-]+", fuente.read_text(encoding="utf-8"))
+    }
+    assert len(clases) > 10
+    assert sorted(c for c in clases if not re.search(re.escape(f".{c}") + r"[^\w-]", css)) == []
