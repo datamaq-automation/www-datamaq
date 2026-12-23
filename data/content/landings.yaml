@@ -26,6 +26,41 @@ calidad_energia:
     title: "Solicitá una Auditoría de Calidad de Energía"
     subtitle: "Envianos los datos de tu planta para evaluar perturbaciones, contenido armónico o renegociar tu potencia contratada."
     cta_button: "Solicitar Auditoría en Planta"
+    empresa_requerida: true
+    badge: "Relevamiento B2B Directo"
+    badge_icono: "activity"
+    nombre_placeholder: "Ej: Ing. Gustavo Rossi"
+    empresa_placeholder: "Ej: Envases Garín S.A."
+    ocultos: {service_interest: "calidad-energia"}
+    campos:
+      - nombre: "nivel_tension"
+        etiqueta: "Nivel de Tensión / Suministro"
+        ayuda: "Nivel de tensión de suministro"
+        opciones:
+          - valor: "Tarifa 3 BT (50 a 300 kW)"
+          - valor: "Media Tensión (13.2 / 33 kV) con TI y TV existentes"
+            etiqueta: "Media Tensión (13.2 / 33 kV) con TI y TV existentes y operativos"
+          - valor: "Tarifa 2 BT (hasta 50 kW)"
+          - valor: "Subestación propia con TI y TV existentes"
+            etiqueta: "Subestación propia con TI y TV existentes y operativos"
+          - valor: "A determinar / No sabe"
+      - nombre: "distribuidora"
+        etiqueta: "Distribuidora Eléctrica"
+        ayuda: "Seleccioná tu distribuidora"
+        opciones:
+          - valor: "Edenor"
+          - valor: "Edesur"
+          - valor: "Edelap"
+          - valor: "Cooperativa Eléctrica"
+          - valor: "Otra distribuidora"
+    comentario_label: "Perturbación o motivo de auditoría"
+    comentario_placeholder: "Ej: Tenemos disparos erráticos en variadores, calentamiento de cables neutros o queremos revisar la potencia contratada para bajar cargos fijos."
+    whatsapp:
+      texto: "Hola Agustín! Te envío la consulta por auditoría de calidad de energía y armónicos."
+      landing: "calidad-energia"
+      evento: "contact_whatsapp_b2b"
+      evento_etiqueta: "whatsapp_calidad_energia_form"
+    nota: "Respuesta directa por Agustín Bustos. Relevamiento deducible al 100% de la propuesta."
   proof_items:
     - title: "Peritajes en Plantas Industriales de Zona Norte"
       description: "Mediciones de armónicos y optimización de potencia para plantas industriales en Garín, Pilar, Tigre, Campana y San Martín."
@@ -157,6 +192,46 @@ planos_electricos:
     title: "Cotizá la Elaboración de Planos para tu Planta"
     subtitle: "Completá el formulario para recibir una propuesta técnica a medida."
     cta_button: "Enviar Solicitud de Cotización"
+    empresa_requerida: true
+    badge_icono: "send-check"
+    nombre_placeholder: "Ej: Ing. Marcelo Rossi"
+    empresa_placeholder: "Ej: Papelera del Norte S.A."
+    con_comentario: false
+    ocultos: {service_interest: "planos-electricos", utm_source: "google_ads", utm_campaign: "planos_electricos_b2b"}
+    campos:
+      - nombre: "ubicacion"
+        etiqueta: "Ubicación de Planta"
+        ayuda: "Ubicación geográfica de la planta"
+        opciones:
+          - valor: "Zona Norte GBA"
+          - valor: "CABA"
+          - valor: "GBA Oeste / Sur"
+          - valor: "Otra ubicación"
+      - nombre: "tableros_estimados"
+        etiqueta: "Cant. de Tableros"
+        ayuda: "Cantidad estimada de tableros"
+        opciones:
+          - valor: "1 a 3 tableros"
+          - valor: "4 a 10 tableros"
+          - valor: "Más de 10 tableros"
+      - nombre: "requiere_firma"
+        etiqueta: "¿Requiere Firma Matriculada?"
+        ayuda: "Firma de un profesional matriculado"
+        tipo: "opciones"
+        elegida: "nsnc"
+        opciones:
+          - valor: "si"
+            etiqueta: "Sí (Edenor/ART)"
+          - valor: "no"
+            etiqueta: "No (Uso Interno)"
+          - valor: "nsnc"
+            etiqueta: "A consultar"
+    whatsapp:
+      texto: "Hola Agustín! Te contacto para cotizar planos eléctricos en planta."
+      landing: "planos-electricos"
+      evento: "conversion_whatsapp_planos"
+      evento_etiqueta: "whatsapp_planos_form"
+    nota: "Atención directa por Agustín Bustos. Relevamiento presencial en Zona Norte GBA / CABA."
   proof_items:
     - title: "Relevamiento Presencial en Zona Norte GBA / CABA"
       description: "Inspección directa en planta de tableros generales (TGBT), seccionales, conductores y protecciones."
@@ -202,6 +277,39 @@ obras_montaje:
     title: "Solicitá Cotización de Obra Electromecánica"
     subtitle: "Completá el formulario para coordinar la inspección inicial en planta y elaborar la propuesta técnica llave en mano."
     cta_button: "Solicitar Relevamiento y Cotización"
+    empresa_requerida: true
+    badge: "Cotización Llave en Mano"
+    badge_icono: "building-gear"
+    nombre_placeholder: "Ej: Ing. Carlos Menéndez"
+    empresa_placeholder: "Ej: Manufactura Tigre S.A."
+    ocultos: {service_interest: "montaje-electromecanico-bt"}
+    campos:
+      - nombre: "tipo_obra"
+        etiqueta: "Tipo de Proyecto"
+        ayuda: "Seleccioná el tipo de proyecto"
+        opciones:
+          - valor: "Tablero General TGBT / CCM"
+          - valor: "Tendido de Potencia y Bandejas"
+          - valor: "Mantenimiento Electromecánico BT"
+          - valor: "Ampliación / Repotenciación"
+      - nombre: "potencia_estimada"
+        etiqueta: "Potencia Estimada (kVA)"
+        ayuda: "Rango de potencia estimada"
+        opciones:
+          - valor: "Hasta 160 kVA"
+          - valor: "200 a 400 kVA"
+          - valor: "500 a 1000 kVA"
+          - valor: "1250 a 2500 kVA"
+          - valor: "Más de 2500 kVA"
+          - valor: "A determinar / Relevamiento"
+    comentario_label: "Detalle del proyecto o pliego técnico"
+    comentario_placeholder: "Ej: Necesitamos montar un TGBT de 630 A y medición para ampliación de nave industrial."
+    whatsapp:
+      texto: "Hola Agustín! Te contacto para cotizar una obra electromecánica en planta."
+      landing: "montaje-electromecanico-bt"
+      evento: "contact_whatsapp_b2b"
+      evento_etiqueta: "whatsapp_obras_montaje_form"
+    nota: "Atención directa por Agustín Bustos. Relevamiento deducible al 100% de la obra."
   proof_items:
     - title: "Trabajo en Plantas de Zona Norte"
       description: "Montaje y puesta en marcha de medición en plantas de Garín, Pilar, Tigre, Campana y San Martín, con apego a las normas de seguridad."
@@ -252,6 +360,36 @@ eficiencia_energetica:
     title: "Solicitá Diagnóstico de Eficiencia Energética"
     subtitle: "Envianos los datos de tu planta para coordinar un relevamiento preliminar y evaluar oportunidades de optimización energética."
     cta_button: "Solicitar Diagnóstico en Planta"
+    empresa_requerida: true
+    badge: "Relevamiento Energético B2B"
+    badge_icono: "lightning-charge"
+    nombre_placeholder: "Ej: Ing. Martín Gómez"
+    empresa_placeholder: "Ej: Industrias Tigre S.A."
+    ocultos: {service_interest: "eficiencia-energetica"}
+    campos:
+      - nombre: "distribuidora"
+        etiqueta: "Distribuidora Eléctrica"
+        ayuda: "Distribuidora eléctrica de tu planta"
+        opciones:
+          - valor: "Edenor"
+          - valor: "Edesur"
+          - valor: "Edelap"
+          - valor: "Cooperativa Eléctrica"
+          - valor: "Otra distribuidora"
+      - nombre: "tarifa"
+        etiqueta: "Tarifa / Suministro"
+        ayuda: "Categoría tarifaria de tu suministro"
+        requerido: false
+        opciones:
+          - valor: "T3 Media Tensión (MT)"
+            etiqueta: "T3 Media Tensión (MT, con TI y TV existentes y operativos)"
+          - valor: "T3 Baja Tensión (BT)"
+          - valor: "T2 Comercial / Industrial"
+          - valor: "No estoy seguro"
+            etiqueta: "No estoy seguro / A consultar"
+    comentario_label: "Detalles de la Planta o Consulta"
+    comentario_placeholder: "Contanos sobre tus equipos principales (compresores, inyectoras, hornos), turnos o si buscás implementar gestión energética alineada a ISO 50001 (sin certificación)..."
+    nota: "Honorarios profesionales a cotizar. Relevamiento inicial deducible al 100%."
   proof_items:
     - title: "Peritaje y Dirección a Cargo de Agustín Bustos"
       description: "Técnico Universitario, Posgrado en Eficiencia Energética (ITBA), Docente ISFT 199 Tigre en Ciencia de Datos e IA."

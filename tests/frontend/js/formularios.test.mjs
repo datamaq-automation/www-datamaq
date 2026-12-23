@@ -7,7 +7,7 @@ import { cargar } from './cargar.mjs';
 const { armarPayload, generarClaveEnvio } = await cargar('formularios/dominio.js');
 
 const contexto = {
-    campaignData: null, captchaToken: null, zonaElegida: '', dataset: { localidad: 'Pilar' },
+    campaignData: null, captchaToken: null, zonaElegida: '', camposPropios: [], dataset: { localidad: 'Pilar' },
     createdAt: 'f', pageLocation: 'u', trafficSource: 'directo', submissionKey: 'k', cookieConsent: 'pending',
 };
 const leer = (/** @type {Record<string, string>} */ campos) => (/** @type {string} */ id) => campos[id] || '';
@@ -24,6 +24,11 @@ test('los detalles se anteponen al comentario y la zona elegida pesa más', () =
     const datos = armarPayload(leer({ cargo: 'Jefe', potencia: '80', comentario: 'hola' }), { ...contexto, zonaElegida: 'Tigre' });
     assert.equal(datos.comment, '[Cargo: Jefe | Potencia: 80 kW]\nhola');
     assert.equal(datos.geographicLocation, 'Tigre');
+});
+
+test('los campos propios de una landing van al comentario con su nombre', () => {
+    const datos = armarPayload(leer({ comentario: 'hola' }), { ...contexto, camposPropios: ['Tipo de Proyecto: TGBT'] });
+    assert.equal(datos.comment, '[Tipo de Proyecto: TGBT]\nhola');
 });
 
 test('la clave de envío es un UUID v4', () => {

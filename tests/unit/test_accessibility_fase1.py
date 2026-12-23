@@ -64,25 +64,12 @@ def test_contact_form_modal_accessibility() -> None:
         assert "tw:touch-manipulation" in classes
 
 
-def test_landing_pages_forms_accessibility() -> None:
-    """Valida inputs y submit buttons de formularios en landing pages."""
-    landings = [
-        "templates/sitio/landings/calidad_energia.html",
-        "templates/sitio/landings/obras_montaje.html",
-        "templates/sitio/landings/planos_electricos.html",
-    ]
-
-    for landing in landings:
-        elements = _get_elements(landing)
-        submits = [attrs for tag, attrs in elements if tag == "button" and attrs.get("type") == "submit"]
-        assert len(submits) > 0, f"Submit button not found in {landing}"
-        classes = submits[0].get("class", "").split()
-        assert "tw:min-h-[48px]" in classes, f"min-h-[48px] missing in submit button of {landing}"
-
-        tel_inputs = [attrs for tag, attrs in elements if tag == "input" and attrs.get("type") == "tel"]
-        assert len(tel_inputs) > 0, f"type=tel missing in {landing}"
-        assert tel_inputs[0].get("inputmode") == "tel", f"inputmode=tel missing in {landing}"
-        assert tel_inputs[0].get("autocomplete") == "tel", f"autocomplete=tel missing in {landing}"
+def test_las_landings_no_escriben_su_propio_formulario() -> None:
+    """Un formulario escrito aparte perdía datos: pedía campos que nunca se enviaban (#283)."""
+    carpeta = Path(__file__).resolve().parents[2] / "templates/sitio/landings"
+    paginas = sorted(carpeta.glob("*.html"))
+    assert len(paginas) >= 8
+    assert [p.name for p in paginas if "<form" in p.read_text(encoding="utf-8")] == []
 
 
 def test_mobile_dock_and_fab_touch_targets() -> None:
