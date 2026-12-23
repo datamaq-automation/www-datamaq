@@ -13,7 +13,7 @@ from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
 from src.application.chat.dtos.chatwoot_dto import EntradaChat, EventoChatwootDTO, interpretar
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
-from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Paso, Respuesta
+from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Paso, Prioridad, Respuesta
 from src.domain.chat.ports import ConversacionesGateway, ResponderGateway
 from src.domain.chat.value_objects.horario import leer_horario
 from src.domain.leads.value_objects import LeadSubmissionResult
@@ -28,6 +28,7 @@ class ChatSimulado(ConversacionesGateway):
         self.mensajes: list[MensajeBot] = []
         self.atributos: dict[str, Any] = {}
         self.derivaciones: list[list[str]] = []
+        self.prioridades: list[Prioridad | None] = []
 
     async def enviar(self, conversacion_id: int, mensaje: MensajeBot) -> None:
         self.mensajes.append(mensaje)
@@ -35,8 +36,9 @@ class ChatSimulado(ConversacionesGateway):
     async def guardar_atributos(self, conversacion_id: int, atributos: dict[str, Any]) -> None:
         self.atributos.update(atributos)
 
-    async def derivar(self, conversacion_id: int, etiquetas: list[str]) -> None:
+    async def derivar(self, conversacion_id: int, etiquetas: list[str], prioridad: Prioridad | None = None) -> None:
         self.derivaciones.append(etiquetas)
+        self.prioridades.append(prioridad)
 
 
 class LeadsSimulados(SubmitLeadUseCase):

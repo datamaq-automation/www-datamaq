@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from src.domain.chat.entities import MensajeBot
+from src.domain.chat.entities import MensajeBot, Prioridad
 from src.domain.chat.ports import ConversacionesGateway
 
 
@@ -51,7 +51,7 @@ class ChatwootGateway(ConversacionesGateway):
         # `merge` conserva los atributos que puso el widget (pagina_origen, utm_campaign, localidad).
         await self._post(conversacion_id, "custom_attributes", {"custom_attributes": atributos, "merge": True})
 
-    async def derivar(self, conversacion_id: int, etiquetas: list[str]) -> None:
+    async def derivar(self, conversacion_id: int, etiquetas: list[str], prioridad: Prioridad | None = None) -> None:
         if etiquetas:
             try:
                 await self._post(conversacion_id, "labels", {"labels": etiquetas})
@@ -60,4 +60,10 @@ class ChatwootGateway(ConversacionesGateway):
                 self._logger.warning(
                     "[Chatwoot] No se pudo etiquetar la conversación %s; se deriva igual", conversacion_id
                 )
+        if prioridad is not None:
+            try:
+                await self._post(conversacion_id, "toggle_priority", {"priority": prioridad.value})
+            except httpx.HTTPError:
+                # La prioridad ordena la bandeja; que falle no puede dejar a la persona sin atención.
+                self._logger.warning("[Chatwoot] Sin prioridad en la conversación %s; se deriva igual", conversacion_id)
         await self._post(conversacion_id, "toggle_status", {"status": "open"})

@@ -12,7 +12,7 @@ from src.application.chat.mappers.chat_mapper import (
     atributos_de_registro,
     atributos_desde_estado,
     estado_desde_atributos,
-    etiqueta_de_linea,
+    etiquetas_de,
 )
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.chat.entities import (
@@ -105,6 +105,13 @@ class AtenderMensaje:
             eco=entrada.texto if entrada.desde_seleccion else "",
         )
         await self._publicar(entrada, respuesta, nuevo)
+        # Para medir la contención: solo ids y resultado, nunca lo que la persona escribió.
+        logger.info(
+            "[Chat] Vuelta: conversacion=%s derivada=%s faqs=%s",
+            entrada.conversacion_id,
+            "si" if respuesta.derivar else "no",
+            nuevo.faqs or "-",
+        )
         if respuesta.derivar:
             return "derivado"
         return "saludado" if _acaba_de_saludar(nuevo) else "respondido"
@@ -121,7 +128,7 @@ class AtenderMensaje:
         for mensaje in mensajes:
             await self._conversaciones.enviar(entrada.conversacion_id, mensaje)
         if respuesta.derivar:
-            await self._conversaciones.derivar(entrada.conversacion_id, etiqueta_de_linea(nuevo.linea))
+            await self._conversaciones.derivar(entrada.conversacion_id, etiquetas_de(nuevo), respuesta.prioridad)
 
     async def _registrar(self, solicitud: SolicitudLead, entrada: EntradaChat) -> bool:
         """Registra el lead, o completa el ya registrado. True solo si es un registro nuevo y quedó guardado."""

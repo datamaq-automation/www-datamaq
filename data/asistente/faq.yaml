@@ -1,7 +1,7 @@
 # Preguntas frecuentes del asistente técnico DataMaq.
 # Cada entrada define un id y las formas en que un visitante suele consultarlo.
 # La respuesta visible se resuelve desde data/asistente/texts.yaml bajo la clave «faq_<id>».
-umbral: 0.35
+umbral: 0.30
 preguntas:
   - id: powermeter_equipos
     formas:
