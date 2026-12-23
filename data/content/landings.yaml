@@ -692,6 +692,10 @@ instalacion_powermeter:
       answer: "SmartPlus mide un circuito trifásico: consumo, potencia y factor de potencia. Smart Pro tiene 5 o 15 entradas de corriente y también mide armónicos y THD. Conviene cuando hay varios circuitos o problemas de calidad de energía."
     - question: "¿En qué zona trabajan?"
       answer: "En Zona Norte del GBA y alrededores. Si estás más lejos, contanos la localidad y te decimos si llegamos."
+  aliados:
+    titulo: "¿Sos consultor o vendés equipos?"
+    texto: "Instalamos para tus clientes en Zona Norte del GBA y alrededores. Vos seguís a cargo de la relación: no les ofrecemos servicios por nuestra cuenta. Montamos, dejamos el equipo transmitiendo y te entregamos el acta con fotos."
+    boton: "Consultar por una instalación"
   related_title: "Para qué sirve medir"
   related_links:
     - label: "Control de demanda y potencia contratada"

@@ -134,6 +134,24 @@
 </section>
 {% endif %}
 
+{% if campaign.aliados %}
+<!-- Consultores y vendedores de equipos -->
+<section class="tw:py-10" aria-labelledby="aliados-title">
+    <div class="tw:container tw:mx-auto tw:px-4 tw:max-w-3xl">
+        <div class="tw:p-6 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-2xl tw:space-y-4">
+            <h2 id="aliados-title" class="tw:text-2xl tw:font-bold tw:text-white">{{ campaign.aliados.titulo }}</h2>
+            <p class="tw:text-base tw:text-dm-text-muted tw:leading-relaxed">{{ campaign.aliados.texto }}</p>
+            <a href="#formulario"
+               data-cta="aliados"
+               data-landing="{{ landing_slug }}"
+               class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:inline-flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation">
+                {{ campaign.aliados.boton }}
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
 {% if campaign.related_links %}
 <!-- Temas relacionados -->
 <section class="tw:py-10" aria-labelledby="temas-relacionados-title">
