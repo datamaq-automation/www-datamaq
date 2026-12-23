@@ -44,12 +44,13 @@ def test_sin_contacto_no_se_envia_y_el_foco_va_al_error(abrir: AbrirPagina) -> N
     expect(email).to_be_focused()
     expect(email).to_have_attribute("aria-invalid", "true")
     expect(email).to_have_accessible_description(re.compile("^Dejanos un email o un teléfono para poder responderte."))
-    # La etiqueta tiene que verse: el encabezado fijo tapa la franja de arriba.
-    alto_encabezado = pagina.locator("header").first.bounding_box()
-    etiqueta = pagina.locator('label[for="contacto-email"]').bounding_box()
-    assert alto_encabezado is not None
-    assert etiqueta is not None
-    assert etiqueta["y"] >= alto_encabezado["y"] + alto_encabezado["height"]
+    # La etiqueta tiene que verse: el encabezado fijo tapa la franja de arriba. Se espera la posición
+    # final, porque el desplazamiento es animado.
+    pagina.wait_for_function(
+        """() => document.querySelector('label[for="contacto-email"]').getBoundingClientRect().top
+            >= document.querySelector('header').getBoundingClientRect().bottom""",
+        timeout=5000,
+    )
     assert enviados == []
     assert pagina.evaluate("window.__eventos") == []
 
