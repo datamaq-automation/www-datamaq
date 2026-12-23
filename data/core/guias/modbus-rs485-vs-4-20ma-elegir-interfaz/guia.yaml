@@ -6,7 +6,7 @@ category: "Automatización & Retrofit IoT"
 reading_time: "7 min de lectura"
 summary: "Criterio práctico para decidir por dónde sacar los datos de un equipo que ya está en la línea: qué resuelve cada interfaz, cuándo conviene cada una y qué hacer cuando la máquina no expone ninguna señal."
 problem: "Digitalizar maquinaria existente sin saber qué interfaz usar termina en dos errores caros: cablear analógico donde había un bus disponible, o intentar leer un bus propietario que no está documentado."
-solution: "Relevamiento de las señales que la máquina ya expone y elección de la interfaz de retrofit con Powermeter Gateway, sin reemplazar instrumentación ni intervenir la lógica de control."
+solution: "Relevamiento de las señales que la máquina ya expone y elección del equipo de retrofit (Powermeter Gateway para Modbus, Powermeter Automate para 4-20 mA), sin reemplazar instrumentación ni intervenir la lógica de control."
 key_takeaways:
   - "Si el equipo tiene un puerto serie con Modbus RTU documentado, casi siempre es el camino: un par de cables trae decenas de variables."
   - "4-20 mA transporta una sola variable por lazo, pero es inmune al ruido y funciona con instrumentación de cualquier antigüedad."
@@ -99,11 +99,11 @@ content: |
 
   Conviene decirlo con claridad porque es la primera objeción de cualquier jefe de mantenimiento:
 
-  * **No modifica la lógica de control.** El gateway lee registros o mide una señal; no escribe consignas ni interviene el programa del PLC.
+  * **No modifica la lógica de control.** El equipo lee registros o mide una señal; no escribe consignas ni interviene el programa del PLC.
   * **No reemplaza instrumentación.** Usa los transmisores y sensores que ya están calibrados y en servicio.
   * **No invalida garantías**, porque no se interviene el equipo. En máquinas con garantía vigente igual conviene dejarlo asentado con el proveedor antes de trabajar.
 
-  El **Powermeter Gateway** soporta Modbus RS485, 4-20 mA y 0-10 V en el mismo dispositivo, de modo que una máquina con un variador Modbus y dos transmisores analógicos se resuelve con una sola instalación.
+  El **Powermeter Gateway** lee solo Modbus (RTU y TCP). El **Powermeter Automate** tiene entradas analógicas y también lee Modbus, de modo que una máquina con un variador Modbus y dos transmisores de 4-20 mA se puede resolver con un solo equipo.
 
   ---
 

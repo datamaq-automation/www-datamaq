@@ -2,9 +2,9 @@ calidad_energia:
   slug: "calidad-energia"
   badge: "Normativa IEEE 519-2022 · Res. ENRE 303/2025 · GBA Norte"
   hero_title: "Auditorías de Calidad de Energía, Armónicos IEEE 519 y Recategorización CSC"
-  hero_subtitle: "Medición pericial de distorsión armónica total THD (tensión y corriente), transitorios y optimización de Capacidad de Suministro Contratada (Res. ENRE 303/2025). Telemetría bonificada al 100%."
+  hero_subtitle: "Medición de armónicos y distorsión armónica total (THD) con analizador de red, y optimización de Capacidad de Suministro Contratada (Res. ENRE 303/2025). Telemetría bonificada al 100%."
   seo_title: "Calidad de Energía, Armónicos IEEE 519 y CSC | DataMaq"
-  meta_description: "Medición pericial de armónicos THD, transitorios y optimización de Capacidad de Suministro Contratada (Res. ENRE 303/2025). Telemetría bonificada."
+  meta_description: "Medición de armónicos y THD con analizador de red, y optimización de Capacidad de Suministro Contratada (Res. ENRE 303/2025). Telemetría bonificada."
   hero_pills:
     - { icon: "bi-activity", label: "THD de Tensión y Corriente (IEEE 519)" }
     - { icon: "bi-graph-up-arrow", label: "Optimización de Potencia Contratada (CSC)" }
@@ -20,8 +20,8 @@ calidad_energia:
       text: "Auditamos los límites de distorsión armónica total de tensión (THD_V < 5% o 8%) y de corriente (TDD) en el Punto de Acoplamiento Común (PCC), evitando intimaciones y multas por inyección de perturbaciones a la red de distribución."
     - title: "Recategorización y Optimización de Potencia (CSC)"
       text: "Bajo la Res. ENRE 303/2025, analizamos las curvas de demanda cuarto-horarias para renegociar la Capacidad de Suministro Contratada (CSC). Eliminamos sobrecostos fijos por potencia ociosa y recargos por excesos de demanda en T3 BT y MT."
-    - title: "Instrumental Pericial y Telemetría Bonificada"
-      text: "Medición con instrumental calibrado de alta velocidad y analizador inteligente Powermeter SmartPlus instalado en planta, con telemetría en tiempo real bonificada al 100% sin costos ni licencias mensuales de software."
+    - title: "Analizador de Red y Telemetría Bonificada"
+      text: "Medición en planta con analizador de red Powermeter Smart Pro, que registra armónicos y THD. La telemetría en tiempo real va bonificada al 100%, sin licencias mensuales de software."
   form:
     title: "Solicitá una Auditoría de Calidad de Energía"
     subtitle: "Envianos los datos de tu planta para evaluar perturbaciones, contenido armónico o renegociar tu potencia contratada."
@@ -76,7 +76,7 @@ calidad_energia:
     - question: "¿En qué consiste la optimización de Capacidad de Suministro Contratada (CSC)?"
       answer: "Bajo el régimen ENRE 303/2025, evaluamos el perfil de demanda real. Si la potencia convenida es excesiva, se reduce para bajar el cargo fijo mensual. Si hay picos que superan el límite contratado, especificamos automatismos de deslastre o adecuación contractual para evitar penalidades millonarias."
     - question: "¿La auditoría incluye telemetría en tiempo real?"
-      answer: "Sí. Al realizar el diagnóstico instalamos un analizador inteligente Powermeter SmartPlus con telemetría bonificada al 100% de cortesía con la obra, sin abonos de software ni costos ocultos."
+      answer: "Sí. Durante el diagnóstico medimos con un analizador de red Powermeter Smart Pro y ves los datos en vivo. El acceso a la telemetría va bonificado al 100%, sin abonos de software."
     - question: "¿Qué costo tiene la visita inicial de peritaje?"
       answer: "La visita técnica de peritaje inicial en Zona Norte del GBA es a cotizar y se bonifica y descuenta íntegramente (100%) tras la aprobación de la propuesta técnica."
 
@@ -99,7 +99,7 @@ telemetria_industrial:
     - title: "Telemetría en Vivo y Asistente de IA Bonificados"
       text: "Al instalar equipos Powermeter con DataMaq contás con telemetría en vivo y conector MCP oficial para consultar desde claude.ai en el navegador, celular o Claude Desktop bonificados de cortesía, sin programas instalados ni abonos mensuales de software."
     - title: "Conectividad Universal para Maquinaria Existente"
-      text: "Powermeter Gateway captura señales analógicas (4-20mA, 0-10V, PT100/pirómetros) y protocolos industriales (Modbus RS485 / RTU / TCP) sin alterar los programas de sus PLCs."
+      text: "Powermeter Gateway lee equipos con Modbus (RTU por RS485 y TCP) y Powermeter Automate lee señales analógicas, como transmisores de 4-20 mA, sin alterar los programas de sus PLCs."
     - title: "Control Inteligente de Demanda y Procesos"
       text: "Powermeter Automate actúa como PLC IoT para desconexión automática de cargas no prioritarias ante picos de demanda máxima, evitando costosos recargos de potencia contratada."
   form:
@@ -117,7 +117,7 @@ telemetria_industrial:
     - question: "¿Puedo exportar los datos para utilizarlos en mi propio software?"
       answer: "Sí, todos los datos pueden ser exportados en CSV/Excel o ser consultados mediante nuestra API REST estándar."
     - question: "¿Es necesario detener las máquinas o reprogramar los PLCs?"
-      answer: "No. El Powermeter Gateway se conecta en paralelo mediante sensores no invasivos (sensores de corriente de núcleo abierto, puertos Modbus RS485 o lazos de 4-20mA existentes) sin alterar el programa lógico ni interrumpir la producción."
+      answer: "No. Usamos lo que la máquina ya ofrece: Powermeter Gateway si tiene Modbus, Powermeter Automate si tiene señales analógicas de 4-20 mA, o un medidor con sensores de corriente de núcleo partido, sin alterar el programa lógico ni interrumpir la producción."
     - question: "¿Qué variables se pueden medir?"
       answer: "Variables eléctricas (tensión, corriente, kW, kWh, cos φ, armónicos), temperatura (PT100, termocuplas, pirómetros), presión, caudal, nivel, velocidad de giro (VFD) y señales de estado de marcha/parada."
     - question: "¿La telemetría o el Asistente de IA requieren abonos mensuales?"
@@ -270,7 +270,7 @@ obras_montaje:
     - title: "Cumplimiento Normativo AEA 90364"
       text: "Ejecuto el montaje en persona, con instrumental propio y apego a la reglamentación AEA 90364 y a los protocolos de la distribuidora (Edenor / Edesur). El conexionado de los transformadores de intensidad (TI) se verifica en la puesta en marcha."
     - title: "Puesta en Marcha con Telemetría Bonificada"
-      text: "Toda obra de montaje de tableros incluye la instalación de un analizador inteligente Powermeter SmartPlus en cabecera con telemetría en tiempo real de tensiones, corrientes de fase, potencias y armónicos, bonificado al 100% sin abono mensual de software para control de calidad operativo."
+      text: "Toda obra de montaje de tableros incluye la instalación de un medidor trifásico Powermeter SmartPlus en cabecera con telemetría en tiempo real de tensiones, corrientes de fase, potencias y factor de potencia, bonificado al 100% sin abono mensual de software para control de calidad operativo."
     - title: "Diagnóstico Deducible y Financiación Digital"
       text: "Visita inicial de peritaje en planta (a cotizar en Zona Norte del GBA) 100% deducible de la cotización final de obra, y financiación ágil en cuotas con Pactar Digital mediante pagarés digitales sin ticket mínimo de acceso."
   form:
@@ -325,7 +325,7 @@ obras_montaje:
     - question: "¿La obra incluye los planos conformes a obra?"
       answer: "Sí, entrego el informe de puesta en marcha junto con el esquema unifilar Conforme a Obra actualizado en PDF de alta resolución, con opción a plano CAD (.DWG). Si el trámite exige firma y encomienda, las realiza un profesional matriculado habilitado, según el caso."
     - question: "¿Cómo funciona la telemetría bonificada de control de calidad?"
-      answer: "Instalo en la cabecera del TGBT un analizador Powermeter SmartPlus que transmite variables eléctricas en tiempo real (kW, V, I, THD) a la nube, bonificado al 100% sin costo de software ni licencias para monitorear el comportamiento del nuevo tablero."
+      answer: "Instalo en la cabecera del TGBT un medidor Powermeter SmartPlus que transmite variables eléctricas en tiempo real (kW, V, I, cos φ) a la nube, bonificado al 100% sin costo de software ni licencias para monitorear el comportamiento del nuevo tablero."
     - question: "¿Qué costo tiene la visita inicial de relevamiento?"
       answer: "La visita técnica de peritaje en planta en Zona Norte del GBA es a cotizar y se deduce al 100% de la cotización final tras la aprobación de la obra."
 
