@@ -17,7 +17,7 @@ from src.domain.chat.entities import (
 )
 from src.domain.chat.ports import ResponderGateway
 
-_PIDE_PERSONA = re.compile(r"\b(humano|persona|agente|asesor|operador)\b", re.IGNORECASE)
+PIDE_PERSONA = re.compile(r"\b(humano|persona|agente|asesor|operador)\b", re.IGNORECASE)
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _SIN_EMPRESA = {"-", "no", "ninguna", "particular", "no tengo", "n/a"}
 _CONTACTO_ILEGIBLE = "No pude leer ese dato. Pasame un teléfono con característica o un email."
@@ -35,7 +35,7 @@ _ACUSE_ARCHIVO = MensajeBot("Recibí el archivo, lo ve el técnico junto con tu 
 _SOLO_ARCHIVO = "Envió un archivo"
 
 
-def _contacto_valido(texto: str) -> bool:
+def es_contacto(texto: str) -> bool:
     return bool(_EMAIL.match(texto)) or len(re.sub(r"\D", "", texto)) >= 8
 
 
@@ -44,6 +44,15 @@ def _elegida(texto: str, opciones: tuple[Opcion, ...]) -> Opcion | None:
     if limpio.isdigit() and 1 <= int(limpio) <= len(opciones):
         return opciones[int(limpio) - 1]
     return next((o for o in opciones if limpio in (o.valor.lower(), o.titulo.lower())), None)
+
+
+def elige_linea(texto: str) -> bool:
+    return _elegida(texto, LINEAS) is not None
+
+
+def pregunta_pendiente(paso: Paso) -> MensajeBot:
+    """La pregunta que el visitante todavía no contestó en ese paso."""
+    return _pregunta_linea() if paso is Paso.LINEA else MensajeBot(_PREGUNTAS[paso])
 
 
 def _pregunta_linea(prefijo: str = "") -> MensajeBot:
@@ -91,11 +100,11 @@ class ResponderPorReglas(ResponderGateway):
         if estado.paso is Paso.INICIO:
             saludo = "¡Hola! Soy el asistente de DataMaq. Te hago unas preguntas para que un técnico te responda con todo claro. "
             return Respuesta(estado.con(paso=Paso.CONTACTO), (MensajeBot(saludo + _PREGUNTA_CONTACTO),))
-        if estado.paso is Paso.CONTACTO and _contacto_valido(texto):
+        if estado.paso is Paso.CONTACTO and es_contacto(texto):
             return self._contacto(estado, texto, contexto)
         if estado.paso is Paso.LINEA:
             return self._linea(estado, texto, contexto)
-        if _PIDE_PERSONA.search(texto):
+        if PIDE_PERSONA.search(texto):
             return self._derivar(estado, contexto, "Te paso con una persona del equipo.")
         if estado.paso is Paso.CONTACTO:
             return Respuesta(estado, (MensajeBot(_CONTACTO_ILEGIBLE),))
@@ -146,7 +155,7 @@ class ResponderPorReglas(ResponderGateway):
         return self._derivar(estado.con(descripcion=texto), contexto, "¡Gracias! Ya tengo todo.")
 
     def _linea(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
-        if _PIDE_PERSONA.search(texto) and _elegida(texto, LINEAS) is None:
+        if PIDE_PERSONA.search(texto) and _elegida(texto, LINEAS) is None:
             return self._derivar(estado, contexto, "Te paso con una persona del equipo.")
         opcion = _elegida(texto, LINEAS)
         if opcion is None:

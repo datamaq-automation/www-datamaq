@@ -4,7 +4,7 @@
 from abc import ABC, abstractmethod
 from typing import Any
 
-from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Respuesta
+from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Prioridad, Respuesta
 
 
 class ResponderGateway(ABC):
@@ -27,6 +27,6 @@ class ConversacionesGateway(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def derivar(self, conversacion_id: int, etiquetas: list[str]) -> None:
-        """Pasa la conversación a una persona (estado `open`) y la etiqueta."""
+    async def derivar(self, conversacion_id: int, etiquetas: list[str], prioridad: Prioridad | None = None) -> None:
+        """Pasa la conversación a una persona (estado `open`), la etiqueta y le pone prioridad."""
         raise NotImplementedError

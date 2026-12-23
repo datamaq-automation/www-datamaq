@@ -93,6 +93,8 @@ class IndiceFaq:
                 df[t] = df.get(t, 0) + 1
         n = max(len(docs), 1)
         self._idf: dict[str, float] = {t: math.log((n + 1) / (freq + 1)) + 1.0 for t, freq in df.items()}
+        # Una palabra que ninguna pregunta usa es la que más distingue: pesa como la más rara.
+        self._idf_desconocida = math.log(n + 1) + 1.0
         self._vectores: list[tuple[str, dict[str, float]]] = [(doc_id, self._vector(toks)) for doc_id, toks in docs]
 
     def buscar(self, texto: TextoNormalizado) -> Coincidencia | None:
@@ -119,7 +121,7 @@ class IndiceFaq:
             total += 1
         if total == 0:
             return {}
-        return {t: (c / total) * self._idf.get(t, 1.0) for t, c in conteo.items()}
+        return {t: (c / total) * self._idf.get(t, self._idf_desconocida) for t, c in conteo.items()}
 
 
 def _coseno(a: Mapping[str, float], b: Mapping[str, float]) -> float:

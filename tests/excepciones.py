@@ -144,30 +144,6 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
     ),
     Excepcion(
         regla="test_css_reglas",
-        ruta="templates/sitio/landings/calidad_energia.html",
-        motivo="Cambiar estas reglas puede alterar lo que se ve.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_css_reglas",
-        ruta="templates/sitio/landings/eficiencia_energetica.html",
-        motivo="Cambiar estas reglas puede alterar lo que se ve.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_css_reglas",
-        ruta="templates/sitio/landings/obras_montaje.html",
-        motivo="Cambiar estas reglas puede alterar lo que se ve.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_css_reglas",
-        ruta="templates/sitio/landings/planos_electricos.html",
-        motivo="Cambiar estas reglas puede alterar lo que se ve.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_css_reglas",
         ruta="templates/sitio/partials/components/contact_form.html",
         motivo="Cambiar estas reglas puede alterar lo que se ve.",
         issue=ISSUE_270,

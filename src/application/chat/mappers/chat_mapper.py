@@ -3,10 +3,21 @@
 
 from typing import Any
 
-from src.domain.chat.entities import EstadoChat, Paso, titulo_de_linea
+from src.domain.chat.entities import FUERA_DE_ALCANCE, EstadoChat, Paso, titulo_de_linea
 
 PREFIJO = "bot_"
-_CAMPOS = ("linea", "localidad", "nombre", "empresa", "contacto", "descripcion", "ultimo_mensaje", "eco")
+_CAMPOS = (
+    "linea",
+    "localidad",
+    "nombre",
+    "empresa",
+    "contacto",
+    "descripcion",
+    "ultimo_mensaje",
+    "eco",
+    "faqs",
+    "alcance",
+)
 
 
 def estado_desde_atributos(atributos: dict[str, Any]) -> EstadoChat:
@@ -35,5 +46,8 @@ def atributos_de_registro(estado: EstadoChat) -> dict[str, Any]:
     }
 
 
-def etiqueta_de_linea(linea: str) -> list[str]:
-    return [f"linea-{linea.replace('_', '-')}"] if linea else []
+def etiquetas_de(estado: EstadoChat) -> list[str]:
+    etiquetas = [f"linea-{estado.linea.replace('_', '-')}"] if estado.linea else []
+    if estado.alcance == FUERA_DE_ALCANCE:
+        etiquetas.append("fuera-de-alcance")
+    return etiquetas

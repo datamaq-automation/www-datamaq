@@ -60,3 +60,13 @@ Un bot de www atiende el primer contacto en el chat de Chatwoot: identifica la l
 ## Archivos adjuntos
 
 El webhook trae `attachments` cuando el mensaje tiene archivos (`Message#webhook_data`, Chatwoot v4.21.0). El bot siempre acusa recibo. Sin texto, además repite lo que falta según el paso; en la descripción el archivo alcanza y deriva. Con texto, sigue el flujo normal. Límite: antes de derivar la conversación sigue `pending`, así que si la persona abandona ahí, el archivo queda sin que nadie lo vea.
+
+## Preguntas frecuentes, filtro y prioridad (#285)
+
+`ResponderConPreguntas` envuelve al flujo guiado por el mismo puerto, así que el flujo no cambia:
+
+- **Preguntas:** solo si el mensaje pregunta algo («Pilar» como localidad no dispara la respuesta de cobertura). Contesta con los textos de `data/asistente/` y repite la pregunta que estaba pendiente. En la descripción, contesta y además deriva.
+- **Sin respuesta conocida:** si llega cuando se pide un dato (localidad, nombre, empresa), deriva con la pregunta como descripción.
+- **Fuera de alcance:** residencial o T1. Avisa una vez, sigue el flujo y queda con la etiqueta `fuera-de-alcance` y prioridad baja. No se aplica a la limpieza de condensadores.
+- **Prioridad (`toggle_priority`, permitido al token de un bot en la v4.21.0):** alta si la descripción habla de una parada, un corte o una multa; baja si está fuera de alcance; media en el resto.
+- **Contención:** ver `CONTRIBUTING.md`. Pruebas en `tests/unit/test_chat_preguntas.py`.

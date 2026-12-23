@@ -130,7 +130,7 @@ Variables de entorno (en el `.env` de cada entorno, nunca en git):
 Lo que DevOps crea **por entorno** (producción, staging y local; un agent bot por inbox):
 1. Un agent bot con la URL del webhook de ese entorno, `https://<host>/integraciones/chatwoot/webhook`, y copiar su token y su secreto a las variables de arriba.
 2. Asignar el agent bot al inbox «Website» del entorno. Las conversaciones nuevas quedan `pending` mientras atiende el bot.
-3. Las etiquetas `linea-electronica-industrial`, `linea-limpieza-condensadores-aa`, `linea-control-demanda`, `linea-factor-potencia` y `linea-otra`. El bot no las crea; si falta una, lo registra y deriva igual.
+3. Las etiquetas `linea-electronica-industrial`, `linea-limpieza-condensadores-aa`, `linea-control-demanda`, `linea-factor-potencia`, `linea-otra` y `fuera-de-alcance`. El bot no las crea; si falta una, lo registra y deriva igual.
 4. Que Chatwoot llegue por red al servidor de www, y www a Chatwoot (`CHATWOOT_API_URL`).
 
 Prueba local con ngrok:
@@ -139,6 +139,16 @@ uvicorn src.infrastructure.fastapi.app:app --port 8000
 ngrok http 8000
 ```
 En el agent bot del inbox local, usar `https://<subdominio>.ngrok-free.app/integraciones/chatwoot/webhook`. Con las variables definidas en tu `.env` local, escribir en el widget y mirar el log: el bot responde, guarda los datos en los atributos de la conversación y, al terminar, la pasa a `open` y registra el lead con origen `chat`. Sin firma válida el webhook responde 401.
+
+### Tasa de contención
+
+El bot registra una línea por mensaje con la conversación, si se derivó y los ids de las preguntas que contestó; nunca el texto. Con eso se mide cuántas conversaciones no necesitaron una persona:
+
+```bash
+journalctl -u <servicio> --since "7 days ago" | python3 -m src.infrastructure.cli.medir_contencion
+```
+
+Mirar siempre también las **abandonadas**: si suben junto con la contención, el bot no está resolviendo, la gente se está yendo.
 
 ## Canal de los botones de contacto (`ES_WHATSAPP`)
 
