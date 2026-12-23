@@ -381,3 +381,18 @@ def test_un_mensaje_que_es_solo_un_archivo_se_atiende() -> None:
     entrada = interpretar(_evento(content=None, attachments=[{"id": 1, "file_type": "file"}]))
     assert isinstance(entrada, EntradaChat)
     assert (entrada.texto, entrada.con_adjunto) == ("", True)
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_dos_mensajes_seguidos_no_se_pisan_ni_repiten_la_pregunta() -> None:
+    """Los dos webhooks salen con los atributos de antes de que el bot atienda el primero."""
+    caso, chat, _ = _armar()
+    for n, texto in enumerate(["hola", "11 5555 1234", "2"], start=1):
+        await _decir(caso, chat, texto, n)
+    viejos = dict(chat.atributos)
+    await caso.ejecutar(EntradaChat(7, "4", "Garín", viejos, False))
+    await caso.ejecutar(EntradaChat(7, "5", "Ana Pérez", viejos, False))
+    assert (chat.atributos["bot_localidad"], chat.atributos["bot_nombre"]) == ("Garín", "Ana Pérez")
+    assert chat.mensajes[-1].texto != chat.mensajes[-2].texto
+    # Un reintento del primero, con los datos viejos, no se atiende de nuevo.
+    assert await caso.ejecutar(EntradaChat(7, "4", "Garín", viejos, False)) == "duplicado"

@@ -149,3 +149,13 @@ def test_chatwoot_caido_da_502_y_no_registra_el_secreto(
         assert imagen.status_code == 502
     assert "ConnectError" in caplog.text
     assert secreto not in caplog.text
+
+
+def test_al_abrir_se_recupera_la_conversacion_larga(chatwoot: ChatwootFalso, cliente: TestClient) -> None:
+    """Chatwoot entrega de a 20: sin pedir lo anterior, quien vuelve pierde el comienzo."""
+    cliente.post(MENSAJES, json={"texto": "Mensaje 0"})
+    for n in range(1, 45):
+        chatwoot.contestar(f"Mensaje {n}")
+    textos = [m["texto"] for m in cliente.get(MENSAJES, params={"completo": "true"}).json()["mensajes"]]
+    assert textos == [f"Mensaje {n}" for n in range(45)]
+    assert len(cliente.get(MENSAJES).json()["mensajes"]) == 20

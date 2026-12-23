@@ -89,10 +89,10 @@ class ChatWebController:
     ) -> Envio:
         return await self._enviar(sesion, origen, puede_iniciar, lambda s: self._bandeja.enviar_archivo(s, archivo))
 
-    async def mensajes(self, sesion: SesionChat | None) -> list[dict[str, Any]]:
+    async def mensajes(self, sesion: SesionChat | None, *, completo: bool = False) -> list[dict[str, Any]]:
         if sesion is None:
             return []
         try:
-            return [asdict(m) for m in await self._bandeja.mensajes(sesion)]
+            return [asdict(m) for m in await self._bandeja.mensajes(sesion, completo=completo)]
         except ConversacionInexistenteError:
             return []

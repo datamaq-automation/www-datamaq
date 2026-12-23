@@ -71,12 +71,15 @@ def _sin_servicio() -> JSONResponse:
 
 
 @router.get("/mensajes")
-async def leer_mensajes(request: Request, controlador: Controlador, cookie: Sesion = None) -> Any:
+async def leer_mensajes(
+    request: Request, controlador: Controlador, cookie: Sesion = None, *, completo: bool = False
+) -> Any:
+    """`completo` trae también lo anterior a los últimos 20: se pide una vez, al abrir el panel."""
     chat = _exigir(controlador)
     _limitar(request, "leer", LECTURAS_POR_MINUTO)
     sesion = leer_sesion(cookie)
     try:
-        mensajes = await chat.mensajes(sesion)
+        mensajes = await chat.mensajes(sesion, completo=completo)
     except httpx.HTTPError:
         return _sin_servicio()
     return JSONResponse(

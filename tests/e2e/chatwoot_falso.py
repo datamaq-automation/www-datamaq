@@ -68,7 +68,8 @@ class ChatwootFalso:
         if clave not in self.conversaciones:
             return httpx.Response(404, json={"error": "no"})
         if pedido.method == "GET":
-            return httpx.Response(200, json=self.conversaciones[clave][-20:])
+            antes = int(pedido.url.params.get("before") or 2**31)
+            return httpx.Response(200, json=[m for m in self.conversaciones[clave] if m["id"] < antes][-20:])
         return httpx.Response(200, json=self._recibir(clave, pedido))
 
     def controlador(self) -> ChatWebController:
