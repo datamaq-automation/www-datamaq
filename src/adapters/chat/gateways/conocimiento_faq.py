@@ -23,3 +23,6 @@ class ConocimientoFaq:
 
     def aviso_fuera_de_alcance(self) -> str:
         return self._textos["aviso_t1"]
+
+    def aviso_fuera_de_zona(self) -> str:
+        return self._textos["aviso_fuera_de_zona"]

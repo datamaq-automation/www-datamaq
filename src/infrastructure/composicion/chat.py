@@ -14,7 +14,9 @@ from src.adapters.chat.gateways.conocimiento_faq import ConocimientoFaq
 from src.adapters.chat.gateways.responder_con_preguntas import ResponderConPreguntas
 from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
+from src.application.content.use_cases.data_service import DataService
 from src.domain.chat.ports import ResponderGateway
+from src.domain.chat.value_objects.cobertura import Cobertura
 from src.domain.chat.value_objects.horario import leer_horario
 from src.infrastructure.composicion.leads import crear_submit_lead, get_lead_repository, get_notification_gateway
 from src.infrastructure.settings import config
@@ -27,7 +29,9 @@ def crear_responder() -> ResponderGateway:
     """Flujo guiado, con las preguntas frecuentes de data/asistente/."""
     carpeta = Path(config.DATA_DIR) / "asistente"
     conocimiento = ConocimientoFaq(cargar_faq(carpeta / "faq.yaml"), cargar_textos(carpeta / "texts.yaml"))
-    return ResponderConPreguntas(ResponderPorReglas(config.WHATSAPP_PHONE), conocimiento)
+    datos = DataService(data_dir=str(config.DATA_DIR))
+    cobertura = Cobertura(tuple(datos.get_lugares_atendidos()), tuple(datos.get_lugares_lejanos()))
+    return ResponderConPreguntas(ResponderPorReglas(config.WHATSAPP_PHONE), conocimiento, cobertura)
 
 
 @lru_cache(maxsize=1)

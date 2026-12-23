@@ -141,6 +141,20 @@ class DataService(SeoLoader, LmsLoader, EditorialLoader):
             self._cached_contenido = ContenidoModel.model_validate(raw_data)
         return self._cached_contenido
 
+    def get_lugares_atendidos(self) -> list[str]:
+        """Municipios y localidades de la cobertura en campo (data/meta/geografia.yaml)."""
+        geografia = self.get_geografia()
+        lugares = list(geografia["nombres"]["municipios"].values())
+        for municipios in geografia["localidades"].values():
+            for localidades in municipios.values():
+                lugares.extend(localidades.values())
+        return lugares
+
+    def get_lugares_lejanos(self) -> list[str]:
+        """Lugares donde el bot avisa que no hay trabajo en campo (data/asistente/zonas.yaml)."""
+        with open(os.path.join(self.data_dir, "asistente", "zonas.yaml"), encoding="utf-8") as f:
+            return list(yaml.safe_load(f)["fuera"])
+
     def get_geografia(self) -> dict[str, Any]:
         if self._cached_geografia is None:
             with open(self.geography_path, encoding="utf-8") as f:

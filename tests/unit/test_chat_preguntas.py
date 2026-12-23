@@ -226,7 +226,7 @@ def test_quien_ya_conto_su_consulta_no_la_repite() -> None:
 def test_un_saludo_no_es_la_consulta(texto: str) -> None:
     respuesta = BOT.responder(EstadoChat(), texto, SALUDADO)
     assert respuesta.estado == EstadoChat()
-    assert len(respuesta.mensajes[0].opciones) == 5
+    assert len(respuesta.mensajes[0].opciones) == 7
 
 
 def test_empezar_por_una_opcion_o_pidiendo_una_persona() -> None:
@@ -240,3 +240,41 @@ def test_el_cierre_pasa_el_whatsapp() -> None:
         DATOS.con(paso=Paso.DESCRIPCION), "No arranca la guillotina", ContextoChat()
     )
     assert "+54 11 5629-7160: https://wa.me/541156297160" in respuesta.mensajes[-1].texto
+
+
+@pytest.mark.parametrize("lugar", ["Tandil", "Es en Tandil, Buenos Aires", "cordoba capital"])
+def test_una_localidad_lejana_recibe_el_aviso_y_sigue(lugar: str) -> None:
+    respuesta = _decir(EstadoChat(paso=Paso.LOCALIDAD, contacto="11 5555-0000"), lugar)
+    assert "Zona Norte del GBA" in respuesta.mensajes[0].texto
+    assert respuesta.estado.paso is Paso.NOMBRE
+    assert respuesta.estado.localidad == lugar
+    assert not respuesta.derivar
+
+
+@pytest.mark.parametrize("lugar", ["Pilar", "Pacheco", "Salta 1200, Tigre", "Av. Córdoba 3500, CABA", "Quilmes"])
+def test_ante_la_duda_no_se_avisa(lugar: str) -> None:
+    respuesta = _decir(EstadoChat(paso=Paso.LOCALIDAD, contacto="11 5555-0000"), lugar)
+    assert [m.texto for m in respuesta.mensajes] == ["¿Cómo te llamás?"]
+
+
+def test_un_lugar_lejano_en_el_primer_mensaje_no_se_vuelve_a_preguntar() -> None:
+    inicio = BOT.responder(EstadoChat(), "Tengo dos locales en Tandil con el banco sin activar", SALUDADO)
+    assert "Zona Norte del GBA" in inicio.mensajes[0].texto
+    assert inicio.estado.localidad == "Tandil"
+    assert BOT.responder(EstadoChat(), "Mi proveedor de Córdoba no responde más", SALUDADO).estado.localidad == ""
+
+
+@pytest.mark.parametrize(
+    ("texto", "contacto"),
+    [
+        ("No arranca la guillotina, mi número es 11 5555-0000.", "11 5555-0000"),
+        ("Necesito medir armónicos, ana@example.com", "ana@example.com"),
+        ("Somos la planta con CUIT 30-71234567-8 y tenemos multas", ""),
+        ("Registramos 237 V entre fase y neutro y 410 V entre fases", ""),
+    ],
+)
+def test_el_contacto_del_primer_mensaje_no_se_vuelve_a_pedir(texto: str, contacto: str) -> None:
+    respuesta = BOT.responder(EstadoChat(), texto, SALUDADO)
+    assert (respuesta.estado.contacto, respuesta.estado.descripcion) == (contacto, texto)
+    assert respuesta.estado.paso is (Paso.LINEA if contacto else Paso.CONTACTO)
+    assert (respuesta.lead is not None) is bool(contacto)

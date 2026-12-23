@@ -12,6 +12,7 @@ confirmar_resumen: "Perfecto. Registré tu consulta sobre {resumen}. ¿Confirmá
 pedir_contacto: "Pasame un teléfono o email para enviarte el seguimiento técnico (o podés seguir directo por WhatsApp)."
 cierre_derivacion: "¡Listo! Tu consulta quedó registrada. Agustín Bustos o el equipo técnico se comunicará a la brevedad."
 aviso_t1: "Para suministros T1 o casos puntuales menores, podés consultar nuestras guías técnicas gratuitas en la web. Si igual necesitás soporte, dejame tu contacto."
+aviso_fuera_de_zona: "Los trabajos en campo los hacemos en Zona Norte del GBA y alrededores. A distancia hacemos Tele-Peritaje de facturas y capacitaciones en todo el país. Seguimos con tu consulta y un técnico te confirma qué se puede hacer."
 derivar_persona: "Te derivo con Agustín Bustos para atención directa. Dejame tu teléfono/email o escribinos por WhatsApp."
 derivar_no_entiende: "No logré interpretar tu consulta con precisión. Te conecto con un especialista para revisarlo."
 derivar_sin_tarifa: "Este servicio se presupuesta a medida (A cotizar). Te derivo con ingeniería para preparar la propuesta."

@@ -32,6 +32,8 @@ LINEAS: tuple[Opcion, ...] = (
     Opcion("limpieza_condensadores_aa", "Limpieza de condensadores de A/A"),
     Opcion("control_demanda", "Control de demanda y potencia contratada"),
     Opcion("factor_potencia", "Factor de potencia y multas por reactiva"),
+    Opcion("calidad_energia", "Calidad de energía"),
+    Opcion("banco_capacitores", "Banco de capacitores"),
     Opcion("otra", "Otra consulta"),
 )
 
