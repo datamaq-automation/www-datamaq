@@ -69,7 +69,7 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
         // Con un envío en curso se espera: su mensaje llegaría por los dos lados y se vería repetido.
         if (!enviosEnCurso && !document.hidden) {
             try {
-                const { conversacion, mensajes } = await leerMensajes();
+                const { conversacion, mensajes } = await leerMensajes(!historialLeido);
                 if (!enviosEnCurso) {
                     mostrar(conversacion, mensajes);
                     historialLeido = true;

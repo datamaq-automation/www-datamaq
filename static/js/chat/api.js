@@ -36,9 +36,11 @@ const pedir = async (ruta, opciones = {}) => {
 };
 
 /**
+ * @param {boolean} completo Trae también lo anterior a los últimos 20.
  * @returns {Promise<Lectura>}
  */
-export const leerMensajes = async () => /** @type {Lectura} */ (await pedir('/mensajes'));
+export const leerMensajes = async (completo) =>
+    /** @type {Lectura} */ (await pedir(completo ? '/mensajes?completo=true' : '/mensajes'));
 
 /**
  * @param {string} texto

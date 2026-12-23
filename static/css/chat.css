@@ -98,6 +98,10 @@
         text-decoration: underline;
     }
 
+    .c-chat .c-chat__burbuja--propia a {
+        color: var(--dm-chat-texto);
+    }
+
     .c-chat__burbuja {
         position: relative;
         max-width: 82%;

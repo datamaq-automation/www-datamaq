@@ -103,6 +103,8 @@ def test_un_envio_fallido_se_puede_reintentar(chatwoot: ChatwootFalso, abrir: Ab
     chatwoot.caido = False
     reintentar.click()
     expect(reintentar).to_have_count(0)
+    # La burbuja reaparece antes de que el servidor conteste: la tilde confirma el envío.
+    expect(pagina.locator(".c-chat__burbuja")).to_contain_text("✓")
     expect(pagina.locator(".c-chat__burbuja")).to_have_count(1)
     assert len(chatwoot.conversaciones) == 1
 
@@ -126,8 +128,12 @@ def test_adjuntar_un_pdf(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:
 
 @pytest.mark.parametrize("ancho", [320, 390, 1366])
 def test_accesible_y_sin_desborde(chatwoot: ChatwootFalso, abrir: AbrirPagina, ancho: int) -> None:
-    chatwoot.respuestas = [{"texto": "¿Sobre qué servicio es?", "content_attributes": OPCIONES}]
+    chatwoot.respuestas = [{"texto": "Recibido."}, {"texto": "¿Sobre qué servicio es?", "content_attributes": OPCIONES}]
     pagina = _abrir_chat(abrir, ancho)
+    pagina.locator("[data-chat-archivo]").set_input_files(
+        {"name": "factura.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4"}
+    )
+    expect(pagina.locator(".c-chat__burbuja--propia a")).to_be_visible()
     _escribir(pagina, "Palabra" * 30)
     expect(pagina.locator(".c-chat__opcion")).to_have_count(2)
     assert pagina.locator("[data-chat-mensajes]").evaluate("e => e.scrollWidth - e.clientWidth") <= 0

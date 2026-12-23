@@ -11,6 +11,9 @@ import httpx
 from src.domain.chat.entities import ArchivoRecibido, ArchivoVisible, Autor, MensajeVisible, SesionChat
 
 NOMBRE_INICIAL = "Visitante del chat"
+POR_PAGINA = 20
+"""Mensajes por pedido: lo fija Chatwoot."""
+PAGINAS_MAXIMAS = 5
 _ENTRANTE = 0
 _VISIBLES = {_ENTRANTE: Autor.VISITANTE, 1: Autor.DATAMAQ, 3: Autor.DATAMAQ}
 """Tipos de mensaje que se muestran. El 2 es actividad interna de la bandeja."""
@@ -95,7 +98,15 @@ class BandejaGateway:
         archivos = {"attachments[]": (archivo.nombre, archivo.contenido, archivo.tipo)}
         return leer_mensaje(await self._pedir("enviar archivo", "POST", self._mensajes(sesion), files=archivos))
 
-    async def mensajes(self, sesion: SesionChat) -> list[MensajeVisible]:
-        """Los últimos 20, del más viejo al más nuevo (la API pública no permite pedir más de una vez)."""
-        crudos = cast("list[dict[str, Any]]", await self._pedir("leer mensajes", "GET", self._mensajes(sesion)))
+    async def mensajes(self, sesion: SesionChat, *, completo: bool = False) -> list[MensajeVisible]:
+        """Del más viejo al más nuevo: la última página o, con `completo`, hasta PAGINAS_MAXIMAS."""
+        crudos: list[dict[str, Any]] = []
+        for _ in range(PAGINAS_MAXIMAS if completo else 1):
+            antes = {"before": crudos[0]["id"]} if crudos else {}
+            pagina = cast(
+                "list[dict[str, Any]]", await self._pedir("leer mensajes", "GET", self._mensajes(sesion), params=antes)
+            )
+            crudos = pagina + crudos
+            if len(pagina) < POR_PAGINA:
+                break
         return [m for m in map(leer_mensaje, crudos) if m is not None]
