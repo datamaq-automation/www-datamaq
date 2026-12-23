@@ -103,6 +103,8 @@ def test_un_envio_fallido_se_puede_reintentar(chatwoot: ChatwootFalso, abrir: Ab
     chatwoot.caido = False
     reintentar.click()
     expect(reintentar).to_have_count(0)
+    # La burbuja reaparece antes de que el servidor conteste: la tilde confirma el envío.
+    expect(pagina.locator(".c-chat__burbuja")).to_contain_text("✓")
     expect(pagina.locator(".c-chat__burbuja")).to_have_count(1)
     assert len(chatwoot.conversaciones) == 1
 
