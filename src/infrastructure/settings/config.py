@@ -122,11 +122,6 @@ def chat_reemplaza_whatsapp() -> bool:
     return not ES_WHATSAPP and (CHATWOOT_ENABLED or chat_propio_habilitado())
 
 
-# Horario en que atiende una persona (P-11). Por defecto L a V de 8 a 18 (decisión 2026-12-20).
-CHAT_HORARIO_ATENCION = (
-    os.getenv("CHAT_HORARIO_ATENCION") or "lun-vie 08:00-18:00 America/Argentina/Buenos_Aires"
-).strip()
-
 BASE_URL = os.getenv("BASE_URL") or "https://datamaq.com.ar"
 
 # SPA de telemetría desacoplada (app.datamaq.com.ar)
