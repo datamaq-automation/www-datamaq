@@ -13,7 +13,7 @@ La Ley 25.326 (art. 4, inc. 7) pide destruir los datos que dejan de ser necesari
 
 ## 2. Cómo se guardan hoy los leads (verificado en el código)
 
-Tabla `leads` (`src/infrastructure/persistence/mysql/models.py`), una fila por consulta, más dos tablas que cuelgan de ella.
+Tabla `leads` (`src/infrastructure/persistence/models/leads.py`), una fila por consulta, más dos tablas que cuelgan de ella.
 
 | Grupo | Columnas |
 |---|---|
@@ -39,7 +39,7 @@ Migración `alembic/versions/10_add_lead_retention.py` (`c9f1a3d7e2b5`), dos col
 
 ## 4. Anonimización
 
-`src/infrastructure/cli/anonimizar_leads.py` (`--dry-run` solo cuenta; imprime únicamente conteos). Caso de uso `AnonimizarLeadsUseCase`; dominio puro en `src/domain/leads/retencion.py`; SQL en `LeadRepositorySQL.anonimizar`.
+`src/infrastructure/cli/anonimizar_leads.py` (`--dry-run` solo cuenta; imprime únicamente conteos). Caso de uso `AnonimizarLeadsUseCase`; dominio puro en `src/domain/leads/services/retencion.py`; SQL en `LeadRepositorySQL.anonimizar`.
 
 - **Se vacían:** `first_name`, `last_name`, `email`, `phone`, `company`, `gclid`, `gbraid`, `wbraid`, `fbclid`, `page_location`, `raw_referrer`, `user_agent`, `captcha_token`, `rejection_reason`; `name` y `comment` pasan a `[anonimizado]` (son NOT NULL).
 - **Se conservan:** fecha, línea, localidad, origen y las UTM, más lo de la tabla de arriba.

@@ -19,3 +19,15 @@ tarjetas:
     imagen: "/static/og/og-guia-potencia-contratada.jpg"
     etiqueta: "Guía técnica"
     titulo: "Potencia contratada T2 y T3 en Edenor y Edesur: cómo revisarla"
+  "/landing/factor-potencia":
+    imagen: "/static/og/og-factor-potencia.jpg"
+    etiqueta: "CABA y GBA"
+    titulo: "Factor de potencia y multas por energía reactiva en tu planta"
+  "/landing/control-demanda":
+    imagen: "/static/og/og-control-demanda.jpg"
+    etiqueta: "CABA y GBA"
+    titulo: "Control de demanda y potencia contratada: dejá de pagar capacidad que no usás"
+  "/guias/limpieza-condensador-aire-acondicionado":
+    imagen: "/static/og/og-guia-limpieza-condensador.jpg"
+    etiqueta: "Guía técnica · GBA Norte"
+    titulo: "Limpieza de condensadores de aire acondicionado: por qué enfría menos y consume más"

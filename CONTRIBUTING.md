@@ -47,7 +47,7 @@ Producción sale de **tres botones de GitHub, todos del dueño**. Decisión: `de
 2. **Actions → «CD Deploy» → Run workflow**, eligiendo `main`. Desde otra rama, el job `deploy` corta antes de tocar el VPS.
 3. **Review deployments → Approve** en el entorno `production`. Sin esa aprobación el job no accede a los secretos de despliegue.
 
-El job corre el quality gate, despliega con `scripts/deploy-server.sh` (health local, `x-commit-sha` y purga de Cloudflare) y después verifica desde afuera que `https://datamaq.com.ar/` responde con `x-commit-sha` igual al commit desplegado: hasta 6 intentos, cada 10 s. Si no coincide, el run falla con «desplegado; decidir rollback»: el código ya está en el VPS y hay que decidir si se revierte.
+El job corre el quality gate, despliega con `scripts/deploy-server.sh` (migraciones Alembic, verificación de importación, generación atómica del sitio estático en `public.nuevo/` → validación de `index.html`, `404.html`, `sitemap.xml`, landing, `BASE_URL` y `noindex` → `mv` a `public/`, reinicio, health local con regeneración en rollback, `x-commit-sha` y purga de Cloudflare) y después verifica desde afuera que `https://datamaq.com.ar/` responde con `x-commit-sha` igual al commit desplegado: hasta 6 intentos, cada 10 s. Si no coincide, el run falla con «desplegado; decidir rollback»: el código ya está en el VPS y hay que decidir si se revierte.
 
 **Respaldo:** si el workflow falla o hace falta un rollback, DevOps despliega o revierte a mano en `datamaq-vps`, con la confirmación del dueño para cada comando de escritura o de `sudo`.
 
@@ -66,9 +66,19 @@ Los PR a `develop` y a `main` disparan CI en runners estándar `ubuntu-latest` d
 ## Gauntlet local antes de cada push
 
 ```bash
-./scripts/quality_gate.sh        # gauntlet completo (contenido, CSS, ruff, pyright, tests y cobertura >= 85 %)
-npm run typecheck:js             # si tocaste static/js/
+./scripts/quality_gate.sh                   # completo, lo mismo que el CI (contenido, CSS, ruff, tipos de Python y JS, tests, navegador y cobertura >= 85 %)
+./scripts/quality_gate.sh --tests-rapidos   # mientras programás: controles estáticos y tests sin HTTP ni navegador
+./scripts/quality_gate.sh --fast            # solo controles estáticos
 ```
+### Dónde va cada prueba
+| Carpeta | Qué prueba | Ejemplo |
+|---|---|---|
+| `tests/unit` | Una pieza sola, sin red ni disco compartido | El horario de atención |
+| `tests/integration` | Varias piezas juntas, con base o API simulada | Un repositorio con SQLite |
+| `tests/e2e` | La aplicación completa por HTTP, sin navegador | Que `/contact` responda 200 |
+| `tests/e2e/navegador` | Lo que ve y toca una persona, en Chrome | Que nada tape un botón |
+
+Que el HTML tenga la clase correcta no prueba que el botón se pueda tocar: lo que depende del diseño va en `navegador`. Las violaciones conocidas están en `CONOCIDAS` (`test_paginas.py`), cada una con su Issue; al corregir una, el test obliga a borrarla.
 
 Para que git corra el gauntlet rápido en cada push y bloquee el push directo a `main`, activá los hooks del repo una sola vez:
 
@@ -120,7 +130,7 @@ Variables de entorno (en el `.env` de cada entorno, nunca en git):
 Lo que DevOps crea **por entorno** (producción, staging y local; un agent bot por inbox):
 1. Un agent bot con la URL del webhook de ese entorno, `https://<host>/integraciones/chatwoot/webhook`, y copiar su token y su secreto a las variables de arriba.
 2. Asignar el agent bot al inbox «Website» del entorno. Las conversaciones nuevas quedan `pending` mientras atiende el bot.
-3. Las etiquetas `linea-electronica-industrial`, `linea-limpieza-condensadores-aa`, `linea-control-demanda`, `linea-factor-potencia` y `linea-otra`. El bot no las crea; si falta una, lo registra y deriva igual.
+3. Las etiquetas `linea-electronica-industrial`, `linea-limpieza-condensadores-aa`, `linea-control-demanda`, `linea-factor-potencia`, `linea-otra` y `fuera-de-alcance`. El bot no las crea; si falta una, lo registra y deriva igual.
 4. Que Chatwoot llegue por red al servidor de www, y www a Chatwoot (`CHATWOOT_API_URL`).
 
 Prueba local con ngrok:
@@ -129,6 +139,27 @@ uvicorn src.infrastructure.fastapi.app:app --port 8000
 ngrok http 8000
 ```
 En el agent bot del inbox local, usar `https://<subdominio>.ngrok-free.app/integraciones/chatwoot/webhook`. Con las variables definidas en tu `.env` local, escribir en el widget y mirar el log: el bot responde, guarda los datos en los atributos de la conversación y, al terminar, la pasa a `open` y registra el lead con origen `chat`. Sin firma válida el webhook responde 401.
+
+### Tasa de contención
+
+El bot registra una línea por mensaje con la conversación, si se derivó y los ids de las preguntas que contestó; nunca el texto. Con eso se mide cuántas conversaciones no necesitaron una persona:
+
+```bash
+journalctl -u <servicio> --since "7 days ago" | python3 -m src.infrastructure.cli.medir_contencion
+```
+
+Mirar siempre también las **abandonadas**: si suben junto con la contención, el bot no está resolviendo, la gente se está yendo.
+
+## Canal de los botones de contacto (`ES_WHATSAPP`)
+
+`true` (por defecto, también vacío o ausente): WhatsApp. `false`: chat de Chatwoot, con caída a WhatsApp si el widget no está configurado o no carga. Solo valen `true` y `false` en minúsculas; otro valor, o `CTA_CANAL` todavía definida, impiden arrancar (`deploy-server.sh` lo detecta antes de reiniciar).
+
+`public/` es HTML pregenerado: **cambiar la variable exige regenerarlo y reiniciar**. Reiniciar solo cambia `llms*.txt` y deja las páginas como estaban. En el directorio de la aplicación:
+
+```bash
+./scripts/generar_sitio.sh          # lee .env
+sudo systemctl restart <servicio>   # en la VPS lo corre DevOps, con la confirmación del dueño
+```
 
 ## Conservación de consultas: anonimización y conversión
 
@@ -145,8 +176,20 @@ Marcar la consulta como convertida (presupuesto aceptado, orden o factura) **ant
 
 **Lo que crea DevOps en la VPS** (el timer no se programa desde el repo):
 1. Aplicar la migración `10_add_lead_retention` (`alembic upgrade head`) en cada entorno **antes** de habilitar el timer. No afecta a `/ready` ni a los INSERT, así que puede ir antes o después del release.
-2. Un timer de systemd mensual (por ejemplo el día 1 a las 04:30, después del respaldo) que corra `src/infrastructure/cli/anonimizar_leads.py` como el usuario `datamaq`, en la carpeta de la app y con su `.env`. Recomendado: el primer mes con `--dry-run` y revisar el conteo antes de pasar al modo real.
-3. Que el timer avise por Telegram el conteo cuando sea distinto de cero, sin pegar líneas de log con datos.
+2. Un timer de systemd mensual (el día 1 a las 04:50, después del respaldo) que corra `src/infrastructure/cli/anonimizar_leads.py --dry-run` como el usuario `datamaq`, en la carpeta de la app y con su `.env`, manteniendo `--dry-run` fijo hasta que el dueño apruebe el modo real.
+3. Que el timer avise por Telegram todos los meses aunque el conteo sea 0, sin pegar líneas de log con datos.
+
+## CSS: capas, tokens y dónde va cada cosa
+
+El orden de capas es `theme, base, components, utilities`, de menor a mayor prioridad (`static/css/src/input.css`).
+Una utilidad como `tw:hidden` le gana siempre a un componente. **Todo el CSS propio va en `@layer components`**:
+lo que queda fuera de una capa le gana a todas, sin importar la especificidad, y vuelve invisible el error.
+
+- Un token (`--dm-*`) se define en `tokens.css` solo si alguien lo usa.
+- Un componente toma su estilo de su clase, no de un atributo ni de dónde está ubicado.
+- Los botones se definen una sola vez, en `critical.css`.
+
+`tests/unit/test_tokens_css.py` falla si hay reglas fuera de capa, tokens sin uso o sin definir, o atributos `data-v-*`.
 
 ## Clases de Tailwind: el prefijo `tw:` va primero
 

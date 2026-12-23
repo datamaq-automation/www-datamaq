@@ -6,11 +6,10 @@ from unittest.mock import AsyncMock
 import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import LeadRepository
+from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_lead_repository, get_notification_gateway
-from src.infrastructure.fastapi.metrics import Counter, MetricsRegistry, Summary, registry
+from src.infrastructure.fastapi.metrics import Counter, Histogram, MetricsRegistry, Summary, registry
 from src.infrastructure.fastapi.middleware import _rate_store
 
 
@@ -20,7 +19,9 @@ def _reset_metrics() -> Iterator[None]:
     registry.leads_created_total = Counter("leads_created_total", "Total de leads persistidos")
     registry.smtp_send_failures_total = Counter("smtp_send_failures_total", "Fallos de notificación")
     registry.http_requests_total = Counter("http_requests_total", "Requests HTTP", labels=("method", "path", "status"))
-    registry.http_request_duration_seconds = Summary("http_request_duration_seconds", "Duración de requests")
+    registry.http_request_duration_seconds = Histogram(
+        "http_request_duration_seconds", "Duración de requests", labels=("kind",)
+    )
     yield
 
 
@@ -71,6 +72,19 @@ def test_summary_observa_suma_y_conteo() -> None:
     rendered = "\n".join(s._render())
     assert "http_request_duration_seconds_sum 0.75" in rendered
     assert "http_request_duration_seconds_count 2.0" in rendered
+
+
+def test_histogram_observa_buckets_y_separa_kind() -> None:
+    h = Histogram("http_request_duration_seconds", "Duración", labels=("kind",), buckets=(0.1, 0.2, 1.0))
+    h.observe(0.05, label_values=("html",))
+    h.observe(0.5, label_values=("api",))
+    rendered = "\n".join(h._render())
+    assert 'http_request_duration_seconds_bucket{kind="html",le="0.1"} 1' in rendered
+    assert 'http_request_duration_seconds_bucket{kind="html",le="0.2"} 1' in rendered
+    assert 'http_request_duration_seconds_bucket{kind="html",le="+Inf"} 1' in rendered
+    assert 'http_request_duration_seconds_bucket{kind="api",le="0.1"} 0' in rendered
+    assert 'http_request_duration_seconds_bucket{kind="api",le="1.0"} 1' in rendered
+    assert 'http_request_duration_seconds_count{kind="api"} 1' in rendered
 
 
 # --- Endpoint y middleware ---

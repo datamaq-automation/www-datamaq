@@ -10,6 +10,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient, Response
 
 from src.infrastructure.fastapi.app import app
+from src.infrastructure.plantillas.generador import generar_sitio_publico
 from src.infrastructure.settings import config
 
 BASE_URL = "https://datamaq.com.ar"
@@ -22,6 +23,7 @@ def _configurar(monkeypatch: pytest.MonkeyPatch, habilitado: bool) -> None:
     monkeypatch.setattr(config, "CHATWOOT_BASE_URL", CHAT if habilitado else "")
     monkeypatch.setattr(config, "CHATWOOT_WEBSITE_TOKEN", "token-de-prueba" if habilitado else "")
     monkeypatch.setattr(config, "CHATWOOT_ENABLED", habilitado)
+    monkeypatch.setattr(config, "ES_WHATSAPP", not habilitado)
 
 
 async def _pedir(ruta: str) -> Response:
@@ -44,9 +46,11 @@ async def test_sin_configurar_no_hay_boton_ni_cambios_de_csp(monkeypatch: pytest
 @pytest.mark.asyncio  # type: ignore
 @pytest.mark.parametrize("ruta", RUTAS)
 async def test_configurado_muestra_boton_sin_cargar_nada_antes_del_clic(
-    monkeypatch: pytest.MonkeyPatch, ruta: str
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, ruta: str
 ) -> None:
     _configurar(monkeypatch, True)
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
+    generar_sitio_publico(public_dir=tmp_path)
     respuesta = await _pedir(ruta)
     html = respuesta.text
 
@@ -55,8 +59,7 @@ async def test_configurado_muestra_boton_sin_cargar_nada_antes_del_clic(
     assert 'data-chatwoot-token="token-de-prueba"' in html
     assert "<span>Chatear</span>" in html
     assert html.count('data-component="chatwoot-launcher"') == 1
-    if ruta != "/guias/limpieza-condensador-aire-acondicionado":  # las guías no tienen FAB
-        assert "c-whatsapp-fab" in html  # el FAB de WhatsApp sigue
+    assert 'class="c-whatsapp-fab' not in html  # un solo botón flotante (#275)
     # Nada del proveedor en el HTML inicial: ni SDK ni llamada de arranque, y sin cookies.
     assert "sdk.js" not in html
     assert "chatwootSDK" not in html
@@ -118,7 +121,7 @@ const script = registro.scripts[0];
 window.chatwootSDK = { run: (o) => { registro.run.push(o); registro.ajustes.push(window.chatwootSettings); } };
 script.onload();
 window.$chatwoot = {
-    setCustomAttributes: (a) => registro.chat.push(['atributos', a]),
+    setConversationCustomAttributes: (a) => registro.chat.push(['atributos', a]),
     toggle: (estado) => registro.chat.push(['toggle', estado]),
 };
 escuchas['chatwoot:ready']();

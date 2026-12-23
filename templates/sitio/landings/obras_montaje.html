@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "partials/components/single_step_contact_form.html" as form_macro %}
 {% import 'partials/components/icon.html' as icon_macro %}
 {% import "partials/head.html" as seo_macro %}
 {% import "partials/components/header.html" as header_macro %}
@@ -64,7 +65,7 @@
                        target="_blank" rel="noopener noreferrer"
                        data-cta="hero-whatsapp-escape"
                        data-landing="montaje-electromecanico-bt"
-                       onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_obras_montaje'});}"
+                       data-evento="contact_whatsapp_b2b" data-evento-etiqueta="whatsapp_obras_montaje"
                        class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation">
                         {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
                     </a>
@@ -73,114 +74,7 @@
 
             <!-- Formulario Directo de Relevamiento B2B -->
             <div class="tw:lg:col-span-5" id="formulario">
-                <div class="tw:bg-dm-surface tw:p-6 tw:md:p-8 tw:rounded-2xl tw:border tw:border-dm-border-1 tw:shadow-xl">
-                    <div class="tw:mb-5">
-                        <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-amber-900/30 tw:text-amber-300 tw:border tw:border-amber-700/40">
-                            {{ icon_macro.bootstrap_icon('building-gear') }} Cotización Llave en Mano
-                        </span>
-                        <h2 class="tw:text-xl tw:font-bold tw:text-white tw:mt-3">{{ campaign.form.title }}</h2>
-                        <p class="tw:text-xs tw:text-dm-text-muted tw:mt-1">{{ campaign.form.subtitle }}</p>
-                    </div>
-
-                    <form action="/contact" method="POST" id="form-obras-montaje"
-                          data-lead-event="generate_lead_industrial" data-lead-event-label="form_obras_montaje"
-                          class="tw:space-y-3.5" novalidate="" aria-busy="false" data-component="contact-form" data-lead-source="landing_obras_montaje" data-localidad="Zona Norte GBA">
-                        
-                        <!-- Honeypot anti-spam invisible -->
-                        <div class="tw:hidden" aria-hidden="true" style="display: none !important;">
-                            <label for="website_url_hp_obras">Dejá este campo vacío</label>
-                            <input id="website_url_hp_obras" name="website_url_hp" type="text" tabindex="-1" autocomplete="off" value="">
-                        </div>
-                        <input type="hidden" name="service_interest" value="montaje-electromecanico-bt">
-                        <input type="hidden" name="ubicacion" value="Zona Norte GBA">
-
-                        <div>
-                            <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-nombre">Nombre y Apellido *</label>
-                            <input id="landing-nombre" name="nombre" type="text" required
-                                   class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
-                                   placeholder="Ej: Ing. Carlos Menéndez" autocomplete="name" aria-describedby="landing-nombre-helper">
-                            <small id="landing-nombre-helper" class="tw:sr-only">Ingresá tu nombre y apellido</small>
-                        </div>
-
-                        <div class="tw:grid tw:grid-cols-1 tw:sm:grid-cols-2 tw:gap-3">
-                            <div>
-                                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-telefono">Teléfono / WhatsApp *</label>
-                                <input id="landing-telefono" name="telefono" type="tel" inputmode="tel" required
-                                       class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
-                                       placeholder="Ej: +54 9 11 1234-5678" autocomplete="tel" aria-describedby="landing-telefono-helper">
-                                <small id="landing-telefono-helper" class="tw:sr-only">Ingresá tu teléfono o WhatsApp</small>
-                            </div>
-                            <div>
-                                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-empresa">Empresa / Planta *</label>
-                                <input id="landing-empresa" name="empresa" type="text" required
-                                       class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
-                                       placeholder="Ej: Manufactura Tigre S.A." autocomplete="organization" aria-describedby="landing-empresa-helper">
-                                <small id="landing-empresa-helper" class="tw:sr-only">Nombre de tu empresa o planta</small>
-                            </div>
-                        </div>
-
-                        <div class="tw:grid tw:grid-cols-1 tw:sm:grid-cols-2 tw:gap-3">
-                            <div>
-                                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-tipo-obra">Tipo de Proyecto *</label>
-                                <select id="landing-tipo-obra" name="tipo_obra" required
-                                        class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
-                                        aria-describedby="landing-tipo-obra-helper">
-                                    <option value="Tablero General TGBT / CCM">Tablero General TGBT / CCM</option>
-                                    <option value="Tendido de Potencia y Bandejas">Tendido de Potencia y Bandejas</option>
-                                    <option value="Mantenimiento Electromecánico BT">Mantenimiento Electromecánico BT</option>
-                                    <option value="Ampliación / Repotenciación">Ampliación / Repotenciación</option>
-                                </select>
-                                <small id="landing-tipo-obra-helper" class="tw:sr-only">Seleccioná el tipo de proyecto</small>
-                            </div>
-                            <div>
-                                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-potencia">Potencia Estimada (kVA) *</label>
-                                <select id="landing-potencia" name="potencia_estimada" required
-                                        class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
-                                        aria-describedby="landing-potencia-helper">
-                                    <option value="Hasta 160 kVA">Hasta 160 kVA</option>
-                                    <option value="200 a 400 kVA">200 a 400 kVA</option>
-                                    <option value="500 a 1000 kVA">500 a 1000 kVA</option>
-                                    <option value="1250 a 2500 kVA">1250 a 2500 kVA</option>
-                                    <option value="Más de 2500 kVA">Más de 2500 kVA</option>
-                                    <option value="A determinar / Relevamiento">A determinar / Relevamiento</option>
-                                </select>
-                                <small id="landing-potencia-helper" class="tw:sr-only">Rango de potencia estimada</small>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-comentario">Detalle del proyecto o pliego técnico</label>
-                            <textarea id="landing-comentario" name="comentario" rows="2"
-                                      class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
-                                      placeholder="Ej: Necesitamos montar un TGBT de 630 A y medición para ampliación de nave industrial."
-                                      aria-describedby="landing-comentario-helper"></textarea>
-                            <small id="landing-comentario-helper" class="tw:sr-only">Detalle del proyecto o alcance</small>
-                        </div>
-
-                        <!-- Widget Cloudflare Turnstile Anti-bot (Issue #44) -->
-                        <div class="cf-turnstile tw:mt-4" data-sitekey="{{ (settings.turnstile_site_key or config.TURNSTILE_SITE_KEY) or '1x00000000000000000000AA' }}" data-theme="dark"></div>
-
-                        <div class="c-contact__actions tw:pt-2">
-                            <button type="submit"
-                                    class="tw:w-full tw:btn tw:btn-primary c-contact__btn--next tw:text-center tw:text-sm tw:font-bold tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation">
-                                {{ icon_macro.bootstrap_icon('send-fill') }} {{ campaign.form.cta_button }}
-                            </button>
-                            <div class="tw:flex tw:flex-col tw:items-center tw:gap-1 tw:mt-3">
-                                <a data-cta="formulario-whatsapp"
-                                   data-landing="montaje-electromecanico-bt"
-                                   href="https://wa.me/{{ config.WHATSAPP_PHONE }}?text=Hola%20Agust%C3%ADn!%20Te%20contacto%20para%20cotizar%20una%20obra%20electromec%C3%A1nica%20en%20planta."
-                                   target="_blank" rel="noopener noreferrer"
-                                   onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_obras_montaje_form'});}"
-                                   class="tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:text-xs tw:font-semibold tw:text-emerald-400 tw:hover:underline tw:min-h-[48px] tw:touch-manipulation">
-                                    {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
-                                </a>
-                                <p class="tw:text-xs tw:text-center tw:text-dm-text-muted tw:mt-1">
-                                    Atención directa por Agustín Bustos. Relevamiento deducible al 100% de la obra.
-                                </p>
-                            </div>
-                        </div>
-                    </form>
-                </div>
+                {{ form_macro.single_step_contact_form(campaign.form.title, campaign.form.subtitle, campaign.form.cta_button, "landing_obras_montaje", lead_event="generate_lead_industrial", lead_event_label="form_obras_montaje", texto=campaign.form, form_id="form-obras-montaje") }}
             </div>
         </div>
     </div>
@@ -282,7 +176,7 @@
                        target="_blank" rel="noopener noreferrer"
                        data-cta="visita-peritaje"
                        data-landing="montaje-electromecanico-bt"
-                       onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_obras_visita'});}"
+                       data-evento="contact_whatsapp_b2b" data-evento-etiqueta="whatsapp_obras_visita"
                        class="tw:btn tw:btn-primary tw:text-xs tw:font-bold tw:w-full tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation">
                         {{ icon_macro.bootstrap_icon('whatsapp') }} Coordinar Visita en Planta ↗
                     </a>
@@ -350,7 +244,7 @@
                    target="_blank" rel="noopener noreferrer"
                    data-cta="inline"
                    data-landing="montaje-electromecanico-bt"
-                   onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_obras_inline'});}"
+                   data-evento="contact_whatsapp_b2b" data-evento-etiqueta="whatsapp_obras_inline"
                    class="tw:btn tw:btn-primary tw:font-bold tw:text-sm tw:inline-flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation">
                     {{ icon_macro.bootstrap_icon('whatsapp') }} Enviar Pliego por WhatsApp ↗
                 </a>

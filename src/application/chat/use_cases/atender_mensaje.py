@@ -4,23 +4,35 @@
 import logging
 import re
 from collections.abc import Callable
-from datetime import datetime
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timedelta
+from typing import Any
 
-from src.application.chat.chat_mapper import (
+from src.application.chat.dtos.chatwoot_dto import EntradaChat
+from src.application.chat.mappers.chat_mapper import (
     atributos_de_registro,
     atributos_desde_estado,
     estado_desde_atributos,
-    etiqueta_de_linea,
+    etiquetas_de,
 )
-from src.application.chat.dtos.chatwoot_dto import EntradaChat
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
-from src.domain.chat.entities import ContextoChat, EstadoChat, Paso, Respuesta, SolicitudLead
-from src.domain.chat.horario import A_LA_BREVEDAD, HorarioAtencion
-from src.domain.chat.ports import ConversacionesChat, ResponderMensaje
+from src.domain.chat.entities import (
+    ATRIBUTO_SALUDADO,
+    MARCA_CONSULTA_REGISTRADA,
+    ContextoChat,
+    EstadoChat,
+    Paso,
+    Respuesta,
+    SolicitudLead,
+)
+from src.domain.chat.ports import ConversacionesGateway, ResponderGateway
+from src.domain.chat.value_objects.horario import A_LA_BREVEDAD, HorarioAtencion
 
 logger = logging.getLogger(__name__)
 
 ORIGEN_LEAD = "chat"
+NOMBRE_PENDIENTE = "Visitante del chat"
+VIGENCIA_RECIENTE = timedelta(minutes=2)
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -31,7 +43,7 @@ def _o_none(valor: object) -> str | None:
 def _lead_de(solicitud: SolicitudLead, entrada: EntradaChat) -> SubmitLeadInput:
     es_email = bool(_EMAIL.match(solicitud.contacto))
     return SubmitLeadInput(
-        name=solicitud.nombre,
+        name=solicitud.nombre or NOMBRE_PENDIENTE,
         comment=solicitud.descripcion,
         email=solicitud.contacto if es_email else None,
         phone=None if es_email else solicitud.contacto,
@@ -52,7 +64,26 @@ def _es_eco(entrada: EntradaChat, estado: EstadoChat) -> bool:
 
 
 def _acaba_de_saludar(estado: EstadoChat) -> bool:
-    return estado.paso is Paso.LINEA and not estado.linea
+    return estado.paso is Paso.CONTACTO and not estado.contacto
+
+
+def _anotar_vuelta(entrada: EntradaChat, *, derivada: bool, faqs: str) -> None:
+    """Para medir la contención: solo ids y resultado, nunca lo que la persona escribió."""
+    logger.info(
+        "[Chat] Vuelta: conversacion=%s derivada=%s faqs=%s",
+        entrada.conversacion_id,
+        "si" if derivada else "no",
+        faqs or "-",
+    )
+
+
+@dataclass
+class _Reciente:
+    """Lo último que guardó el bot en una conversación, y los mensajes que ya atendió."""
+
+    cuando: datetime
+    atributos: dict[str, Any] = field(default_factory=dict[str, Any])
+    atendidos: set[str] = field(default_factory=set[str])
 
 
 class AtenderMensaje:
@@ -60,8 +91,8 @@ class AtenderMensaje:
 
     def __init__(
         self,
-        responder: ResponderMensaje,
-        conversaciones: ConversacionesChat,
+        responder: ResponderGateway,
+        conversaciones: ConversacionesGateway,
         submit_lead: SubmitLeadUseCase,
         horario: HorarioAtencion | None,
         ahora: Callable[[], datetime],
@@ -71,40 +102,71 @@ class AtenderMensaje:
         self._submit_lead = submit_lead
         self._horario = horario
         self._ahora = ahora
+        self._recientes: dict[int, _Reciente] = {}
 
     async def ejecutar(self, entrada: EntradaChat) -> str:
         """Devuelve qué pasó (`duplicado`, `eco`, `saludado`, `respondido`, `derivado`) para el registro y las pruebas."""
-        estado = estado_desde_atributos(entrada.atributos)
-        if estado.ultimo_mensaje == entrada.mensaje_id:
+        reciente = self._reciente(entrada.conversacion_id)
+        estado = estado_desde_atributos({**entrada.atributos, **reciente.atributos})
+        if entrada.mensaje_id in {estado.ultimo_mensaje, *reciente.atendidos}:
             return "duplicado"
         if _es_eco(entrada, estado):
-            await self._conversaciones.guardar_atributos(
-                entrada.conversacion_id, {"bot_eco": "", "bot_ultimo_mensaje": entrada.mensaje_id}
-            )
+            await self._guardar(entrada, {"bot_eco": "", "bot_ultimo_mensaje": entrada.mensaje_id})
             return "eco"
 
         cuando = self._horario.cuando_responden(self._ahora()) if self._horario else A_LA_BREVEDAD
-        contexto = ContextoChat(str(entrada.atributos.get("localidad") or ""), cuando)
+        contexto = ContextoChat(
+            localidad_conocida=str(entrada.atributos.get("localidad") or ""),
+            linea_conocida=str(entrada.atributos.get("linea") or ""),
+            cuando_responden=cuando,
+            con_adjunto=entrada.con_adjunto,
+            ya_saludo=bool(entrada.atributos.get(ATRIBUTO_SALUDADO)),
+        )
         respuesta = self._responder.responder(estado, entrada.texto, contexto)
         nuevo = respuesta.estado.con(
             ultimo_mensaje=entrada.mensaje_id,
             eco=entrada.texto if entrada.desde_seleccion else "",
         )
         await self._publicar(entrada, respuesta, nuevo)
+        _anotar_vuelta(entrada, derivada=respuesta.derivar, faqs=nuevo.faqs)
         if respuesta.derivar:
             return "derivado"
         return "saludado" if _acaba_de_saludar(nuevo) else "respondido"
+
+    def _reciente(self, conversacion_id: int) -> _Reciente:
+        """El webhook trae los atributos de cuando se envió el mensaje. Si la persona manda dos seguidos, el segundo
+        llega sin lo que el bot guardó al atender el primero: manda lo recordado."""
+        ahora = self._ahora()
+        self._recientes = {c: r for c, r in self._recientes.items() if ahora - r.cuando < VIGENCIA_RECIENTE}
+        return self._recientes.get(conversacion_id) or _Reciente(ahora)
+
+    async def _guardar(self, entrada: EntradaChat, atributos: dict[str, Any]) -> None:
+        await self._conversaciones.guardar_atributos(entrada.conversacion_id, atributos)
+        reciente = self._reciente(entrada.conversacion_id)
+        reciente.cuando = self._ahora()
+        reciente.atributos.update(atributos)
+        reciente.atendidos.add(entrada.mensaje_id)
+        self._recientes[entrada.conversacion_id] = reciente
 
     async def _publicar(self, entrada: EntradaChat, respuesta: Respuesta, nuevo: EstadoChat) -> None:
         atributos = atributos_desde_estado(nuevo)
         if respuesta.derivar:
             atributos.update(atributos_de_registro(nuevo))
         # Primero se marca el mensaje como atendido: un reintento de Chatwoot no duplica respuestas.
-        await self._conversaciones.guardar_atributos(entrada.conversacion_id, atributos)
-        if respuesta.lead is not None:
-            resultado = await self._submit_lead.execute(_lead_de(respuesta.lead, entrada))
-            logger.info("[Chat] Lead de chat: conversacion=%s estado=%s", entrada.conversacion_id, resultado.status)
-        for mensaje in respuesta.mensajes:
+        await self._guardar(entrada, atributos)
+        mensajes = list(respuesta.mensajes)
+        if respuesta.lead is not None and await self._registrar(respuesta.lead, entrada) and mensajes:
+            mensajes[0] = replace(mensajes[0], marca=MARCA_CONSULTA_REGISTRADA)
+        for mensaje in mensajes:
             await self._conversaciones.enviar(entrada.conversacion_id, mensaje)
         if respuesta.derivar:
-            await self._conversaciones.derivar(entrada.conversacion_id, etiqueta_de_linea(nuevo.linea))
+            await self._conversaciones.derivar(entrada.conversacion_id, etiquetas_de(nuevo), respuesta.prioridad)
+
+    async def _registrar(self, solicitud: SolicitudLead, entrada: EntradaChat) -> bool:
+        """Registra el lead, o completa el ya registrado. True solo si es un registro nuevo y quedó guardado."""
+        datos = _lead_de(solicitud, entrada)
+        resultado = await self._submit_lead.execute(datos)
+        logger.info("[Chat] Lead de chat: conversacion=%s estado=%s", entrada.conversacion_id, resultado.status)
+        if resultado.status == "duplicate":
+            await self._submit_lead.completar(datos)
+        return resultado.status in {"success", "partial_success"}

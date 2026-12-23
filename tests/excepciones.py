@@ -1,0 +1,247 @@
+"""tests/excepciones.py — Excepciones declaradas a las reglas del spec (regla 9)."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Excepcion:
+    regla: str
+    ruta: str
+    motivo: str
+    issue: str
+
+
+ISSUE_270 = "https://github.com/datamaq-automation/0-datamaq-orquestador/issues/270"
+ISSUE_271 = "https://github.com/datamaq-automation/0-datamaq-orquestador/issues/271"
+
+EXCEPCIONES: tuple[Excepcion, ...] = (
+    Excepcion(
+        regla="test_arbol_canonico",
+        ruta="src/infrastructure/external/turnstile_verifier.py",
+        motivo="Pasarlo a gateway exige inyectarle la configuración.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_arbol_canonico",
+        ruta="src/infrastructure/fastapi/csp.py",
+        motivo="Pieza web sin lugar en el árbol canónico.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_arbol_canonico",
+        ruta="src/infrastructure/fastapi/metrics.py",
+        motivo="Pieza web sin lugar en el árbol canónico.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_arbol_canonico",
+        ruta="src/infrastructure/fastapi/middleware.py",
+        motivo="Pieza web sin lugar en el árbol canónico.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_arbol_canonico",
+        ruta="src/infrastructure/fastapi/utils/red.py",
+        motivo="Pieza web sin lugar en el árbol canónico.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_arbol_canonico",
+        ruta="tests/fixtures/casos/reemplazo-de-prueba/caso.yaml",
+        motivo="Datos de prueba; el árbol solo admite .py en tests/.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_arbol_canonico",
+        ruta="tests/fixtures/casos/reemplazo-incompleto/caso.yaml",
+        motivo="Datos de prueba; el árbol solo admite .py en tests/.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_arbol_canonico",
+        ruta="tests/frontend/js/cargar.mjs",
+        motivo="Cargador de las pruebas JS, no es una prueba.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="static/css/CookieBanner.css",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="static/css/HomePage.css",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="static/css/LegalPage.css",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="static/css/Flotantes.css",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="static/css/cursos.css",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="static/css/index.css",
+        motivo="Archivo generado.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="static/css/src/critical.css",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="static/css/src/input.css",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="static/css/useContactPageActions.css",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="templates/sitio/cursos/detail.html",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="templates/sitio/cursos/instructor.html",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="templates/sitio/cursos/lesson.html",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="templates/sitio/index.html",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="templates/sitio/partials/components/contact_form.html",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="templates/sitio/partials/components/dock.html",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="templates/sitio/partials/components/hero.html",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="templates/sitio/partials/components/profile.html",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="templates/sitio/partials/components/single_step_contact_form.html",
+        motivo="Cambiar estas reglas puede alterar lo que se ve.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_css_reglas",
+        ruta="templates/sitio/partials/critical_css.html",
+        motivo="Archivo generado.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_js_html_reglas",
+        ruta="templates/sitio/partials/head.html",
+        motivo="Configuración y arranque de medición en línea: moverlos cambia el orden de carga.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_js_html_reglas",
+        ruta="templates/sitio/base.html",
+        motivo="El import map de los módulos solo puede ir en línea.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_js_html_reglas",
+        ruta="templates/sitio/preview.html",
+        motivo="El import map de los módulos solo puede ir en línea.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_js_html_reglas",
+        ruta="templates/sitio/partials/scripts.html",
+        motivo="Configuración y arranque de medición en línea: moverlos cambia el orden de carga.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_convenciones_scripts_shell",
+        ruta="scripts/deploy-server.sh",
+        motivo="Lo usa el despliegue: no se toca hasta después del release.",
+        issue=ISSUE_271,
+    ),
+    Excepcion(
+        regla="test_convenciones_scripts_shell",
+        ruta="scripts/generar_sitio.sh",
+        motivo="Lo usa el despliegue: no se toca hasta después del release.",
+        issue=ISSUE_271,
+    ),
+    Excepcion(
+        regla="test_convenciones_scripts_shell",
+        ruta="scripts/quality_gate.sh",
+        motivo="Lo usa el despliegue: no se toca hasta después del release.",
+        issue=ISSUE_271,
+    ),
+    Excepcion(
+        regla="test_links_relativos_existen_sin_file_ni_anclas_de_linea",
+        ruta="data/core/cursos/entende-tu-factura-energia/lecciones/leccion-1-que-se-paga.md",
+        motivo="Falso positivo: son rutas del sitio, no archivos.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_links_relativos_existen_sin_file_ni_anclas_de_linea",
+        ruta="data/core/cursos/entende-tu-factura-energia/lecciones/leccion-2-potencia-contratada.md",
+        motivo="Falso positivo: son rutas del sitio, no archivos.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_links_relativos_existen_sin_file_ni_anclas_de_linea",
+        ruta="data/core/cursos/ia-mcp-skills-productividad/lecciones/leccion-3-configuracion-practica.md",
+        motivo="Falso positivo: son rutas del sitio, no archivos.",
+        issue=ISSUE_270,
+    ),
+    Excepcion(
+        regla="test_links_relativos_existen_sin_file_ni_anclas_de_linea",
+        ruta="data/core/cursos/opencode-profundizacion/lecciones/leccion-3-headless-ci-cd.md",
+        motivo="Falso positivo: son rutas del sitio, no archivos.",
+        issue=ISSUE_270,
+    ),
+)

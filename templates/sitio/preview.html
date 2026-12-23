@@ -6,11 +6,13 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Preview: {{ partial_name }}</title>
     <link rel="stylesheet" href="{{ url_for('static', path='css/index.css') }}?v={{ static_version() }}">
+    {# Antes de cualquier módulo: versiona también lo que cada uno importa. #}
+    <script type="importmap">{{ {"imports": mapa_de_modulos()} | tojson }}</script>
 </head>
 <body class="tw:bg-dm-bg">
-<div id="app" data-v-app="">
+<div id="app">
     <!-- Wrapper para intentar replicar estilos -->
-    <div data-v-236fef00="" id="top" class="app-shell app-shell--home">
+    <div id="top" class="app-shell app-shell--home">
         <div class="preview-container">
             {% import 'partials/components/header.html' as header_macro %}
             {% import 'partials/components/footer.html' as footer_macro %}
@@ -34,6 +36,8 @@
                 {{ header_macro.header() }}
             {% elif 'footer' in partial_name %}
                 {{ footer_macro.footer(brand, content.legal.text, footer) }}
+            {% elif 'single_step_contact_form' in partial_name %}
+                {{ form_macro.single_step_contact_form('Ejemplo de título', 'Ejemplo de subtítulo', 'Ejemplo de botón', 'preview') }}
             {% elif 'contact_form' in partial_name or 'contact_section' in partial_name %}
                 {% call contact_section_macro.contact_section(content.contact) %}
                     {{ contact_macro.contact_form(content.contact) }}
@@ -64,8 +68,6 @@
                 {{ proof_strip_macro.proof_strip(content.proof_strip) }}
             {% elif 'planes' in partial_name %}
                 {{ planes_macro.planes(content.planes, config.WHATSAPP_PHONE, planes) }}
-            {% elif 'single_step_contact_form' in partial_name %}
-                {{ form_macro.single_step_contact_form('Ejemplo de título', 'Ejemplo de subtítulo', 'Ejemplo de botón', 'preview') }}
             {% elif 'icon' in partial_name %}
                 {{ icon_macro.bootstrap_icon('check2-circle', size='2em') }}
             {% else %}

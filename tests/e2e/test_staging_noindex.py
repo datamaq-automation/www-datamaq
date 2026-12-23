@@ -9,12 +9,15 @@ Modo staging (www-dev, config.NOINDEX_ALL):
 Decisión: decisions/2026-10-21_www-develop-y-staging-www-dev.md
 """
 
+from pathlib import Path
+
 import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.adapters.leads.gateways.ga4_measurement_gateway import GA4MeasurementGateway
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_notification_gateway
+from src.infrastructure.plantillas.generador import generar_sitio_publico
 from src.infrastructure.settings import config
 
 ANALYTICS_SCRIPT_MARKERS = (
@@ -28,7 +31,7 @@ ANALYTICS_SCRIPT_MARKERS = (
 
 
 @pytest.fixture
-def staging(monkeypatch: pytest.MonkeyPatch) -> None:
+def staging(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Configuración de staging: noindex activo y sin IDs de analítica."""
     monkeypatch.setattr(config, "NOINDEX_ALL", True)
     monkeypatch.setattr(config, "GOOGLE_ADS_ID", None)
@@ -37,6 +40,8 @@ def staging(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(config, "CLARITY_ID", None)
     monkeypatch.setattr(config, "GA4_MEASUREMENT_ID", None)
     monkeypatch.setattr(config, "GOOGLE_ANALYTICS_ID", None, raising=False)
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
+    generar_sitio_publico(public_dir=tmp_path)
 
 
 @pytest.mark.asyncio  # type: ignore
@@ -107,10 +112,12 @@ async def test_staging_html_meta_robots_noindex(staging: None) -> None:
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_staging_active_via_is_staging_flag(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_staging_active_via_is_staging_flag(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Verifica que config.IS_STAGING activa noindex global aunque NOINDEX_ALL sea False."""
     monkeypatch.setattr(config, "IS_STAGING", True)
     monkeypatch.setattr(config, "NOINDEX_ALL", False)
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
+    generar_sitio_publico(public_dir=tmp_path)
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         robots = await client.get("/robots.txt")
@@ -122,7 +129,9 @@ async def test_staging_active_via_is_staging_flag(monkeypatch: pytest.MonkeyPatc
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_staging_suppresses_analytics_ids_even_if_configured(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_staging_suppresses_analytics_ids_even_if_configured(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     """Verifica que en staging se supriman los IDs y preconnects de analítica aunque estén seteados."""
     monkeypatch.setattr(config, "IS_STAGING", True)
     monkeypatch.setattr(config, "NOINDEX_ALL", True)
@@ -132,6 +141,8 @@ async def test_staging_suppresses_analytics_ids_even_if_configured(monkeypatch: 
     monkeypatch.setattr(config, "GOOGLE_ADS_WHATSAPP_CONVERSION_ID", "AW-TEST99999/wa", raising=False)
     monkeypatch.setattr(config, "CLARITY_ID", "claritytest123", raising=False)
     monkeypatch.setattr(config, "DEBUG", False)
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
+    generar_sitio_publico(public_dir=tmp_path)
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:

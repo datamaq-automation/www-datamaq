@@ -7,8 +7,8 @@ Energía (2º pilar), con Xubio degradado a accesorio (solo 4ª tarjeta + select
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.content_dto import ContentModel
-from src.application.content.data_service import DataService
+from src.application.content.dtos.content_dto import ContentModel
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
 
 ORDEN_TARJETAS = [

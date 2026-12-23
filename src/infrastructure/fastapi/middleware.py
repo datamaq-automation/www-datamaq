@@ -13,7 +13,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 
 from src.infrastructure.fastapi.csp import build_csp
 from src.infrastructure.fastapi.utils.red import es_nodo_cloudflare
-from src.infrastructure.fastapi.utils.seo import destino_redireccion
+from src.infrastructure.plantillas.urls_seo import destino_redireccion
 from src.infrastructure.settings import config
 
 logger = logging.getLogger(config.LOGGER_NAME)
@@ -39,6 +39,16 @@ CONTACT_RATE_LIMIT_PATHS: set[str] = {
     "/api/v1/events/whatsapp-click",
     "/api/v1/events/direct-contact",
 }
+
+
+def excede_limite(clave: str, maximo: int, ventana_s: float) -> bool:
+    """Anota un pedido de `clave`; True si en la ventana ya se llegó al máximo."""
+    ahora = time.time()
+    _rate_store[clave] = [t for t in _rate_store[clave] if t > ahora - ventana_s]
+    if len(_rate_store[clave]) >= maximo:
+        return True
+    _rate_store[clave].append(ahora)
+    return False
 
 
 def get_client_ip(request: Request) -> str:
@@ -78,20 +88,12 @@ async def rate_limit_middleware(request: Request, call_next: RequestResponseEndp
         request.url.path in CONTACT_RATE_LIMIT_PATHS or normalized_path in CONTACT_RATE_LIMIT_PATHS
     ):
         client_ip = get_client_ip(request)
-        now = time.time()
-        cutoff = now - config.RATE_LIMIT_WINDOW_SECONDS
-
-        # Limpiar timestamps viejos de esta IP
-        _rate_store[client_ip] = [t for t in _rate_store[client_ip] if t > cutoff]
-
-        if len(_rate_store[client_ip]) >= config.RATE_LIMIT_MAX_REQUESTS:
+        if excede_limite(client_ip, config.RATE_LIMIT_MAX_REQUESTS, config.RATE_LIMIT_WINDOW_SECONDS):
             return JSONResponse(
                 status_code=429,
                 content={"detail": "Demasiadas solicitudes. Intente nuevamente en un minuto."},
                 headers={"Retry-After": str(config.RATE_LIMIT_WINDOW_SECONDS)},
             )
-
-        _rate_store[client_ip].append(now)
 
     return await call_next(request)
 

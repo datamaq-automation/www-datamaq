@@ -13,17 +13,31 @@ _time_step() {
 }
 
 # Flags
+uso() {
+  cat <<'AYUDA'
+Uso: ./scripts/quality_gate.sh [--fast | --tests-rapidos]
+  (sin opción)      Todo: CSS, contenido, arquitectura, lint, tipos, tests, navegador y cobertura. Es lo que corre el CI.
+  --tests-rapidos   Controles estáticos y tests sin HTTP ni navegador. Para usar mientras se programa.
+  --fast            Solo controles estáticos, sin tests. Lo usa el hook pre-push.
+AYUDA
+}
 FAST=false
+TESTS_RAPIDOS=false
 while [[ "$#" -gt 0 ]]; do
   case $1 in
     --fast) FAST=true; shift;;
-    *) shift;;
+    --tests-rapidos) FAST=true; TESTS_RAPIDOS=true; shift;;
+    -h|--help) uso; exit 0;;
+    # Una opción mal escrita corta: ignorarla haría creer que corrió otra cosa.
+    *) echo "Error: opción desconocida: $1" >&2; uso >&2; exit 2;;
   esac
 done
 
 # Selección del ejecutable Python
 if [ -f ".venv/bin/python" ]; then
   PYTHON=".venv/bin/python"
+elif [ -f "venv/bin/python" ]; then
+  PYTHON="venv/bin/python"
 else
   PYTHON="python3"
 fi
@@ -56,12 +70,9 @@ fi
 # Selección de binarios de venv con fallback al PATH global
 RUFF_BIN="ruff"
 [ -f ".venv/bin/ruff" ] && RUFF_BIN=".venv/bin/ruff"
-# pyright vía `python -m`, no el script .venv/bin/pyright: su shebang tiene la ruta
-# absoluta de cuando se creó el venv, y queda roto ("bad interpreter") si el repo se
-# movió de carpeta después — $PYTHON (.venv/bin/python, symlink al intérprete del
-# sistema) no tiene ese problema.
+[ -f "venv/bin/ruff" ] && RUFF_BIN="venv/bin/ruff"
 PYRIGHT_CMD=("$PYTHON" "-m" "pyright")
-if [ ! -f ".venv/bin/python" ] && [ -f "node_modules/.bin/pyright" ]; then
+if [ ! -f ".venv/bin/python" ] && [ ! -f "venv/bin/python" ] && [ -f "node_modules/.bin/pyright" ]; then
   PYRIGHT_CMD=("node_modules/.bin/pyright")
 fi
 
@@ -72,9 +83,15 @@ _time_step "Formato con ruff" $RUFF_BIN format --check src/ tests/ scripts/
 # 7️⃣ Pyright (tipado estricto)
 _time_step "Chequeo de tipado con pyright" "${PYRIGHT_CMD[@]}"
 
-# 8️⃣ Tests unitarios con cobertura (solo en modo full)
+# 7️⃣b Tipos de JavaScript (JSDoc con TypeScript)
+_time_step "Chequeo de tipado de JavaScript" npm run --silent typecheck:js
+
+# 8️⃣ Tests con cobertura (solo en modo full). En paralelo: PYTEST_WORKERS=1 para depurar en serie.
 if ! $FAST; then
-  _time_step "Ejecutar pruebas con cobertura" $PYTHON -m pytest --cov=src --cov-fail-under=85
+  _time_step "Generar sitio estático en public/" $PYTHON -m src.infrastructure.cli.generar_sitio
+  _time_step "Ejecutar pruebas con cobertura" $PYTHON -m pytest -n "${PYTEST_WORKERS:-4}" --cov=src --cov-fail-under=85
+elif $TESTS_RAPIDOS; then
+  _time_step "Ejecutar tests rápidos" $PYTHON -m pytest -q -n "${PYTEST_WORKERS:-4}" tests --ignore=tests/e2e
 else
   echo "⚡ Modo fast: se omitieron tests y cobertura"
 fi

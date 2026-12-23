@@ -2,8 +2,20 @@
 import { getAttributionSource } from '../atribucion/arranque.js';
 import { captureAndPersistCampaign } from '../whatsapp/arranque.js';
 import { error as logError, info as logInfo } from '../compartido/logger.js';
-import { armarPayload, generarClaveEnvio } from './dominio.js';
-import { lectorDeCampos, leerCaptcha, leerZonaElegida, pintarError, pintarExito, pintarPaso, reiniciarAntiBot } from './vista.js';
+import { armarPayload, generarClaveEnvio, validarCampos } from './dominio.js';
+import {
+    enfocarParaAnunciar,
+    lectorDeCampos,
+    leerCampos,
+    leerCaptcha,
+    leerCamposPropios,
+    leerZonaElegida,
+    pintarError,
+    pintarErroresDeCampos,
+    pintarExito,
+    pintarPaso,
+    reiniciarAntiBot,
+} from './vista.js';
 
 /**
  * @fileoverview Gestión del formulario multi-paso de contacto comercial y cotización de DataMaq.
@@ -136,6 +148,9 @@ export class FormManager {
             this.prevBtn.addEventListener('click', () => this.handlePrev());
         }
 
+        // El envío va por fetch. Sin esto, si la validación lo frena, el navegador recargaría la página.
+        this.form.addEventListener('submit', (evento) => evento.preventDefault());
+
         // Habilitar clics en los indicadores del stepper (eliminación de Dead Clicks)
         this.stepperTriggers.forEach((trigger, idx) => {
             trigger.addEventListener('click', () => this.handleStepperClick(idx));
@@ -151,8 +166,8 @@ export class FormManager {
      */
     handleNextOrSubmit() {
         if (this.currentStep < this.steps.length - 1) {
-            this.showStep(this.currentStep + 1);
-        } else {
+            this.irAPaso(this.currentStep + 1);
+        } else if (this.validar()) {
             this.submitForm();
         }
     }
@@ -163,7 +178,7 @@ export class FormManager {
      */
     handlePrev() {
         if (this.currentStep > 0) {
-            this.showStep(this.currentStep - 1);
+            this.irAPaso(this.currentStep - 1);
         }
     }
 
@@ -175,8 +190,33 @@ export class FormManager {
     handleStepperClick(index) {
         // Permitir saltar a pasos previos ya visitados o al siguiente inmediato
         if (index <= this.maxReachedStep + 1) {
-            this.showStep(index);
+            this.irAPaso(index);
         }
+    }
+
+    /**
+     * Cambia de paso por pedido de la persona y anuncia el nuevo llevando el foco a su título.
+     * @param {number} index
+     * @returns {void}
+     */
+    irAPaso(index) {
+        this.showStep(index);
+        enfocarParaAnunciar(this.steps[index]?.querySelector('.c-contact__step-title') ?? null);
+    }
+
+    /**
+     * Marca lo que falta y muestra el paso donde está el primer error.
+     * @returns {boolean} Si se puede enviar.
+     */
+    validar() {
+        const campos = leerCampos(this.form);
+        const errores = validarCampos(campos);
+        const paso = errores.length ? this.steps.findIndex((s) => s.contains(errores[0].campo.elemento)) : -1;
+        if (paso >= 0 && paso !== this.currentStep) {
+            this.showStep(paso);
+        }
+        pintarErroresDeCampos(campos, errores);
+        return errores.length === 0;
     }
 
     /**
@@ -207,6 +247,7 @@ export class FormManager {
             campaignData,
             captchaToken: leerCaptcha(this.form, getVal),
             zonaElegida: leerZonaElegida(this.form),
+            camposPropios: leerCamposPropios(this.form),
             dataset: this.form.dataset,
             createdAt: new Date().toISOString(),
             pageLocation: window.location.href,
@@ -260,7 +301,9 @@ export class FormManager {
             if (this.prevBtn) {
                 this.prevBtn.disabled = false;
             }
-            pintarError(this.form, 'Hubo un inconveniente al enviar la consulta. Podés escribirnos directo por WhatsApp al +54 11 5629 7160.');
+            // En modo chat el botón de chat trae su propio texto.
+            const textoDeChat = this.form.ownerDocument?.querySelector('[data-component="chatwoot-launcher"]')?.getAttribute('data-texto-error-envio');
+            pintarError(this.form, textoDeChat || 'Hubo un inconveniente al enviar la consulta. Podés escribirnos directo por WhatsApp al +54 11 5629 7160.');
         }
     }
 }

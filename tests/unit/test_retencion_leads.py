@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta
 
-from src.domain.leads.retencion import PlazosConservacion, RegistroRetencion, sumar_meses, vencio
+from src.domain.leads.services.retencion import PlazosConservacion, RegistroRetencion, sumar_meses, vencio
 
 AHORA = datetime(2026, 12, 20, 12, 0)
 PLAZOS = PlazosConservacion()

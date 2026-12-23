@@ -3,14 +3,19 @@
 import re
 import subprocess
 from datetime import date
+from pathlib import Path
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.fastapi.utils import lastmod
-from src.infrastructure.fastapi.utils.lastmod import parsear_git_log, ultima_fecha
-from tests.sitemap_datos import rutas_del_sitemap
+from src.infrastructure.plantillas import lastmod
+from src.infrastructure.plantillas.lastmod import parsear_git_log, ultima_fecha
+from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
+from src.infrastructure.plantillas.sitemap import contexto_sitemap
+from src.infrastructure.settings import config
+from tests.unit.soporte.sitemap_datos import rutas_del_sitemap
 
 LOG = (
     "\x002026-11-28\n\ndata/core/guias/a/guia.yaml\ndata/meta/geografia.yaml\n"
@@ -86,13 +91,18 @@ async def test_cada_url_del_sitemap_tiene_lastmod_valido_del_historial() -> None
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_sin_historial_el_sitemap_omite_lastmod(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_sin_historial_el_sitemap_omite_lastmod(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Sin git no se inventa una fecha: <lastmod> es opcional en el protocolo de sitemaps."""
 
     def _sin_historial(raiz: str = ".", ignorados: frozenset[str] = frozenset()) -> dict[str, str]:
         return {}
 
     monkeypatch.setattr(lastmod, "fechas_por_archivo", _sin_historial)
+    destino = ruta_archivo_publico("/sitemap.xml", public_dir=tmp_path)
+    destino.write_text(
+        renderizar("sitemap.xml", contexto_sitemap(DataService(data_dir=config.DATA_DIR))), encoding="utf-8"
+    )
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
     entradas = await _sitemap()
     assert len(entradas) == len(rutas_del_sitemap())
     assert all(fecha is None for _, fecha in entradas)
@@ -126,7 +136,7 @@ def test_trailer_se_lee_del_historial_real() -> None:
 
 
 def test_lista_de_commits_ignorados_es_valida() -> None:
-    from src.application.content.data_service import DataService
+    from src.application.content.use_cases.data_service import DataService
 
     ignorados = DataService().get_commits_ignorados_lastmod()
     assert "2bedbb79503b189e6a6baa51f8afae4ded598405" in ignorados

@@ -5,9 +5,9 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.data_service import DataService
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.fastapi.dependencies import templates
+from src.infrastructure.plantillas.motor import obtener_entorno
 
 WHATSAPP_PHONE = "541156297160"
 
@@ -39,7 +39,7 @@ async def test_pricing_endpoint_redirects_301_to_home():
 
 def test_planes_template_renders_tiers():
     """Verifica que el componente de planes renderice correctamente el catálogo de planes.yaml."""
-    template = templates.env.get_template("partials/components/planes.html")
+    template = obtener_entorno().get_template("partials/components/planes.html")
     planes = DataService().get_planes()
     data: dict[str, Any] = {
         "eyebrow": "Servicios",

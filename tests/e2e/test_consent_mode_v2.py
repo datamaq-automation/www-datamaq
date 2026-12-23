@@ -15,8 +15,8 @@ from typing import Any
 
 import pytest
 
-from tests.arbol_js import url_modulo
-from tests.sitemap_datos import rutas_del_sitemap
+from tests.unit.soporte.arbol_js import url_modulo
+from tests.unit.soporte.sitemap_datos import rutas_del_sitemap
 
 SENALES = ("ad_storage", "analytics_storage", "ad_user_data", "ad_personalization")
 
@@ -154,7 +154,7 @@ def _banner(consentimiento_previo: str | None, accion: str | None) -> dict[str, 
         " setItem: (k, v) => { almacen[k] = String(v); }, removeItem: (k) => { delete almacen[k]; } };\n"
         "const clases = () => { const s = new Set(); return { add: (c) => s.add(c), remove: (c) => s.delete(c),"
         " has: (c) => s.has(c) }; };\n"
-        "globalThis.document = { body: { classList: clases() } };\n"
+        "globalThis.document = { body: { classList: clases(), style: { setProperty() {} } }, querySelector: () => null };\n"
         "const boton = () => { const h = []; return { addEventListener: (_e, f) => h.push(f), click: () => h.forEach((f) => f()) }; };\n"
         "const banner = { classList: clases() }; const aceptar = boton(); const rechazar = boton();\n"
         "let cargas = 0;\n"

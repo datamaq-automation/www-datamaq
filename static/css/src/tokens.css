@@ -14,7 +14,6 @@
     --dm-bg-2: #155697;
     --dm-text-0: #e2e9f3;
     --dm-text-muted: #99a9d1;
-    --dm-line-blueprint: #99a9d1;
     --dm-data-cyan: #ff6a00;
     --dm-accent-orange: #ff9a4d;
     --dm-status-green: #25d366;
@@ -24,7 +23,6 @@
     --dm-border-0: #2b3d6a;
     --dm-border-1: #40527f;
     --dm-blueprint-opacity: .15;
-    --dm-overlay-vignette: .35;
     --dm-radius-1: .75rem;
     --dm-shadow-rgb: 12, 9, 47;
     --dm-bg-0-rgb: 12, 9, 47;
@@ -35,66 +33,31 @@
     --dm-accent-orange-rgb: 255, 154, 77;
     --dm-status-green-rgb: 37, 211, 102;
     --dm-border-0-rgb: 43, 61, 106;
-    --dm-border-1-rgb: 64, 82, 127;
     --dm-surface-0-rgb: 15, 27, 58;
     --dm-surface-1-rgb: 19, 36, 73;
-    --dm-color-energy-orange: var(--dm-data-cyan);
-    --dm-color-energy-orange-rgb: var(--dm-data-cyan-rgb);
 
     /* Capas de apilamiento */
     --z-index-cookie-banner: 1080;
     --z-index-offcanvas: 1050;
     --z-index-dock: 1045;
+    --z-index-flotantes: 1045;
     --z-index-header: 1040;
-    --z-index-whatsapp: 1030;
 
     /* Mapeo Bootstrap */
-    --bs-primary: var(--dm-data-cyan);
-    --bs-primary-rgb: var(--dm-data-cyan-rgb);
-    --bs-success: var(--dm-data-cyan);
-    --bs-success-rgb: var(--dm-data-cyan-rgb);
-    --bs-warning: var(--dm-accent-orange);
-    --bs-warning-rgb: var(--dm-accent-orange-rgb);
-    --bs-info: var(--dm-line-blueprint);
-    --bs-info-rgb: var(--dm-line-blueprint-rgb);
     --bs-body-bg: var(--dm-bg-0);
     --bs-body-color: var(--dm-text-0);
     --bs-emphasis-color: var(--dm-text-0);
-    --bs-secondary-color: rgba(var(--dm-text-0-rgb), .75);
     --bs-font-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
     /* UI base */
-    --ui-color-bg: var(--dm-bg-0);
-    --ui-color-surface: rgba(var(--dm-bg-0-rgb), .65);
-    --ui-surface-blur: blur(12px);
-    --ui-color-surface-elevated: rgba(var(--dm-bg-0-rgb), .75);
-    --ui-color-text: var(--dm-text-0);
-    --ui-color-text-muted: rgba(var(--dm-text-0-rgb), .72);
-    --ui-color-primary: var(--dm-data-cyan);
-    --ui-color-primary-soft: rgba(var(--dm-data-cyan-rgb), .16);
-    --ui-color-border: rgba(var(--dm-text-0-rgb), .14);
-    --ui-neutral-100: var(--dm-text-0);
-    --ui-neutral-100-12: rgba(var(--dm-text-0-rgb), .12);
-    --ui-neutral-100-15: rgba(var(--dm-text-0-rgb), .15);
-    --ui-neutral-100-60: rgba(var(--dm-text-0-rgb), .6);
-    --ui-neutral-100-72: rgba(var(--dm-text-0-rgb), .72);
 
     /* Tipografía */
     --ui-font-family-base: "Inter", system-ui, -apple-system, sans-serif;
     --ui-font-size-body: 1rem;
     --ui-line-height-body: 1.6;
-    --ui-font-size-title: clamp(1.7rem, 1.2rem + 1.5vw, 2.2rem);
-    --ui-line-height-title: 1.25;
-    --ui-font-weight-title: 700;
     --ui-font-size-label: .85rem;
-    --ui-line-height-label: 1.4;
 
     /* Espaciado */
-    --ui-space-2: .5rem;
-    --ui-space-3: .75rem;
-    --ui-space-4: 1rem;
-    --ui-space-5: 1.25rem;
-    --ui-space-6: 1.5rem;
 
     /* Radios y sombras */
     --ui-radius-sm: .5rem;
@@ -103,23 +66,18 @@
     --ui-shadow-sm: 0 .75rem 1.5rem rgba(var(--dm-shadow-rgb), .2);
     --ui-shadow-md: 0 1.25rem 2.5rem rgba(var(--dm-shadow-rgb), .28);
     --bs-border-radius-lg: 1rem;
-    --bs-border-radius: var(--dm-radius-1);
 
     /* Breakpoints y layout */
-    --bp-sm: 575.98px;
-    --bp-md: 767.98px;
-    --bp-lg: 991.98px;
     --section-mobile-padding: 3.25rem;
     --section-mobile-gap: 1.75rem;
-    --mobile-card-surface: rgba(var(--dm-bg-0-rgb), .92);
-    --mobile-card-border: rgba(var(--dm-text-0-rgb), .18);
-    --mobile-card-text: rgba(var(--dm-text-0-rgb), .82);
     --ui-letter-spacing-sm: .01em;
 
     /* Elementos flotantes y cookie banner */
     --floating-safe-area: 0;
     --cookie-banner-height: 0;
-    --cookie-banner-visible-height: 6rem;
+    --cookie-banner-visible-height: 6rem; /* hasta que el JS mide el real */
+    --dock-offset: .75rem;
+    --dock-height: 5.4rem;
     --ui-skip-link-bg: var(--dm-data-cyan);
     --ui-skip-link-color: var(--dm-bg-0);
     --ui-skip-link-radius: .5rem;
@@ -128,4 +86,18 @@
     --fab-safe-gap: 2.5rem;
     --floating-cta-height: 3.5rem;
     --sticky-header-offset: clamp(4.25rem, 7vw, 5.25rem);
+
+    /* Panel de chat (static/css/chat.css): paleta de mensajería, distinta de la del sitio a propósito. */
+    --dm-chat-fondo: #0b141a;
+    --dm-chat-barra: #202c33;
+    --dm-chat-propio: #005c4b;
+    --dm-chat-texto: #e9edef;
+    --dm-chat-tenue: #a9b5bb;
+    --dm-chat-accion: #00a884;
+    --dm-chat-aviso: #182229;
+    --dm-chat-campo: #2a3942;
+    --dm-chat-enlace: #53bdeb;
+    --dm-chat-opcion: #6fe3cb;
+    --dm-chat-falla: #ffb4a9;
+    --dm-chat-hora: #c3ced3;
 }

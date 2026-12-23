@@ -35,7 +35,7 @@ terms:
 
 privacy:
   title: "Política de privacidad"
-  last_updated: "2026-12-20"
+  last_updated: "2026-12-22"
   introduction: "Esta política explica qué datos personales recibe DataMaq a través del sitio datamaq.com.ar, para qué los usa, qué proveedores intervienen, cómo se conservan y cómo podés ejercer tus derechos."
   sections:
     - title: "1. Responsable del tratamiento"
@@ -87,6 +87,9 @@ privacy:
       paragraphs:
         - "Si usás el chat del sitio, la conversación se guarda en un sistema propio de DataMaq, alojado en nuestro servidor. No usamos un servicio de chat de terceros."
         - "El chat te pide tu nombre, empresa, teléfono o correo y tu mensaje, además de la línea de servicio y la localidad, solo para responder tu consulta. Hoy las preguntas las hace un asistente automático de reglas, sin inteligencia artificial."
+        - "El asistente pide primero un teléfono o un correo y, desde que lo dejás, registramos la consulta, aunque no termines de responder o cierres el chat. Si aceptaste las cookies, además avisamos a Google Analytics que se registró una consulta por chat, sin enviar tus datos."
+        - "Además de lo que escribís, el chat registra la página desde la que lo abriste, la campaña por la que llegaste (si la hay), la fecha y hora, y datos de tu navegador y dispositivo (navegador, sistema e idioma). Puede guardar una cookie para retomar la conversación (sección 7). Tu dirección IP queda en los registros técnicos del servidor."
+        - "Si adjuntás un archivo, como una factura, se guarda con la conversación y se elimina junto con ella; puede permanecer un tiempo en las copias de respaldo."
         - "Lo que escribís en el chat se registra además como una consulta del sitio: se conserva con los plazos de la sección 5 (24 meses, o 10 años si se convierte en un trabajo) y genera los avisos internos de la sección 4. La conversación, en nuestro sistema de chat, se elimina cuando pasan 24 meses sin actividad, salvo la de los clientes."
         - "El acceso al sistema de chat es solo de DataMaq: los colaboradores externos no lo tienen. Los datos de una consulta solo se comparten con un colaborador en los términos de la sección 4."
         - "Podés pedir acceso, rectificación o supresión de lo que escribiste en el chat a info@datamaq.com.ar, como se indica en la sección 6."

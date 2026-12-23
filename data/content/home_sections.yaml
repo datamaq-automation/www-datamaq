@@ -108,13 +108,13 @@ process:
   title: "Cómo trabajamos con tu planta o predio"
   description: "Un proceso ágil y transparente desde el relevamiento inicial hasta la integración con tu sistema de gestión."
   steps:
-    - title: "1. Relevamiento & Auditoría"
+    - title: "Relevamiento & Auditoría"
       text: "Coordinamos una visita técnica a tu planta en Zona Norte para relevar acometida, potencia contratada, consumo y maquinaria. El costo de diagnóstico inicial se descuenta al 100% de la obra si aprobás la cotización."
-    - title: "2. Diagnóstico & Arquitectura de Integración"
+    - title: "Diagnóstico & Arquitectura de Integración"
       text: "Entregamos la especificación técnica de conexionado de SmartPlus, Gateway y Automate y optimización de potencia contratada."
-    - title: "3. Instalación de Hardware: SmartPlus, Gateway & Automate"
+    - title: "Instalación de Hardware: SmartPlus, Gateway & Automate"
       text: "Montaje físico de analizadores SmartPlus para energía, Gateway para variables de proceso y Automate para control y corte de cargas, con conexionado de sensores."
-    - title: "4. Puesta en Marcha y Entrega Llave en Mano"
+    - title: "Puesta en Marcha y Entrega Llave en Mano"
       text: "Montaje físico en riel DIN, transformadores TI, calibración y enlace cloud. Formalizamos la entrega con Acta de Puesta en Marcha y verificación de telemetría viva en la plataforma DataMaq."
 
 profile:
@@ -281,9 +281,11 @@ contact:
         - id: "contacto-email"
           label: "Email corporativo / de contacto"
           autocomplete: "email"
+          helper: "Con uno de los dos alcanza"
         - id: "contacto-telefono"
           label: "Teléfono / WhatsApp de contacto"
           autocomplete: "tel"
+          helper: "Con uno de los dos alcanza"
 
 legal:
   text: "La información publicada es referencial y puede actualizarse según alcance, tablero, señales disponibles, conectividad, sistema destino y condiciones de implementación."

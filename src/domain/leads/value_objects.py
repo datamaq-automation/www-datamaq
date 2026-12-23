@@ -7,6 +7,15 @@ from dataclasses import dataclass, field
 
 _EMAIL_REGEX: re.Pattern[str] = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
+_DIGITOS_MINIMOS_TELEFONO = 6
+
+
+def tiene_medio_de_contacto(email: str | None, telefono: str | None) -> bool:
+    """Una consulta se puede responder si trae un email o un teléfono; con uno alcanza (#277)."""
+    if email and email.strip():
+        return True
+    return sum(c.isdigit() for c in telefono or "") >= _DIGITOS_MINIMOS_TELEFONO
+
 
 @dataclass(frozen=True)
 class ContactInfo:
@@ -49,3 +58,14 @@ class LeadSubmissionResult:
     @property
     def submit_status(self) -> str:
         return self.status
+
+
+class DuplicateSubmissionError(Exception):
+    """La clave de envío ya fue procesada: el lead original es `lead_id`.
+
+    No es un fallo de persistencia: el visitante reintentó un envío que ya quedó registrado.
+    """
+
+    def __init__(self, lead_id: str) -> None:
+        super().__init__("submission_key ya procesada")
+        self.lead_id = lead_id

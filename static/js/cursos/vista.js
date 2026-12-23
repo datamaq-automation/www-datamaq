@@ -27,6 +27,8 @@ export function initQuiz(alVerificar) {
     const questionCards = quizContainer.querySelectorAll('.c-quiz-question-card');
 
     if (!form) return;
+    // El cuestionario se corrige en la página: nunca se envía.
+    form.addEventListener('submit', (evento) => evento.preventDefault());
 
     if (submitBtn) {
         submitBtn.addEventListener('click', () => {
@@ -228,4 +230,25 @@ export function initCodeCopyButtons() {
 
         pre.appendChild(copyBtn);
     });
+}
+
+/**
+ * Dibuja las ecuaciones LaTeX de la lección con KaTeX, cargado desde la plantilla.
+ * @returns {void}
+ */
+export function initEcuaciones() {
+    const dibujar = () => /** @type {any} */ (window).renderMathInElement?.(document.body, {
+        delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true },
+        ],
+        throwOnError: false,
+    });
+    if (/** @type {any} */ (window).renderMathInElement) {
+        dibujar();
+        return;
+    }
+    document.querySelector('script[src*="auto-render"]')?.addEventListener('load', dibujar, { once: true });
 }

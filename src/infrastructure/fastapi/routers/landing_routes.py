@@ -3,17 +3,12 @@
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import RedirectResponse, Response
 
-from src.adapters.content.presentador import present_contenido
-from src.adapters.seo.presentador import resolver_titulo_y_descripcion
-from src.application.content.content_dto import ContenidoModel
-from src.application.content.data_service import DataService
-from src.infrastructure.fastapi.dependencies import get_contenido, get_cursos_service, templates
-from src.infrastructure.fastapi.utils.seo import canonical_url
+from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.fastapi.dependencies import get_cursos_service, respuesta_publica
 
 router = APIRouter(prefix="/landing", tags=["Landings"])
 
@@ -59,42 +54,11 @@ SLUGS_ANTERIORES: dict[str, str] = {
 
 def _pagina(landing: Landing) -> Callable[..., Awaitable[Response]]:
     async def mostrar(
-        request: Request,
-        contenido: ContenidoModel = Depends(get_contenido),
         cursos_service: DataService = Depends(get_cursos_service),
     ) -> Response:
-        campaign = cursos_service.get_landing_campaign(landing.slug)
-        if not campaign:
+        if not cursos_service.get_landing_campaign(landing.slug):
             raise HTTPException(status_code=404, detail=landing.no_encontrada)
-
-        presented = present_contenido(contenido)
-        brand_data = presented["brand"]
-        titulo_seo, descripcion_seo = resolver_titulo_y_descripcion(
-            titulo=campaign.hero_title,
-            descripcion=campaign.hero_subtitle,
-            marca=brand_data["brandName"],
-            seo_title=campaign.seo_title,
-            meta_description=campaign.meta_description,
-        )
-        seo: dict[str, Any] = {
-            "title": titulo_seo,
-            "description": descripcion_seo,
-            "canonical_url": canonical_url(request.url),
-            "site_name": brand_data["brandName"],
-            "og_image": presented["seo"]["og_image"],
-            "og_image_width": 1200,
-            "og_image_height": 630,
-        }
-        context: dict[str, Any] = {
-            "brand": brand_data,
-            "content": presented["content"],
-            "seo": seo,
-            "footer": presented.get("footer"),
-            "campaign": campaign.model_dump(),
-            "casos": cursos_service.get_casos(),
-            "cursos": cursos_service.get_cursos(),
-        }
-        return templates.TemplateResponse(request=request, name=landing.plantilla, context=context)
+        return respuesta_publica(f"/landing/{landing.slug}")
 
     return mostrar
 

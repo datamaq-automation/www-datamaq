@@ -17,16 +17,21 @@
 {% endblock %}
 
 {% block main_content %}
-<section class="c-contact-hero" aria-labelledby="contact-hero-title">
-    <div class="tw:container tw:mx-auto tw:px-4 tw:py-8 tw:lg:py-12">
-        <h1 id="contact-hero-title" class="c-contact-hero__title">{{ contact_hero.title }}</h1>
-        <p class="c-contact-hero__subtitle">{{ contact_hero.subtitle }}</p>
+<div class="c-contact-hero">
+    <div class="tw:container tw:mx-auto tw:px-4 c-contact-hero__inner c-contact-hero__inner--formulario">
+        <h1 id="contact-hero-title" class="c-contact-hero__title">{{ content.contact.title }}</h1>
+        <p class="c-contact-hero__subtitle">{{ content.contact.subtitle }}</p>
     </div>
-</section>
-{% call contact_section_macro.contact_section(content.contact) %}
-{{ contact_macro.contact_form(content.contact) }}
+</div>
+{% call contact_section_macro.contact_section(content.contact, titulo_externo="contact-hero-title") %}
+{{ contact_macro.contact_form(content.contact, nivel_paso="h2") }}
 {% endcall %}
-
+{% if config.chat_reemplaza_whatsapp() %}
+<p class="tw:text-center tw:text-sm tw:pb-8">
+    <a data-cta="contacto whatsapp secundario" data-canal="whatsapp" class="tw:text-dm-text-muted tw:underline"
+       href="https://wa.me/{{ config.WHATSAPP_PHONE }}" target="_blank" rel="noopener noreferrer">{{ canal_contacto.enlace_whatsapp_contacto }}</a>
+</p>
+{% endif %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -45,7 +50,7 @@
           "@type": "ListItem",
           "position": 1,
           "name": "Inicio",
-          "item": {{ request.url_for('root') | canonica | tojson }}
+          "item": {{ url_para('root') | canonica | tojson }}
         },
         {
           "@type": "ListItem",

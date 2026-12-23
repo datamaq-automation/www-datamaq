@@ -5,6 +5,8 @@ import logging
 import os
 import shutil
 import subprocess
+from collections.abc import Mapping
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -21,6 +23,7 @@ STATIC_MODULE_MAX_AGE = int(os.getenv("STATIC_MODULE_MAX_AGE", "3600"))
 # TTL de los textos que genera la app (robots.txt, llms*.txt, security.txt).
 TEXT_CACHE_CONTROL = os.getenv("TEXT_CACHE_CONTROL", "public, max-age=3600")
 TEMPLATES_DIR = os.getenv("TEMPLATES_DIR", "templates/sitio")
+PUBLIC_DIR = os.getenv("PUBLIC_DIR", "public")
 DATA_DIR = os.getenv("DATA_DIR", "data")
 LOGGER_NAME = "app"
 HUMANS_TXT_PATH = os.getenv("HUMANS_TXT_PATH", "static/humans.txt")
@@ -63,6 +66,9 @@ WHATSAPP_MESSAGE = os.getenv("WHATSAPP_MESSAGE") or (
 # Flag booleano del widget chatbot determinístico (#185): false = directo (WhatsApp), true = asistido (chatbot).
 CHATBOT_MODO_ASISTIDO = os.getenv("CHATBOT_MODO_ASISTIDO", "false").lower() == "true"
 
+# «Asistente IA» propio (#275): apagado no hay botón, CSS ni JS, no se crea su base y su API responde 404.
+ASISTENTE_HABILITADO = os.getenv("ASISTENTE_HABILITADO", "false").lower() == "true"
+
 # Chatwoot (CRM y widget de chat, decisión 2026-12-20). Apagado salvo que estén las dos variables:
 # sin ellas no se renderiza botón, no se carga script y la CSP queda igual.
 CHATWOOT_BASE_URL = (os.getenv("CHATWOOT_BASE_URL") or "").strip().rstrip("/")
@@ -76,6 +82,21 @@ def chatwoot_habilitado(base_url: str, website_token: str) -> bool:
 
 CHATWOOT_ENABLED = chatwoot_habilitado(CHATWOOT_BASE_URL, CHATWOOT_WEBSITE_TOKEN)
 
+
+def leer_es_whatsapp(entorno: Mapping[str, str]) -> bool:
+    """`ES_WHATSAPP`: "true" (o vacía o ausente) o "false". Cualquier otra cosa impide arrancar."""
+    if "CTA_CANAL" in entorno:
+        raise RuntimeError('CTA_CANAL ya no se usa: borrala y definí ES_WHATSAPP="true" o "false".')
+    valor = entorno.get("ES_WHATSAPP", "")
+    if valor not in ("", "true", "false"):
+        raise RuntimeError(f'ES_WHATSAPP debe ser "true" o "false", no {valor!r}.')
+    return valor != "false"
+
+
+# Canal de los botones de contacto: WhatsApp (por defecto) o el chat (decisión 2026-12-22).
+ES_WHATSAPP = leer_es_whatsapp(os.environ)
+
+
 # Bot de atención (Agent Bot de Chatwoot). Apagado salvo que estén las cuatro: el webhook responde 404.
 CHATWOOT_API_URL = (os.getenv("CHATWOOT_API_URL") or "").strip().rstrip("/")
 CHATWOOT_ACCOUNT_ID = (os.getenv("CHATWOOT_ACCOUNT_ID") or "").strip()
@@ -87,8 +108,24 @@ CHAT_BOT_HABILITADO = bool(
     and CHATWOOT_BOT_TOKEN
     and CHATWOOT_WEBHOOK_SECRET
 )
-# Horario en que atiende una persona (P-11). Sin la variable, el bot responde «a la brevedad».
-CHAT_HORARIO_ATENCION = (os.getenv("CHAT_HORARIO_ATENCION") or "").strip()
+# Panel de chat propio: identificador de la bandeja de tipo API de Chatwoot. Solo lo usa el servidor.
+CHATWOOT_INBOX_IDENTIFIER = (os.getenv("CHATWOOT_INBOX_IDENTIFIER") or "").strip()
+
+
+def chat_propio_habilitado() -> bool:
+    """El panel propio reemplaza al widget: exige ES_WHATSAPP en false y la bandeja API configurada."""
+    return not ES_WHATSAPP and bool(CHATWOOT_INBOX_IDENTIFIER) and CHATWOOT_API_URL.startswith(("https://", "http://"))
+
+
+def chat_reemplaza_whatsapp() -> bool:
+    """Solo con ES_WHATSAPP en false y un chat configurado (propio o widget); si no, todo sigue yendo a WhatsApp."""
+    return not ES_WHATSAPP and (CHATWOOT_ENABLED or chat_propio_habilitado())
+
+
+# Horario en que atiende una persona (P-11). Por defecto L a V de 8 a 18 (decisión 2026-12-20).
+CHAT_HORARIO_ATENCION = (
+    os.getenv("CHAT_HORARIO_ATENCION") or "lun-vie 08:00-18:00 America/Argentina/Buenos_Aires"
+).strip()
 
 BASE_URL = os.getenv("BASE_URL") or "https://datamaq.com.ar"
 
@@ -107,6 +144,17 @@ def require_database_url() -> str:
             "o sqlite+aiosqlite:///data/leads.db en desarrollo."
         )
     return DATABASE_URL
+
+
+def require_public_dir() -> Path:
+    """Verifica que el sitio estático esté generado en PUBLIC_DIR antes de arrancar."""
+    index_path = Path(PUBLIC_DIR) / "index.html"
+    if not index_path.is_file():
+        raise RuntimeError(
+            f"Sitio estático no generado: falta {index_path}. "
+            "Ejecutá './scripts/generar_sitio.sh' antes de iniciar la aplicación."
+        )
+    return Path(PUBLIC_DIR)
 
 
 # Telegram para notificaciones instantáneas de leads

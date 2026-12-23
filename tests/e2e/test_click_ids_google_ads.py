@@ -21,14 +21,13 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.domain.leads.entities import Lead
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import LeadRepository
+from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.domain.leads.value_objects import ContactInfo
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_lead_repository, get_notification_gateway
 from src.infrastructure.fastapi.middleware import _rate_store  # type: ignore[reportPrivateUsage]
-from src.infrastructure.persistence.mysql import lead_repository_mysql
-from tests.arbol_js import url_modulo
+from src.infrastructure.persistence.repositories import lead_repository_mysql
+from tests.unit.soporte.arbol_js import url_modulo
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 

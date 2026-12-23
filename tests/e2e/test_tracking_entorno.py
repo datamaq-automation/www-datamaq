@@ -13,7 +13,10 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
+from src.infrastructure.plantillas.ctx_sitio import contexto_home
+from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
 from src.infrastructure.settings import config
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -42,9 +45,14 @@ async def test_debug_no_inyecta_ids_de_terceros(monkeypatch: pytest.MonkeyPatch)
 
 
 @pytest.mark.asyncio
-async def test_produccion_inyecta_ids_de_terceros(monkeypatch: pytest.MonkeyPatch):
+async def test_produccion_inyecta_ids_de_terceros(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     monkeypatch.setattr(config, "DEBUG", False)
     monkeypatch.setattr(config, "GOOGLE_ANALYTICS_ID", GA_ID_PRUEBA)
+    service = DataService(data_dir=config.DATA_DIR)
+    plantilla, ctx = contexto_home(service.get_contenido(), service)
+    destino = ruta_archivo_publico("/", public_dir=tmp_path)
+    destino.write_text(renderizar(plantilla, ctx), encoding="utf-8")
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
     html = await _home_html()
     assert f"gaId: '{GA_ID_PRUEBA}'" in html
 

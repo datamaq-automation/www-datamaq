@@ -12,9 +12,9 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.data_service import DataService
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.fastapi.dependencies import templates
+from src.infrastructure.plantillas.motor import obtener_entorno
 
 PAGINAS_CON_WHATSAPP = [
     "/",
@@ -86,7 +86,7 @@ async def test_error_404_tiene_etiqueta_propia():
 
 
 def test_planes_tienen_etiqueta_con_nombre_del_plan():
-    template = templates.env.get_template("partials/components/planes.html")
+    template = obtener_entorno().get_template("partials/components/planes.html")
     planes = DataService().get_planes()
     data: dict[str, Any] = {
         "eyebrow": "Servicios",

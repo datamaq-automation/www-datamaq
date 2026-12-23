@@ -24,39 +24,6 @@ def _get_elements(rel_path: str) -> list[tuple[str, dict[str, str]]]:
     return parser.elements
 
 
-def test_formulario_contacto_partial_semantic_attributes() -> None:
-    """Valida atributos semánticos y de accesibilidad en templates/sitio/partials/formulario_contacto.html."""
-    elements = _get_elements("templates/sitio/partials/formulario_contacto.html")
-
-    inputs_by_id = {attrs.get("id"): attrs for tag, attrs in elements if tag == "input"}
-
-    # Teléfono
-    phone = inputs_by_id.get("fc-telefono")
-    assert phone is not None
-    assert phone.get("type") == "tel"
-    assert phone.get("inputmode") == "tel"
-    assert phone.get("autocomplete") == "tel"
-    assert phone.get("aria-describedby") == "fc-telefono-helper"
-
-    # Nombre
-    name = inputs_by_id.get("fc-nombre")
-    assert name is not None
-    assert name.get("autocomplete") == "name"
-
-    # Email
-    email = inputs_by_id.get("fc-email")
-    assert email is not None
-    assert email.get("type") == "email"
-    assert email.get("autocomplete") == "email"
-
-    # Submit button
-    submits = [attrs for tag, attrs in elements if tag == "button" and attrs.get("type") == "submit"]
-    assert len(submits) > 0
-    classes = submits[0].get("class", "").split()
-    assert "tw:min-h-[48px]" in classes
-    assert "tw:touch-manipulation" in classes
-
-
 def test_single_step_contact_form_accessibility() -> None:
     """Valida touch target y semántica en single_step_contact_form.html."""
     elements = _get_elements("templates/sitio/partials/components/single_step_contact_form.html")
@@ -97,25 +64,12 @@ def test_contact_form_modal_accessibility() -> None:
         assert "tw:touch-manipulation" in classes
 
 
-def test_landing_pages_forms_accessibility() -> None:
-    """Valida inputs y submit buttons de formularios en landing pages."""
-    landings = [
-        "templates/sitio/landings/calidad_energia.html",
-        "templates/sitio/landings/obras_montaje.html",
-        "templates/sitio/landings/planos_electricos.html",
-    ]
-
-    for landing in landings:
-        elements = _get_elements(landing)
-        submits = [attrs for tag, attrs in elements if tag == "button" and attrs.get("type") == "submit"]
-        assert len(submits) > 0, f"Submit button not found in {landing}"
-        classes = submits[0].get("class", "").split()
-        assert "tw:min-h-[48px]" in classes, f"min-h-[48px] missing in submit button of {landing}"
-
-        tel_inputs = [attrs for tag, attrs in elements if tag == "input" and attrs.get("type") == "tel"]
-        assert len(tel_inputs) > 0, f"type=tel missing in {landing}"
-        assert tel_inputs[0].get("inputmode") == "tel", f"inputmode=tel missing in {landing}"
-        assert tel_inputs[0].get("autocomplete") == "tel", f"autocomplete=tel missing in {landing}"
+def test_las_landings_no_escriben_su_propio_formulario() -> None:
+    """Un formulario escrito aparte perdía datos: pedía campos que nunca se enviaban (#283)."""
+    carpeta = Path(__file__).resolve().parents[2] / "templates/sitio/landings"
+    paginas = sorted(carpeta.glob("*.html"))
+    assert len(paginas) >= 8
+    assert [p.name for p in paginas if "<form" in p.read_text(encoding="utf-8")] == []
 
 
 def test_mobile_dock_and_fab_touch_targets() -> None:
@@ -125,8 +79,11 @@ def test_mobile_dock_and_fab_touch_targets() -> None:
     assert len(dock_links) > 0
     for link in dock_links:
         classes = link.get("class", "").split()
-        assert "tw:min-h-[48px]" in classes
         assert "tw:min-w-[48px]" in classes
+    # El alto lo define el componente: 4.2rem (67 px).
+    css = (Path(__file__).resolve().parents[2] / "static/css/HomePage.css").read_text(encoding="utf-8")
+    regla = css[css.index(".c-home-dock__link{") :].split("}", 1)[0]
+    assert "min-height:4.2rem" in regla
 
     fab_elements = _get_elements("templates/sitio/partials/components/whatsapp_fab.html")
     fab_links = [attrs for tag, attrs in fab_elements if tag == "a" and "c-whatsapp-fab" in attrs.get("class", "")]

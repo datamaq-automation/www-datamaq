@@ -1,0 +1,44 @@
+{% macro asistente_widget(phone) %}
+<button type="button"
+        data-component="asistente-fab"
+        aria-expanded="false"
+        aria-controls="dm-asistente-panel"
+        class="c-asistente-fab">
+    <span class="c-asistente-fab__dot" aria-hidden="true"></span>
+    <span>Asistente IA</span>
+</button>
+<div id="dm-asistente-panel"
+     class="c-asistente-panel"
+     role="dialog"
+     aria-modal="false"
+     aria-labelledby="dm-asistente-titulo"
+     hidden>
+    <header class="c-asistente-panel__header">
+        <h3 id="dm-asistente-titulo" class="c-asistente-panel__titulo">Asistente Técnico DataMaq</h3>
+        <button id="dm-asistente-cerrar" type="button" class="c-asistente-panel__cerrar" aria-label="Cerrar asistente">✕</button>
+    </header>
+    <div id="dm-asistente-mensajes" class="c-asistente-panel__mensajes" role="log" aria-label="Conversación" tabindex="0"></div>
+    <div id="dm-asistente-opciones" class="c-asistente-opciones"></div>
+    <div id="dm-asistente-contacto" class="c-asistente-panel__contacto"></div>
+    {% if phone %}
+    <a href="https://wa.me/{{ phone }}"
+       data-cta="asistente_whatsapp"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="c-asistente-wa-link">
+        Prefiero hablar directo por WhatsApp
+    </a>
+    {% endif %}
+    <div id="dm-asistente-form" class="c-asistente-panel__form">
+        <input id="dm-asistente-input"
+               type="text"
+               maxlength="500"
+               autocomplete="off"
+               placeholder="Consultá sobre Powermeter, cos φ, potencia..."
+               aria-label="Mensaje para el asistente"
+               class="c-asistente-panel__input">
+        <button id="dm-asistente-audio" type="button" class="c-asistente-panel__btn" aria-label="Grabar audio">Audio</button>
+        <button id="dm-asistente-enviar" type="button" class="c-asistente-panel__btn c-asistente-panel__btn--enviar">Enviar</button>
+    </div>
+</div>
+{% endmacro %}

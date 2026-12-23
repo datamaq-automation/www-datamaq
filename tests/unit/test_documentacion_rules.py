@@ -1,0 +1,87 @@
+"""tests/unit/test_documentacion_rules.py — Pruebas unitarias para test_documentacion.py."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from tests.docs.test_documentacion import (
+    verify_limite_400_lineas,
+    verify_links_y_anclas,
+    verify_rutas_en_backticks,
+    verify_sin_textos_de_data_en_docs,
+)
+
+
+def _write(base: Path, rel: str, content: str = "") -> None:
+    target = base / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
+
+
+def test_rutas_en_backticks_detecta_faltantes_y_respeta_excepciones(tmp_path: Path) -> None:
+    """Detecta rutas inexistentes entre backticks y caduca excepciones cuando ya existen."""
+    _write(tmp_path, "src/main.py", "")
+    _write(tmp_path, "docs/guias/uso.md", "Ver `src/main.py` y `src/no_existe.py`.\n")
+
+    errors = verify_rutas_en_backticks(tmp_path)
+    assert len(errors) == 1
+    assert "src/no_existe.py" in errors[0]
+
+    _write(
+        tmp_path,
+        "tests/excepciones.py",
+        "from dataclasses import dataclass\n"
+        "@dataclass(frozen=True)\n"
+        "class Excepcion:\n"
+        "    regla: str\n"
+        "    ruta: str\n"
+        "    motivo: str\n"
+        "    issue: str\n"
+        "EXCEPCIONES = (\n"
+        "    Excepcion('test_rutas_en_backticks_existen', 'src/no_existe.py', 'pendiente', 'https://github.com/org/repo/issues/1'),\n"
+        ")\n",
+    )
+    assert verify_rutas_en_backticks(tmp_path) == []
+
+
+def test_links_y_anclas_detecta_ancla_rota(tmp_path: Path) -> None:
+    """Valida que el encabezado destino de #ancla exista en el documento enlazado."""
+    _write(tmp_path, "docs/referencia/dest.md", "# Título Principal\n\n## Sección Válida\n")
+    _write(
+        tmp_path,
+        "docs/guias/origen.md",
+        "Ver [ok](../referencia/dest.md#seccion-valida) y [roto](../referencia/dest.md#inexistente).\n",
+    )
+
+    errors = verify_links_y_anclas(tmp_path)
+    assert len(errors) == 1
+    assert "#inexistente" in errors[0]
+
+
+def test_limite_400_lineas_cubre_deploy_y_respeta_generado(tmp_path: Path) -> None:
+    """Controla límite de 400 líneas no vacías en docs/ y deploy/, eximiendo generados."""
+    cuerpo_largo = "\n".join(f"Línea {i}" for i in range(405))
+    _write(tmp_path, "deploy/LEEME.md", cuerpo_largo)
+    _write(tmp_path, "docs/referencia/api.md", "<!-- GENERADO por script -->\n" + cuerpo_largo)
+
+    errors = verify_limite_400_lineas(tmp_path)
+    assert len(errors) == 1
+    assert "deploy/LEEME.md" in errors[0]
+
+
+def test_sin_textos_de_data_en_docs_detecta_copia(tmp_path: Path) -> None:
+    """Detecta textos largos de catálogos YAML/JSON en data/ copiados en docs/."""
+    _write(
+        tmp_path,
+        "data/catalogo.yaml",
+        'descripcion: "Caja de cartón corrugado doble onda reforzada para exportación"\n',
+    )
+    _write(
+        tmp_path,
+        "docs/referencia/producto.md",
+        "Ofrecemos Caja de cartón corrugado doble onda reforzada para exportación.\n",
+    )
+
+    errors = verify_sin_textos_de_data_en_docs(tmp_path)
+    assert len(errors) == 1
+    assert "data/catalogo.yaml" in errors[0]

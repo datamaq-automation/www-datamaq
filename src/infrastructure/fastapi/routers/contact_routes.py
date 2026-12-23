@@ -1,37 +1,31 @@
 """src/infrastructure/fastapi/routers/contact_routes.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from datetime import datetime
+from datetime import UTC, datetime
 from hashlib import sha256
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
-from src.adapters.content.presentador import present_contenido
-from src.adapters.seo.presentador import resolver_titulo_y_descripcion
-from src.application.content.content_dto import ContenidoModel
-from src.application.leads.lead_dto import (
+from src.application.leads.dtos.lead_dto import (
     ContactSubmitPayload,
     DirectContactPayload,
     WhatsAppClickPayload,
 )
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput
 from src.domain.leads.entities import Lead
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import LeadRepository
+from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.domain.leads.value_objects import ContactInfo, LeadSubmissionResult
 from src.infrastructure.composicion.leads import crear_submit_lead
 from src.infrastructure.external.turnstile_verifier import verificar_token
 from src.infrastructure.fastapi.dependencies import (
-    get_contenido,
     get_lead_repository,
     get_notification_gateway,
-    templates,
+    respuesta_publica,
 )
 from src.infrastructure.fastapi.metrics import registry
 from src.infrastructure.fastapi.middleware import get_client_ip
-from src.infrastructure.fastapi.utils.seo import canonical_url
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
@@ -55,10 +49,14 @@ def _is_cta_click_duplicate(page_location: str, element: str, user_agent: str, c
     La clave incluye la IP para no descartar clics de visitantes distintos con el mismo user agent.
     """
     click_key = sha256(f"{page_location}:{element}:{user_agent}:{client_ip}".encode()).hexdigest()
-    now = datetime.utcnow()
+    now = datetime.now(UTC)
 
-    # Limpiar entradas antiguas
-    expired_keys = [k for k, t in _cta_click_dedup_cache.items() if (now - t).total_seconds() > _DEDUP_WINDOW_SECONDS]
+    # Limpiar entradas antiguas (tolera timestamps naive inyectados por tests existentes).
+    expired_keys = [
+        k
+        for k, t in _cta_click_dedup_cache.items()
+        if (now - (t.replace(tzinfo=UTC) if t.tzinfo is None else t)).total_seconds() > _DEDUP_WINDOW_SECONDS
+    ]
     for k in expired_keys:
         del _cta_click_dedup_cache[k]
 
@@ -73,39 +71,8 @@ def _is_cta_click_duplicate(page_location: str, element: str, user_agent: str, c
 
 
 @router.api_route("/contact", methods=["GET", "HEAD"])
-async def contact_page(request: Request, contenido: ContenidoModel = Depends(get_contenido)):
-    presented = present_contenido(contenido)
-    brand_data = presented["brand"]
-    content_data = presented["content"]
-    contact_data = content_data["contact"]
-
-    base_seo: dict[str, Any] = presented["seo"]
-    titulo_seo, descripcion_seo = resolver_titulo_y_descripcion(
-        titulo=contact_data["title"],
-        descripcion=contact_data["subtitle"],
-        marca=brand_data["brandName"],
-        seo_title=contact_data.get("seo_title"),
-        meta_description=contact_data.get("meta_description"),
-    )
-    seo: dict[str, Any] = {
-        **base_seo,
-        "title": titulo_seo,
-        "description": descripcion_seo,
-        "canonical_url": canonical_url(request.url),
-        "og_image_width": 1200,
-        "og_image_height": 630,
-    }
-    context: dict[str, Any] = {
-        "brand": brand_data,
-        "content": content_data,
-        "seo": seo,
-        "footer": presented.get("footer"),
-        "contact_hero": {
-            "title": f"{contact_data['title']} con {brand_data['brandName']}",
-            "subtitle": contact_data["subtitle"],
-        },
-    }
-    return templates.TemplateResponse(request=request, name="contact.html", context=context)
+async def contact_page() -> Response:
+    return respuesta_publica("/contact")
 
 
 def _format_extra_comment_details(payload: ContactSubmitPayload) -> str:

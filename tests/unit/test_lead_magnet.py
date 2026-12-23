@@ -4,11 +4,10 @@ from typing import Any
 
 import pytest
 
-from src.application.leads.lead_dto import ContactSubmitPayload
+from src.application.leads.dtos.lead_dto import ContactSubmitPayload
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.leads.entities import Lead
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import LeadRepository
+from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.domain.leads.value_objects import ContactInfo
 
 LEAD_SOURCE = "lead_magnet_auditoria"
@@ -19,6 +18,7 @@ def test_contact_payload_accepts_lead_source():
         {
             "name": "Agustín",
             "comment": "Quiero la auditoría energética",
+            "phone": "1155550000",
             "leadSource": LEAD_SOURCE,
         }
     )
@@ -26,7 +26,7 @@ def test_contact_payload_accepts_lead_source():
 
 
 def test_contact_payload_lead_source_defaults_none():
-    payload = ContactSubmitPayload.model_validate({"name": "Agustín", "comment": "Hola"})
+    payload = ContactSubmitPayload.model_validate({"name": "Agustín", "comment": "Hola", "phone": "1155550000"})
     assert payload.leadSource is None
 
 

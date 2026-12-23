@@ -14,7 +14,7 @@ import pytest
 
 from src.domain.leads.entities import Lead
 from src.domain.leads.value_objects import ContactInfo
-from src.infrastructure.persistence.mysql import lead_repository_mysql
+from src.infrastructure.persistence.repositories import lead_repository_mysql
 
 _MYSQL_URL = "mysql+aiomysql://datamaq_leads:secret@127.0.0.1:3306/datamaq_leads"
 

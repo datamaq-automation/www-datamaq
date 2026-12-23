@@ -66,7 +66,7 @@
 
 .c-cursos-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
     gap: 2rem;
     padding-top: 3rem;
 }
@@ -514,7 +514,7 @@
 
 .c-curriculum-seccion__desc {
     font-size: 0.88rem;
-    color: var(--dm-text-muted);
+    color: rgba(var(--dm-text-0-rgb), .85);
     margin: 0;
 }
 
@@ -1039,12 +1039,20 @@
     color: rgba(var(--dm-text-0-rgb), 0.9);
 }
 
-.c-lesson-body h3 {
+.c-lesson-body h2 {
     font-size: 1.35rem;
     font-weight: 700;
     color: var(--dm-text-0);
     margin-top: 2rem;
     margin-bottom: 1rem;
+}
+
+.c-lesson-body h3 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--dm-text-0);
+    margin-top: 1.5rem;
+    margin-bottom: .6rem;
 }
 
 .c-lesson-body p {
@@ -1201,6 +1209,19 @@ pre.c-code-block--output code {
     background-color: rgba(var(--dm-surface-1-rgb), 0.3);
 }
 
+/* Rutas y fórmulas largas pasan de renglón: sin esto ensanchan toda la página en un celular (WCAG 1.4.10). */
+:is(.c-lesson-body, .c-curso-detail__body) :not(pre) > code {
+    overflow-wrap: anywhere;
+}
+.c-lesson-body .katex-display > .katex > .katex-html {
+    white-space: normal;
+}
+@media (max-width: 22.5rem) {
+    .c-lesson-body .katex-display {
+        font-size: 0.8em;
+    }
+}
+
 /* --- Barra de Navegación de Lecciones --- */
 .c-lesson-navigation {
     display: grid;
@@ -1339,7 +1360,7 @@ pre.c-code-block--output code {
 /* Ocultar dock de navegación en lecciones de cursos en todas las pantallas y universalmente en desktop (>=1024px) */
 .c-lesson-layout .c-home-dock,
 body:has(.c-lesson-layout) .c-home-dock,
-.c-home-dock[data-v-236fef00] {
+.c-home-dock {
     display: none !important;
 }
 
@@ -1352,7 +1373,7 @@ body:has(.c-lesson-layout) .c-home-dock,
 
     /* Mostrar dock solo fuera de las lecciones en móviles */
     body:not(:has(.c-lesson-layout)) .c-home-dock,
-    body:not(:has(.c-lesson-layout)) .c-home-dock[data-v-236fef00] {
+    body:not(:has(.c-lesson-layout)) .c-home-dock {
         display: grid !important;
     }
 
@@ -1461,7 +1482,8 @@ body:has(.c-lesson-layout) .c-home-dock,
     border-color: rgba(var(--dm-text-0-rgb), .15);
 }
 .c-curso-detail__body a {
-    color: rgb(var(--dm-data-cyan-rgb));
+    color: var(--dm-text-0);
+    text-decoration-color: var(--dm-accent-orange);
     text-decoration: underline;
 }
 @media (min-width: 992px) {
@@ -1481,4 +1503,12 @@ body:has(.c-lesson-layout) .c-home-dock,
     overflow: visible;
     -webkit-line-clamp: unset;
     line-clamp: unset;
+}
+
+/* Tablas de las lecciones a 320 px: cortan con guion en lugar de ensanchar la página (WCAG 1.4.10). */
+@media (max-width: 575.98px) {
+    :is(.c-lesson-body, .c-curso-detail__body) :is(th, td) {
+        overflow-wrap: anywhere;
+        hyphens: auto;
+    }
 }

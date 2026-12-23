@@ -64,7 +64,7 @@
 
 <div class="tw:container tw:mx-auto tw:px-4 tw:py-12">
     <div class="c-curso-body-layout">
-        <main class="c-curso-body-layout__content">
+        <div class="c-curso-body-layout__content">
             <section class="c-curso-section" aria-labelledby="desc-title">
                 <h2 id="desc-title" class="c-curso-section__title">Descripción del Curso</h2>
                 <div class="c-curso-section__text">
@@ -169,7 +169,7 @@
                     </div>
                 </div>
             </section>
-        </main>
+        </div>
     </div>
 </div>
 
@@ -199,7 +199,7 @@
       "@type": "Person",
       "name": {{ curso.instructor.name | tojson }},
       "jobTitle": {{ curso.instructor.role | tojson }},
-      "image": {{ request.url_for('static', path=curso.instructor.photo.replace('/static/', '')) | canonica | tojson }}
+      "image": {{ url_para('static', path=curso.instructor.photo.replace('/static/', '')) | canonica | tojson }}
     }
   }
 }
@@ -213,13 +213,13 @@
       "@type": "ListItem",
       "position": 1,
       "name": "Inicio",
-      "item": {{ request.url_for('root') | canonica | tojson }}
+      "item": {{ url_para('root') | canonica | tojson }}
     },
     {
       "@type": "ListItem",
       "position": 2,
       "name": "Cursos",
-      "item": {{ request.url_for('listado_cursos') | canonica | tojson }}
+      "item": {{ url_para('listado_cursos') | canonica | tojson }}
     },
     {
       "@type": "ListItem",

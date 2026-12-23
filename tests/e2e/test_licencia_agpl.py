@@ -42,9 +42,9 @@ def test_documentos_y_metadatos_agpl_coherentes() -> None:
 
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert "AGPL-3.0-or-later" in readme
-    assert "TRADEMARKS.md" in readme
+    assert "docs/referencia/trademarks.md" in readme
 
-    assert "AGPL-3.0-or-later" in (REPO_ROOT / "TRADEMARKS.md").read_text(encoding="utf-8")
+    assert "AGPL-3.0-or-later" in (REPO_ROOT / "docs" / "referencia" / "trademarks.md").read_text(encoding="utf-8")
     assert "AGPL-3.0-or-later" in (REPO_ROOT / "NOTICE").read_text(encoding="utf-8")
     assert "Signed-off-by" in (REPO_ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
 

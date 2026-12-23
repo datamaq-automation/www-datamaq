@@ -7,7 +7,6 @@
 {% import 'partials/components/contact_form.html' as contact_macro %}
 {% import 'partials/components/contact_section.html' as contact_section_macro %}
 {% import 'partials/components/profile.html' as profile_macro %}
-{% import 'partials/components/proof_strip.html' as proof_strip_macro %}
 {% import 'partials/components/process.html' as process_macro %}
 {% import 'partials/components/whatsapp_fab.html' as whatsapp_macro %}
 {% import 'partials/components/hero.html' as hero_macro %}
@@ -26,7 +25,6 @@
 {% block main_content %}
 {{ hero_macro.hero(request, content.hero, hero_title, hero_subtitle) }}
 
-{{ proof_strip_macro.proof_strip(content.proof_strip) }}
 
 {% if industria_nombre %}
 <section class="c-context-section" aria-labelledby="contexto-industria-title">
@@ -122,11 +120,11 @@
 
 {% call section_macro.section_wrapper('servicios', content.services.title, content.services.eyebrow, content.services.description, 'c-home-services') %}
 
-<div data-v-236fef00="" class="c-home-services__grid">
+<div class="c-home-services__grid">
 {% for card in content.services.cards %}
 {% set card_icon = 'lightning-charge-fill' if card.id == 'calidad-energia' else ('terminal-fill' if card.id == 'retrofit-iot' else ('bar-chart-line-fill' if card.id == 'consultoria-gestion-energia' else ('journal-bookmark-fill' if card.id == 'gestion-mantenimiento' else 'arrow-left-right'))) %}
 {% set card_cta_url = ('https://wa.me/' ~ config.WHATSAPP_PHONE ~ '?text=Hola%20Agust%C3%ADn%2C%20quisiera%20consultar%20por%20' ~ card.title | urlencode) if config.WHATSAPP_PHONE else '/contact' %}
-{{ service_macro.service_card(card_icon, card.title, card.description, card.problem, card.key_points, card.proof, card.caso_slug, card.cta, card.cta_href or card_cta_url, card.modality, content.assistance_modes) }}
+{{ service_macro.service_card(card_icon, card.title, card.description, card.problem, card.key_points, card.proof, card.caso_slug, card.cta, card.cta_href or card_cta_url, card.modality, content.assistance_modes, plegada=True) }}
 {% endfor %}
 </div>
 
@@ -224,7 +222,7 @@
             <p class="c-home-section-copy">{{ content.guias.subtitle }}</p>
         </div>
         <div class="c-home-casos__grid">
-            {% for guia in guias[:6] %}
+            {% for guia in guias[:3] %}
             <article class="c-home-caso-card c-home-panel">
                 <span class="c-home-eyebrow">{{ guia.category }}</span>
                 <h3 class="c-home-caso-card__title">
@@ -254,7 +252,7 @@
             {% set featured_cursos = cursos | selectattr('featured') | list %}
             {% set other_cursos = cursos | rejectattr('featured') | list %}
             {% set sorted_cursos = featured_cursos + other_cursos %}
-            {% for curso in sorted_cursos[:6] %}
+            {% for curso in sorted_cursos[:3] %}
             <article class="c-home-curso-card c-home-panel">
                 <span class="c-home-eyebrow">{{ curso.level }}</span>
                 <h3 class="c-home-curso-card__title">
@@ -273,10 +271,20 @@
 
 {% call section_macro.section_wrapper('faq', content.faq.title, content.faq.eyebrow, None, 'c-home-faq') %}
 
-<div data-v-c938c92c="" data-v-236fef00="" class="c-home-faq__stack">
-{% for item in content.faq.questions %}
+<div class="c-home-faq__stack">
+{% for item in content.faq.questions[:5] %}
 {{ faq_macro.faq_item(item.question, item.answer, loop.first, loop.index) }}
 {% endfor %}
+{% if content.faq.questions | length > 5 %}
+<details class="c-home-mas">
+    <summary>Ver {{ content.faq.questions | length - 5 }} preguntas más</summary>
+    <div class="c-home-faq__stack">
+    {% for item in content.faq.questions[5:] %}
+    {{ faq_macro.faq_item(item.question, item.answer, False, loop.index + 5) }}
+    {% endfor %}
+    </div>
+</details>
+{% endif %}
 </div>
 
 {% endcall %}

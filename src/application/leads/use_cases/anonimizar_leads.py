@@ -3,10 +3,10 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 
-from src.domain.leads.repositories import LeadRepository
-from src.domain.leads.retencion import PlazosConservacion, sumar_meses, vencio
+from src.domain.leads.ports import LeadRepository
+from src.domain.leads.services.retencion import PlazosConservacion, sumar_meses, vencio
 
 TAMANO_LOTE = 200
 
@@ -27,7 +27,7 @@ class AnonimizarLeadsUseCase:
         self,
         repository: LeadRepository,
         plazos: PlazosConservacion | None = None,
-        ahora: Callable[[], datetime] = datetime.utcnow,
+        ahora: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self._repository = repository
         self._plazos = plazos or PlazosConservacion()

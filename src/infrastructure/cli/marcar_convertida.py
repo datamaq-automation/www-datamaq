@@ -12,9 +12,9 @@
 
 import argparse
 import asyncio
-from datetime import datetime
+from datetime import UTC, datetime
 
-from src.infrastructure.composicion.leads import get_lead_repository
+from src.infrastructure.composicion.leads import cerrar_persistencia, get_lead_repository
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
@@ -22,7 +22,10 @@ logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
 
 
 async def _correr(cuando: datetime, lead_id: str | None, email: str | None) -> int:
-    marcadas = await get_lead_repository().marcar_convertida(cuando, lead_id=lead_id, email=email)
+    try:
+        marcadas = await get_lead_repository().marcar_convertida(cuando, lead_id=lead_id, email=email)
+    finally:
+        await cerrar_persistencia()
     logger.info("marcar_convertida: consultas marcadas=%s", marcadas)
     return 0 if marcadas else 1
 
@@ -35,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not args.lead_id and not args.email:
         parser.error("indicá --id o --email")
-    cuando = datetime.fromisoformat(args.fecha) if args.fecha else datetime.utcnow()
+    cuando = datetime.fromisoformat(args.fecha) if args.fecha else datetime.now(UTC)
     return asyncio.run(_correr(cuando, args.lead_id, args.email))
 
 

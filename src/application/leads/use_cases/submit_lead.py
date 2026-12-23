@@ -4,13 +4,12 @@
 import logging
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from src.domain.leads.entities import Lead
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import DuplicateSubmissionError, LeadRepository
-from src.domain.leads.value_objects import ContactInfo, LeadSubmissionResult
+from src.domain.leads.ports import LeadRepository, NotificationGateway
+from src.domain.leads.value_objects import ContactInfo, DuplicateSubmissionError, LeadSubmissionResult
 
 logger = logging.getLogger(__name__)
 
@@ -88,6 +87,73 @@ class SubmitLeadInput:
     rejection_reason: str | None = None
 
 
+def _crear_entidad_lead(input_data: SubmitLeadInput) -> Lead:
+    """Construye la entidad de dominio Lead a partir del DTO de entrada."""
+    contact = ContactInfo(
+        name=input_data.name,
+        first_name=input_data.first_name,
+        last_name=input_data.last_name,
+        email=input_data.email,
+        phone=input_data.phone,
+        company=input_data.company,
+    )
+    es_descartado = input_data.qualification_status == "descartado"
+    return Lead.create(
+        contact=contact,
+        comment=input_data.comment,
+        preferred_contact_channel=input_data.preferred_contact_channel or "whatsapp",
+        page_location=input_data.page_location,
+        traffic_source=input_data.traffic_source,
+        user_agent=input_data.user_agent,
+        geographic_location=input_data.geographic_location,
+        captcha_token=input_data.captcha_token,
+        gclid=input_data.gclid,
+        gbraid=input_data.gbraid,
+        wbraid=input_data.wbraid,
+        fbclid=input_data.fbclid,
+        utm_source=input_data.utm_source,
+        utm_medium=input_data.utm_medium,
+        utm_campaign=input_data.utm_campaign,
+        lead_source=input_data.lead_source,
+        distribuidora=input_data.distribuidora,
+        potencia_kw=input_data.potencia_kw,
+        servicio_interes=input_data.servicio_interes,
+        utm_term=input_data.utm_term,
+        utm_content=input_data.utm_content,
+        status="descartado" if es_descartado else "nuevo",
+        rejection_reason=input_data.rejection_reason if es_descartado else None,
+    )
+
+
+def _construir_payload_notificacion(lead: Lead, cookie_consent: str | None) -> dict[str, Any]:
+    """Serializa el payload que se guarda en outbox y se despacha al gateway de alertas."""
+    return {
+        "lead_id": str(lead.id),
+        "name": lead.contact.name,
+        "email": lead.contact.email,
+        "phone": lead.contact.phone,
+        "company": lead.contact.company,
+        "comment": lead.comment,
+        "page_location": lead.page_location,
+        "traffic_source": lead.traffic_source,
+        "lead_source": lead.lead_source,
+        "utm_source": lead.utm_source,
+        "utm_medium": lead.utm_medium,
+        "utm_campaign": lead.utm_campaign,
+        "utm_term": lead.utm_term,
+        "utm_content": lead.utm_content,
+        "gclid": lead.gclid,
+        "gbraid": lead.gbraid,
+        "wbraid": lead.wbraid,
+        "fbclid": lead.fbclid,
+        "distribuidora": lead.distribuidora,
+        "potencia_kw": lead.potencia_kw,
+        "servicio_interes": lead.servicio_interes,
+        # Viaja en el outbox para que un reintento respete la misma decisión.
+        "cookie_consent": cookie_consent,
+    }
+
+
 class SubmitLeadUseCase:
     """Orquesta la persistencia y notificación de un lead."""
 
@@ -99,160 +165,91 @@ class SubmitLeadUseCase:
         self._repository = repository
         self._notification_gateway = notification_gateway
 
-    async def execute(self, input: SubmitLeadInput) -> LeadSubmissionResult:
-        """Ejecuta el envío completo: crea la entidad, persiste y notifica."""
-        # Protección Honeypot: si el campo señuelo viene completado, descartar silenciosamente
-        if input.honeypot and input.honeypot.strip():
-            return LeadSubmissionResult(
-                status="success",
-                lead_id="lead_hp_ignored",
-                notifications=["silent_discard"],
-                errors=[],
+    async def _verificar_duplicado_respaldo(self, input_data: SubmitLeadInput) -> LeadSubmissionResult | None:
+        """Comprueba duplicados recientes cuando el cliente no envió submissionKey."""
+        if input_data.submission_key is not None:
+            return None
+        try:
+            candidatos = await self._repository.find_recent_contacts(datetime.now(UTC) - VENTANA_DEDUPE_RESPALDO)
+        except Exception as exc:  # noqa: BLE001
+            # Si la consulta falla, no se bloquea el envío: la persistencia decidirá.
+            logger.warning("[SubmitLead] Respaldo de deduplicación no disponible: %s", type(exc).__name__)
+            candidatos = []
+        original = _lead_duplicado_por_respaldo(input_data.email, input_data.phone, candidatos)
+        if original is None:
+            return None
+        logger.info(
+            "[SubmitLead] Duplicado por respaldo en ventana de 10 min: lead_id=%s request_id=%s",
+            original,
+            input_data.request_id,
+        )
+        return LeadSubmissionResult(status="duplicate", lead_id=f"lead_{original}", notifications=[], errors=[])
+
+    async def _guardar_descarte_silencioso(self, lead: Lead, request_id: str | None) -> LeadSubmissionResult:
+        """Persiste un lead descartado (#185) sin crear outbox ni emitir alertas."""
+        try:
+            await self._repository.save(lead)
+        except Exception as exc:  # noqa: BLE001
+            logger.error(  # noqa: TRY400  # sin traceback: el mensaje del driver puede traer PII
+                "[SubmitLead] Persistencia fallida en descarte silencioso: lead_id=%s request_id=%s error=%s",
+                lead.id,
+                request_id,
+                type(exc).__name__,
             )
-
-        if input.submission_key is None:
-            try:
-                candidatos = await self._repository.find_recent_contacts(datetime.utcnow() - VENTANA_DEDUPE_RESPALDO)
-            except Exception as exc:  # noqa: BLE001
-                # Si la consulta falla, no se bloquea el envío: la persistencia decidirá.
-                logger.warning("[SubmitLead] Respaldo de deduplicación no disponible: %s", type(exc).__name__)
-                candidatos = []
-            original = _lead_duplicado_por_respaldo(input.email, input.phone, candidatos)
-            if original is not None:
-                logger.info(
-                    "[SubmitLead] Duplicado por respaldo en ventana de 10 min: lead_id=%s request_id=%s",
-                    original,
-                    input.request_id,
-                )
-                return LeadSubmissionResult(status="duplicate", lead_id=f"lead_{original}", notifications=[], errors=[])
-
-        contact = ContactInfo(
-            name=input.name,
-            first_name=input.first_name,
-            last_name=input.last_name,
-            email=input.email,
-            phone=input.phone,
-            company=input.company,
-        )
-
-        es_descartado = input.qualification_status == "descartado"
-        lead = Lead.create(
-            contact=contact,
-            comment=input.comment,
-            preferred_contact_channel=input.preferred_contact_channel or "whatsapp",
-            page_location=input.page_location,
-            traffic_source=input.traffic_source,
-            user_agent=input.user_agent,
-            geographic_location=input.geographic_location,
-            captcha_token=input.captcha_token,
-            gclid=input.gclid,
-            gbraid=input.gbraid,
-            wbraid=input.wbraid,
-            fbclid=input.fbclid,
-            utm_source=input.utm_source,
-            utm_medium=input.utm_medium,
-            utm_campaign=input.utm_campaign,
-            lead_source=input.lead_source,
-            distribuidora=input.distribuidora,
-            potencia_kw=input.potencia_kw,
-            servicio_interes=input.servicio_interes,
-            utm_term=input.utm_term,
-            utm_content=input.utm_content,
-            status="descartado" if es_descartado else "nuevo",
-            rejection_reason=input.rejection_reason if es_descartado else None,
-        )
-
-        errors: list[str] = []
-
-        if es_descartado:
-            # Descarte silencioso (#185): persiste en BD con status='descartado', sin outbox ni alerta a Telegram/correo.
-            try:
-                await self._repository.save(lead)
-            except Exception as exc:  # noqa: BLE001
-                logger.error(  # noqa: TRY400  # sin traceback: el mensaje del driver puede traer PII
-                    "[SubmitLead] Persistencia fallida en descarte silencioso: lead_id=%s request_id=%s error=%s",
-                    lead.id,
-                    input.request_id,
-                    type(exc).__name__,
-                )
-                return LeadSubmissionResult(
-                    status="retry_required",
-                    lead_id=f"lead_{lead.id}",
-                    notifications=[],
-                    errors=["persistencia_fallida"],
-                )
             return LeadSubmissionResult(
-                status="discarded",
+                status="retry_required",
                 lead_id=f"lead_{lead.id}",
                 notifications=[],
-                errors=[],
+                errors=["persistencia_fallida"],
             )
+        return LeadSubmissionResult(status="discarded", lead_id=f"lead_{lead.id}", notifications=[], errors=[])
 
-        notification_payload: dict[str, Any] = {
-            "lead_id": str(lead.id),
-            "name": lead.contact.name,
-            "email": lead.contact.email,
-            "phone": lead.contact.phone,
-            "company": lead.contact.company,
-            "comment": lead.comment,
-            "page_location": lead.page_location,
-            "traffic_source": lead.traffic_source,
-            "lead_source": lead.lead_source,
-            "utm_source": lead.utm_source,
-            "utm_medium": lead.utm_medium,
-            "utm_campaign": lead.utm_campaign,
-            "utm_term": lead.utm_term,
-            "utm_content": lead.utm_content,
-            "gclid": lead.gclid,
-            "gbraid": lead.gbraid,
-            "wbraid": lead.wbraid,
-            "fbclid": lead.fbclid,
-            "distribuidora": lead.distribuidora,
-            "potencia_kw": lead.potencia_kw,
-            "servicio_interes": lead.servicio_interes,
-            # Viaja en el outbox para que un reintento respete la misma decisión.
-            "cookie_consent": input.cookie_consent,
-        }
-
-        # Persistencia atómica: lead y alerta pendiente (outbox) en una única transacción (ISO 9001 §8.2.3).
-        # Si falla, no queda ni el lead ni la alerta: el visitante recibe error de reintento.
-        outbox_id: int | None = None
-        persisted = True
+    async def _persistir_con_outbox(
+        self,
+        lead: Lead,
+        payload: dict[str, Any],
+        input_data: SubmitLeadInput,
+    ) -> tuple[int | None, bool, LeadSubmissionResult | None]:
+        """Persiste lead + outbox en una transacción (ISO 9001 §8.2.3); ante fallo, permite notificar igual."""
         try:
             outbox_id = await self._repository.save_with_outbox(
                 lead,
-                notification_payload,
+                payload,
                 channel="telegram",
-                submission_key=input.submission_key,
+                submission_key=input_data.submission_key,
             )
+            return outbox_id, True, None
         except DuplicateSubmissionError as duplicado:
-            # Reintento de un envío ya registrado: no se notifica de nuevo (la alerta original sigue en el outbox).
             logger.info(
                 "[SubmitLead] Clave de envío ya procesada: lead_id=%s request_id=%s",
                 duplicado.lead_id,
-                input.request_id,
+                input_data.request_id,
             )
-            return LeadSubmissionResult(
+            duplicado_resp = LeadSubmissionResult(
                 status="duplicate", lead_id=f"lead_{duplicado.lead_id}", notifications=[], errors=[]
             )
+            return None, True, duplicado_resp
         except Exception as exc:  # noqa: BLE001
-            persisted = False
             logger.error(  # noqa: TRY400  # sin traceback: el mensaje del driver puede traer PII
                 "[SubmitLead] Persistencia fallida, se notifica igual: lead_id=%s request_id=%s error=%s",
                 lead.id,
-                input.request_id,
+                input_data.request_id,
                 type(exc).__name__,
             )
-            errors.append("persistencia_fallida")
+            return None, False, None
 
+    async def _notificar_y_actualizar_outbox(
+        self,
+        payload: dict[str, Any],
+        outbox_id: int | None,
+    ) -> tuple[list[str], list[str]]:
+        """Despacha la alerta al gateway y actualiza el estado del outbox si existe."""
         notifications: list[str] = []
-
-        # El equipo se entera aunque falle la base (incidente 2026-10-09): la notificación no depende de la persistencia.
+        errors: list[str] = []
         try:
-            result = await self._notification_gateway.notify_lead(notification_payload)
+            result = await self._notification_gateway.notify_lead(payload)
             if result and result.get("status") in {"sent", "completed"}:
-                channel = str(result.get("channel", "telegram"))
-                notifications.append(channel)
+                notifications.append(str(result.get("channel", "telegram")))
                 if outbox_id is not None:
                     await self._repository.mark_outbox_sent(outbox_id)
             elif outbox_id is not None:
@@ -261,11 +258,45 @@ class SubmitLeadUseCase:
             errors.append(str(exc))
             if outbox_id is not None:
                 await self._repository.mark_outbox_failed(outbox_id, str(exc))
+        return notifications, errors
 
-        if not persisted:
-            status = "retry_required"
-        else:
-            status = "success" if not errors else "partial_success"
+    async def completar(self, input: SubmitLeadInput) -> None:
+        """Completa el lead ya registrado con la misma clave de envío (el chat junta datos de a poco)."""
+        if input.submission_key is None:
+            return
+        try:
+            await self._repository.completar_por_clave(input.submission_key, _crear_entidad_lead(input))
+        except Exception as exc:  # noqa: BLE001
+            logger.error("[SubmitLead] No se pudo completar el lead: error=%s", type(exc).__name__)  # noqa: TRY400
+
+    async def execute(self, input: SubmitLeadInput) -> LeadSubmissionResult:
+        """Ejecuta el envío completo: valida señuelo/duplicado, persiste y notifica."""
+        if input.honeypot and input.honeypot.strip():
+            return LeadSubmissionResult(
+                status="success",
+                lead_id="lead_hp_ignored",
+                notifications=["silent_discard"],
+                errors=[],
+            )
+
+        duplicado = await self._verificar_duplicado_respaldo(input)
+        if duplicado is not None:
+            return duplicado
+
+        lead = _crear_entidad_lead(input)
+        if input.qualification_status == "descartado":
+            return await self._guardar_descarte_silencioso(lead, input.request_id)
+
+        payload = _construir_payload_notificacion(lead, input.cookie_consent)
+        outbox_id, persisted, respuesta_duplicado = await self._persistir_con_outbox(lead, payload, input)
+        if respuesta_duplicado is not None:
+            return respuesta_duplicado
+
+        errors: list[str] = [] if persisted else ["persistencia_fallida"]
+        notifications, notif_errors = await self._notificar_y_actualizar_outbox(payload, outbox_id)
+        errors.extend(notif_errors)
+
+        status = "retry_required" if not persisted else ("success" if not errors else "partial_success")
         return LeadSubmissionResult(
             status=status,
             lead_id=f"lead_{lead.id}",

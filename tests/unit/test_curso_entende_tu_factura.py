@@ -10,8 +10,8 @@ import os
 import re
 from typing import cast
 
-from src.application.content.data_service import DataService
-from src.application.lms.course_dto import CourseModel, LessonModel
+from src.application.content.use_cases.data_service import DataService
+from src.application.lms.dtos.course_dto import CourseModel, LessonModel
 
 CURSO_SLUG = "entende-tu-factura-energia"
 CURSO_TITLE = "Entendé tu factura de energía"

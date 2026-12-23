@@ -4,7 +4,7 @@
 import asyncio
 import contextlib
 from collections.abc import AsyncIterator
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -12,9 +12,8 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException
 
-from src.application.content.content_dto import ContenidoModel
-from src.application.leads.outbox_processor import MARGEN_ENVIO_EN_CURSO_S
-from src.infrastructure.fastapi.dependencies import CachedStaticFiles, data_service, get_contenido, templates
+from src.application.leads.use_cases.outbox_processor import MARGEN_ENVIO_EN_CURSO_S
+from src.infrastructure.fastapi.dependencies import CachedStaticFiles, data_service
 from src.infrastructure.fastapi.metrics import metrics_middleware
 from src.infrastructure.fastapi.middleware import (
     cache_control_middleware,
@@ -24,7 +23,8 @@ from src.infrastructure.fastapi.middleware import (
     request_id_middleware,
     security_headers_middleware,
 )
-from src.infrastructure.fastapi.utils.seo import canonical_url, destino_redireccion
+from src.infrastructure.plantillas.motor import leer_pagina_publica
+from src.infrastructure.plantillas.urls_seo import destino_redireccion
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
@@ -64,7 +64,7 @@ async def _purge_loop_claves_envio() -> None:
     while True:
         try:
             await asyncio.sleep(config.SUBMISSION_PURGE_INTERVAL_S)
-            corte = datetime.utcnow() - timedelta(days=config.SUBMISSION_KEY_RETENTION_DAYS)
+            corte = datetime.now(UTC) - timedelta(days=config.SUBMISSION_KEY_RETENTION_DAYS)
             borradas = await get_lead_repository().purge_submission_keys(corte)
             if borradas:
                 logger.info("[SubmissionPurge] Claves de envío purgadas: %s", borradas)
@@ -78,6 +78,7 @@ async def _purge_loop_claves_envio() -> None:
 @contextlib.asynccontextmanager
 async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
     """Gestiona el inicio y parada ordenada de tareas en segundo plano."""
+    config.require_public_dir()
     worker_task: asyncio.Task[None] | None = None
     if config.OUTBOX_WORKER_ENABLED:
         worker_task = asyncio.create_task(_outbox_worker_loop(), name="outbox_worker_loop")
@@ -112,7 +113,7 @@ app.mount("/static", CachedStaticFiles(directory=config.STATIC_DIR), name="stati
 
 
 def _render_404_response(request: Request, status_code: int = 404) -> Any:
-    """Renderiza la respuesta 404 (o redirección 301 si existe en redirects).
+    """Sirve la página estática 404 (o redirección 301 si existe en redirects).
 
     Con status 410 (contenido retirado a propósito) no busca redirecciones.
     """
@@ -123,48 +124,18 @@ def _render_404_response(request: Request, status_code: int = 404) -> Any:
         if target:
             return RedirectResponse(url=target, status_code=301)
 
-    contenido: ContenidoModel = get_contenido()
-    seo: dict[str, Any] = {
-        "title": f"Página no encontrada | {contenido.brand.brandName}",
-        "description": "La página solicitada no existe.",
-        "canonical_url": canonical_url(request.url),
-        "site_name": contenido.brand.brandName,
-        "og_image": contenido.seo.og_image,
-        "og_image_width": 1200,
-        "og_image_height": 630,
-    }
-    context: dict[str, Any] = {
-        "request": request,
-        "brand": contenido.brand.model_dump(),
-        "content": contenido.content.model_dump(),
-        "seo": seo,
-        "footer": contenido.footer.model_dump() if contenido.footer else None,
-        "page_robots": "noindex,follow",
-    }
-    return templates.TemplateResponse(request=request, name="404.html", context=context, status_code=status_code)
+    html = leer_pagina_publica("/404.html")
+    if html is not None:
+        return HTMLResponse(content=html, status_code=status_code)
+    return JSONResponse(status_code=status_code, content={"detail": "Página no encontrada"})
 
 
 def _render_500_response(request: Request, status_code: int) -> Any:
-    """Renderiza la página amigable de error 500 para usuarios web."""
-    contenido = get_contenido()
-    seo_500: dict[str, Any] = {
-        "title": f"Inconveniente en el Servidor | {contenido.brand.brandName}",
-        "description": "Estamos trabajando para resolver un inconveniente técnico. Podés contactarnos directamente por WhatsApp.",
-        "canonical_url": canonical_url(request.url),
-        "site_name": contenido.brand.brandName,
-        "og_image": contenido.seo.og_image,
-        "og_image_width": 1200,
-        "og_image_height": 630,
-    }
-    context_500: dict[str, Any] = {
-        "request": request,
-        "brand": contenido.brand.model_dump(),
-        "content": contenido.content.model_dump(),
-        "seo": seo_500,
-        "footer": contenido.footer.model_dump() if contenido.footer else None,
-        "page_robots": "noindex,nofollow",
-    }
-    return templates.TemplateResponse(request=request, name="500.html", context=context_500, status_code=status_code)
+    """Sirve la página estática de error 500 para usuarios web."""
+    html = leer_pagina_publica("/500.html")
+    if html is not None:
+        return HTMLResponse(content=html, status_code=status_code)
+    return JSONResponse(status_code=status_code, content={"detail": "Error interno del servidor"})
 
 
 @app.exception_handler(HTTPException)
@@ -187,6 +158,7 @@ async def http_exception_handler(request: Request, exc: HTTPException) -> Any:
 
 # --- Registro de Routers ---
 from src.infrastructure.fastapi.routers.caso_routes import router as caso_router
+from src.infrastructure.fastapi.routers.chat_routes import router as chat_router
 from src.infrastructure.fastapi.routers.chatwoot_routes import router as chatwoot_router
 from src.infrastructure.fastapi.routers.contact_routes import router as contact_router
 from src.infrastructure.fastapi.routers.course_routes import router as course_router
@@ -199,11 +171,28 @@ from src.infrastructure.fastapi.routers.rastreo_routes import router as rastreo_
 from src.infrastructure.fastapi.routers.salud_routes import router as salud_router
 from src.infrastructure.fastapi.routers.seo_routes import router as seo_router
 
+
+def registrar_asistente(aplicacion: FastAPI) -> None:
+    """API del asistente según ASISTENTE_HABILITADO. Apagado, 404 explícito: si no, el catch-all de SEO daría 405."""
+    if config.ASISTENTE_HABILITADO:
+        # Import diferido: construir el router crea data/asistente.db.
+        from src.infrastructure.composicion.asistente import obtener_router_asistente
+
+        aplicacion.include_router(obtener_router_asistente())
+        return
+
+    @aplicacion.api_route("/api/asistente/{_resto:path}", methods=["GET", "POST"], include_in_schema=False)
+    async def asistente_apagado(_resto: str) -> None:
+        raise HTTPException(status_code=404)
+
+
 # Eliminamos el prefijo para respetar la estructura de URLs solicitada
 app.include_router(salud_router)
 app.include_router(main_router)
 app.include_router(rastreo_router)
 app.include_router(chatwoot_router)
+app.include_router(chat_router)
+registrar_asistente(app)
 app.include_router(indexnow_router)  # Después de main_router: sus .txt fijos tienen prioridad.
 app.include_router(industry_router)
 app.include_router(contact_router)

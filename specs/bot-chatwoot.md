@@ -16,16 +16,18 @@ Un bot de www atiende el primer contacto en el chat de Chatwoot: identifica la l
 `src/domain/chat/`:
 - `entities.py`: `Paso` (inicio, línea, localidad, nombre, empresa, contacto, descripción, listo), `EstadoChat` inmutable, `Opcion`, `MensajeBot`, `SolicitudLead`, `ContextoChat`, `Respuesta`, y las cinco `LINEAS`.
 - `horario.py`: `HorarioAtencion` y `leer_horario()`; formato `lun-vie 08:00-18:00 America/Argentina/Buenos_Aires`. Sin feriados.
-- `ports.py`: `ResponderMensaje` (hoy un adaptador de reglas; un modelo de IA se enchufa acá sin tocar el resto) y `ConversacionesChat` (enviar, guardar atributos, derivar).
+- `ports.py`: `ResponderGateway` (hoy un adaptador de reglas; un modelo de IA se enchufa acá sin tocar el resto) y `ConversacionesGateway` (enviar, guardar atributos, derivar).
 
 ## 3. Casos de Uso & DTOs
 
 - `application/chat/dtos/chatwoot_dto.py`: lectura del payload del webhook y `interpretar()`, que decide si un evento se atiende o se ignora.
-- `application/chat/chat_mapper.py`: el estado del bot vive en los atributos de la conversación (`bot_*`), así el servidor no guarda nada.
+- `application/chat/mappers/chat_mapper.py`: el estado del bot vive en los atributos de la conversación (`bot_*`), así el servidor no guarda nada.
 - `application/chat/use_cases/atender_mensaje.py`: una vuelta del bot. Reusa `SubmitLeadUseCase` (origen `chat`, clave de envío `chatwoot-<conversación>`).
-- Adaptadores: `adapters/chat/responders/reglas.py` (flujo), `gateways/chatwoot_gateway.py` (API), `controllers/webhook_controller.py` (firma y atención). Router fino: `/integraciones/chatwoot/webhook`. Composición: `infrastructure/composicion/chat.py`.
+- Adaptadores: `adapters/chat/gateways/responder_por_reglas.py` (flujo), `gateways/chatwoot_gateway.py` (API), `controllers/webhook_controller.py` (firma y atención). Router fino: `/integraciones/chatwoot/webhook`. Composición: `infrastructure/composicion/chat.py`.
 
-**Flujo:** saludo y línea → localidad (se omite si la landing la trae en el atributo `localidad`) → nombre → empresa → teléfono o email (validación básica) → descripción → handoff: estado `open`, etiqueta `linea-<línea>` y aviso de cuándo responde un técnico. Si el visitante escribe «humano», «persona», «agente», «asesor» u «operador», se deriva de inmediato; con datos completos también se registra el lead.
+**Flujo:** saludo y teléfono o email (validación básica) → línea (se omite si la página la trae en el atributo `linea`) → localidad (se omite si la trae en `localidad`) → nombre → empresa → descripción → handoff: estado `open`, etiqueta `linea-<línea>` y aviso de cuándo responde un técnico. Si el visitante escribe «humano», «persona», «agente», «asesor» u «operador», se deriva de inmediato; con el contacto dejado ya hay lead.
+
+**Registro en dos tiempos (2026-12-22):** al recibir el contacto se registra el lead (nombre «Visitante del chat» hasta saberlo) y sale el aviso interno; al derivar se completan nombre, empresa, mensaje, localidad y servicio del mismo lead (`completar_por_clave`), sin un segundo aviso. El mensaje del bot que confirma un registro nuevo lleva `content_attributes.datamaq_evento = "consulta_registrada"`, que el sitio usa para medir.
 
 **Decisiones:**
 - **Autenticación:** Chatwoot 4.21.0 firma el webhook con HMAC-SHA256 sobre `<timestamp>.<cuerpo>` (cabeceras `X-Chatwoot-Timestamp` y `X-Chatwoot-Signature: sha256=<hex>`) usando el secreto del agent bot. Se verifica con comparación en tiempo constante y se rechaza una marca de tiempo de más de 5 minutos.
@@ -54,3 +56,17 @@ Un bot de www atiende el primer contacto en el chat de Chatwoot: identifica la l
 ## 6. Criterios del Gauntlet
 
 `./scripts/quality_gate.sh` en verde (ruff, pyright, arquitectura, pruebas con cobertura ≥ 85 %). Sin cambios en la CSP. Validación diferida: prueba de punta a punta contra Chatwoot real cuando exista el inbox de staging.
+
+## Archivos adjuntos
+
+El webhook trae `attachments` cuando el mensaje tiene archivos (`Message#webhook_data`, Chatwoot v4.21.0). El bot siempre acusa recibo. Sin texto, además repite lo que falta según el paso; en la descripción el archivo alcanza y deriva. Con texto, sigue el flujo normal. Límite: antes de derivar la conversación sigue `pending`, así que si la persona abandona ahí, el archivo queda sin que nadie lo vea.
+
+## Preguntas frecuentes, filtro y prioridad (#285)
+
+`ResponderConPreguntas` envuelve al flujo guiado por el mismo puerto, así que el flujo no cambia:
+
+- **Preguntas:** solo si el mensaje pregunta algo («Pilar» como localidad no dispara la respuesta de cobertura). Contesta con los textos de `data/asistente/` y repite la pregunta que estaba pendiente. En la descripción, contesta y además deriva.
+- **Sin respuesta conocida:** si llega cuando se pide un dato (localidad, nombre, empresa), deriva con la pregunta como descripción.
+- **Fuera de alcance:** residencial o T1. Avisa una vez, sigue el flujo y queda con la etiqueta `fuera-de-alcance` y prioridad baja. No se aplica a la limpieza de condensadores.
+- **Prioridad (`toggle_priority`, permitido al token de un bot en la v4.21.0):** alta si la descripción habla de una parada, un corte o una multa; baja si está fuera de alcance; media en el resto.
+- **Contención:** ver `CONTRIBUTING.md`. Pruebas en `tests/unit/test_chat_preguntas.py`.

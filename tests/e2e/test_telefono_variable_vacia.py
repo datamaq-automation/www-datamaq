@@ -8,7 +8,10 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
+from src.infrastructure.plantillas.ctx_sitio import contexto_home
+from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
 from src.infrastructure.settings import config
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -28,8 +31,14 @@ def test_variables_publicas_vacias_caen_al_valor_por_defecto() -> None:
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_jsonld_nunca_publica_un_mas_suelto(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_jsonld_nunca_publica_un_mas_suelto(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(config, "WHATSAPP_PHONE", "")
+    service = DataService(data_dir=config.DATA_DIR)
+    plantilla, ctx = contexto_home(service.get_contenido(), service)
+    destino = ruta_archivo_publico("/", public_dir=tmp_path)
+    destino.write_text(renderizar(plantilla, ctx), encoding="utf-8")
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
+
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         html = (await ac.get("/")).text
 

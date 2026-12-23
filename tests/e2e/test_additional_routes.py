@@ -1,15 +1,20 @@
 """tests/e2e/test_additional_routes.py"""
 
+from pathlib import Path
 from unittest.mock import AsyncMock
 
 import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
-from src.application.content.content_dto import ContenidoModel
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import LeadRepository
+from src.application.content.dtos.content_dto import ContenidoModel
+from src.application.content.use_cases.data_service import DataService
+from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_contenido, get_lead_repository, get_notification_gateway
+from src.infrastructure.plantillas.ctx_editorial import contexto_listado_casos
+from src.infrastructure.plantillas.ctx_sitio import contexto_contacto
+from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
+from src.infrastructure.settings import config
 
 
 # Mock data actualizado a la nueva estructura
@@ -161,7 +166,14 @@ async def test_terms_page_rendered():
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_contact_page_rendered():
+async def test_contact_page_rendered(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    contenido = await override_get_contenido()
+    plantilla, ctx = contexto_contacto(contenido)
+    destino = ruta_archivo_publico("/contact", public_dir=tmp_path)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(renderizar(plantilla, ctx), encoding="utf-8")
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
+
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         response = await ac.get("/contact")
@@ -246,7 +258,14 @@ async def test_industria_plastica_page_rendered():
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_casos_list_rendered():
+async def test_casos_list_rendered(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    contenido = await override_get_contenido()
+    plantilla, ctx = contexto_listado_casos(contenido, DataService(data_dir=config.DATA_DIR))
+    destino = ruta_archivo_publico("/casos", public_dir=tmp_path)
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(renderizar(plantilla, ctx), encoding="utf-8")
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
+
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         response = await ac.get("/casos")

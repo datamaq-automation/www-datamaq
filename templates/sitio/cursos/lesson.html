@@ -11,7 +11,7 @@
 <!-- Soporte de ecuaciones matemáticas LaTeX con KaTeX -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}], throwOnError: false});"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 {% endblock %}
 
 {% block header %}
@@ -44,7 +44,7 @@
             {% for seccion in curso.sections %}
                 {% set seccion_loop = loop %}
                 <div class="c-lesson-sidebar-section-group" style="display: flex; flex-direction: column;">
-                    <div class="c-lesson-sidebar-section-title" style="padding: 0.75rem 1.25rem; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--dm-data-cyan); background-color: rgba(var(--dm-bg-1-rgb), 0.15); border-bottom: 1px solid var(--dm-border-0);">
+                    <div class="c-lesson-sidebar-section-title" style="padding: 0.75rem 1.25rem; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--dm-data-cyan); background-color: rgba(var(--dm-surface-0-rgb), 0.15); border-bottom: 1px solid var(--dm-border-0);">
                         {{ seccion.title }}
                     </div>
                     {% for chapter in seccion.chapters %}
@@ -80,7 +80,7 @@
     </aside>
 
     <!-- Área de Contenido Principal -->
-    <main class="c-lesson-content" id="lesson-content-area">
+    <div class="c-lesson-content" id="lesson-content-area">
         <!-- Cabecera Móvil Minimalista -->
         <div class="c-lesson-mobile-header">
             <a href="{{ url_for('detalle_curso', curso_slug=curso.slug) }}" class="c-lesson-mobile-header__back">
@@ -117,10 +117,10 @@
             {% if leccion.type == 'quiz' %}
                 <div class="c-quiz" id="quiz-container" data-quiz-id="{{ leccion.id }}">
                     <p class="c-quiz__intro" style="color: var(--dm-text-muted); margin-bottom: 2rem; font-size: 1.02rem;">Lee con atención cada pregunta y selecciona la respuesta correcta. Al finalizar presiona "Verificar Respuestas".</p>
-                    <form id="quiz-form" onsubmit="event.preventDefault();">
+                    <form id="quiz-form">
                         {% for question in leccion.questions %}
                             <div class="c-quiz-question-card" data-question-id="{{ question.id }}" data-correct-option="{{ question.correct_option }}" style="background-color: var(--dm-surface-0); border: 1px solid var(--dm-border-0); border-radius: var(--ui-radius-md); padding: 1.5rem; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
-                                <h3 class="c-quiz-question-card__title" style="font-size: 1.15rem; font-weight: 700; color: var(--dm-text-0); line-height: 1.3;">{{ loop.index }}. {{ question.question }}</h3>
+                                <h2 class="c-quiz-question-card__title" style="font-size: 1.15rem; font-weight: 700; color: var(--dm-text-0); line-height: 1.3;">{{ loop.index }}. {{ question.question }}</h2>
                                 <div class="c-quiz-question-card__options" style="display: flex; flex-direction: column; gap: 0.75rem;">
                                     {% for option in question.options %}
                                         <label class="c-quiz-option" style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; font-size: 0.98rem; color: rgba(var(--dm-text-0-rgb), 0.85); padding: 0.5rem; border-radius: var(--ui-radius-sm); border: 1px solid transparent; transition: all 0.2s;">
@@ -182,7 +182,7 @@
                 {% endif %}
             </footer>
         </div>
-    </main>
+    </div>
 </div>
 <script type="application/ld+json">
 {
@@ -193,13 +193,13 @@
       "@type": "ListItem",
       "position": 1,
       "name": "Cursos",
-      "item": {{ request.url_for('listado_cursos') | canonica | tojson }}
+      "item": {{ url_para('listado_cursos') | canonica | tojson }}
     },
     {
       "@type": "ListItem",
       "position": 2,
       "name": {{ curso.title | tojson }},
-      "item": {{ request.url_for('detalle_curso', curso_slug=curso.slug) | canonica | tojson }}
+      "item": {{ url_para('detalle_curso', curso_slug=curso.slug) | canonica | tojson }}
     },
     {
       "@type": "ListItem",

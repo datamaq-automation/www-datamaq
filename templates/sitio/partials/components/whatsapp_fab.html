@@ -1,6 +1,8 @@
 {% import 'partials/components/icon.html' as icon_macro %}
 {% macro whatsapp_fab(phone, message) %}
-{% if config.CHATBOT_MODO_ASISTIDO %}
+{# En modo chat el botón flotante es el del chat (chatwoot_launcher), que cae a WhatsApp si no carga. #}
+{% if config.chat_reemplaza_whatsapp() %}
+{% elif config.CHATBOT_MODO_ASISTIDO %}
 <button type="button"
         data-component="chatbot-fab"
         data-chatbot-mode="asistido"

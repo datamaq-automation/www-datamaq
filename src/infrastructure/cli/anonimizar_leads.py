@@ -15,7 +15,7 @@
 import argparse
 import asyncio
 
-from src.infrastructure.composicion.leads import crear_anonimizar_leads
+from src.infrastructure.composicion.leads import cerrar_persistencia, crear_anonimizar_leads
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
@@ -23,7 +23,10 @@ logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
 
 
 async def _correr(dry_run: bool) -> int:
-    resultado = await crear_anonimizar_leads().ejecutar(dry_run=dry_run)
+    try:
+        resultado = await crear_anonimizar_leads().ejecutar(dry_run=dry_run)
+    finally:
+        await cerrar_persistencia()
     modo = "dry-run" if resultado.dry_run else "aplicado"
     logger.info(
         "anonimizar_leads (%s): candidatos=%s anonimizados=%s", modo, resultado.candidatos, resultado.anonimizados

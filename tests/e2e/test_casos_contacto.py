@@ -10,10 +10,12 @@ import yaml
 from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 
-from src.application.content.content_dto import CAMPOS_SERIE, CasoModel
-from src.application.content.data_service import DataService
+from src.application.content.dtos.content_dto import CAMPOS_SERIE, CasoModel
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_cursos_service
+from src.infrastructure.plantillas.generador import generar_sitio_publico
+from src.infrastructure.settings import config
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "casos"
 FIXTURE = FIXTURES / "reemplazo-de-prueba" / "caso.yaml"
@@ -26,10 +28,18 @@ def _datos() -> dict[str, Any]:
 
 
 @pytest.fixture
-def con_caso_de_serie() -> Iterator[None]:
+def con_caso_de_serie(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[None]:
+    orig_init = DataService.__init__
+
+    def fake_init(self: DataService, data_dir: str = "data") -> None:
+        orig_init(self, data_dir)
+        self.cases_dir = str(FIXTURES)
+
+    monkeypatch.setattr(DataService, "__init__", fake_init)
     servicio = DataService()
-    servicio.cases_dir = str(FIXTURES)
     app.dependency_overrides[get_cursos_service] = lambda: servicio
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
+    generar_sitio_publico(public_dir=tmp_path)
     yield
     app.dependency_overrides.pop(get_cursos_service)
 
@@ -90,8 +100,19 @@ def test_un_caso_sin_serie_sigue_exigiendo_problema_y_solucion() -> None:
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_un_caso_invalido_no_tira_la_seccion(con_caso_de_serie: None, caplog: pytest.LogCaptureFixture) -> None:
+async def test_un_caso_invalido_no_tira_la_seccion(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    orig_init = DataService.__init__
+
+    def fake_init(self: DataService, data_dir: str = "data") -> None:
+        orig_init(self, data_dir)
+        self.cases_dir = str(FIXTURES)
+
+    monkeypatch.setattr(DataService, "__init__", fake_init)
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
     with caplog.at_level(logging.ERROR):
+        generar_sitio_publico(public_dir=tmp_path)
         listado = await _get("/casos")
 
     assert "/casos/reemplazo-de-prueba" in listado

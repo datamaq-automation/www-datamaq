@@ -1,0 +1,80 @@
+"""tests/e2e/chatwoot_falso.py — API pública de Chatwoot v4.21.0 en memoria, con lo que usa el panel de chat."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+import json
+import logging
+import re
+import time
+from typing import Any
+
+import httpx
+
+from src.adapters.chat.controllers.chat_web_controller import ChatWebController
+from src.adapters.chat.gateways.bandeja_gateway import BandejaGateway
+
+RUTA = re.compile(r"^/public/api/v1/inboxes/bandeja/contacts(?:/([^/]+)/conversations(?:/(\d+)/messages)?)?$")
+
+
+class ChatwootFalso:
+    """`respuestas` son los mensajes que el bot contesta, uno por cada envío del visitante."""
+
+    def __init__(self) -> None:
+        self.conversaciones: dict[tuple[str, int], list[dict[str, Any]]] = {}
+        self.atributos: list[dict[str, str]] = []
+        self.contactos: set[str] = set()
+        self.respuestas: list[dict[str, Any]] = []
+        self.caido = False
+        self._id = 100
+
+    def agregar(self, clave: tuple[str, int], tipo: int, texto: str | None, **extra: Any) -> dict[str, Any]:
+        self._id += 1
+        mensaje = {"id": self._id, "message_type": tipo, "content": texto, "created_at": int(time.time()), **extra}
+        self.conversaciones[clave].append(mensaje)
+        return mensaje
+
+    def contestar(self, texto: str, **extra: Any) -> None:
+        """Mensaje de una persona del equipo en la última conversación."""
+        self.agregar(list(self.conversaciones)[-1], 1, texto, sender={"name": "Interno", "email": "x@y.z"}, **extra)
+
+    def _recibir(self, clave: tuple[str, int], pedido: httpx.Request) -> dict[str, Any]:
+        if pedido.headers["content-type"].startswith("multipart/"):
+            nombre = re.search(rb'filename="([^"]+)"', pedido.content)
+            assert nombre is not None
+            url = f"https://chat.example.test/archivos/{nombre[1].decode()}"
+            propio = self.agregar(clave, 0, None, attachments=[{"data_url": url}])
+        else:
+            propio = self.agregar(clave, 0, json.loads(pedido.content)["content"])
+        if self.respuestas:
+            self.agregar(clave, 1, **self.respuestas.pop(0))
+        return propio
+
+    def atender(self, pedido: httpx.Request) -> httpx.Response:
+        if self.caido:
+            raise httpx.ConnectError("caído")
+        partes = RUTA.match(pedido.url.path)
+        assert partes is not None, pedido.url.path
+        contacto, conversacion = partes[1], partes[2]
+        if contacto is None:
+            datos = json.loads(pedido.content)
+            self.contactos.add(datos["source_id"])
+            return httpx.Response(200, json={"id": 1, "source_id": datos["source_id"]})
+        if conversacion is None:
+            assert contacto in self.contactos
+            clave = (contacto, len(self.conversaciones) + 1)
+            self.conversaciones[clave] = []
+            self.atributos.append(json.loads(pedido.content)["custom_attributes"])
+            return httpx.Response(200, json={"id": clave[1]})
+        clave = (contacto, int(conversacion))
+        if clave not in self.conversaciones:
+            return httpx.Response(404, json={"error": "no"})
+        if pedido.method == "GET":
+            antes = int(pedido.url.params.get("before") or 2**31)
+            return httpx.Response(200, json=[m for m in self.conversaciones[clave] if m["id"] < antes][-20:])
+        return httpx.Response(200, json=self._recibir(clave, pedido))
+
+    def controlador(self) -> ChatWebController:
+        transporte = httpx.MockTransport(self.atender)
+        registro = logging.getLogger("prueba.chat")
+        return ChatWebController(
+            BandejaGateway("https://chat.example.test", "bandeja", registro, transporte=transporte)
+        )

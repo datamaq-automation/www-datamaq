@@ -12,7 +12,7 @@ from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitL
 from src.domain.leads.entities import Lead
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.settings import config
-from tests.arbol_js import url_modulo
+from tests.unit.soporte.arbol_js import url_modulo
 
 
 class _RepoStub:
@@ -45,9 +45,16 @@ class _RepoStub:
         return None
 
 
+from pathlib import Path
+
+from src.infrastructure.plantillas.generador import generar_sitio_publico
+
+
 @pytest.mark.asyncio
-async def test_fab_modo_directo_renderiza_whatsapp(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_fab_modo_directo_renderiza_whatsapp(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(config, "CHATBOT_MODO_ASISTIDO", False)
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
+    generar_sitio_publico(public_dir=tmp_path)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as client:
         html = (await client.get("/landing/adquisicion-datos-produccion")).text
     assert 'class="c-whatsapp-fab' in html
@@ -57,8 +64,10 @@ async def test_fab_modo_directo_renderiza_whatsapp(monkeypatch: pytest.MonkeyPat
 
 
 @pytest.mark.asyncio
-async def test_fab_modo_asistido_renderiza_widget_chatbot(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_fab_modo_asistido_renderiza_widget_chatbot(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(config, "CHATBOT_MODO_ASISTIDO", True)
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
+    generar_sitio_publico(public_dir=tmp_path)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as client:
         html = (await client.get("/landing/adquisicion-datos-produccion")).text
     assert 'data-component="chatbot-fab"' in html

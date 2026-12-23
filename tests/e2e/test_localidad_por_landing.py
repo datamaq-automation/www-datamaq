@@ -14,10 +14,9 @@ from httpx import ASGITransport, AsyncClient
 
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.leads.entities import Lead
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import LeadRepository
+from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.infrastructure.fastapi.app import app
-from tests.arbol_js import url_con_dobles
+from tests.unit.soporte.arbol_js import url_con_dobles
 
 _DOBLES_FORM = {
     "atribucion/arranque.js": "export const getAttributionSource = () => '';",
@@ -56,7 +55,7 @@ def _geografia_enviada(dataset: dict[str, str]) -> str | None:
         "globalThis.window = { location: { href: 'https://datamaq.com.ar/' } };\n"
         "globalThis.document = { querySelector: () => null };\n"
         "globalThis.HTMLInputElement = class {}; globalThis.HTMLTextAreaElement = class {};\n"
-        f"const yo = {{ form: {{ dataset: {json.dumps(dataset)}, querySelector: () => null }},"
+        f"const yo = {{ form: {{ dataset: {json.dumps(dataset)}, querySelector: () => null, querySelectorAll: () => [] }},"
         " submissionKey: 'k' };\n"
         "const datos = m.FormManager.prototype.collectData.call(yo);\n"
         "process.stdout.write(JSON.stringify(datos.geographicLocation));\n"

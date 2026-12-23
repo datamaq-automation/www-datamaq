@@ -20,7 +20,7 @@
 
 {% block main_content %}
 <section class="c-contact-hero" aria-labelledby="pricing-hero-title">
-    <div class="tw:container tw:mx-auto tw:px-4 tw:py-8 tw:lg:py-12">
+    <div class="tw:container tw:mx-auto tw:px-4 c-contact-hero__inner">
         <span class="c-home-eyebrow">{{ pricing.eyebrow }}</span>
         <h1 id="pricing-hero-title" class="c-contact-hero__title">{{ pricing.title }}</h1>
         <p class="c-contact-hero__subtitle">{{ pricing.subtitle }}</p>
@@ -30,7 +30,7 @@
 {{ planes_macro.planes(pricing, config.WHATSAPP_PHONE, planes, show_header=False) }}
 
 {% call section_macro.section_wrapper('faq', content.faq.title, content.faq.eyebrow, None, 'c-home-faq') %}
-<div data-v-c938c92c="" data-v-236fef00="" class="c-home-faq__stack">
+<div class="c-home-faq__stack">
 {% for item in content.faq.questions %}
 {{ faq_macro.faq_item(item.question, item.answer, loop.first, loop.index) }}
 {% endfor %}
@@ -50,7 +50,7 @@
       "@type": "ListItem",
       "position": 1,
       "name": "Inicio",
-      "item": {{ request.url_for('root') | canonica | tojson }}
+      "item": {{ url_para('root') | canonica | tojson }}
     },
     {
       "@type": "ListItem",

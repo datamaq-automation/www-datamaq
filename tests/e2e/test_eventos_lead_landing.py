@@ -13,7 +13,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
-from tests.arbol_js import url_con_dobles
+from tests.unit.soporte.arbol_js import url_con_dobles
 
 _DOBLES_FORM = {
     "atribucion/arranque.js": "export const getAttributionSource = () => '';",
@@ -59,7 +59,7 @@ def _enviar(dataset: dict[str, str], ok: bool) -> list[list[str]]:
         "const yo = { form: { innerHTML: '', querySelector: () => null,"
         f" dataset: {json.dumps(dataset)} }}, collectData: () => ({{}}), apiUrl: '/x',"
         " nextBtn: null, prevBtn: null, finalCtaText: '' };\n"
-        "globalThis.document = { createElement: () => ({}) };\n"
+        "globalThis.document = { createElement: () => ({ setAttribute() {} }) };\n"
         "await m.FormManager.prototype.submitForm.call(yo);\n"
         "process.stdout.write(JSON.stringify(eventos));\n"
     )

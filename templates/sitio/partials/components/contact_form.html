@@ -1,4 +1,4 @@
-{% macro contact_form(data) %}
+{% macro contact_form(data, nivel_paso="h3") %}
 <ol class="c-contact__stepper" aria-label="Pasos del formulario">
     {% for step in data.steps %}
     <li class="c-contact__stepper-item {{ 'is-active' if loop.first else '' }}">
@@ -14,7 +14,6 @@
         <div class="c-contact__progress-fill" style="width: 33%;"></div>
     </div>
     <p class="c-contact__progress-text">{{ data.progress_text }}</p>
-    <p class="c-contact__privacy-note">{{ data.privacy_note }}</p>
 </div>
 <form class="tw:grid tw:grid-cols-1 tw:gap-4" novalidate="" aria-busy="false">
     <!-- Campo señuelo Honeypot anti-spam (invisible para usuarios reales) -->
@@ -25,7 +24,7 @@
     <div>
         {% for step in data.steps %}
         <div class="c-contact__step-panel {{ 'is-hidden' if not loop.first else '' }}">
-            <h3 class="c-contact__step-title">{{ loop.index }}. {{ step.title }}</h3>
+            <{{ nivel_paso }} class="c-contact__step-title">{{ loop.index }}. {{ step.title }}</{{ nivel_paso }}>
             {% for field in step.fields %}
             <div>
                 <label class="c-contact__label" for="{{ field.id }}">{{ field.label }}</label>
@@ -46,7 +45,7 @@
                 {% else %}
                 <input id="{{ field.id }}" name="{{ field.id }}" type="{{ field.type or 'text' }}" class="c-contact__input tw:min-h-[48px] tw:touch-manipulation" autocomplete="{{ field.autocomplete }}" maxlength="80" aria-invalid="false" aria-describedby="{{ field.id }}-helper">
                 {% endif %}
-                <small id="{{ field.id }}-helper" class="c-contact__helper">{{ data.optional_text }}</small>
+                <small id="{{ field.id }}-helper" class="c-contact__helper">{{ field.helper or data.optional_text }}</small>
             </div>
             {% endfor %}
         </div>
@@ -54,10 +53,11 @@
     </div>
     <!-- Widget Cloudflare Turnstile Anti-bot (Issue #44) -->
     <div class="cf-turnstile tw:mt-4 tw:mb-2" data-sitekey="{{ (settings.turnstile_site_key or config.TURNSTILE_SITE_KEY) or '1x00000000000000000000AA' }}" data-theme="dark"></div>
-    <div class="c-contact__actions tw:flex tw:items-center tw:gap-3">
+    <div class="c-contact__actions">
         <button type="button" class="c-contact__btn c-contact__btn--prev tw:btn tw:btn-outline tw:text-sm tw:hidden tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation" aria-label="Volver al paso anterior">← Volver</button>
         <button type="button" class="tw:btn tw:btn-primary c-contact__btn c-contact__btn--primary c-contact__btn--next tw:text-sm tw:font-bold tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation"> Continuar → </button>
     </div>
+    <p class="c-contact__privacy-note">{{ data.privacy_note }}</p>
 </form>
 <article class="c-contact__email-card" aria-label="Contacto alternativo por e-mail">
     <p class="c-contact__email-label">{{ data.alt_email.label }}</p>

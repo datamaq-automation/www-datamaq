@@ -172,14 +172,14 @@ async def test_incluye_el_boton_flotante_de_whatsapp(slug: str) -> None:
 @pytest.mark.asyncio  # type: ignore
 @pytest.mark.parametrize("slug", FOCO)  # type: ignore
 async def test_los_titulos_de_seccion_usan_el_estilo_del_sitio(slug: str) -> None:
-    """Los `<h2>` de la página llevan el atributo con el que HomePage.css les da estilo."""
+    """Los `<h2>` de la página llevan la clase con la que HomePage.css les da estilo."""
     html = await _pagina(slug)
     main = re.search(r"<main[^>]*>(.*?)</main>", html, re.S)
     assert main
-    h2 = re.findall(r"<h2\b[^>]*>", main.group(1))
+    # El primero es el título del formulario, que va dentro de su tarjeta con estilo propio.
+    h2 = re.findall(r"<h2\b[^>]*>", main.group(1))[1:]
     assert len(h2) >= 4
     assert [h for h in h2 if "c-home-section-title" not in h] == []
-    assert [h for h in h2 if "data-v-236fef00" not in h] == []
 
 
 @pytest.mark.asyncio  # type: ignore
@@ -229,6 +229,8 @@ async def test_sin_iconos_de_fuente_que_la_pagina_no_carga(ruta: str) -> None:
 async def test_la_landing_no_nombra_un_chatbot_que_no_existe() -> None:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
         html = (await ac.get(LANDING)).text
+    # El import map lista archivos, no es texto de la página.
+    html = re.sub(r'<script type="importmap">.*?</script>', "", html, flags=re.S)
     assert "chatbot" not in html.lower()
 
 

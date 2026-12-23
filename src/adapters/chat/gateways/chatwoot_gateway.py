@@ -6,11 +6,11 @@ from typing import Any
 
 import httpx
 
-from src.domain.chat.entities import MensajeBot
-from src.domain.chat.ports import ConversacionesChat
+from src.domain.chat.entities import MensajeBot, Prioridad
+from src.domain.chat.ports import ConversacionesGateway
 
 
-class ChatwootGateway(ConversacionesChat):
+class ChatwootGateway(ConversacionesGateway):
     """Un bot puede enviar mensajes, cambiar el estado, guardar atributos y etiquetar; no puede editar contactos."""
 
     def __init__(
@@ -42,13 +42,16 @@ class ChatwootGateway(ConversacionesChat):
         if mensaje.opciones:
             cuerpo["content_type"] = "input_select"
             cuerpo["content_attributes"] = {"items": [{"title": o.titulo, "value": o.valor} for o in mensaje.opciones]}
+        if mensaje.marca:
+            # El widget entrega content_attributes al sitio en `chatwoot:on-message`.
+            cuerpo.setdefault("content_attributes", {})["datamaq_evento"] = mensaje.marca
         await self._post(conversacion_id, "messages", cuerpo)
 
     async def guardar_atributos(self, conversacion_id: int, atributos: dict[str, Any]) -> None:
         # `merge` conserva los atributos que puso el widget (pagina_origen, utm_campaign, localidad).
         await self._post(conversacion_id, "custom_attributes", {"custom_attributes": atributos, "merge": True})
 
-    async def derivar(self, conversacion_id: int, etiquetas: list[str]) -> None:
+    async def derivar(self, conversacion_id: int, etiquetas: list[str], prioridad: Prioridad | None = None) -> None:
         if etiquetas:
             try:
                 await self._post(conversacion_id, "labels", {"labels": etiquetas})
@@ -57,4 +60,10 @@ class ChatwootGateway(ConversacionesChat):
                 self._logger.warning(
                     "[Chatwoot] No se pudo etiquetar la conversación %s; se deriva igual", conversacion_id
                 )
+        if prioridad is not None:
+            try:
+                await self._post(conversacion_id, "toggle_priority", {"priority": prioridad.value})
+            except httpx.HTTPError:
+                # La prioridad ordena la bandeja; que falle no puede dejar a la persona sin atención.
+                self._logger.warning("[Chatwoot] Sin prioridad en la conversación %s; se deriva igual", conversacion_id)
         await self._post(conversacion_id, "toggle_status", {"status": "open"})

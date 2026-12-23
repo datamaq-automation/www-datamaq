@@ -12,7 +12,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
-from tests.arbol_js import url_con_dobles
+from tests.unit.soporte.arbol_js import url_con_dobles
 
 _DOBLES_FORM = {
     "atribucion/arranque.js": "export const getAttributionSource = () => '';",
@@ -29,7 +29,7 @@ def _zona_enviada(dataset: dict[str, str], campos: dict[str, dict[str, str]]) ->
         "globalThis.window = { location: { href: 'https://datamaq.com.ar/' } };\n"
         "globalThis.document = { querySelector: () => null };\n"
         "globalThis.HTMLInputElement = class {}; globalThis.HTMLTextAreaElement = class {};\n"
-        f"const yo = {{ form: {{ dataset: {json.dumps(dataset)}, querySelector: (s) => campos[s] || null }},"
+        f"const yo = {{ form: {{ dataset: {json.dumps(dataset)}, querySelector: (s) => campos[s] || null, querySelectorAll: () => [] }},"
         " submissionKey: 'k' };\n"
         "const datos = m.FormManager.prototype.collectData.call(yo);\n"
         "process.stdout.write(JSON.stringify(datos.geographicLocation));\n"

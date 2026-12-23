@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.data_service import DataService
+from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
 
 RUTAS = [
@@ -16,6 +16,9 @@ RUTAS = [
     "/industria/grafica",
     "/industria/papelera",
     "/guias/guia-calculo-potencia-contratada-t2-t3",
+    "/landing/factor-potencia",
+    "/landing/control-demanda",
+    "/guias/limpieza-condensador-aire-acondicionado",
 ]
 
 

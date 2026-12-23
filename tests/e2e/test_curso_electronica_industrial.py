@@ -12,8 +12,8 @@ from typing import cast
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.data_service import DataService
-from src.application.lms.course_dto import (
+from src.application.content.use_cases.data_service import DataService
+from src.application.lms.dtos.course_dto import (
     CourseModel,
     LessonModel,
     QuizModel,

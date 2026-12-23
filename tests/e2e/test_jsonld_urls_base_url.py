@@ -13,6 +13,7 @@ o de un tercero de la lista blanca.
 
 import json
 import re
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -20,8 +21,9 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
+from src.infrastructure.plantillas.generador import generar_sitio_publico
 from src.infrastructure.settings import config
-from tests.sitemap_datos import rutas_del_sitemap
+from tests.unit.soporte.sitemap_datos import rutas_del_sitemap
 
 _HOST_INTERNO = "http://127.0.0.1:8005"
 _BASE_DE_PRUEBA = "https://base-de-prueba.datamaq.test"
@@ -66,8 +68,10 @@ def _urls_jsonld(nodo: Any) -> list[str]:
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_urls_absolutas_propias_usan_base_url(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_urls_absolutas_propias_usan_base_url(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(config, "BASE_URL", _BASE_DE_PRUEBA)
+    monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
+    generar_sitio_publico(public_dir=tmp_path)
     base = urlsplit(_BASE_DE_PRUEBA)
     async with AsyncClient(transport=ASGITransport(app=app), base_url=_HOST_INTERNO) as ac:
         sitemap = (await ac.get("/sitemap.xml")).text
@@ -92,7 +96,7 @@ async def test_urls_absolutas_propias_usan_base_url(monkeypatch: pytest.MonkeyPa
 
 
 def test_url_absoluta(monkeypatch: pytest.MonkeyPatch) -> None:
-    from src.infrastructure.fastapi.utils.seo import url_absoluta
+    from src.infrastructure.plantillas.urls_seo import url_absoluta
 
     monkeypatch.setattr(config, "BASE_URL", _BASE_DE_PRUEBA + "/")
     assert url_absoluta("/static/og.webp") == f"{_BASE_DE_PRUEBA}/static/og.webp"

@@ -1,56 +1,93 @@
 {% import 'partials/components/icon.html' as icon_macro %}
-{# texto: textos propios de una industria (ver LandingFormTextoModel); sin él, el texto general. #}
-{% macro single_step_contact_form(title, subtitle, cta_button="Solicitar Diagnóstico Express", lead_source="landing_direct", lead_event="", lead_event_label="", texto=None, mostrar_factura=True, nivel_titulo="h3", localidad="Zona Norte GBA") %}
+{# Un campo propio de la página. data-detalle: el JS lo suma al comentario del lead con ese nombre.
+   Distribuidora, tarifa y ubicación ya tienen su lugar en el lead. #}
+{% macro campo_propio(campo, opcion_vacia) %}
+{% set detalle = campo.etiqueta if campo.nombre not in ('distribuidora', 'tarifa', 'ubicacion') else '' %}
+{% if campo.tipo == 'opciones' %}
+<fieldset class="tw:md:col-span-2">
+    <legend class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1">{{ campo.etiqueta }}{% if campo.requerido %} *{% endif %}</legend>
+    <div class="tw:flex tw:flex-wrap tw:gap-x-4">
+        {% for opcion in campo.opciones %}
+        <label class="tw:inline-flex tw:items-center tw:gap-1.5 tw:text-xs tw:text-white tw:cursor-pointer tw:min-h-[48px] tw:touch-manipulation">
+            <input type="radio" name="{{ campo.nombre }}" value="{{ opcion.valor }}"{% if detalle %} data-detalle="{{ detalle }}"{% endif %}{% if opcion.valor == campo.elegida %} checked{% endif %}> {{ opcion.etiqueta or opcion.valor }}
+        </label>
+        {% endfor %}
+    </div>
+</fieldset>
+{% else %}
+<div>
+    <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-{{ campo.nombre }}">{{ campo.etiqueta }}{% if campo.requerido %} *{% endif %}</label>
+    <select id="landing-{{ campo.nombre }}" name="{{ campo.nombre }}"{% if campo.requerido %} required{% endif %}{% if detalle %} data-detalle="{{ detalle }}"{% endif %}
+            class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-text-muted tw:rounded-xl tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
+            aria-describedby="landing-{{ campo.nombre }}-helper">
+        {# Sin valor de arranque: lo que llega es lo que la persona eligió. #}
+        <option value="">{{ opcion_vacia }}</option>
+        {% for opcion in campo.opciones %}
+        <option value="{{ opcion.valor }}">{{ opcion.etiqueta or opcion.valor }}</option>
+        {% endfor %}
+    </select>
+    <small id="landing-{{ campo.nombre }}-helper" class="tw:sr-only">{{ campo.ayuda }}</small>
+</div>
+{% endif %}
+{% endmacro %}
+{# Único formulario de una sola pantalla: las landings no escriben el suyo.
+   texto: textos y campos propios (LandingFormTextoModel o LandingFormModel); sin él, el texto general. #}
+{% macro single_step_contact_form(title, subtitle, cta_button="Solicitar Diagnóstico Express", lead_source="landing_direct", lead_event="", lead_event_label="", texto=None, mostrar_factura=True, nivel_titulo="h2", localidad="Zona Norte GBA", form_id="") %}
 {% set t = texto or {} %}
 <div class="tw:p-6 tw:md:p-8 tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-2xl tw:shadow-xl">
     <div class="tw:mb-6">
         <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-cyan-900/30 tw:text-cyan-300 tw:border tw:border-cyan-700/40">
-            {{ icon_macro.bootstrap_icon('send-check') }} {{ t.badge or 'Relevamiento Técnico Directo' }}
+            {{ icon_macro.bootstrap_icon(t.badge_icono or 'send-check') }} {{ t.badge or 'Relevamiento Técnico Directo' }}
         </span>
         <{{ nivel_titulo }} class="tw:text-xl tw:md:text-2xl tw:font-bold tw:text-white tw:mt-3">{{ title }}</{{ nivel_titulo }}>
         <p class="tw:text-sm tw:text-dm-text-muted tw:mt-1">{{ subtitle }}</p>
     </div>
 
-    <form class="tw:grid tw:grid-cols-1 tw:gap-4" novalidate="" aria-busy="false" data-component="contact-form" data-lead-source="{{ lead_source }}" data-localidad="{{ localidad }}"{% if lead_event %} data-lead-event="{{ lead_event }}"{% endif %}{% if lead_event_label %} data-lead-event-label="{{ lead_event_label }}"{% endif %}>
+    <form{% if form_id %} id="{{ form_id }}"{% endif %} action="/contact" method="POST" class="tw:grid tw:grid-cols-1 tw:gap-4" novalidate="" aria-busy="false" data-component="contact-form" data-lead-source="{{ lead_source }}" data-localidad="{{ localidad }}"{% if lead_event %} data-lead-event="{{ lead_event }}"{% endif %}{% if lead_event_label %} data-lead-event-label="{{ lead_event_label }}"{% endif %}>
         <!-- Campo señuelo Honeypot anti-spam (invisible para usuarios reales) -->
         <div class="tw:hidden" aria-hidden="true" style="display: none !important;">
             <label for="website_url_hp_single">Dejá este campo vacío</label>
             <input id="website_url_hp_single" name="website_url_hp" type="text" tabindex="-1" autocomplete="off" value="">
         </div>
+        {% for nombre, valor in (t.ocultos or {}).items() %}
+        <input type="hidden" name="{{ nombre }}" value="{{ valor }}">
+        {% endfor %}
+        {% if 'ubicacion' not in (t.campos or []) | map(attribute='nombre') %}
         <input type="hidden" name="ubicacion" value="Zona Norte GBA">
+        {% endif %}
 
         <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4">
             <div>
                 <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-nombre">Nombre y Apellido *</label>
                 <input id="landing-nombre" name="nombre" type="text" required
-                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
-                       placeholder="Ej. Martín Gómez" autocomplete="name" aria-describedby="landing-nombre-helper">
+                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-text-muted tw:rounded-xl tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
+                       placeholder="{{ t.nombre_placeholder or 'Ej. Martín Gómez' }}" autocomplete="name" aria-describedby="landing-nombre-helper">
                 <small id="landing-nombre-helper" class="tw:sr-only">Ingresá tu nombre y apellido</small>
             </div>
 
             <div>
                 <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-telefono">Teléfono / WhatsApp *</label>
                 <input id="landing-telefono" name="telefono" type="tel" inputmode="tel" required
-                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
+                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-text-muted tw:rounded-xl tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
                        placeholder="Ej. +54 9 11 1234-5678" autocomplete="tel" aria-describedby="landing-telefono-helper">
                 <small id="landing-telefono-helper" class="tw:sr-only">Ingresá tu teléfono o WhatsApp de contacto</small>
             </div>
         </div>
 
         <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4">
-            <div>
-                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-empresa">Empresa / Planta</label>
-                <input id="landing-empresa" name="empresa" type="text"
-                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
+            <div{% if t.campos %} class="tw:md:col-span-2"{% endif %}>
+                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-empresa">Empresa / Planta{% if t.empresa_requerida %} *{% endif %}</label>
+                <input id="landing-empresa" name="empresa" type="text"{% if t.empresa_requerida %} required{% endif %}
+                       class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-text-muted tw:rounded-xl tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
                        placeholder="{{ t.empresa_placeholder or 'Ej. Metalúrgica San Martín' }}" autocomplete="organization" aria-describedby="landing-empresa-helper">
                 <small id="landing-empresa-helper" class="tw:sr-only">Nombre de tu empresa o planta</small>
             </div>
 
-            {% if not t.distribuidoras %}
+            {% if not t.distribuidoras and not t.campos %}
             <div>
                 <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-maquinas">{{ t.maquinas_label or 'Tipo de Máquinas / Variables' }}</label>
                 <select id="landing-maquinas" name="maquinas"
-                        class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
+                        class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-text-muted tw:rounded-xl tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
                         aria-describedby="landing-maquinas-helper">
                     {% if t.maquinas %}
                     {% for maquina in t.maquinas %}
@@ -72,11 +109,11 @@
 
         {% if t.distribuidoras %}
         <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4">
-            {% for campo, etiqueta, opciones in [("distribuidora", t.distribuidora_label, t.distribuidoras), ("tarifa", t.tarifa_label, t.tarifas)] %}
+            {% for campo, etiqueta, opciones in [(t.campo_distribuidora or "distribuidora", t.distribuidora_label, t.distribuidoras), (t.campo_tarifa or "tarifa", t.tarifa_label, t.tarifas)] %}
             <div>
                 <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-{{ campo }}">{{ etiqueta }}</label>
                 <select id="landing-{{ campo }}" name="{{ campo }}"
-                        class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange">
+                        class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-text-muted tw:rounded-xl tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange">
                     <option value="">{{ t.opcion_vacia }}</option>
                     {% for opcion in opciones %}
                     <option value="{{ opcion }}">{{ opcion }}</option>
@@ -87,14 +124,22 @@
         </div>
         {% endif %}
 
+        {% if t.campos %}
+        <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4">
+            {% for campo in t.campos %}{{ campo_propio(campo, t.opcion_vacia) }}{% endfor %}
+        </div>
+        {% endif %}
+
+        {% if t.con_comentario is not defined or t.con_comentario %}
         <div>
             <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-comentario">{{ t.comentario_label or 'Detalle breve de lo que necesitás medir o resolver' }}</label>
             <textarea id="landing-comentario" name="comentario" rows="3"
-                      class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
+                      class="tw:w-full tw:min-h-[48px] tw:px-4 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-text-muted tw:rounded-xl tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
                       placeholder="{{ t.comentario_placeholder or 'Ej. Necesitamos registrar temperatura de 4 hornos y conectar las lecturas a un tablero de control sin cambiar los PLCs actuales.' }}"
                       aria-describedby="landing-comentario-helper"></textarea>
             <small id="landing-comentario-helper" class="tw:sr-only">Detalle breve de tu consulta técnica</small>
         </div>
+        {% endif %}
 
         <!-- Widget Cloudflare Turnstile Anti-bot (Issue #44) -->
         <div class="cf-turnstile tw:mt-4" data-sitekey="{{ (settings.turnstile_site_key or config.TURNSTILE_SITE_KEY) or '1x00000000000000000000AA' }}" data-theme="dark"></div>
@@ -104,13 +149,17 @@
                 {{ icon_macro.bootstrap_icon('send-fill') }} {{ cta_button }}
             </button>
             <div class="tw:flex tw:flex-col tw:items-center tw:gap-1 tw:mt-3">
-                {% if mostrar_factura %}
+                {% if t.whatsapp %}
+                <a data-cta="formulario-whatsapp" data-landing="{{ t.whatsapp.landing }}" data-evento="{{ t.whatsapp.evento }}" data-evento-etiqueta="{{ t.whatsapp.evento_etiqueta }}" href="https://wa.me/{{ config.WHATSAPP_PHONE }}?text={{ t.whatsapp.texto | urlencode }}" target="_blank" rel="noopener noreferrer" class="tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:text-xs tw:font-semibold tw:text-emerald-400 tw:hover:underline tw:min-h-[48px] tw:touch-manipulation">
+                    {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
+                </a>
+                {% elif mostrar_factura %}
                 <a data-cta="foto factura whatsapp" href="https://wa.me/541156297160?text=Hola%20Agust%C3%ADn!%20Te%20env%C3%ADo%20la%20foto%20de%20mi%20factura%20el%C3%A9ctrica%20o%20tablero%20para%20auditor%C3%ADa" target="_blank" rel="noopener noreferrer" class="tw:inline-flex tw:items-center tw:justify-center tw:gap-1.5 tw:text-xs tw:font-semibold tw:text-emerald-400 tw:hover:underline tw:min-h-[48px] tw:touch-manipulation">
                     {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
                 </a>
                 {% endif %}
                 <p class="tw:text-xs tw:text-center tw:text-dm-text-muted tw:mt-1">
-                    Respuesta directa por Agustín Bustos a la brevedad. Datos protegidos y confidenciales.
+                    {{ t.nota or 'Respuesta directa por Agustín Bustos a la brevedad. Datos protegidos y confidenciales.' }}
                 </p>
             </div>
         </div>

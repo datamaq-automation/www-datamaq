@@ -10,9 +10,22 @@ import pytest
 os.environ.setdefault("DATABASE_URL", f"sqlite+aiosqlite:///{tempfile.mkdtemp(prefix='datamaq_tests_')}/leads_test.db")
 
 from collections.abc import Generator
+from pathlib import Path
 
-from src.application.content.content_dto import ContenidoModel
+from src.application.content.dtos.content_dto import ContenidoModel
 from src.infrastructure.fastapi.middleware import _rate_store
+from src.infrastructure.plantillas.generador import generar_sitio_publico
+from src.infrastructure.settings import config
+
+
+@pytest.fixture(scope="session", autouse=True)
+def asegurar_sitio_publico(tmp_path_factory: pytest.TempPathFactory) -> Generator[Path, None, None]:
+    """Genera public/ en un directorio temporal por sesión (nunca reutiliza un public/ previo)."""
+    dir_public = tmp_path_factory.mktemp("public")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(config, "PUBLIC_DIR", str(dir_public))
+        generar_sitio_publico(public_dir=dir_public)
+        yield dir_public
 
 
 @pytest.fixture(autouse=True)

@@ -5,7 +5,7 @@ La clave se inserta en la misma transacción que el lead y su fila de outbox. Si
 "duplicate" y no notifica de nuevo. Sin clave, se usa el respaldo por correo y teléfono en 10 minutos.
 """
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -13,16 +13,15 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 
-from src.application.leads.lead_dto import ContactSubmitPayload
+from src.application.leads.dtos.lead_dto import ContactSubmitPayload
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.leads.entities import Lead
-from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.repositories import DuplicateSubmissionError, LeadRepository
-from src.domain.leads.value_objects import ContactInfo
+from src.domain.leads.ports import LeadRepository, NotificationGateway
+from src.domain.leads.value_objects import ContactInfo, DuplicateSubmissionError
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_lead_repository, get_notification_gateway
-from src.infrastructure.persistence.mysql import lead_repository_mysql
-from src.infrastructure.persistence.mysql.lead_repository_mysql import LeadRepositorySQL
+from src.infrastructure.persistence.repositories import lead_repository_mysql
+from src.infrastructure.persistence.repositories.lead_repository_mysql import LeadRepositorySQL
 from src.infrastructure.settings import config
 
 CLAVE_A = "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e"
@@ -210,7 +209,7 @@ async def test_respaldo_sin_clave_fuera_de_ventana_procesa_como_nuevo() -> None:
     caso = SubmitLeadUseCase(repository=repo, notification_gateway=notificador)
 
     await caso.execute(_entrada(clave=None))
-    repo.leads[0].created_at = datetime.utcnow() - timedelta(minutes=11)
+    repo.leads[0].created_at = datetime.now(UTC) - timedelta(minutes=11)
     nuevo = await caso.execute(_entrada(clave=None))
 
     assert nuevo.status == "success"
@@ -238,9 +237,9 @@ async def test_purga_borra_claves_viejas_y_la_clave_purgada_se_procesa_como_nuev
 
     await caso.execute(_entrada(clave=CLAVE_A))
     await caso.execute(_entrada(clave=CLAVE_B, email="otra@example.com", phone="11 1111-2222"))
-    repo.claves[CLAVE_A] = (repo.claves[CLAVE_A][0], datetime.utcnow() - timedelta(days=31))
+    repo.claves[CLAVE_A] = (repo.claves[CLAVE_A][0], datetime.now(UTC) - timedelta(days=31))
 
-    borradas = await repo.purge_submission_keys(datetime.utcnow() - timedelta(days=30))
+    borradas = await repo.purge_submission_keys(datetime.now(UTC) - timedelta(days=30))
 
     assert borradas == 1
     assert CLAVE_A not in repo.claves
@@ -257,7 +256,9 @@ def test_clave_con_formato_no_v4_se_rechaza_en_el_dto() -> None:
 
 
 def test_clave_uuid_v4_valida_pasa_el_dto() -> None:
-    payload = ContactSubmitPayload.model_validate({"name": "Ana", "comment": "Consulta", "submissionKey": CLAVE_A})
+    payload = ContactSubmitPayload.model_validate(
+        {"name": "Ana", "comment": "Consulta", "phone": "1155550000", "submissionKey": CLAVE_A}
+    )
     assert payload.submissionKey == CLAVE_A
 
 
@@ -335,7 +336,7 @@ async def test_sqlite_clave_repetida_lanza_duplicado_y_no_inserta_segundo_lead(r
         await repo_sqlite.save_with_outbox(segundo, {"lead_id": str(segundo.id)}, submission_key=CLAVE_A)
 
     assert error.value.lead_id == str(primero.id)
-    recientes = await repo_sqlite.find_recent_contacts(datetime.utcnow() - timedelta(hours=1))
+    recientes = await repo_sqlite.find_recent_contacts(datetime.now(UTC) - timedelta(hours=1))
     assert [lead_id for lead_id, _, _ in recientes] == [str(primero.id)]
 
 
@@ -344,7 +345,7 @@ async def test_sqlite_purga_borra_la_clave_y_permite_procesarla_otra_vez(repo_sq
     lead = _lead_sqlite()
     await repo_sqlite.save_with_outbox(lead, {"lead_id": str(lead.id)}, submission_key=CLAVE_A)
 
-    borradas = await repo_sqlite.purge_submission_keys(datetime.utcnow() + timedelta(days=1))
+    borradas = await repo_sqlite.purge_submission_keys(datetime.now(UTC) + timedelta(days=1))
     assert borradas == 1
 
     otro = _lead_sqlite()

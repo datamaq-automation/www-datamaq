@@ -9,25 +9,26 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from src.adapters.chat.responders.reglas import ResponderPorReglas
+from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
 from src.application.chat.dtos.chatwoot_dto import EntradaChat, EventoChatwootDTO, interpretar
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
-from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Paso, Respuesta
-from src.domain.chat.horario import leer_horario
-from src.domain.chat.ports import ConversacionesChat, ResponderMensaje
+from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Paso, Prioridad, Respuesta
+from src.domain.chat.ports import ConversacionesGateway, ResponderGateway
+from src.domain.chat.value_objects.horario import leer_horario
 from src.domain.leads.value_objects import LeadSubmissionResult
 
 BA = ZoneInfo("America/Argentina/Buenos_Aires")
 
 
-class ChatSimulado(ConversacionesChat):
+class ChatSimulado(ConversacionesGateway):
     """Guarda en memoria lo que el bot envía y los atributos de la conversación, como haría Chatwoot."""
 
     def __init__(self) -> None:
         self.mensajes: list[MensajeBot] = []
         self.atributos: dict[str, Any] = {}
         self.derivaciones: list[list[str]] = []
+        self.prioridades: list[Prioridad | None] = []
 
     async def enviar(self, conversacion_id: int, mensaje: MensajeBot) -> None:
         self.mensajes.append(mensaje)
@@ -35,18 +36,24 @@ class ChatSimulado(ConversacionesChat):
     async def guardar_atributos(self, conversacion_id: int, atributos: dict[str, Any]) -> None:
         self.atributos.update(atributos)
 
-    async def derivar(self, conversacion_id: int, etiquetas: list[str]) -> None:
+    async def derivar(self, conversacion_id: int, etiquetas: list[str], prioridad: Prioridad | None = None) -> None:
         self.derivaciones.append(etiquetas)
+        self.prioridades.append(prioridad)
 
 
 class LeadsSimulados(SubmitLeadUseCase):
     def __init__(self) -> None:
         super().__init__(MagicMock(), MagicMock())
         self.recibidos: list[SubmitLeadInput] = []
+        self.completados: list[SubmitLeadInput] = []
 
     async def execute(self, input: SubmitLeadInput) -> LeadSubmissionResult:  # noqa: A002
         self.recibidos.append(input)
-        return LeadSubmissionResult(status="success", lead_id="lead_1", notifications=[], errors=[])
+        estado = "duplicate" if len(self.recibidos) > 1 else "success"
+        return LeadSubmissionResult(status=estado, lead_id="lead_1", notifications=[], errors=[])
+
+    async def completar(self, input: SubmitLeadInput) -> None:  # noqa: A002
+        self.completados.append(input)
 
 
 def _armar(horario: str = "lun-vie 08:00-18:00 America/Argentina/Buenos_Aires", ahora: datetime | None = None):
@@ -67,7 +74,7 @@ async def _decir(
 @pytest.mark.asyncio  # type: ignore
 async def _conversacion_completa(caso: AtenderMensaje, chat: ChatSimulado, extra: dict[str, Any] | None = None) -> None:
     for n, texto in enumerate(
-        ["hola", "2", "Pilar", "Ana Pérez", "Frío Sur SA", "11 5555 1234", "El aire no enfría"], start=1
+        ["hola", "11 5555 1234", "2", "Pilar", "Ana Pérez", "Frío Sur SA", "El aire no enfría"], start=1
     ):
         await _decir(caso, chat, texto, n, extra)
 
@@ -76,8 +83,11 @@ async def _conversacion_completa(caso: AtenderMensaje, chat: ChatSimulado, extra
 async def test_flujo_completo_registra_el_lead_y_pasa_a_una_persona() -> None:
     caso, chat, leads = _armar()
     await _conversacion_completa(caso, chat, {"utm_campaign": "aa-norte", "pagina_origen": "/landing/x"})
-    assert len(leads.recibidos) == 1
-    lead = leads.recibidos[0]
+    # Un registro al dar el contacto y, al terminar, se completa el mismo (no hay un segundo lead).
+    assert [e.name for e in leads.recibidos] == ["Visitante del chat", "Ana Pérez"]
+    assert len(leads.completados) == 1
+    assert [m.marca for m in chat.mensajes if m.marca] == ["consulta_registrada"]
+    lead = leads.completados[0]
     assert lead.lead_source == "chat"
     assert (lead.name, lead.company, lead.phone, lead.email) == ("Ana Pérez", "Frío Sur SA", "11 5555 1234", None)
     assert lead.geographic_location == "Pilar"
@@ -91,18 +101,21 @@ async def test_flujo_completo_registra_el_lead_y_pasa_a_una_persona() -> None:
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_el_saludo_ofrece_las_cinco_lineas_como_seleccion() -> None:
+async def test_el_saludo_pide_el_contacto_y_despues_ofrece_las_lineas() -> None:
     caso, chat, _ = _armar()
     await _decir(caso, chat, "hola", 1)
-    assert [o.valor for o in chat.mensajes[0].opciones][-1] == "otra"
-    assert len(chat.mensajes[0].opciones) == 5
+    assert "teléfono o email" in chat.mensajes[0].texto
+    await _decir(caso, chat, "11 5555 1234", 2)
+    assert [o.valor for o in chat.mensajes[1].opciones][-1] == "otra"
+    assert len(chat.mensajes[1].opciones) == 7
 
 
 @pytest.mark.asyncio  # type: ignore
 async def test_con_localidad_de_la_landing_no_se_pregunta_la_zona() -> None:
     caso, chat, _ = _armar()
     await _decir(caso, chat, "hola", 1, {"localidad": "Escobar"})
-    await _decir(caso, chat, "electronica_industrial", 2, {"localidad": "Escobar"})
+    await _decir(caso, chat, "ana@example.com", 2, {"localidad": "Escobar"})
+    await _decir(caso, chat, "electronica_industrial", 3, {"localidad": "Escobar"})
     assert chat.atributos["bot_paso"] == "nombre"
     assert chat.atributos["bot_localidad"] == "Escobar"
 
@@ -119,20 +132,46 @@ async def test_un_reintento_del_mismo_mensaje_no_responde_dos_veces() -> None:
 @pytest.mark.asyncio  # type: ignore
 async def test_un_dato_invalido_repite_la_pregunta_sin_avanzar() -> None:
     caso, chat, _ = _armar()
-    for n, texto in enumerate(["hola", "1", "Tigre", "Ana", "-", "no es un contacto"], start=1):
+    for n, texto in enumerate(["hola", "no es un contacto"], start=1):
         await _decir(caso, chat, texto, n)
     assert chat.atributos["bot_paso"] == "contacto"
     assert "teléfono" in chat.mensajes[-1].texto
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_pedir_una_persona_deriva_de_inmediato_y_sin_datos_no_hay_lead() -> None:
+async def test_con_la_linea_elegida_pedir_una_persona_deriva_de_inmediato() -> None:
     caso, chat, leads = _armar()
     await _decir(caso, chat, "hola", 1)
-    await _decir(caso, chat, "1", 2)
-    assert await _decir(caso, chat, "quiero hablar con una persona", 3) == "derivado"
-    assert leads.recibidos == []
+    await _decir(caso, chat, "11 5555 1234", 2)
+    await _decir(caso, chat, "1", 3)
+    assert await _decir(caso, chat, "quiero hablar con una persona", 4) == "derivado"
+    assert len(leads.completados) == 1
     assert chat.derivaciones == [["linea-electronica-industrial"]]
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_quien_cierra_tras_dejar_el_contacto_ya_quedo_registrado() -> None:
+    caso, chat, leads = _armar()
+    await _decir(caso, chat, "hola", 1, {"linea": "factor_potencia", "localidad": "Tigre"})
+    assert leads.recibidos == []
+    assert "teléfono o email" in chat.mensajes[-1].texto
+    await _decir(caso, chat, "ana@example.com", 2, {"linea": "factor_potencia", "localidad": "Tigre"})
+    (lead,) = leads.recibidos
+    assert (lead.email, lead.servicio_interes, lead.geographic_location) == (
+        "ana@example.com",
+        "Factor de potencia y multas por reactiva",
+        "Tigre",
+    )
+    assert chat.atributos["bot_paso"] == "nombre"  # la página ya dijo línea y localidad
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_pedir_una_persona_sin_contacto_deriva_sin_lead() -> None:
+    caso, chat, leads = _armar()
+    await _decir(caso, chat, "hola", 1)
+    await _decir(caso, chat, "no es un contacto", 2)
+    assert chat.atributos["bot_paso"] == "contacto"
+    assert leads.recibidos == []
 
 
 @pytest.mark.parametrize(
@@ -149,7 +188,7 @@ async def test_fuera_de_horario_dice_cuando_responden_y_registra_igual(momento: 
     caso, chat, leads = _armar(ahora=momento)
     await _conversacion_completa(caso, chat)
     assert esperado in chat.mensajes[-1].texto
-    assert len(leads.recibidos) == 1
+    assert len(leads.completados) == 1
 
 
 @pytest.mark.asyncio  # type: ignore
@@ -163,6 +202,7 @@ async def test_sin_horario_configurado_responde_a_la_brevedad() -> None:
 async def test_la_seleccion_del_widget_avanza_y_el_eco_en_texto_se_ignora() -> None:
     caso, chat, _ = _armar()
     await _decir(caso, chat, "hola", 1)
+    await _decir(caso, chat, "11 5555 1234", "c")
     seleccion = EntradaChat(7, "u90", "control_demanda", dict(chat.atributos), True)
     assert await caso.ejecutar(seleccion) == "respondido"
     assert chat.atributos["bot_paso"] == "localidad"
@@ -223,7 +263,7 @@ def test_la_respuesta_a_una_seleccion_llega_en_message_updated() -> None:
     assert (entrada.mensaje_id, entrada.texto, entrada.desde_seleccion) == ("u55", "otra", True)
 
 
-class ResponderFijo(ResponderMensaje):
+class ResponderFijo(ResponderGateway):
     """Otro respondedor (p. ej. uno con IA): el caso de uso no cambia al enchufarlo."""
 
     def responder(self, estado: EstadoChat, entrada: str, contexto: ContextoChat) -> Respuesta:
@@ -244,7 +284,8 @@ async def test_el_puerto_permite_cambiar_el_respondedor_sin_tocar_el_resto() -> 
 async def test_la_linea_tambien_se_elige_escribiendo_el_titulo() -> None:
     caso, chat, _ = _armar()
     await _decir(caso, chat, "hola", 1)
-    await _decir(caso, chat, "Control de demanda y potencia contratada", 2)
+    await _decir(caso, chat, "11 5555 1234", 2)
+    await _decir(caso, chat, "Control de demanda y potencia contratada", 3)
     assert chat.atributos["bot_linea"] == "control_demanda"
 
 
@@ -269,3 +310,89 @@ async def test_si_falta_la_etiqueta_se_deriva_igual_y_se_registra(caplog: Any) -
         httpx.AsyncClient = original  # type: ignore[misc]
     assert llamadas == ["labels", "toggle_status"]
     assert "token-de-prueba" not in caplog.text
+
+
+ACUSE = "Recibí el archivo, lo ve el técnico junto con tu consulta."
+
+
+async def _adjuntar(caso: AtenderMensaje, chat: ChatSimulado, n: int, texto: str = "") -> list[str]:
+    """Un mensaje con archivo; devuelve lo que contestó el bot."""
+    antes = len(chat.mensajes)
+    await caso.ejecutar(EntradaChat(7, str(n), texto, dict(chat.atributos), False, True))
+    return [m.texto for m in chat.mensajes[antes:]]
+
+
+@pytest.mark.parametrize(
+    ("previos", "pregunta"),
+    [
+        (["hola"], "teléfono o email"),
+        (["hola", "11 5555 1234"], "¿Sobre qué servicio"),
+        (["hola", "11 5555 1234", "2"], "localidad"),
+        (["hola", "11 5555 1234", "2", "Pilar"], "¿Cómo te llamás?"),
+        (["hola", "11 5555 1234", "2", "Pilar", "Ana"], "empresa o planta"),
+    ],
+)
+@pytest.mark.asyncio  # type: ignore
+async def test_un_archivo_solo_se_acusa_y_repite_lo_que_falta(previos: list[str], pregunta: str) -> None:
+    caso, chat, _ = _armar()
+    for n, texto in enumerate(previos, start=1):
+        await _decir(caso, chat, texto, n)
+    paso = chat.atributos["bot_paso"]
+    contestado = await _adjuntar(caso, chat, 50)
+    assert contestado[0] == ACUSE
+    assert pregunta in contestado[1]
+    assert chat.atributos["bot_paso"] == paso
+    assert chat.derivaciones == []
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_si_el_primer_mensaje_es_un_archivo_saluda_acusa_y_pide_el_contacto() -> None:
+    caso, chat, _ = _armar()
+    contestado = await _adjuntar(caso, chat, 1)
+    assert "teléfono o email" in contestado[0]
+    assert contestado[1] == ACUSE
+    assert chat.atributos["bot_paso"] == "contacto"
+
+
+@pytest.mark.parametrize("texto", ["", "ok"])
+@pytest.mark.asyncio  # type: ignore
+async def test_en_la_descripcion_el_archivo_alcanza_para_derivar(texto: str) -> None:
+    caso, chat, leads = _armar()
+    for n, previo in enumerate(["hola", "11 5555 1234", "2", "Pilar", "Ana", "Frío Sur"], start=1):
+        await _decir(caso, chat, previo, n)
+    contestado = await _adjuntar(caso, chat, 50, texto)
+    assert contestado[0] == ACUSE
+    assert "Un técnico de DataMaq te responde" in contestado[1]
+    assert len(chat.derivaciones) == 1
+    assert leads.completados[-1].comment == "Envió un archivo"
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_texto_con_archivo_sigue_el_flujo_y_tambien_se_acusa() -> None:
+    caso, chat, leads = _armar()
+    await _decir(caso, chat, "hola", 1)
+    contestado = await _adjuntar(caso, chat, 2, "11 5555 1234")
+    assert contestado[0] == ACUSE
+    assert chat.atributos["bot_paso"] == "linea"
+    assert [e.phone for e in leads.recibidos] == ["11 5555 1234"]
+
+
+def test_un_mensaje_que_es_solo_un_archivo_se_atiende() -> None:
+    entrada = interpretar(_evento(content=None, attachments=[{"id": 1, "file_type": "file"}]))
+    assert isinstance(entrada, EntradaChat)
+    assert (entrada.texto, entrada.con_adjunto) == ("", True)
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_dos_mensajes_seguidos_no_se_pisan_ni_repiten_la_pregunta() -> None:
+    """Los dos webhooks salen con los atributos de antes de que el bot atienda el primero."""
+    caso, chat, _ = _armar()
+    for n, texto in enumerate(["hola", "11 5555 1234", "2"], start=1):
+        await _decir(caso, chat, texto, n)
+    viejos = dict(chat.atributos)
+    await caso.ejecutar(EntradaChat(7, "4", "Garín", viejos, False))
+    await caso.ejecutar(EntradaChat(7, "5", "Ana Pérez", viejos, False))
+    assert (chat.atributos["bot_localidad"], chat.atributos["bot_nombre"]) == ("Garín", "Ana Pérez")
+    assert chat.mensajes[-1].texto != chat.mensajes[-2].texto
+    # Un reintento del primero, con los datos viejos, no se atiende de nuevo.
+    assert await caso.ejecutar(EntradaChat(7, "4", "Garín", viejos, False)) == "duplicado"

@@ -2,7 +2,6 @@
 {% extends "base.html" %}
 {# Página de industria del foco comercial (gráfica y papelera). Todo el texto propio vive en
    data/seo/landing_content.yaml y data/seo/plantillas_industria.yaml; acá solo se maqueta.
-   Los atributos data-v-* son los de HomePage.css (esos estilos tienen alcance de la home).
    Decisión: decisions/2026-12-10_foco-electronica-industrial-grafica-papelera.md (repo padre). #}
 {% import 'partials/head.html' as seo_macro %}
 {% import 'partials/components/header.html' as header_macro %}
@@ -56,8 +55,8 @@
 
 <section class="c-context-section section-mobile" aria-labelledby="contexto-industria-title">
     <div class="tw:container tw:mx-auto tw:px-4">
-        <div data-v-236fef00="" class="c-home-section-head">
-            <h2 data-v-236fef00="" id="contexto-industria-title" class="c-home-section-title">{{ landing_industria.title }}</h2>
+        <div class="c-home-section-head">
+            <h2 id="contexto-industria-title" class="c-home-section-title">{{ landing_industria.title }}</h2>
         </div>
         <div class="tw:grid tw:grid-cols-1 tw:lg:grid-cols-2 tw:gap-x-10 tw:gap-y-4">
             {% for paragraph in landing_industria.paragraphs %}
@@ -77,12 +76,12 @@
 <section class="section-mobile" aria-label="Servicios y procesos de la industria">
     <div class="tw:container tw:mx-auto tw:px-4">
         <div id="servicios-industria">
-            <div data-v-236fef00="" class="c-home-section-head">
-                <h2 data-v-236fef00="" id="servicios-industria-title" class="c-home-section-title">{{ landing_industria.servicios_titulo }}</h2>
+            <div class="c-home-section-head">
+                <h2 id="servicios-industria-title" class="c-home-section-title">{{ landing_industria.servicios_titulo }}</h2>
             </div>
             <div class="c-home-casos__grid">
                 {% for servicio in landing_industria.servicios %}
-                <article data-v-236fef00="" class="c-home-caso-card c-home-panel">
+                <article class="c-home-caso-card c-home-panel">
                     <h3 class="c-home-caso-card__title">{{ servicio.title }}</h3>
                     <p class="c-home-caso-card__summary">{{ servicio.text }}</p>
                 </article>
@@ -91,12 +90,12 @@
         </div>
 
         <div id="procesos-industria" class="tw:mt-16">
-            <div data-v-236fef00="" class="c-home-section-head">
-                <h2 data-v-236fef00="" id="procesos-industria-title" class="c-home-section-title">{{ landing_industria.procesos_titulo }}</h2>
+            <div class="c-home-section-head">
+                <h2 id="procesos-industria-title" class="c-home-section-title">{{ landing_industria.procesos_titulo }}</h2>
             </div>
             <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:lg:grid-cols-3 tw:gap-5">
                 {% for proceso in landing_industria.procesos %}
-                <article data-v-236fef00="" class="c-home-caso-card c-home-panel">
+                <article class="c-home-caso-card c-home-panel">
                     <h3 class="c-home-caso-card__title">{{ proceso.title }}</h3>
                     <p class="c-home-caso-card__summary">{{ proceso.text }}</p>
                 </article>
@@ -124,7 +123,7 @@
 {% if landing_industria.faq %}
 {% call section_macro.section_wrapper('faq', content.faq.title, content.faq.eyebrow, None, 'c-home-faq') %}
 
-<div data-v-c938c92c="" data-v-236fef00="" class="c-home-faq__stack">
+<div class="c-home-faq__stack">
 {% for item in landing_industria.faq %}
 {{ faq_macro.faq_item(item.question, item.answer, loop.first, loop.index, item.link_url, item.link_label) }}
 {% endfor %}

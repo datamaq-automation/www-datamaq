@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "partials/components/single_step_contact_form.html" as form_macro %}
 {% import 'partials/components/icon.html' as icon_macro %}
 {% import "partials/head.html" as seo_macro %}
 {% import "partials/components/header.html" as header_macro %}
@@ -64,7 +65,7 @@
                        target="_blank" rel="noopener noreferrer"
                        data-cta="hero-whatsapp-escape"
                        data-landing="eficiencia-energetica"
-                       onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_eficiencia_energetica'});}"
+                       data-evento="contact_whatsapp_b2b" data-evento-etiqueta="whatsapp_eficiencia_energetica"
                        class="tw:btn tw:btn-outline tw:text-sm tw:font-semibold tw:flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:min-w-[48px] tw:touch-manipulation">
                         {{ icon_macro.bootstrap_icon('whatsapp') }} ¿Preferís consultar directo? Escribinos por WhatsApp ↗
                     </a>
@@ -73,100 +74,7 @@
 
             <!-- Formulario Directo de Relevamiento B2B -->
             <div class="tw:lg:col-span-5" id="formulario">
-                <div class="tw:bg-dm-surface tw:p-6 tw:md:p-8 tw:rounded-2xl tw:border tw:border-dm-border-1 tw:shadow-xl">
-                    <div class="tw:mb-5">
-                        <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-amber-900/30 tw:text-amber-300 tw:border tw:border-amber-700/40">
-                            {{ icon_macro.bootstrap_icon('lightning-charge') }} Relevamiento Energético B2B
-                        </span>
-                        <h2 class="tw:text-xl tw:font-bold tw:text-white tw:mt-3">{{ campaign.form.title }}</h2>
-                        <p class="tw:text-xs tw:text-dm-text-muted tw:mt-1">{{ campaign.form.subtitle }}</p>
-                    </div>
-
-                    <form action="/contact" method="POST" id="form-eficiencia-energetica"
-                          data-lead-event="generate_lead_industrial" data-lead-event-label="form_eficiencia_energetica"
-                          class="tw:space-y-3.5" novalidate="" aria-busy="false" data-component="contact-form" data-lead-source="landing_eficiencia_energetica" data-localidad="Zona Norte GBA">
-
-                        <!-- Honeypot anti-spam invisible -->
-                        <div class="tw:hidden" aria-hidden="true" style="display: none !important;">
-                            <label for="website_url_hp_eficiencia">Dejá este campo vacío</label>
-                            <input id="website_url_hp_eficiencia" name="website_url_hp" type="text" tabindex="-1" autocomplete="off" value="">
-                        </div>
-                        <input type="hidden" name="service_interest" value="eficiencia-energetica">
-                        <input type="hidden" name="ubicacion" value="Zona Norte GBA">
-
-                        <div>
-                            <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-nombre">Nombre y Apellido *</label>
-                            <input id="landing-nombre" name="nombre" type="text" required
-                                   class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
-                                   placeholder="Ej: Ing. Martín Gómez" autocomplete="name" aria-describedby="landing-nombre-helper">
-                            <small id="landing-nombre-helper" class="tw:sr-only">Ingresá tu nombre y apellido</small>
-                        </div>
-
-                        <div class="tw:grid tw:grid-cols-1 tw:sm:grid-cols-2 tw:gap-3">
-                            <div>
-                                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-telefono">Teléfono / WhatsApp *</label>
-                                <input id="landing-telefono" name="telefono" type="tel" inputmode="tel" required
-                                       class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
-                                       placeholder="Ej: +54 9 11 2345-6789" autocomplete="tel" aria-describedby="landing-telefono-helper">
-                                <small id="landing-telefono-helper" class="tw:sr-only">Ingresá tu teléfono o WhatsApp</small>
-                            </div>
-                            <div>
-                                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-empresa">Empresa / Planta *</label>
-                                <input id="landing-empresa" name="empresa" type="text" required
-                                       class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
-                                       placeholder="Ej: Industrias Tigre S.A." autocomplete="organization" aria-describedby="landing-empresa-helper">
-                                <small id="landing-empresa-helper" class="tw:sr-only">Nombre de tu empresa o planta</small>
-                            </div>
-                        </div>
-
-                        <div class="tw:grid tw:grid-cols-1 tw:sm:grid-cols-2 tw:gap-3">
-                            <div>
-                                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-distribuidora">Distribuidora Eléctrica *</label>
-                                <select id="landing-distribuidora" name="distribuidora" required
-                                        class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
-                                        aria-describedby="landing-distribuidora-helper">
-                                    <option value="Edenor">Edenor</option>
-                                    <option value="Edesur">Edesur</option>
-                                    <option value="Edelap">Edelap</option>
-                                    <option value="Cooperativa Eléctrica">Cooperativa Eléctrica</option>
-                                    <option value="Otra distribuidora">Otra distribuidora</option>
-                                </select>
-                                <small id="landing-distribuidora-helper" class="tw:sr-only">Distribuidora eléctrica de tu planta</small>
-                            </div>
-                            <div>
-                                <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-tarifa">Tarifa / Suministro</label>
-                                <select id="landing-tarifa" name="tarifa"
-                                        class="tw:w-full tw:min-h-[48px] tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
-                                        aria-describedby="landing-tarifa-helper">
-                                    <option value="T3 Media Tensión (MT)">T3 Media Tensión (MT, con TI y TV existentes y operativos)</option>
-                                    <option value="T3 Baja Tensión (BT)">T3 Baja Tensión (BT)</option>
-                                    <option value="T2 Comercial / Industrial">T2 Comercial / Industrial</option>
-                                    <option value="No estoy seguro">No estoy seguro / A consultar</option>
-                                </select>
-                                <small id="landing-tarifa-helper" class="tw:sr-only">Categoría tarifaria de tu suministro</small>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-mensaje">Detalles de la Planta o Consulta</label>
-                            <textarea id="landing-mensaje" name="mensaje" rows="3"
-                                      class="tw:w-full tw:px-3.5 tw:py-2.5 tw:bg-dm-bg-0 tw:border tw:border-dm-border-0 tw:rounded-xl tw:text-sm tw:text-white tw:touch-manipulation tw:focus:border-dm-accent-orange"
-                                      placeholder="Contanos sobre tus equipos principales (compresores, inyectoras, hornos), turnos o si buscás implementar gestión energética alineada a ISO 50001 (sin certificación)..." aria-describedby="landing-mensaje-helper"></textarea>
-                            <small id="landing-mensaje-helper" class="tw:sr-only">Descripción de tu consulta o proceso productivo</small>
-                        </div>
-
-                        <div class="tw:pt-1">
-                            <button type="submit"
-                                    class="tw:w-full tw:btn tw:btn-primary tw:py-3.5 tw:text-sm tw:font-bold tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation">
-                                {{ icon_macro.bootstrap_icon('send-fill') }} {{ campaign.form.cta_button }}
-                            </button>
-                        </div>
-
-                        <p class="tw:text-[11px] tw:text-center tw:text-dm-text-muted tw:pt-1">
-                            {{ icon_macro.bootstrap_icon('shield-check', class='tw:text-emerald-400') }} Honorarios profesionales a cotizar. Relevamiento inicial deducible al 100%.
-                        </p>
-                    </form>
-                </div>
+                {{ form_macro.single_step_contact_form(campaign.form.title, campaign.form.subtitle, campaign.form.cta_button, "landing_eficiencia_energetica", lead_event="generate_lead_industrial", lead_event_label="form_eficiencia_energetica", texto=campaign.form, mostrar_factura=False, form_id="form-eficiencia-energetica") }}
             </div>
         </div>
     </div>
@@ -329,7 +237,7 @@
                    target="_blank" rel="noopener noreferrer"
                    data-cta="inline"
                    data-landing="eficiencia-energetica"
-                   onclick="if(window.gtag){gtag('event', 'contact_whatsapp_b2b', {'event_category': 'lead', 'event_label': 'whatsapp_eficiencia_energetica_inline'});}"
+                   data-evento="contact_whatsapp_b2b" data-evento-etiqueta="whatsapp_eficiencia_energetica_inline"
                    class="tw:btn tw:btn-primary tw:font-bold tw:text-sm tw:inline-flex tw:items-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation">
                     {{ icon_macro.bootstrap_icon('whatsapp') }} Consultar por WhatsApp ↗
                 </a>

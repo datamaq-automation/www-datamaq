@@ -1,0 +1,71 @@
+# Preguntas frecuentes del asistente técnico DataMaq.
+# Cada entrada define un id y las formas en que un visitante suele consultarlo.
+# La respuesta visible se resuelve desde data/asistente/texts.yaml bajo la clave «faq_<id>».
+umbral: 0.30
+preguntas:
+  - id: powermeter_equipos
+    formas:
+      - "que equipos powermeter instalan"
+      - "diferencia entre smartplus gateway y automate"
+      - "como funciona el analizador powermeter"
+      - "que hardware usan para medir energia"
+      - "quien vende los equipos powermeter"
+  - id: factor_potencia
+    formas:
+      - "tengo multas por factor de potencia coseno fi"
+      - "como elimino el recargo por reactiva en edenor"
+      - "resolucion enre 544 coseno phi menor a 095"
+      - "instalan bancos de capacitores"
+      - "penalidad por energia reactiva"
+  - id: potencia_contratada
+    formas:
+      - "estoy pagando potencia contratada de mas"
+      - "tengo excesos de demanda maxima en la factura"
+      - "como optimizar la potencia en t2 o t3"
+      - "resolucion enre 303 recategorizacion t3 mt a bt"
+      - "tele peritaje forense de facturas electricas"
+  - id: cobertura
+    formas:
+      - "en que zonas trabajan"
+      - "atienden en pilar garin escobar tigre campana san martin"
+      - "hacen trabajos fuera de zona norte o en el interior"
+      - "donde esta datamaq"
+  - id: precios
+    formas:
+      - "cuanto cuesta la instalacion o el servicio"
+      - "cobran abono mensual o suscripcion por la plataforma"
+      - "cuanto sale la visita tecnica de relevamiento"
+      - "presupuesto instalacion powermeter"
+  - id: financiacion
+    formas:
+      - "se puede financiar en cuotas"
+      - "como funciona pactar digital"
+      - "tienen financiacion sin ticket minimo"
+  - id: xubio
+    formas:
+      - "integran datos de planta con xubio"
+      - "conexion automatica erp xubio api rest"
+      - "pasar mediciones al sistema contable"
+  - id: planos
+    formas:
+      - "hacen planos electricos y esquemas unifilares"
+      - "documentacion conforme a obra aea 90364"
+      - "entregas en pdf o dwg dxf"
+  - id: predios
+    formas:
+      - "submedicion para parques industriales o galpones"
+      - "prorrateo de energia entre inquilinos de un predio"
+      - "medidores individuales para naves compartidas"
+  - id: telemetria_app
+    formas:
+      - "como veo las mediciones en vivo"
+      - "que es app datamaq y el asistente mcp"
+      - "hay que pagar licencia de software mensual"
+  - id: cursos
+    formas:
+      - "dictan capacitaciones in company o cursos"
+      - "cursos de eficiencia energetica modbus o calidad de red"
+  - id: seguridad
+    formas:
+      - "tienen seguro para ingresar a planta industrial"
+      - "poliza accidentes personales y responsabilidad civil"
