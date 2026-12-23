@@ -12,7 +12,7 @@
                     <span class="c-home-footer__contact-item">
                         {{ icon_macro.bootstrap_icon('geo-alt-fill') }} {{ brand.baseOperativa }}
                     </span>
-                    <a href="#" class="c-home-footer__contact-item c-home-footer__link-email js-email-protect" data-u="info" data-d="datamaq.com.ar" aria-label="Enviar correo electrónico a DataMaq">
+                    <a href="#" class="c-home-footer__contact-item js-email-protect" data-u="info" data-d="datamaq.com.ar" aria-label="Enviar correo electrónico a DataMaq">
                         {{ icon_macro.bootstrap_icon('envelope-fill') }} <span class="js-email-display">info [en] datamaq.com.ar</span>
                     </a>
                 </div>
@@ -44,10 +44,12 @@
         <div class="c-home-footer__lower">
             <p class="c-home-footer__legal">{{ legal_text }}</p>
             <div class="c-home-footer__lower-links">
-                <a href="{{ footer.terms_href }}">{{ footer.terms_label }}</a>{% if footer.privacy_href %} · <a href="{{ footer.privacy_href }}">{{ footer.privacy_label }}</a>{% endif %}{% if footer.source_code_href %} · <a href="{{ footer.source_code_href }}" rel="license noopener">{{ footer.source_code_label }}</a>{% endif %}
-                <button type="button" id="manage-consent" class="c-home-footer__link-manage-consent">Gestionar consentimiento</button>
-                <p class="c-home-footer__note">&copy; {{ year }} {{ brand.brandName }}. {{ footer.copyright_suffix }}{% if commit_sha and commit_sha != 'dev' %} &middot; <span title="Versión de despliegue">commit {{ commit_sha }}</span>{% endif %}</p>
+                <a href="{{ footer.terms_href }}">{{ footer.terms_label }}</a>{% if footer.privacy_href %}
+                <a href="{{ footer.privacy_href }}">{{ footer.privacy_label }}</a>{% endif %}{% if footer.source_code_href %}
+                <a href="{{ footer.source_code_href }}" rel="license noopener">{{ footer.source_code_label }}</a>{% endif %}
+                <button type="button" id="manage-consent">Gestionar consentimiento</button>
             </div>
+            <p class="c-home-footer__note">&copy; {{ year }} {{ brand.brandName }}. {{ footer.copyright_suffix }}{% if commit_sha and commit_sha != 'dev' %} &middot; <span title="Versión de despliegue">commit {{ commit_sha }}</span>{% endif %}</p>
         </div>
     </div>
 </footer>
