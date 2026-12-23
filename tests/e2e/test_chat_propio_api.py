@@ -61,7 +61,9 @@ def test_el_primer_mensaje_crea_la_conversacion_y_el_segundo_la_retoma(
     cliente.post(MENSAJES, json={"texto": "Sigo acá"})
     assert primera.status_code == 200
     assert len(chatwoot.conversaciones) == 1
-    assert chatwoot.atributos == [{"pagina_origen": "/landing/factor-potencia", "linea": "factor_potencia"}]
+    assert chatwoot.atributos == [
+        {"pagina_origen": "/landing/factor-potencia", "linea": "factor_potencia", "saludado": "si"}
+    ]
     assert [m["texto"] for m in cliente.get(MENSAJES).json()["mensajes"]] == ["Hola", "Sigo acá"]
     cookie = primera.headers["set-cookie"].lower()
     assert all(marca in cookie for marca in ("cw_conversation=", "httponly", "samesite=lax", "secure"))

@@ -12,6 +12,7 @@ from src.infrastructure.fastapi.app import app
 from tests.e2e.chatwoot_falso import ChatwootFalso
 from tests.e2e.navegador.conftest import AbrirPagina, violaciones_de_axe
 
+BURBUJAS = ".c-chat__burbuja:not([data-chat-saludo])"
 OPCIONES = {"items": [{"title": "Factor de potencia", "value": "fp"}, {"title": "Otra consulta", "value": "otra"}]}
 
 
@@ -53,7 +54,7 @@ def test_conversar_con_opciones_y_retomar_al_volver(chatwoot: ChatwootFalso, abr
         {"texto": "Perfecto."},
     ]
     pagina = _abrir_chat(abrir, 390)
-    burbujas = pagina.locator(".c-chat__burbuja")
+    burbujas = pagina.locator(BURBUJAS)
     _escribir(pagina, "Hola")
     expect(burbujas).to_have_count(2)
     pagina.get_by_role("button", name="Factor de potencia").click()
@@ -104,8 +105,8 @@ def test_un_envio_fallido_se_puede_reintentar(chatwoot: ChatwootFalso, abrir: Ab
     reintentar.click()
     expect(reintentar).to_have_count(0)
     # La burbuja reaparece antes de que el servidor conteste: la tilde confirma el envío.
-    expect(pagina.locator(".c-chat__burbuja")).to_contain_text("✓")
-    expect(pagina.locator(".c-chat__burbuja")).to_have_count(1)
+    expect(pagina.locator(BURBUJAS)).to_contain_text("✓")
+    expect(pagina.locator(BURBUJAS)).to_have_count(1)
     assert len(chatwoot.conversaciones) == 1
 
 
@@ -113,7 +114,7 @@ def test_el_html_ajeno_se_muestra_como_texto(chatwoot: ChatwootFalso, abrir: Abr
     chatwoot.respuestas = [{"texto": "<img src=x onerror=alert(1)>"}]
     pagina = _abrir_chat(abrir, 390)
     _escribir(pagina, "<b>hola</b>")
-    expect(pagina.locator(".c-chat__burbuja")).to_have_count(2)
+    expect(pagina.locator(BURBUJAS)).to_have_count(2)
     assert pagina.locator(".c-chat__burbuja :is(img, b)").count() == 0
 
 
@@ -152,3 +153,13 @@ def test_con_el_teclado_abierto_se_sigue_viendo_la_conversacion(chatwoot: Chatwo
     caja = pagina.locator("[data-chat-mensajes]").bounding_box()
     assert caja is not None
     assert caja["height"] >= 80
+
+
+def test_el_bot_habla_primero_sin_crear_una_conversacion(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:
+    pagina = _abrir_chat(abrir, 390)
+    expect(pagina.locator("[data-chat-saludo]")).to_contain_text("asistente")
+    expect(pagina.locator(".c-chat__opcion")).to_have_count(5)
+    assert chatwoot.conversaciones == {}
+    pagina.locator(".c-chat__opcion").first.click()
+    expect(pagina.locator(BURBUJAS)).to_have_count(1)
+    expect(pagina.locator(".c-chat__opcion")).to_have_count(0)

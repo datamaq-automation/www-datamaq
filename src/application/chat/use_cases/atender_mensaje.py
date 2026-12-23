@@ -17,6 +17,7 @@ from src.application.chat.mappers.chat_mapper import (
 )
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.chat.entities import (
+    ATRIBUTO_SALUDADO,
     MARCA_CONSULTA_REGISTRADA,
     ContextoChat,
     EstadoChat,
@@ -119,6 +120,7 @@ class AtenderMensaje:
             linea_conocida=str(entrada.atributos.get("linea") or ""),
             cuando_responden=cuando,
             con_adjunto=entrada.con_adjunto,
+            ya_saludo=bool(entrada.atributos.get(ATRIBUTO_SALUDADO)),
         )
         respuesta = self._responder.responder(estado, entrada.texto, contexto)
         nuevo = respuesta.estado.con(

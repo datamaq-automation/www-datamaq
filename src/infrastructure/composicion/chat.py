@@ -27,7 +27,7 @@ def crear_responder() -> ResponderGateway:
     """Flujo guiado, con las preguntas frecuentes de data/asistente/."""
     carpeta = Path(config.DATA_DIR) / "asistente"
     conocimiento = ConocimientoFaq(cargar_faq(carpeta / "faq.yaml"), cargar_textos(carpeta / "texts.yaml"))
-    return ResponderConPreguntas(ResponderPorReglas(), conocimiento)
+    return ResponderConPreguntas(ResponderPorReglas(config.WHATSAPP_PHONE), conocimiento)
 
 
 @lru_cache(maxsize=1)
