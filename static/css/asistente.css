@@ -60,7 +60,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.75rem 1rem;
+    padding: 0.35rem 0.5rem 0.35rem 1rem;
     background: var(--dm-surface-1);
     border-bottom: 1px solid var(--dm-border-0);
 }
@@ -79,7 +79,8 @@
     font-size: 1.1rem;
     line-height: 1;
     cursor: pointer;
-    padding: 0.25rem 0.4rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
 }
 
 .c-asistente-panel__cerrar:hover {
@@ -88,6 +89,7 @@
 
 .c-asistente-panel__mensajes {
     flex: 1 1 auto;
+    min-height: 5rem;
     overflow-y: auto;
     padding: 0.85rem;
     display: flex;
@@ -157,7 +159,19 @@
     background: var(--dm-surface-1);
 }
 
+/* Si no entra, se desplaza el formulario: el campo de mensaje queda siempre a la vista. */
+.c-asistente-panel__contacto {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.c-asistente-contacto label {
+    color: var(--dm-text-0);
+    font-size: 0.82rem;
+}
+
 .c-asistente-contacto input {
+    min-height: 2.75rem;
     background: var(--dm-bg-0);
     border: 1px solid var(--dm-border-1);
     border-radius: 0.4rem;
@@ -225,4 +239,12 @@
 
 .c-asistente-wa-link:hover {
     background: var(--dm-status-green-hover);
+}
+
+/* Con menos de 16 px, Safari de iOS amplía la página al enfocar el campo. */
+@media (max-width: 767.98px) {
+    .c-asistente-contacto input,
+    .c-asistente-panel__input {
+        font-size: 1rem;
+    }
 }

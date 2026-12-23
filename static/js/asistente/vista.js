@@ -45,25 +45,35 @@ export function pintarFormularioContacto(contenedor, alEnviar) {
     const form = document.createElement('form');
     form.className = 'c-asistente-contacto';
 
-    const crearInput = (nombre, placeholder, requerido) => {
+    /**
+     * @param {string} nombre
+     * @param {string} etiqueta
+     * @param {{ type: string, autocomplete: AutoFill, required?: boolean }} atributos
+     * @returns {HTMLInputElement}
+     */
+    const crearCampo = (nombre, etiqueta, atributos) => {
         const input = document.createElement('input');
+        input.id = `dm-asistente-contacto-${nombre}`;
         input.name = nombre;
-        input.placeholder = placeholder;
-        input.required = requerido;
+        Object.assign(input, atributos);
+        const label = document.createElement('label');
+        label.htmlFor = input.id;
+        label.textContent = etiqueta;
+        form.append(label, input);
         return input;
     };
 
-    const inNombre = crearInput('nombre', 'Tu nombre *', true);
-    const inContacto = crearInput('contacto', 'Teléfono o WhatsApp *', true);
-    const inEmail = crearInput('email', 'Email (opcional)', false);
-    const inEmpresa = crearInput('empresa', 'Empresa / Planta (opcional)', false);
+    const inNombre = crearCampo('nombre', 'Tu nombre *', { type: 'text', autocomplete: 'name', required: true });
+    const inContacto = crearCampo('contacto', 'Teléfono o WhatsApp *', { type: 'tel', autocomplete: 'tel', required: true });
+    const inEmail = crearCampo('email', 'Email (opcional)', { type: 'email', autocomplete: 'email' });
+    const inEmpresa = crearCampo('empresa', 'Empresa / Planta (opcional)', { type: 'text', autocomplete: 'organization' });
 
     const btn = document.createElement('button');
     btn.type = 'submit';
     btn.className = 'c-asistente-panel__btn c-asistente-panel__btn--enviar';
     btn.textContent = 'Enviar datos de contacto';
 
-    form.append(inNombre, inContacto, inEmail, inEmpresa, btn);
+    form.append(btn);
     form.addEventListener('submit', (ev) => {
         ev.preventDefault();
         alEnviar({

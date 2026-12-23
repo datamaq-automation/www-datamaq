@@ -30,6 +30,22 @@ VARIANTES: dict[str, dict[str, object]] = {
 
 AbrirPagina = Callable[..., Page]
 
+AXE = Path(__file__).resolve().parents[3] / "node_modules" / "axe-core" / "axe.min.js"
+BUSCAR_VIOLACIONES = """async () => {
+    const r = await axe.run(document, {
+        runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
+        resultTypes: ['violations'],
+    });
+    return r.violations.map((v) => [v.id, v.nodes.length, v.nodes[0].target.join(' ')]);
+}"""
+
+
+def violaciones_de_axe(pagina: Page) -> dict[str, tuple[int, str]]:
+    """Regla de axe incumplida -> (cantidad de elementos, selector del primero)."""
+    pagina.evaluate(AXE.read_text(encoding="utf-8"))
+    return {regla: (nodos, ejemplo) for regla, nodos, ejemplo in pagina.evaluate(BUSCAR_VIOLACIONES)}
+
+
 # Los tests corren con el .env de quien desarrolla: un envío de verdad saldría por su correo o su Telegram.
 # El que necesite probar un envío lo intercepta con `page.route` y define `window.__permitirEnvios`.
 SIN_ENVIOS = """
