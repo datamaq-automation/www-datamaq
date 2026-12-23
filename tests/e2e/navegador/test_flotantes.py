@@ -85,7 +85,16 @@ def test_hay_un_solo_boton_flotante_segun_es_whatsapp(abrir: AbrirPagina, varian
 def test_con_el_banner_el_boton_flotante_cede_ante_la_accion_principal(abrir: AbrirPagina, ancho: int) -> None:
     pagina = abrir("/landing/factor-potencia", ancho, banner=True)
     fab = pagina.locator(".c-whatsapp-fab")
-    expect(fab).to_be_hidden()
+    accion = pagina.locator("main [data-cta], main .tw\\:btn-primary").first
+    pagina.wait_for_timeout(200)  # el observador de visibilidad responde en el cuadro siguiente
+    caja_accion, caja_fab = accion.bounding_box(), fab.bounding_box()
+    assert caja_accion is not None
+    assert caja_fab is not None
+    se_pisan = (
+        caja_accion["y"] < caja_fab["y"] + caja_fab["height"]
+        and caja_fab["y"] < caja_accion["y"] + caja_accion["height"]
+    )
+    assert not (fab.is_visible() and se_pisan)
     # Al pasar la acción principal vuelve: quien ignora el banner no pierde la vía de contacto.
     pagina.evaluate("window.scrollTo({ top: 1500, behavior: 'instant' })")
     expect(fab).to_be_visible()

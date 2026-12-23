@@ -9,7 +9,12 @@
             </span>
             <span data-v-236fef00="" class="c-home-header__brand-copy">DataMaq</span>
         </a>
-        <nav data-v-236fef00="" class="c-home-header__nav tw:hidden tw:lg:flex" aria-label="Navegación principal">
+        {# Antes del nav en el documento: al abrirlo, Tab entra directo al primer enlace. #}
+        <button data-v-236fef00="" type="button" class="c-home-header__menu" data-component="menu-celular" aria-controls="menu-principal" aria-expanded="false" aria-label="Menú">
+            <span class="c-home-header__menu-barras" aria-hidden="true"></span>
+        </button>
+        {# El mismo <nav> es la barra de escritorio y el desplegable de celular: los enlaces están una sola vez. #}
+        <nav data-v-236fef00="" id="menu-principal" class="c-home-header__nav" aria-label="Navegación principal">
             {% for link in nav_links %}
             {% set es_ancla = link.href.startswith('#') %}
             <a data-v-236fef00="" href="{{ '/' ~ link.href if (local_anchors is not none and es_ancla and link.href[1:] not in local_anchors) else link.href }}" class="c-home-header__nav-link">{{ link.label }}</a>
@@ -22,10 +27,7 @@
             {% endif %}
         </nav>
         <div data-v-236fef00="" class="c-home-header__actions">
-            <a data-v-236fef00="" href="/contact" class="c-home-header__icon-link tw:lg:hidden tw:min-h-[48px] tw:min-w-[48px] tw:inline-flex tw:items-center tw:justify-center tw:touch-manipulation" aria-label="Contacto" title="Contacto">
-                {{ icon_macro.bootstrap_icon('telephone-forward-fill') }}
-            </a>
-            <a data-v-236fef00="" href="/contact" class="tw:btn-primary c-home-header__cta tw:hidden tw:lg:inline-flex tw:min-h-[48px] tw:touch-manipulation">Contacto</a>
+            <a data-v-236fef00="" href="/contact" class="tw:btn-primary c-home-header__cta tw:min-h-[48px] tw:touch-manipulation">Contacto</a>
         </div>
     </div>
 </header>
