@@ -13,12 +13,7 @@ from src.application.content.dtos.content_dto import ContentModel
 from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.fastapi.app import app
 
-ORDEN_TARJETAS = [
-    "calidad-energia",
-    "retrofit-iot",
-    "consultoria-gestion-energia",
-    "gestion-mantenimiento",
-]
+ORDEN_TARJETAS = ["instalacion-powermeter", "retrofit-iot"]
 
 
 def _contenido() -> ContentModel:
@@ -39,24 +34,20 @@ def test_q2_cta_secundario_apunta_a_casos() -> None:
     assert cta.label == "Ver Casos Reales"
 
 
-# --- Q3: tarjetas en orden: los tres pilares y gestión del mantenimiento ---
+# --- Q3: solo lo que DataMaq hace: instalar equipos Powermeter (decisión del dueño, 2026-12-23) ---
 def test_q3_tarjetas_en_orden_de_prioridad() -> None:
     ids = [card.id for card in _contenido().services.cards]
     assert ids == ORDEN_TARJETAS
-    assert len(ids) == 4
 
 
-# --- Q4: la tarjeta de consultoría está completa y ligada a Redes de Aprendizaje ---
-def test_q4_tarjeta_consultoria_completa() -> None:
-    cards = {card.id: card for card in _contenido().services.cards}
-    consultoria = cards["consultoria-gestion-energia"]
-    assert consultoria.caso_slug == "redes-de-aprendizaje-eficiencia-energetica"
-    assert consultoria.modality == "on_site"
-    assert len(consultoria.key_points) >= 3
-    assert consultoria.proof is not None
-    assert "Redes de Aprendizaje" in consultoria.proof
-    assert "ISO 50001" in consultoria.description or any("ISO 50001" in punto for punto in consultoria.key_points)
-    assert consultoria.cta is not None and consultoria.cta.strip() != ""
+# --- Q4: los demás trabajos se derivan, y se dice quién responde ---
+def test_q4_los_otros_trabajos_se_derivan() -> None:
+    otros = _contenido().services.otros
+    assert otros is not None
+    assert "cotiza, factura y responde" in otros.texto
+    assert "solo si estás de acuerdo" in otros.texto
+    propias = {card.cta_href for card in _contenido().services.cards}
+    assert propias.isdisjoint({enlace.href for enlace in otros.enlaces})
 
 
 # --- Q5: el formulario ofrece las opciones de calificación B2B y no contiene términos obsoletos ---
@@ -135,19 +126,6 @@ async def test_q9_select_renders_calificacion_b2b() -> None:
     assert 'value="auditoria-calidad-red-csc"' in response.text
     assert 'value="smartplus-transformadores-ti"' in response.text
     assert 'value="consultoria-energia"' not in response.text
-
-
-# --- Gestión del mantenimiento: entregable sin abono, sin precio ni afirmaciones, CTA online ---
-def test_tarjeta_gestion_mantenimiento_sin_precio_y_con_evaluacion_online() -> None:
-    card = next(c for c in _contenido().services.cards if c.id == "gestion-mantenimiento")
-    texto = " ".join([card.title, card.description, card.problem, *card.key_points]).lower()
-
-    assert card.cta_href == "/contact"
-    assert card.proof is None
-    assert card.caso_slug is None
-    assert "sin abono mensual ni guardia" in texto
-    for prohibido in ("$", "iso", "matrícula", "software", "ahorro", "nuestro"):
-        assert prohibido not in texto
 
 
 # --- El dibujo de la portada es una ilustración: no se rotula como dato en vivo (AGENTS §7.5) ---

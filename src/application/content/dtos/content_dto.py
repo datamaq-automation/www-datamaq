@@ -165,12 +165,22 @@ class ServiceCardModel(BaseModel):
     cta_href: str | None = None
 
 
+class OtrosTrabajosModel(BaseModel):
+    """Trabajos que DataMaq no hace y deriva a un profesional de confianza."""
+
+    etiqueta: str
+    titulo: str
+    texto: str
+    enlaces: list[NavbarLinkModel]
+
+
 class ServicesModel(BaseModel):
     eyebrow: str = "Servicios"
     title: str
     description: str | None = None
     cta: str | None = None
     cards: list[ServiceCardModel]
+    otros: OtrosTrabajosModel | None = None
 
 
 class NavbarModel(BaseModel):

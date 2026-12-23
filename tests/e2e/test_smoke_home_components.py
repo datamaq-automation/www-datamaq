@@ -26,7 +26,7 @@ async def test_home_renders_with_all_key_sections():
 
     # Los tres idiomas se cuentan una sola vez, en el encabezado; la franja que los repetía queda en localidades (#279).
     assert "c-home-proof-strip" not in html
-    assert "Idioma del dinero" in html
+    assert "Ves el consumo desde el celular" in html
     assert "Y los enseño" in html
 
     # Servicios
