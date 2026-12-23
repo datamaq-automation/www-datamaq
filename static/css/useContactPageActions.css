@@ -1,3 +1,31 @@
+/* ─── Encabezado de /contact y /pricing ─── */
+.c-contact-hero__inner {
+    padding-block: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem);
+}
+
+/* Mismo ancho que la tarjeta del formulario: título y campos quedan alineados. */
+.c-contact-hero__inner--formulario > * {
+    max-width: 48rem;
+    margin-inline: auto;
+}
+
+.c-contact-hero__title {
+    margin-block: 0;
+    color: var(--dm-text-0);
+    font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.6rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+}
+
+.c-contact-hero__subtitle {
+    margin-block: .6rem 0;
+    color: rgba(var(--dm-text-0-rgb), .84);
+    font-size: clamp(.95rem, .9rem + .2vw, 1.05rem);
+    line-height: 1.45;
+}
+
 /* ─── Stepper ─── */
 .c-contact__stepper {
     display: grid;
@@ -93,7 +121,7 @@
 
 .c-contact__progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, rgb(var(--dm-accent-orange-rgb)), rgb(var(--dm-accent-yellow-rgb)));
+    background: linear-gradient(90deg, var(--dm-data-cyan), var(--dm-accent-orange));
     border-radius: 999px;
     transition: width .25s ease;
 }
@@ -105,8 +133,8 @@
 }
 
 .c-contact__privacy-note {
-    font-size: .72rem;
-    color: rgba(var(--dm-text-0-rgb), .55);
+    font-size: .75rem;
+    color: rgba(var(--dm-text-0-rgb), .72);
     margin: 0;
 }
 
@@ -123,7 +151,7 @@
 .c-contact__step-title {
     font-size: 1rem;
     font-weight: 700;
-    margin: .5rem 0 1rem;
+    margin: 0;
     color: var(--dm-text-0);
 }
 
@@ -210,8 +238,6 @@ form[data-component="contact-form"] :is(input, select, textarea) {
 }
 
 .c-contact__btn--primary {
-    background: linear-gradient(90deg, rgb(var(--dm-accent-orange-rgb)), rgb(var(--dm-accent-yellow-rgb)));
-    color: var(--dm-bg-0);
     box-shadow: 0 4px 14px rgba(var(--dm-accent-orange-rgb), .35);
 }
 
@@ -261,7 +287,7 @@ form[data-component="contact-form"] :is(input, select, textarea) {
 /* ─── Media queries ─── */
 @media (max-width: 767.98px) {
     .c-contact__stepper {
-        grid-template-columns: 1fr;
+        gap: .4rem;
     }
 
     .c-contact__stepper-item {
@@ -269,11 +295,16 @@ form[data-component="contact-form"] :is(input, select, textarea) {
     }
 
     .c-contact__stepper-trigger {
-        padding: .55rem .7rem;
+        justify-content: center;
+        padding: .45rem .3rem;
+    }
+    /* Tres pasos en una fila: el número ya está en el título del paso. */
+    .c-contact__stepper-dot {
+        display: none;
     }
 
     .c-contact__stepper-label {
-        white-space: normal;
+        text-overflow: clip;
     }
 
     .c-contact__actions {

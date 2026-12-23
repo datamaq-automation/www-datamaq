@@ -83,7 +83,7 @@ export function pintarPaso(refs, index) {
     refs.steps.forEach((panel, i) => {
         if (i === index) {
             panel.classList.remove('is-hidden');
-            panel.style.display = 'block';
+            panel.style.display = ''; // el CSS decide: es una grilla con separación entre campos
         } else {
             panel.classList.add('is-hidden');
             panel.style.display = 'none';
