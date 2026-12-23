@@ -101,13 +101,13 @@ async def test_flujo_completo_registra_el_lead_y_pasa_a_una_persona() -> None:
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_el_saludo_pide_el_contacto_y_despues_ofrece_las_cinco_lineas() -> None:
+async def test_el_saludo_pide_el_contacto_y_despues_ofrece_las_lineas() -> None:
     caso, chat, _ = _armar()
     await _decir(caso, chat, "hola", 1)
     assert "teléfono o email" in chat.mensajes[0].texto
     await _decir(caso, chat, "11 5555 1234", 2)
     assert [o.valor for o in chat.mensajes[1].opciones][-1] == "otra"
-    assert len(chat.mensajes[1].opciones) == 5
+    assert len(chat.mensajes[1].opciones) == 7
 
 
 @pytest.mark.asyncio  # type: ignore

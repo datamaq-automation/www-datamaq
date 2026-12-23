@@ -158,7 +158,7 @@ def test_con_el_teclado_abierto_se_sigue_viendo_la_conversacion(chatwoot: Chatwo
 def test_el_bot_habla_primero_sin_crear_una_conversacion(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:
     pagina = _abrir_chat(abrir, 390)
     expect(pagina.locator("[data-chat-saludo]")).to_contain_text("asistente")
-    expect(pagina.locator(".c-chat__opcion")).to_have_count(5)
+    expect(pagina.locator(".c-chat__opcion")).to_have_count(7)
     assert chatwoot.conversaciones == {}
     pagina.locator(".c-chat__opcion").first.click()
     expect(pagina.locator(BURBUJAS)).to_have_count(1)

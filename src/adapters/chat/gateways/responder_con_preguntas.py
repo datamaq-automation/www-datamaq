@@ -22,6 +22,7 @@ from src.domain.chat.entities import (
     Respuesta,
 )
 from src.domain.chat.ports import ResponderGateway
+from src.domain.chat.value_objects.cobertura import Cobertura
 
 # Una localidad («Pilar») o una descripción se parecen a una pregunta frecuente: solo se contesta lo que se pregunta.
 _ES_PREGUNTA = re.compile(
@@ -48,13 +49,16 @@ def _prioridad(estado: EstadoChat) -> Prioridad:
 class ResponderConPreguntas(ResponderGateway):
     """Envuelve al flujo guiado: contesta lo que ya está escrito y deja el resto como estaba."""
 
-    def __init__(self, guiado: ResponderGateway, conocimiento: ConocimientoFaq) -> None:
+    def __init__(self, guiado: ResponderGateway, conocimiento: ConocimientoFaq, cobertura: Cobertura) -> None:
         self._guiado = guiado
+        self._cobertura = cobertura
         self._conocimiento = conocimiento
 
     def responder(self, estado: EstadoChat, entrada: str, contexto: ContextoChat) -> Respuesta:
         texto = entrada.strip()
         actual, avisos = self._filtrar(estado, texto)
+        actual, aviso_de_zona = self._ubicar(actual, texto)
+        avisos += aviso_de_zona
         respuesta = self._con_faq(actual, texto, contexto) or self._sin_respuesta(actual, texto, contexto)
         respuesta = respuesta or self._guiado.responder(actual, entrada, contexto)
         if avisos:
@@ -69,6 +73,17 @@ class ResponderConPreguntas(ResponderGateway):
         if estado.alcance or estado.linea == _LINEA_SIN_FILTRO or not _NO_SE_TOMA.search(texto):
             return estado, ()
         return estado.con(alcance=FUERA_DE_ALCANCE), (MensajeBot(self._conocimiento.aviso_fuera_de_alcance()),)
+
+    def _ubicar(self, estado: EstadoChat, texto: str) -> tuple[EstadoChat, tuple[MensajeBot, ...]]:
+        """Si el lugar queda lejos se avisa enseguida, sin cortar la consulta."""
+        if estado.paso not in (Paso.INICIO, Paso.LOCALIDAD):
+            return estado, ()
+        al_empezar = estado.paso is Paso.INICIO
+        lejano = self._cobertura.lejano_en(texto, en_una_frase=al_empezar)
+        if not lejano:
+            return estado, ()
+        aviso = (MensajeBot(self._conocimiento.aviso_fuera_de_zona()),)
+        return (estado.con(localidad=lejano) if al_empezar else estado), aviso
 
     def _con_faq(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta | None:
         if contexto.con_adjunto or not self._es_pregunta(estado, texto):

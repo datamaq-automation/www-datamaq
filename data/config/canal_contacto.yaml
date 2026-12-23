@@ -8,6 +8,7 @@ lineas_por_pagina:
   /landing/electronica-industrial-grafica-papelera: electronica_industrial
   /landing/control-demanda: control_demanda
   /landing/factor-potencia: factor_potencia
+  /landing/calidad-energia: calidad_energia
   /guias/limpieza-condensador-aire-acondicionado: limpieza_condensadores_aa
   /guias/control-automatico-cargas-no-criticas-picos-demanda: control_demanda
   /guias/detectar-potencia-contratada-de-mas: control_demanda

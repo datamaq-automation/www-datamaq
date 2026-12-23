@@ -37,6 +37,9 @@ _SALUDO = re.compile(
     r"^(?:[\s,.!¡¿?]*(?:hola|buen[oa]?s?|d[ií]as?|tardes|noches|qu[eé] tal|c[oó]mo (?:est[aá]s?|est[aá]n|and[aá]s?|va)))+[\s,.!?]*",
     re.IGNORECASE,
 )
+_EMAIL_EN_TEXTO = re.compile(r"[^@\s<>(),;:]+@[^@\s<>(),;:]+\.[a-z]{2,}", re.IGNORECASE)
+_CUIT = re.compile(r"\b\d{2}-?\d{8}-?\d\b")
+_TELEFONO_EN_TEXTO = re.compile(r"\+?\(?\d[\d\s().-]{7,}\d")
 _CONSULTA_MINIMA = 12
 _PEDIDO_CORTO = 60
 
@@ -55,6 +58,18 @@ def _elegida(texto: str, opciones: tuple[Opcion, ...]) -> Opcion | None:
 def _consulta_en(texto: str) -> str:
     """El primer mensaje suele ser la consulta. Vacío si es solo un saludo o es muy corto."""
     return texto if len(_SALUDO.sub("", texto)) >= _CONSULTA_MINIMA else ""
+
+
+def contacto_en(texto: str) -> str:
+    """El email o el teléfono con característica que venga dentro de un mensaje. Vacío si no hay."""
+    email = _EMAIL_EN_TEXTO.search(texto)
+    if email:
+        return email[0]
+    for posible in _TELEFONO_EN_TEXTO.finditer(texto):
+        numero = posible[0].strip()
+        if 10 <= len(re.sub(r"\D", "", numero)) <= 13 and not _CUIT.fullmatch(numero):
+            return numero
+    return ""
 
 
 def _sumar(descripcion: str, texto: str) -> str:
@@ -141,10 +156,14 @@ class ResponderPorReglas(ResponderGateway):
         return self._ficha(estado, texto, contexto)
 
     def _inicio(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
-        con_consulta = estado.con(paso=Paso.CONTACTO, descripcion=_consulta_en(texto))
+        contacto = contacto_en(texto) if contexto.ya_saludo else ""
+        descripcion = texto if _consulta_en(texto.replace(contacto, "")) else ""
+        con_consulta = estado.con(paso=Paso.CONTACTO, descripcion=descripcion)
         if not contexto.ya_saludo:
             saludo = "¡Hola! Soy el asistente de DataMaq. Te hago unas preguntas para que un técnico te responda con todo claro. "
             return Respuesta(con_consulta, (MensajeBot(saludo + _PREGUNTA_CONTACTO),))
+        if contacto:
+            return self._contacto(con_consulta, contacto, contexto)
         opcion = _elegida(texto, LINEAS)
         if opcion is not None:
             elegida = estado.con(paso=Paso.CONTACTO, linea=opcion.valor)
