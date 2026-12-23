@@ -34,6 +34,14 @@ async def test_landing_con_equipos_pasos_y_formulario() -> None:
 
 
 @pytest.mark.asyncio
+async def test_bloque_para_consultores_solo_en_esta_landing() -> None:
+    html = await _html(RUTA)
+    assert "¿Sos consultor o vendés equipos?" in html
+    assert "no les ofrecemos servicios por nuestra cuenta" in html
+    assert 'data-cta="aliados"' not in await _html("/landing/factor-potencia")
+
+
+@pytest.mark.asyncio
 async def test_no_se_presenta_como_instalador_oficial() -> None:
     assert "oficial" not in (await _html(RUTA)).lower()
 

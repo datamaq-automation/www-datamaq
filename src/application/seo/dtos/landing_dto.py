@@ -78,6 +78,14 @@ class LandingPillModel(BaseModel):
     label: str
 
 
+class LandingAliadosModel(BaseModel):
+    """Bloque para quien contrata el trabajo para un cliente suyo (consultores, vendedores de equipos)."""
+
+    titulo: str
+    texto: str
+    boton: str
+
+
 class LandingCampaignModel(BaseModel):
     slug: str
     badge: str
@@ -105,6 +113,8 @@ class LandingCampaignModel(BaseModel):
     """Título de la sección de servicios. Si falta, la sección no se muestra."""
     beneficios_bajada: str | None = None
     """Bajada de la sección de servicios."""
+    aliados: LandingAliadosModel | None = None
+    """Si falta, el bloque no se muestra."""
     pasos_titulo: str | None = None
     """Título de la sección de pasos del trabajo. Si falta, la sección no se muestra."""
     pasos: list[LandingBenefitModel] = Field(default_factory=list[LandingBenefitModel])
