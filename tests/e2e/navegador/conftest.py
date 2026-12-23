@@ -42,6 +42,8 @@ BUSCAR_VIOLACIONES = """async () => {
 
 def violaciones_de_axe(pagina: Page) -> dict[str, tuple[int, str]]:
     """Regla de axe incumplida -> (cantidad de elementos, selector del primero)."""
+    # Las secciones lejanas no se dibujan hasta acercarse: axe leería posiciones estimadas y textos sin pintar.
+    pagina.add_style_tag(content="* { content-visibility: visible !important; }")
     pagina.evaluate(AXE.read_text(encoding="utf-8"))
     return {regla: (nodos, ejemplo) for regla, nodos, ejemplo in pagina.evaluate(BUSCAR_VIOLACIONES)}
 

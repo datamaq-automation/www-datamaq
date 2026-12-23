@@ -7,7 +7,7 @@
             <h3 data-v-236fef00="" class="c-home-service-card__title">{{ title }}</h3>
             <span data-v-236fef00="" class="c-home-service-card__description">{{ description }}</span>
             {% if assistance_modes %}
-            <span data-v-236fef00="" class="c-home-service-card__modality" aria-label="Modalidad de asistencia">
+            <span data-v-236fef00="" class="c-home-service-card__modality"><span class="tw:sr-only">Modalidad de asistencia: </span>
                 {% if modality == 'both' %}
                     {{ icon_macro.bootstrap_icon('arrow-left-right') }} {{ assistance_modes.on_site.label }} / {{ assistance_modes.remote.label }}
                 {% elif modality == 'on_site' and assistance_modes.on_site %}
