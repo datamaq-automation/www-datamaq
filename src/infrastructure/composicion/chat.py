@@ -17,7 +17,6 @@ from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.content.use_cases.data_service import DataService
 from src.domain.chat.ports import ResponderGateway
 from src.domain.chat.value_objects.cobertura import Cobertura
-from src.domain.chat.value_objects.horario import leer_horario
 from src.infrastructure.composicion.leads import crear_submit_lead, get_lead_repository, get_notification_gateway
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
@@ -39,16 +38,12 @@ def obtener_controlador_chat() -> ChatwootWebhookController | None:
     """None si el bot está apagado: faltan variables de entorno de Chatwoot."""
     if not config.CHAT_BOT_HABILITADO:
         return None
-    horario = leer_horario(config.CHAT_HORARIO_ATENCION)
-    if config.CHAT_HORARIO_ATENCION and horario is None:
-        logger.warning("[Chat] CHAT_HORARIO_ATENCION no se pudo leer; se responde «a la brevedad».")
     atender = AtenderMensaje(
         responder=crear_responder(),
         conversaciones=ChatwootGateway(
             config.CHATWOOT_API_URL, config.CHATWOOT_ACCOUNT_ID, config.CHATWOOT_BOT_TOKEN, logger
         ),
         submit_lead=crear_submit_lead(get_lead_repository(), get_notification_gateway()),
-        horario=horario,
         ahora=lambda: datetime.now(UTC),
     )
     return ChatwootWebhookController(config.CHATWOOT_WEBHOOK_SECRET, atender, logger)

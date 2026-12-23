@@ -26,7 +26,6 @@ from src.domain.chat.entities import (
     SolicitudLead,
 )
 from src.domain.chat.ports import ConversacionesGateway, ResponderGateway
-from src.domain.chat.value_objects.horario import A_LA_BREVEDAD, HorarioAtencion
 
 logger = logging.getLogger(__name__)
 
@@ -94,13 +93,11 @@ class AtenderMensaje:
         responder: ResponderGateway,
         conversaciones: ConversacionesGateway,
         submit_lead: SubmitLeadUseCase,
-        horario: HorarioAtencion | None,
         ahora: Callable[[], datetime],
     ) -> None:
         self._responder = responder
         self._conversaciones = conversaciones
         self._submit_lead = submit_lead
-        self._horario = horario
         self._ahora = ahora
         self._recientes: dict[int, _Reciente] = {}
 
@@ -114,11 +111,9 @@ class AtenderMensaje:
             await self._guardar(entrada, {"bot_eco": "", "bot_ultimo_mensaje": entrada.mensaje_id})
             return "eco"
 
-        cuando = self._horario.cuando_responden(self._ahora()) if self._horario else A_LA_BREVEDAD
         contexto = ContextoChat(
             localidad_conocida=str(entrada.atributos.get("localidad") or ""),
             linea_conocida=str(entrada.atributos.get("linea") or ""),
-            cuando_responden=cuando,
             con_adjunto=entrada.con_adjunto,
             ya_saludo=bool(entrada.atributos.get(ATRIBUTO_SALUDADO)),
         )

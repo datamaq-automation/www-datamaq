@@ -31,6 +31,8 @@ _PREGUNTAS = {
     Paso.NOMBRE: _PREGUNTA_NOMBRE,
     Paso.EMPRESA: _PREGUNTA_EMPRESA,
 }
+# Plazo que el dueño se comprometió a cumplir (2026-12-23): el mismo a cualquier hora.
+PLAZO_DE_RESPUESTA = "dentro de un día hábil"
 _ACUSE_ARCHIVO = MensajeBot("Recibí el archivo, lo ve el técnico junto con tu consulta.")
 _SOLO_ARCHIVO = "Envió un archivo"
 _SALUDO = re.compile(
@@ -126,9 +128,9 @@ class ResponderPorReglas(ResponderGateway):
     def _con_archivo(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
         """Se acusa recibo siempre; sin texto, además se pide lo que falta, para que no quede sin respuesta."""
         if estado.paso is Paso.DESCRIPCION and len(texto) < 5:
-            respuesta = self._derivar(estado.con(descripcion=_SOLO_ARCHIVO), contexto, "¡Gracias! Ya tengo todo.")
+            respuesta = self._derivar(estado.con(descripcion=_SOLO_ARCHIVO), "¡Gracias! Ya tengo todo.")
         elif estado.paso is Paso.LISTO:
-            respuesta = self._derivar(estado, contexto, "Te paso con una persona del equipo.")
+            respuesta = self._derivar(estado, "Te paso con una persona del equipo.")
         elif texto or estado.paso is Paso.INICIO:
             respuesta = self._por_texto(estado, texto, contexto)
         elif estado.paso is Paso.LINEA:
@@ -148,12 +150,12 @@ class ResponderPorReglas(ResponderGateway):
         if estado.paso is Paso.LINEA:
             return self._linea(estado, texto, contexto)
         if PIDE_PERSONA.search(texto):
-            return self._derivar(estado, contexto, "Te paso con una persona del equipo.")
+            return self._derivar(estado, "Te paso con una persona del equipo.")
         if estado.paso is Paso.CONTACTO:
             return Respuesta(estado, (MensajeBot(_CONTACTO_ILEGIBLE),))
         if estado.paso is Paso.DESCRIPCION:
-            return self._descripcion(estado, texto, contexto)
-        return self._ficha(estado, texto, contexto)
+            return self._descripcion(estado, texto)
+        return self._ficha(estado, texto)
 
     def _inicio(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
         contacto = contacto_en(texto) if contexto.ya_saludo else ""
@@ -169,26 +171,26 @@ class ResponderPorReglas(ResponderGateway):
             elegida = estado.con(paso=Paso.CONTACTO, linea=opcion.valor)
             return Respuesta(elegida, (MensajeBot(f"Perfecto. {_PREGUNTA_CONTACTO}"),))
         if len(texto) <= _PEDIDO_CORTO and PIDE_PERSONA.search(texto):
-            return self._derivar(estado, contexto, "Te paso con una persona del equipo.")
+            return self._derivar(estado, "Te paso con una persona del equipo.")
         if not con_consulta.descripcion:
             return Respuesta(estado, (MensajeBot("Contame qué necesitás resolver, o elegí una opción.", LINEAS),))
         return Respuesta(con_consulta, (MensajeBot(f"Gracias por contarme. {_PREGUNTA_CONTACTO}"),))
 
-    def _ficha(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
+    def _ficha(self, estado: EstadoChat, texto: str) -> Respuesta:
         """Localidad, nombre y empresa."""
         if estado.paso is Paso.LOCALIDAD:
             return self._dato(estado, texto, "localidad", Paso.NOMBRE, _PREGUNTA_NOMBRE, 2)
         if estado.paso is Paso.NOMBRE:
             return self._dato(estado, texto, "nombre", Paso.EMPRESA, _PREGUNTA_EMPRESA, 2)
         if estado.paso is Paso.EMPRESA:
-            return self._empresa(estado, texto, contexto)
+            return self._empresa(estado, texto)
         return Respuesta(estado)
 
-    def _empresa(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
+    def _empresa(self, estado: EstadoChat, texto: str) -> Respuesta:
         empresa = "" if texto.lower() in _SIN_EMPRESA else texto
         if estado.descripcion:
             # Ya contó qué necesita en el primer mensaje: no se le pregunta de nuevo.
-            return self._derivar(estado.con(empresa=empresa), contexto, "¡Gracias! Ya tengo todo.")
+            return self._derivar(estado.con(empresa=empresa), "¡Gracias! Ya tengo todo.")
         return Respuesta(
             estado.con(paso=Paso.DESCRIPCION, empresa=empresa),
             (MensajeBot("Contanos en pocas palabras qué necesitás resolver."),),
@@ -212,17 +214,17 @@ class ResponderPorReglas(ResponderGateway):
             return Respuesta(estado.con(paso=Paso.NOMBRE), (MensajeBot(f"{apertura} {_PREGUNTA_NOMBRE}"),))
         return Respuesta(estado.con(paso=Paso.LOCALIDAD), (MensajeBot(f"{apertura} {_PREGUNTA_LOCALIDAD}"),))
 
-    def _descripcion(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
+    def _descripcion(self, estado: EstadoChat, texto: str) -> Respuesta:
         if len(texto) < 5:
             return Respuesta(
                 estado, (MensajeBot("Escribí una breve descripción del problema, así el técnico llega preparado."),)
             )
         completa = _sumar(estado.descripcion, texto)
-        return self._derivar(estado.con(descripcion=completa), contexto, "¡Gracias! Ya tengo todo.")
+        return self._derivar(estado.con(descripcion=completa), "¡Gracias! Ya tengo todo.")
 
     def _linea(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
         if PIDE_PERSONA.search(texto) and _elegida(texto, LINEAS) is None:
-            return self._derivar(estado, contexto, "Te paso con una persona del equipo.")
+            return self._derivar(estado, "Te paso con una persona del equipo.")
         opcion = _elegida(texto, LINEAS)
         if opcion is None:
             return Respuesta(estado, (_pregunta_linea("No te entendí. "),))
@@ -236,11 +238,11 @@ class ResponderPorReglas(ResponderGateway):
             return Respuesta(estado, (MensajeBot("Necesito un dato un poco más completo. ¿Me lo repetís?"),))
         return Respuesta(estado.con(paso=siguiente, **{campo: texto}), (MensajeBot(pregunta),))
 
-    def _derivar(self, estado: EstadoChat, contexto: ContextoChat, apertura: str) -> Respuesta:
-        cierre = f"{apertura} Un técnico de DataMaq te responde {contexto.cuando_responden}."
+    def _derivar(self, estado: EstadoChat, apertura: str) -> Respuesta:
+        cierre = f"{apertura} Un técnico de DataMaq te responde {PLAZO_DE_RESPUESTA}."
         if self._whatsapp:
             cierre += (
-                f"\nSi preferís, escribinos por WhatsApp al {telefono_legible(self._whatsapp)}: "
+                f"\nSi es urgente, escribinos por WhatsApp al {telefono_legible(self._whatsapp)}: "
                 f"https://wa.me/{self._whatsapp}"
             )
         lead = _solicitud(estado) if estado.contacto else None
