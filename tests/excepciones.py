@@ -203,12 +203,6 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
         issue=ISSUE_270,
     ),
     Excepcion(
-        regla="test_css_reglas",
-        ruta="templates/sitio/partials/formulario_contacto.html",
-        motivo="Cambiar estas reglas puede alterar lo que se ve.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
         regla="test_js_html_reglas",
         ruta="templates/sitio/partials/head.html",
         motivo="Configuración y arranque de medición en línea: moverlos cambia el orden de carga.",

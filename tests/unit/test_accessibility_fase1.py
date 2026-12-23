@@ -24,39 +24,6 @@ def _get_elements(rel_path: str) -> list[tuple[str, dict[str, str]]]:
     return parser.elements
 
 
-def test_formulario_contacto_partial_semantic_attributes() -> None:
-    """Valida atributos semánticos y de accesibilidad en templates/sitio/partials/formulario_contacto.html."""
-    elements = _get_elements("templates/sitio/partials/formulario_contacto.html")
-
-    inputs_by_id = {attrs.get("id"): attrs for tag, attrs in elements if tag == "input"}
-
-    # Teléfono
-    phone = inputs_by_id.get("fc-telefono")
-    assert phone is not None
-    assert phone.get("type") == "tel"
-    assert phone.get("inputmode") == "tel"
-    assert phone.get("autocomplete") == "tel"
-    assert phone.get("aria-describedby") == "fc-telefono-helper"
-
-    # Nombre
-    name = inputs_by_id.get("fc-nombre")
-    assert name is not None
-    assert name.get("autocomplete") == "name"
-
-    # Email
-    email = inputs_by_id.get("fc-email")
-    assert email is not None
-    assert email.get("type") == "email"
-    assert email.get("autocomplete") == "email"
-
-    # Submit button
-    submits = [attrs for tag, attrs in elements if tag == "button" and attrs.get("type") == "submit"]
-    assert len(submits) > 0
-    classes = submits[0].get("class", "").split()
-    assert "tw:min-h-[48px]" in classes
-    assert "tw:touch-manipulation" in classes
-
-
 def test_single_step_contact_form_accessibility() -> None:
     """Valida touch target y semántica en single_step_contact_form.html."""
     elements = _get_elements("templates/sitio/partials/components/single_step_contact_form.html")
@@ -125,8 +92,11 @@ def test_mobile_dock_and_fab_touch_targets() -> None:
     assert len(dock_links) > 0
     for link in dock_links:
         classes = link.get("class", "").split()
-        assert "tw:min-h-[48px]" in classes
         assert "tw:min-w-[48px]" in classes
+    # El alto lo define el componente: 4.2rem (67 px).
+    css = (Path(__file__).resolve().parents[2] / "static/css/HomePage.css").read_text(encoding="utf-8")
+    regla = css[css.index(".c-home-dock__link{") :].split("}", 1)[0]
+    assert "min-height:4.2rem" in regla
 
     fab_elements = _get_elements("templates/sitio/partials/components/whatsapp_fab.html")
     fab_links = [attrs for tag, attrs in fab_elements if tag == "a" and "c-whatsapp-fab" in attrs.get("class", "")]
