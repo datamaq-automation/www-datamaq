@@ -27,12 +27,6 @@
             </div>
             <div class="tw:col-span-1 tw:lg:col-span-5 tw:hidden tw:lg:block">
                 <article class="c-home-hero__media-card">
-                    <p class="c-home-hero__media-label">
-                        <span>Cobertura técnica activa</span>
-                        <span class="tw:inline-flex tw:items-center tw:text-xs tw:font-bold tw:text-emerald-400 tw:tracking-normal">
-                            <span class="c-live-dot" aria-hidden="true"></span>En vivo
-                        </span>
-                    </p>
                     <img src="{{ url_para('static', path=data.image.src.replace('/static/', '')) }}" alt="{{ data.image.alt }}" class="c-home-hero__image" width="{{ data.image.width }}" height="{{ data.image.height }}" fetchpriority="high" loading="eager" decoding="async">
                 </article>
             </div>

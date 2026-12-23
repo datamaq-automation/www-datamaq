@@ -1,7 +1,7 @@
 hero:
-  badge: "Adquisición de Datos de Producción, Retrofit IoT e Ingeniería Electromecánica · GBA Norte"
-  title: "Adquisición de datos de producción, retrofit sin cambiar PLC e ingeniería electromecánica para tu planta"
-  subtitle: "Conectamos líneas y máquinas (inyectoras, extrusoras, empaquetadoras, PLC y sensores) a tu PC local, servidor on-premise o ERP con contadores de piezas y estados marcha/parada sin parar la línea. Además, ejecutamos montaje electromecánico en baja tensión, optimización de potencia contratada (ENRE 303) y auditorías de calidad de red en Garín, Pilar, Escobar, Tigre, Campana y San Martín."
+  badge: "Medición de energía · Zona Norte del GBA"
+  title: "Sabé cuánta energía consume cada máquina de tu planta"
+  subtitle: "Instalamos medidores Powermeter en tu tablero, en Zona Norte del GBA, y ves los datos desde el celular."
   primaryCta:
     href: "https://wa.me/541156297160?text=Hola%20Agust%C3%ADn%2C%20necesito%20asesoramiento%20t%C3%A9cnico%20%2F%20cotizaci%C3%B3n%20para%20mi%20planta."
     label: "Consultar por WhatsApp (+54 11 5629 7160)"
