@@ -71,6 +71,8 @@ class MensajeBot:
 
 
 MARCA_CONSULTA_REGISTRADA = "consulta_registrada"
+ATRIBUTO_SALUDADO = "saludado"
+"""Atributo de la conversación: la abrió el panel del sitio, que ya saluda."""
 
 
 FUERA_DE_ALCANCE = "fuera_de_alcance"
@@ -113,6 +115,8 @@ class ContextoChat:
     cuando_responden: str = "a la brevedad"
     con_adjunto: bool = False
     """El mensaje trae un archivo."""
+    ya_saludo: bool = False
+    """El panel del sitio ya mostró el saludo: el primer mensaje es la consulta."""
 
 
 @dataclass(frozen=True)

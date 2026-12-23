@@ -11,6 +11,7 @@ import httpx
 import pytest
 
 from src.adapters.chat.gateways.chatwoot_gateway import ChatwootGateway
+from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
 from src.application.chat.dtos.chatwoot_dto import EntradaChat
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.chat.use_cases.medir_contencion import medir_contencion
@@ -200,3 +201,42 @@ async def test_la_prioridad_llega_a_chatwoot_y_su_falla_no_frena(
         ("toggle_priority", {"priority": "low"}),
         ("toggle_status", {"status": "open"}),
     ]
+
+
+SALUDADO = ContextoChat(ya_saludo=True)
+
+
+def test_quien_ya_conto_su_consulta_no_la_repite() -> None:
+    """El panel saluda; el primer mensaje es la consulta y no se vuelve a pedir."""
+    consulta = "Buenas tardes, tenemos un lavadero de camiones y las máquinas fallan por la tensión"
+    estado = EstadoChat()
+    dichos: list[str] = []
+    for texto in (consulta, "11 5555-0000", "Otra consulta", "Pacheco", "Jorge"):
+        respuesta = BOT.responder(estado, texto, SALUDADO)
+        estado = respuesta.estado
+        dichos += [m.texto for m in respuesta.mensajes]
+    final = BOT.responder(estado, "no", SALUDADO)
+    assert final.derivar
+    assert final.lead is not None
+    assert final.lead.descripcion == consulta
+    assert not [d for d in dichos if "Hola" in d or "qué necesitás resolver" in d]
+
+
+@pytest.mark.parametrize("texto", ["hola", "Hola, buenas tardes!", "Buen día, ¿cómo están?"])
+def test_un_saludo_no_es_la_consulta(texto: str) -> None:
+    respuesta = BOT.responder(EstadoChat(), texto, SALUDADO)
+    assert respuesta.estado == EstadoChat()
+    assert len(respuesta.mensajes[0].opciones) == 5
+
+
+def test_empezar_por_una_opcion_o_pidiendo_una_persona() -> None:
+    con_linea = BOT.responder(EstadoChat(), "Factor de potencia y multas por reactiva", SALUDADO)
+    assert (con_linea.estado.linea, con_linea.estado.paso) == ("factor_potencia", Paso.CONTACTO)
+    assert BOT.responder(EstadoChat(), "Quiero hablar con una persona", SALUDADO).derivar
+
+
+def test_el_cierre_pasa_el_whatsapp() -> None:
+    respuesta = ResponderPorReglas("541156297160").responder(
+        DATOS.con(paso=Paso.DESCRIPCION), "No arranca la guillotina", ContextoChat()
+    )
+    assert "+54 11 5629-7160: https://wa.me/541156297160" in respuesta.mensajes[-1].texto

@@ -5,7 +5,13 @@ import re
 from dataclasses import replace
 
 from src.adapters.chat.gateways.conocimiento_faq import ConocimientoFaq
-from src.adapters.chat.gateways.responder_por_reglas import PIDE_PERSONA, elige_linea, es_contacto, pregunta_pendiente
+from src.adapters.chat.gateways.responder_por_reglas import (
+    PIDE_PERSONA,
+    elige_linea,
+    es_contacto,
+    pregunta_pendiente,
+    saluda_ahora,
+)
 from src.domain.chat.entities import (
     FUERA_DE_ALCANCE,
     ContextoChat,
@@ -53,7 +59,7 @@ class ResponderConPreguntas(ResponderGateway):
         respuesta = respuesta or self._guiado.responder(actual, entrada, contexto)
         if avisos:
             # Primero el saludo, si es el primer mensaje.
-            corte = 1 if estado.paso is Paso.INICIO else 0
+            corte = 1 if saluda_ahora(estado, contexto) else 0
             mensajes = (*respuesta.mensajes[:corte], *avisos, *respuesta.mensajes[corte:])
             respuesta = replace(respuesta, mensajes=mensajes)
         return replace(respuesta, prioridad=_prioridad(respuesta.estado)) if respuesta.derivar else respuesta
@@ -86,7 +92,9 @@ class ResponderConPreguntas(ResponderGateway):
         """Una pregunta que no sabe contestar no es un nombre ni una localidad: la ve una persona."""
         if contexto.con_adjunto or estado.paso not in _PASOS_DE_DATOS or "?" not in texto:
             return None
-        return self._guiado.responder(estado.con(descripcion=texto), "persona", contexto)
+        return self._guiado.responder(
+            estado.con(descripcion="\n".join(filter(None, (estado.descripcion, texto)))), "persona", contexto
+        )
 
     @staticmethod
     def _es_pregunta(estado: EstadoChat, texto: str) -> bool:

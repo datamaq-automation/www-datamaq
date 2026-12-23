@@ -21,7 +21,7 @@ texto_error_envio: "Hubo un inconveniente al enviar la consulta. Podés escribir
 panel:
   titulo: "DataMaq"
   estado: "Asistente automático y equipo técnico"
-  bienvenida: "Escribí tu consulta. Te responde el asistente automático y después un técnico."
+  bienvenida: "¡Hola! Soy el asistente de DataMaq. ¿Qué necesitás resolver? Contámelo o elegí una opción, y un técnico te responde."
   privacidad: "Usamos lo que escribís para responderte."
   privacidad_enlace: "Política de privacidad"
   campo: "Mensaje"

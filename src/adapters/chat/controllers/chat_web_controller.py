@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from src.adapters.chat.gateways.bandeja_gateway import BandejaGateway, ConversacionInexistenteError
-from src.domain.chat.entities import ArchivoRecibido, MensajeVisible, SesionChat
+from src.domain.chat.entities import ATRIBUTO_SALUDADO, ArchivoRecibido, MensajeVisible, SesionChat
 
 TAMANO_MAXIMO = 10 * 1024 * 1024
 _FIRMAS = {
@@ -71,7 +71,7 @@ class ChatWebController:
                 return Envio(sesion, asdict(mensaje) if mensaje else None)
         if not puede_iniciar():
             raise DemasiadasConversacionesError
-        nueva = await self._bandeja.iniciar(origen)
+        nueva = await self._bandeja.iniciar({**origen, ATRIBUTO_SALUDADO: "si"})
         mensaje = await enviar(nueva)
         return Envio(nueva, asdict(mensaje) if mensaje else None)
 

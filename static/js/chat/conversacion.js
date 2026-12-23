@@ -72,6 +72,11 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
                 const { conversacion, mensajes } = await leerMensajes(!historialLeido);
                 if (!enviosEnCurso) {
                     mostrar(conversacion, mensajes);
+                    if (!historialLeido && !mensajes.length) {
+                        pintarOpciones(ui.opciones, JSON.parse(textos.opcionesIniciales || '[]'), mandarTexto);
+                        agrupar(ui.mensajes);
+                        irAlFinal();
+                    }
                     historialLeido = true;
                 }
                 mostrarFalla(false);
