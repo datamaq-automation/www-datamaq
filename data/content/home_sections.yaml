@@ -10,12 +10,12 @@ hero:
     label: "Ver Casos Reales"
   responseNote: "Base operativa: Garín (GBA Norte). Atención directa por Agustín Bustos."
   benefits:
-    - title: "Idioma de las máquinas"
-      text: "Montaje y mantenimiento electromecánico en tableros de baja tensión, adecuación de alimentadores y puesta en marcha de instrumental Powermeter (SmartPlus, Gateway y Automate) en campo."
-    - title: "Idioma de los datos"
-      text: "Telemetría en tiempo real y Servidor FastMCP (para Claude en Web y Desktop) bonificados al 100% de cortesía con tus obras o auditorías, sin costos de software ni abonos mensuales."
-    - title: "Idioma del dinero"
-      text: "Reducción de sobrecostos tarifarios. Optimización de capacidad contratada CSC (ENRE 303/2025) y eliminación de excesos de demanda evitables."
+    - title: "Elegimos el equipo con vos"
+      text: "según tu tablero y lo que querés medir, antes de que lo compres."
+    - title: "Lo instalamos y lo dejamos funcionando"
+      text: "montaje, sensores de corriente, conexión y acta de entrega."
+    - title: "Ves el consumo desde el celular"
+      text: "qué circuito gasta más y a qué hora."
   image:
     alt: "Diagrama esquemático de gestión energética, telemetría y montaje electromecánico industrial en tableros TGBT"
     height: 700
@@ -32,25 +32,26 @@ proof_strip:
       text: "Con cada obra de montaje eléctrico, auditoría de potencia o mantenimiento, entregamos la plataforma de telemetría y el servidor FastMCP bonificados de cortesía al 100% (sin abonos ni licencias de software)."
 
 services:
-  eyebrow: "Servicios de Ingeniería Aplicada"
-  title: "Obras electromecánicas, gestión energética y digitalización con telemetría e IA bonificadas"
-  description: "Servicios de ingeniería aplicada, montaje electromecánico en baja tensión, adquisición de datos de planta y gestión energética: montaje en baja tensión, optimización tarifaria (ENRE 303/2025), auditorías de calidad de red y retrofit IoT. Con cada proyecto, incluimos la plataforma de telemetría y el servidor FastMCP bonificados de cortesía al 100% (sin abonos ni licencias de software)."
+  eyebrow: "Qué hacemos"
+  title: "Instalamos equipos Powermeter en tu planta"
+  description: "Medimos el consumo de tus circuitos y leemos los datos de tus máquinas, en Zona Norte del GBA. El equipo se lo comprás directo a Powermeter y nosotros lo dejamos funcionando."
   cards:
-    - id: "calidad-energia"
-      title: "Obras de Montaje Eléctrico, Tableros TGBT y Telemetría Energética"
-      description: "Montaje y mantenimiento de tableros de baja tensión (TGBT, TS y CCM). Instalación y puesta en marcha de analizadores Powermeter SmartPlus y transformadores de intensidad (TI). Incluye plataforma de telemetría y servidor FastMCP bonificados al 100% de cortesía, sin abonos."
-      problem: "Pagás de más por potencia contratada ociosa o sufrís recargos por excesos de demanda, sin saber exactamente cómo se distribuye el consumo en tu planta o predio."
+    - id: "instalacion-powermeter"
+      title: "Instalación de medidores de energía"
+      description: "Montaje y puesta en marcha de SmartPlus y Smart Pro en tu tablero, para saber cuánto consume cada circuito."
+      problem: "Pagás la factura completa sin saber qué sector o máquina gasta más, ni a qué hora."
       key_points:
-        - "Montaje y mantenimiento electromecánico de tableros de baja tensión y cableado de potencia llave en mano. No ejecuto obras de media tensión"
-        - "Instalación y puesta en marcha de medidores SmartPlus y conexionado de transformadores de intensidad (TI)"
-        - "Sub-metering por sector, línea productiva o nave industrial con trazabilidad en tiempo real"
-        - "Telemetría en tiempo real y FastMCP 100% bonificados de cortesía (sin licencias de software)"
-      proof: "Implementado en plantas papeleras y textiles en el marco de las Redes de Aprendizaje: medición de energía IoT y diagnósticos con especialización en sector papelero-textil."
+        - "Elección del equipo según tu tablero y lo que querés medir"
+        - "Montaje en el tablero y colocación de los sensores de corriente"
+        - "Conexión a internet y comprobación de los datos"
+        - "Acta de entrega y explicación de cómo ver tu consumo"
+      proof: "Implementado en plantas papeleras y textiles en el marco de las Redes de Aprendizaje: medición de energía IoT."
       caso_slug: "redes-de-aprendizaje-eficiencia-energetica"
       modality: "on_site"
-      cta: "Solicitar Cotización de Montaje y Tableros"
+      cta: "Ver qué equipo necesitás"
+      cta_href: "/landing/instalacion-powermeter"
     - id: "retrofit-iot"
-      title: "Adquisición de Datos de Producción, Retrofit IoT & Bajada a PC Local / ERP"
+      title: "Lectura de datos de tus máquinas"
       description: "Bajada de datos de producción de inyectoras, extrusoras, empaquetadoras, PLC y sensores a una PC local, servidor on-premise (SQL/CSV) o ERP, con contadores de piezas, estados marcha/parada y buffer local anti-cortes, sin cambiar el PLC ni parar la línea."
       problem: "Tus máquinas producen a ciegas o con partes en papel: no tenés registro automático de piezas, ciclos ni microparadas en tu PC o ERP, y cambiar el PLC o frenar la línea es inviable."
       key_points:
@@ -62,31 +63,17 @@ services:
       caso_slug: "cooperativa-empaques-eficiencia-vision-40"
       modality: "on_site"
       cta: "Digitalizar y Automatizar con IoT"
-    - id: "consultoria-gestion-energia"
-      title: "Consultoría en Gestión de la Energía & Auditorías de Calidad de Red"
-      description: "Auditoría energética en planta, medición de calidad de red (armónicos THD bajo estándar IEEE 519) y optimización de potencia convenida (CSC según ENRE 303/2025). Línea de base e indicadores de desempeño (metodología alineada a ISO 50001 / ISO 50006, sin certificación) e informe técnico de ingeniería."
-      problem: "No sabés si tu potencia contratada es la correcta, sufrís disparos o armónicos en variadores y no tenés un informe de ingeniería que respalde decisiones de inversión en eficiencia."
-      key_points:
-        - "Auditoría y medición en carga con Smart Pro: curvas de demanda, armónicos (IEEE 519) y desbalance de fases"
-        - "Línea de base e Indicador de Desempeño Energético (EnPIs) con metodología alineada a ISO 50001 / ISO 50006 (sin certificación)"
-        - "Optimización y recontratación de Capacidad Convenida CSC para eliminar sobrecostos tarifarios"
-        - "Telemetría continua y servidor FastMCP bonificados al 100% de cortesía con el servicio"
-      proof: "Diagnósticos y medición en plantas papeleras y textiles en el marco de las Redes de Aprendizaje en Eficiencia Energética (UNPAZ, IPAC, GIZ) con especialización sectorial."
-      caso_slug: "redes-de-aprendizaje-eficiencia-energetica"
-      modality: "on_site"
-      cta: "Pedir Auditoría Energética y de Calidad de Red"
-    - id: "gestion-mantenimiento"
-      title: "Gestión del Mantenimiento para Plantas Gráficas y Papeleras"
-      description: "Armado del plan de mantenimiento de tus máquinas en GBA Norte, como trabajo con entregable. Sin abono mensual ni guardia."
-      problem: "¿Atendés las fallas cuando la máquina ya paró y no tenés escrito qué revisar, cada cuánto ni qué repuestos conviene tener?"
-      key_points:
-        - "Inventario de máquinas y definición de su criticidad"
-        - "Plan de mantenimiento preventivo con frecuencias y planillas de registro"
-        - "Listado de repuestos recomendados"
-        - "Una revisión posterior del plan, ya en uso"
-      modality: "on_site"
-      cta: "Pedir evaluación inicial online"
-      cta_href: "/contact"
+  otros:
+    etiqueta: "Catálogo Técnico B2B"
+    titulo: "¿Necesitás otro trabajo?"
+    texto: "Nosotros instalamos medición. Para estos trabajos te recomendamos a un profesional de confianza, que cotiza, factura y responde por lo que hace. Le pasamos tus datos solo si estás de acuerdo."
+    enlaces:
+      - { label: "Calidad de red y armónicos", href: "/landing/calidad-energia" }
+      - { label: "Eficiencia energética (ISO 50001, sin certificación)", href: "/landing/eficiencia-energetica" }
+      - { label: "Montaje electromecánico en baja tensión", href: "/landing/montaje-electromecanico-bt" }
+      - { label: "Planos eléctricos y unifilares", href: "/landing/planos-electricos" }
+      - { label: "Electrónica industrial para gráficas y papeleras", href: "/landing/electronica-industrial-grafica-papelera" }
+      - { label: "Limpieza de condensadores de aire acondicionado", href: "/guias/limpieza-condensador-aire-acondicionado" }
 
 planes:
   eyebrow: "Propuesta Comercial y Servicios"
