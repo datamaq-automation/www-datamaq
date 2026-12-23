@@ -157,7 +157,6 @@ async def http_exception_handler(request: Request, exc: HTTPException) -> Any:
 
 
 # --- Registro de Routers ---
-from src.infrastructure.composicion.asistente import obtener_router_asistente
 from src.infrastructure.fastapi.routers.caso_routes import router as caso_router
 from src.infrastructure.fastapi.routers.chatwoot_routes import router as chatwoot_router
 from src.infrastructure.fastapi.routers.contact_routes import router as contact_router
@@ -171,12 +170,27 @@ from src.infrastructure.fastapi.routers.rastreo_routes import router as rastreo_
 from src.infrastructure.fastapi.routers.salud_routes import router as salud_router
 from src.infrastructure.fastapi.routers.seo_routes import router as seo_router
 
+
+def registrar_asistente(aplicacion: FastAPI) -> None:
+    """API del asistente según ASISTENTE_HABILITADO. Apagado, 404 explícito: si no, el catch-all de SEO daría 405."""
+    if config.ASISTENTE_HABILITADO:
+        # Import diferido: construir el router crea data/asistente.db.
+        from src.infrastructure.composicion.asistente import obtener_router_asistente
+
+        aplicacion.include_router(obtener_router_asistente())
+        return
+
+    @aplicacion.api_route("/api/asistente/{_resto:path}", methods=["GET", "POST"], include_in_schema=False)
+    async def asistente_apagado(_resto: str) -> None:
+        raise HTTPException(status_code=404)
+
+
 # Eliminamos el prefijo para respetar la estructura de URLs solicitada
 app.include_router(salud_router)
 app.include_router(main_router)
 app.include_router(rastreo_router)
 app.include_router(chatwoot_router)
-app.include_router(obtener_router_asistente())
+registrar_asistente(app)
 app.include_router(indexnow_router)  # Después de main_router: sus .txt fijos tienen prioridad.
 app.include_router(industry_router)
 app.include_router(contact_router)

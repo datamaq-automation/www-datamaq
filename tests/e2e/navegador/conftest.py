@@ -1,0 +1,120 @@
+"""tests/e2e/navegador/conftest.py — Sitio servido en local y Chrome para probar lo que ve la persona (#275, #282)."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+import os
+import shutil
+import socket
+import threading
+import time
+from collections.abc import Callable, Generator
+from pathlib import Path
+
+import pytest
+import uvicorn
+from playwright.sync_api import Browser, Page, Route, sync_playwright
+
+from src.infrastructure.fastapi.app import app
+from src.infrastructure.plantillas.generador import generar_sitio_publico
+from src.infrastructure.settings import config
+
+CHROME = os.getenv("CHROME_BIN") or shutil.which("google-chrome") or shutil.which("chromium")
+
+# Cada variante es una configuración de despliegue: qué botón flotante muestra el sitio.
+VARIANTES: dict[str, dict[str, object]] = {
+    "whatsapp": {"ES_WHATSAPP": True, "CHATWOOT_ENABLED": False, "ASISTENTE_HABILITADO": False},
+    # Chatwoot configurado pero con ES_WHATSAPP=true: no tiene que aparecer un segundo botón.
+    "whatsapp_con_widget": {"ES_WHATSAPP": True, "CHATWOOT_ENABLED": True, "ASISTENTE_HABILITADO": False},
+    "chat": {"ES_WHATSAPP": False, "CHATWOOT_ENABLED": True, "ASISTENTE_HABILITADO": False},
+    "asistente": {"ES_WHATSAPP": True, "CHATWOOT_ENABLED": False, "ASISTENTE_HABILITADO": True},
+}
+
+AbrirPagina = Callable[..., Page]
+
+
+@pytest.fixture(scope="session")
+def url_base() -> Generator[str, None, None]:
+    """La aplicación real en un puerto libre, en un hilo aparte."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        puerto = s.getsockname()[1]
+    servidor = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=puerto, log_level="error", lifespan="off"))
+    hilo = threading.Thread(target=servidor.run, daemon=True)
+    hilo.start()
+    limite = time.monotonic() + 10
+    while not servidor.started:
+        assert time.monotonic() < limite, "El servidor de prueba no arrancó"
+        time.sleep(0.05)
+    yield f"http://127.0.0.1:{puerto}"
+    servidor.should_exit = True
+    hilo.join(timeout=5)
+
+
+@pytest.fixture(scope="session")
+def sitios(tmp_path_factory: pytest.TempPathFactory) -> Callable[[str], Path]:
+    """Genera public/ una sola vez por variante."""
+    generados: dict[str, Path] = {}
+
+    def _sitio(variante: str) -> Path:
+        if variante not in generados:
+            destino = tmp_path_factory.mktemp(f"public_{variante}")
+            generar_sitio_publico(public_dir=destino)
+            generados[variante] = destino
+        return generados[variante]
+
+    return _sitio
+
+
+# Alcance de módulo y no de sesión: la API síncrona de Playwright deja un event loop corriendo en el hilo
+# mientras está abierta, y eso rompería los tests asíncronos de los otros módulos.
+@pytest.fixture(scope="module")
+def chrome() -> Generator[Browser, None, None]:
+    if CHROME is None:
+        # En CI la falta de navegador es un error: un test omitido se vería verde.
+        assert not os.getenv("CI"), "Falta Chrome: los tests de navegador no pueden correr"
+        pytest.skip("Chrome no está instalado (definí CHROME_BIN para usar otro)")
+    with sync_playwright() as pw:
+        navegador = pw.chromium.launch(executable_path=CHROME)
+        yield navegador
+        navegador.close()
+
+
+@pytest.fixture
+def abrir(
+    chrome: Browser, url_base: str, sitios: Callable[[str], Path], monkeypatch: pytest.MonkeyPatch
+) -> Generator[AbrirPagina, None, None]:
+    """Devuelve `abrir(ruta, ancho, variante=..., banner=...)`. Solo deja salir GET al servidor local."""
+    abiertas: list[Page] = []
+
+    def _filtrar(route: Route) -> None:
+        pedido = route.request
+        if pedido.method == "GET" and pedido.url.startswith((url_base, "data:", "blob:")):
+            route.continue_()
+        else:
+            route.abort()
+
+    def _abrir(ruta: str, ancho: int, variante: str = "whatsapp", banner: bool = False) -> Page:
+        for nombre, valor in VARIANTES[variante].items():
+            monkeypatch.setattr(config, nombre, valor)
+        widget = bool(VARIANTES[variante]["CHATWOOT_ENABLED"])
+        monkeypatch.setattr(config, "CHATWOOT_BASE_URL", "https://chat.example.test" if widget else "")
+        monkeypatch.setattr(config, "CHATWOOT_WEBSITE_TOKEN", "token-de-prueba" if widget else "")
+        monkeypatch.setattr(config, "PUBLIC_DIR", str(sitios(variante)))
+        movil = ancho < 768
+        contexto = chrome.new_context(
+            viewport={"width": ancho, "height": 844 if movil else 768}, has_touch=movil, is_mobile=movil, locale="es-AR"
+        )
+        contexto.route("**/*", _filtrar)
+        if not banner:
+            contexto.add_init_script("localStorage.setItem('userConsent', 'rejected')")
+        pagina = contexto.new_page()
+        abiertas.append(pagina)
+        respuesta = pagina.goto(url_base + ruta, wait_until="load")
+        assert respuesta is not None
+        assert respuesta.status == 200, ruta
+        if banner:
+            pagina.locator("#cookie-banner.is-visible").wait_for()
+        return pagina
+
+    yield _abrir
+    for pagina in abiertas:
+        pagina.context.close()

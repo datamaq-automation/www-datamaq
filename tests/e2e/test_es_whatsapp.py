@@ -41,7 +41,7 @@ async def test_sin_modo_chat_efectivo_todo_sigue_en_whatsapp(
     _configurar(monkeypatch, tmp_path, es_whatsapp, widget)
     contacto = (await _pedir("/contact")).text
     assert "c-whatsapp-fab" in contacto
-    assert "data-es-whatsapp" not in contacto
+    assert 'data-component="chatwoot-launcher"' not in contacto  # nunca los dos botones (#275)
     assert "contacto whatsapp secundario" not in contacto
     assert "Consultar por chat" not in (await _pedir("/privacidad")).text
     assert "Chat del sitio" not in (await _pedir("/llms.txt")).text

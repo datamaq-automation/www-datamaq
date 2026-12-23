@@ -1,0 +1,101 @@
+"""tests/e2e/navegador/test_flotantes.py — Los botones flotantes se ven enteros y hay uno solo (#275)."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+from typing import Any
+
+import pytest
+from playwright.sync_api import expect
+
+from tests.e2e.navegador.conftest import AbrirPagina
+
+ANCHOS = [320, 390, 800, 1366]
+RUTAS = [
+    "/",
+    "/contact",
+    "/landing/factor-potencia",
+    "/industria/grafica",
+    "/guias/detectar-potencia-contratada-de-mas",
+    "/cursos/entende-tu-factura-energia",
+]
+
+# Porcentaje de cada botón que otro elemento le tapa, muestreado cada 4 px. No alcanza con comparar
+# rectángulos: lo que importa es qué recibe el toque en cada punto.
+MEDIR_TAPADO = """(selectores) => {
+    const visible = (e) => {
+        const s = getComputedStyle(e), r = e.getBoundingClientRect();
+        return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+    };
+    const salida = {};
+    for (const selector of selectores) {
+        const e = document.querySelector(selector);
+        if (!e || !visible(e)) continue;
+        const r = e.getBoundingClientRect();
+        const radio = Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, r.width / 2, r.height / 2);
+        let total = 0, tapados = 0;
+        for (let x = r.left + 2; x < r.right; x += 4) {
+            for (let y = r.top + 2; y < r.bottom; y += 4) {
+                // Fuera de la esquina redondeada el botón no existe.
+                const dx = Math.max(r.left + radio - x, x - (r.right - radio), 0);
+                const dy = Math.max(r.top + radio - y, y - (r.bottom - radio), 0);
+                if (Math.hypot(dx, dy) > radio - 1 && dx && dy) continue;
+                total += 1;
+                const encima = document.elementFromPoint(x, y);
+                if (!encima || !e.contains(encima)) tapados += 1;
+            }
+        }
+        salida[selector] = Math.round(100 * tapados / total);
+    }
+    return salida;
+}"""
+
+BOTONES = [".c-whatsapp-fab", ".c-chat-fab", ".c-asistente-fab"]
+
+
+def _tapado(pagina: Any, *extra: str) -> dict[str, int]:
+    return pagina.evaluate(MEDIR_TAPADO, [*BOTONES, *extra])
+
+
+@pytest.mark.parametrize("banner", [False, True], ids=["sin_banner", "con_banner"])
+@pytest.mark.parametrize("ancho", ANCHOS)
+@pytest.mark.parametrize(
+    ("variante", "rutas"),
+    [("whatsapp", RUTAS), ("chat", ["/contact", RUTAS[2], RUTAS[4]]), ("asistente", ["/contact", RUTAS[2], RUTAS[5]])],
+    ids=["whatsapp", "chat", "asistente"],
+)
+def test_nada_tapa_a_los_botones_flotantes(
+    abrir: AbrirPagina, variante: str, rutas: list[str], ancho: int, banner: bool
+) -> None:
+    # Con el banner a la vista el dock queda debajo a propósito: primero se decide sobre las cookies.
+    extra = [] if banner else [".c-home-dock"]
+    medido = {ruta: _tapado(abrir(ruta, ancho, variante, banner), *extra) for ruta in rutas}
+    assert any(medido.values())
+    assert {r: {b: p for b, p in m.items() if p} for r, m in medido.items() if any(m.values())} == {}
+
+
+@pytest.mark.parametrize(
+    ("variante", "esperado"),
+    [("whatsapp", ".c-whatsapp-fab"), ("whatsapp_con_widget", ".c-whatsapp-fab"), ("chat", ".c-chat-fab")],
+)
+def test_hay_un_solo_boton_flotante_segun_es_whatsapp(abrir: AbrirPagina, variante: str, esperado: str) -> None:
+    for ruta in ("/", "/contact", "/landing/factor-potencia"):
+        assert list(_tapado(abrir(ruta, 390, variante))) == [esperado], ruta
+
+
+@pytest.mark.parametrize("ancho", [320, 390])
+def test_con_el_banner_el_boton_flotante_cede_ante_la_accion_principal(abrir: AbrirPagina, ancho: int) -> None:
+    pagina = abrir("/landing/factor-potencia", ancho, banner=True)
+    fab = pagina.locator(".c-whatsapp-fab")
+    expect(fab).to_be_hidden()
+    # Al pasar la acción principal vuelve: quien ignora el banner no pierde la vía de contacto.
+    pagina.evaluate("window.scrollTo({ top: 1500, behavior: 'instant' })")
+    expect(fab).to_be_visible()
+
+
+def test_el_panel_del_asistente_entra_entero_en_la_pantalla(abrir: AbrirPagina) -> None:
+    pagina = abrir("/contact", 390, "asistente")
+    pagina.locator(".c-asistente-fab").click()
+    caja = pagina.locator("#dm-asistente-panel").bounding_box()
+    assert caja is not None
+    assert caja["x"] >= 0
+    assert caja["y"] >= 0
+    assert caja["x"] + caja["width"] <= 390

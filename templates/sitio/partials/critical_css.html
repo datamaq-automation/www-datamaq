@@ -53,8 +53,8 @@
     --z-index-cookie-banner: 1080;
     --z-index-offcanvas: 1050;
     --z-index-dock: 1045;
+    --z-index-flotantes: 1045;
     --z-index-header: 1040;
-    --z-index-whatsapp: 1030;
 
     /* Mapeo Bootstrap */
     --bs-primary: var(--dm-data-cyan);
@@ -127,7 +127,9 @@
     /* Elementos flotantes y cookie banner */
     --floating-safe-area: 0;
     --cookie-banner-height: 0;
-    --cookie-banner-visible-height: 6rem;
+    --cookie-banner-visible-height: 6rem; /* hasta que el JS mide el real */
+    --dock-offset: .75rem;
+    --dock-height: 5.4rem;
     --ui-skip-link-bg: var(--dm-data-cyan);
     --ui-skip-link-color: var(--dm-bg-0);
     --ui-skip-link-radius: .5rem;

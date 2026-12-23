@@ -66,6 +66,9 @@ WHATSAPP_MESSAGE = os.getenv("WHATSAPP_MESSAGE") or (
 # Flag booleano del widget chatbot determinístico (#185): false = directo (WhatsApp), true = asistido (chatbot).
 CHATBOT_MODO_ASISTIDO = os.getenv("CHATBOT_MODO_ASISTIDO", "false").lower() == "true"
 
+# «Asistente IA» propio (#275): apagado no hay botón, CSS ni JS, no se crea su base y su API responde 404.
+ASISTENTE_HABILITADO = os.getenv("ASISTENTE_HABILITADO", "false").lower() == "true"
+
 # Chatwoot (CRM y widget de chat, decisión 2026-12-20). Apagado salvo que estén las dos variables:
 # sin ellas no se renderiza botón, no se carga script y la CSP queda igual.
 CHATWOOT_BASE_URL = (os.getenv("CHATWOOT_BASE_URL") or "").strip().rstrip("/")

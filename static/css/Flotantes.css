@@ -1,0 +1,121 @@
+/* Elementos flotantes (#275). El contenedor resuelve posición, separación y orden una sola vez;
+   los botones solo definen su aspecto. Ningún botón lleva position: fixed propio. */
+.c-flotantes {
+    --flotantes-base: var(--fab-offset);
+    position: fixed;
+    right: 1.5rem;
+    bottom: calc(var(--flotantes-base) + env(safe-area-inset-bottom, 0px));
+    z-index: var(--z-index-flotantes);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .75rem;
+    pointer-events: none; /* el hueco entre botones no bloquea la página */
+}
+
+.c-flotantes > * {
+    pointer-events: auto;
+}
+
+/* El dock existe por debajo de 1024 px: los botones van arriba de él. */
+@media (max-width: 1023.98px) {
+    .app-shell:has(> .c-home-dock) .c-flotantes {
+        --flotantes-base: calc(var(--dock-offset) + var(--dock-height) + .75rem);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .c-flotantes {
+        right: 1rem;
+    }
+}
+
+/* El alto real del banner lo mide static/js/consentimiento/vista.js. */
+body.has-consent-banner .app-shell .c-flotantes {
+    --flotantes-base: calc(var(--cookie-banner-height) + .75rem);
+}
+
+@media (max-width: 767.98px) {
+    body.has-consent-banner.accion-principal-a-la-vista .c-flotantes {
+        visibility: hidden;
+    }
+}
+
+body.dmq-offcanvas-open .c-flotantes,
+body.offcanvas-open .c-flotantes {
+    visibility: hidden;
+}
+
+.c-whatsapp-fab {
+    width: 3.25rem;
+    height: 3.25rem;
+    background-color: #25d366; /* Verde WhatsApp */
+    color: #fff;
+    border-radius: 9999px;
+    box-shadow: 0 .75rem 1.75rem rgba(0, 0, 0, 0.35);
+    opacity: .96;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .24s ease, box-shadow .24s ease, opacity .24s ease, background-color .24s ease;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    text-decoration: none;
+}
+
+.c-whatsapp-fab:hover {
+    transform: translateY(-2px);
+    background-color: #1ebe5d;
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.4);
+    opacity: 1;
+    color: #fff;
+}
+
+.c-whatsapp-fab:focus-visible {
+    outline: 3px solid rgba(255, 106, 0, 0.95);
+    outline-offset: 4px;
+}
+
+.c-whatsapp-fab:active {
+    transform: scale(0.95);
+}
+
+.c-whatsapp-fab__icon {
+    width: 1.6rem;
+    height: 1.6rem;
+}
+
+@media (max-width: 767.98px) {
+    .c-whatsapp-fab {
+        width: 3.5rem;
+        height: 3.5rem;
+        opacity: 1;
+    }
+
+    .c-whatsapp-fab__icon {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+}
+
+/* Botón de chat (Chatwoot): reemplaza al de WhatsApp con ES_WHATSAPP=false, nunca conviven. */
+.c-chat-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.625rem 1.125rem;
+    border: none;
+    border-radius: 9999px;
+    background-color: var(--dm-accent-orange, #ff6a00);
+    color: #111;
+    font-weight: 600;
+    box-shadow: 0 .75rem 1.75rem rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+}
+
+.c-chat-fab:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+}

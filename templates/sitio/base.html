@@ -13,11 +13,17 @@
             <main data-v-236fef00="" id="contenido-principal" class="c-home-main with-floating-cta">
                 {% block main_content %}{% endblock %}
             </main>
-            {% block fab %}{% endblock %}
             {% from 'partials/components/chatwoot_launcher.html' import chatwoot_launcher %}
-            {{ chatwoot_launcher() }}
             {% from 'partials/components/asistente_widget.html' import asistente_widget %}
-            {{ asistente_widget(config.WHATSAPP_PHONE) }}
+            {% set flotantes %}
+            {% if config.ASISTENTE_HABILITADO %}{{ asistente_widget(config.WHATSAPP_PHONE) }}{% endif %}
+            {% block fab %}{% endblock %}
+            {{ chatwoot_launcher() }}
+            {% endset %}
+            {# Sin botones no se dibuja: una región vacía sería ruido para el lector de pantalla. #}
+            {% if flotantes | trim %}
+            <aside class="c-flotantes" aria-label="Contacto directo">{{ flotantes }}</aside>
+            {% endif %}
             {% block dock %}{% endblock %}
             {% block footer %}{% endblock %}
             {% block cookie_banner %}{% endblock %}

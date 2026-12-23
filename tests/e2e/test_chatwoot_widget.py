@@ -23,6 +23,7 @@ def _configurar(monkeypatch: pytest.MonkeyPatch, habilitado: bool) -> None:
     monkeypatch.setattr(config, "CHATWOOT_BASE_URL", CHAT if habilitado else "")
     monkeypatch.setattr(config, "CHATWOOT_WEBSITE_TOKEN", "token-de-prueba" if habilitado else "")
     monkeypatch.setattr(config, "CHATWOOT_ENABLED", habilitado)
+    monkeypatch.setattr(config, "ES_WHATSAPP", not habilitado)
 
 
 async def _pedir(ruta: str) -> Response:
@@ -58,8 +59,7 @@ async def test_configurado_muestra_boton_sin_cargar_nada_antes_del_clic(
     assert 'data-chatwoot-token="token-de-prueba"' in html
     assert "<span>Chatear</span>" in html
     assert html.count('data-component="chatwoot-launcher"') == 1
-    if ruta != "/guias/limpieza-condensador-aire-acondicionado":  # las guías no tienen FAB
-        assert "c-whatsapp-fab" in html  # el FAB de WhatsApp sigue
+    assert 'class="c-whatsapp-fab' not in html  # un solo botón flotante (#275)
     # Nada del proveedor en el HTML inicial: ni SDK ni llamada de arranque, y sin cookies.
     assert "sdk.js" not in html
     assert "chatwootSDK" not in html
