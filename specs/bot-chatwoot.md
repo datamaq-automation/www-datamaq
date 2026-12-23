@@ -37,7 +37,7 @@ Un bot de www atiende el primer contacto en el chat de Chatwoot: identifica la l
 - **Datos de contacto:** un bot no puede editar contactos en Chatwoot 4.21.0. Nombre, empresa y teléfono o email viajan como atributos de la conversación y al lead; no se escriben en el contacto.
 - **Selección:** se aceptan las dos formas, el `submitted_values` de un `message_updated` (selector del widget) y el texto escrito (número, valor o título). Si el widget repite como texto la opción ya elegida, se ignora una vez. Cuál de las dos manda el widget real se verifica en staging.
 - **Etiquetas:** el bot no las crea (su token no debe administrar). Si falta una, lo registra y deriva igual.
-- **Horario (P-11):** lunes a viernes de 8 a 18, hora de Buenos Aires, configurable con `CHAT_HORARIO_ATENCION`. En horario: «en breve». Antes de las 8 en un día hábil: «hoy a partir de las 08:00». Después de las 18 o en fin de semana: «el próximo día hábil (el lunes) a partir de las 08:00». Sin la variable: «a la brevedad». Fuera de horario el bot igual registra el pedido.
+- **Plazo de respuesta (reemplaza el horario de P-11, decisión del dueño 2026-12-23):** el cierre promete siempre «dentro de un día hábil», a cualquier hora, y ofrece WhatsApp si es urgente. El bot registra el pedido a toda hora.
 - **Privacidad:** nunca se loguea el token ni el contenido de los mensajes; los errores registran solo el tipo y la conversación.
 - **Apagado:** sin `CHATWOOT_API_URL`, `CHATWOOT_ACCOUNT_ID`, `CHATWOOT_BOT_TOKEN` y `CHATWOOT_WEBHOOK_SECRET` el webhook responde 404.
 

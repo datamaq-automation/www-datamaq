@@ -125,7 +125,6 @@ Variables de entorno (en el `.env` de cada entorno, nunca en git):
 | `CHATWOOT_ACCOUNT_ID` | id de la cuenta |
 | `CHATWOOT_BOT_TOKEN` | token de acceso del agent bot |
 | `CHATWOOT_WEBHOOK_SECRET` | secreto del agent bot, con el que Chatwoot firma el webhook |
-| `CHAT_HORARIO_ATENCION` | `lun-vie 08:00-18:00 America/Argentina/Buenos_Aires`; sin ella el bot responde «a la brevedad» |
 
 Lo que DevOps crea **por entorno** (producción, staging y local; un agent bot por inbox):
 1. Un agent bot con la URL del webhook de ese entorno, `https://<host>/integraciones/chatwoot/webhook`, y copiar su token y su secreto a las variables de arriba.

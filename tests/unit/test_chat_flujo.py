@@ -15,7 +15,6 @@ from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Paso, Prioridad, Respuesta
 from src.domain.chat.ports import ConversacionesGateway, ResponderGateway
-from src.domain.chat.value_objects.horario import leer_horario
 from src.domain.leads.value_objects import LeadSubmissionResult
 
 BA = ZoneInfo("America/Argentina/Buenos_Aires")
@@ -56,10 +55,9 @@ class LeadsSimulados(SubmitLeadUseCase):
         self.completados.append(input)
 
 
-def _armar(horario: str = "lun-vie 08:00-18:00 America/Argentina/Buenos_Aires", ahora: datetime | None = None):
+def _armar():
     chat, leads = ChatSimulado(), LeadsSimulados()
-    reloj = ahora or datetime(2026, 12, 21, 10, 0, tzinfo=BA)  # lunes en horario
-    caso = AtenderMensaje(ResponderPorReglas(), chat, leads, leer_horario(horario), lambda: reloj)
+    caso = AtenderMensaje(ResponderPorReglas(), chat, leads, lambda: datetime(2026, 12, 21, 10, 0, tzinfo=BA))
     return caso, chat, leads
 
 
@@ -97,7 +95,7 @@ async def test_flujo_completo_registra_el_lead_y_pasa_a_una_persona() -> None:
     assert chat.derivaciones == [["linea-limpieza-condensadores-aa"]]
     assert chat.atributos["estado_consulta"] == "nuevo"
     assert chat.atributos["linea_servicio"] == "Limpieza de condensadores de A/A"
-    assert "en breve" in chat.mensajes[-1].texto
+    assert "Un técnico de DataMaq te responde dentro de un día hábil." in chat.mensajes[-1].texto
 
 
 @pytest.mark.asyncio  # type: ignore
@@ -172,30 +170,6 @@ async def test_pedir_una_persona_sin_contacto_deriva_sin_lead() -> None:
     await _decir(caso, chat, "no es un contacto", 2)
     assert chat.atributos["bot_paso"] == "contacto"
     assert leads.recibidos == []
-
-
-@pytest.mark.parametrize(
-    ("momento", "esperado"),
-    [
-        (datetime(2026, 12, 25, 18, 30, tzinfo=BA), "lunes"),
-        (datetime(2026, 12, 26, 11, 0, tzinfo=BA), "lunes"),
-        (datetime(2026, 12, 22, 18, 0, tzinfo=BA), "mañana"),
-        (datetime(2026, 12, 21, 7, 59, tzinfo=BA), "hoy"),
-    ],
-)
-@pytest.mark.asyncio  # type: ignore
-async def test_fuera_de_horario_dice_cuando_responden_y_registra_igual(momento: datetime, esperado: str) -> None:
-    caso, chat, leads = _armar(ahora=momento)
-    await _conversacion_completa(caso, chat)
-    assert esperado in chat.mensajes[-1].texto
-    assert len(leads.completados) == 1
-
-
-@pytest.mark.asyncio  # type: ignore
-async def test_sin_horario_configurado_responde_a_la_brevedad() -> None:
-    caso, chat, _ = _armar(horario="")
-    await _conversacion_completa(caso, chat)
-    assert "a la brevedad" in chat.mensajes[-1].texto
 
 
 @pytest.mark.asyncio  # type: ignore
@@ -273,9 +247,7 @@ class ResponderFijo(ResponderGateway):
 @pytest.mark.asyncio  # type: ignore
 async def test_el_puerto_permite_cambiar_el_respondedor_sin_tocar_el_resto() -> None:
     chat = ChatSimulado()
-    caso = AtenderMensaje(
-        ResponderFijo(), chat, LeadsSimulados(), None, lambda: datetime(2026, 12, 21, 10, 0, tzinfo=BA)
-    )
+    caso = AtenderMensaje(ResponderFijo(), chat, LeadsSimulados(), lambda: datetime(2026, 12, 21, 10, 0, tzinfo=BA))
     await caso.ejecutar(EntradaChat(7, "1", "hola", {}, False))
     assert chat.mensajes[0].texto == "eco: hola"
 
