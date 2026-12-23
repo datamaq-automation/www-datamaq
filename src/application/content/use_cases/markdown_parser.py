@@ -91,12 +91,22 @@ def _sanitize_html(html_text: str) -> str:
     return _TAG_RE.sub(_replace_tag, html_text)
 
 
+def _renumerar_titulos(html_text: str, desde: int) -> str:
+    """Lleva el título más alto a `desde` y los demás al nivel siguiente, sin saltos."""
+    niveles = sorted({int(n) for n in re.findall(r"<h([1-6])>", html_text)})
+    nuevos = {str(n): min(desde + i, 6) for i, n in enumerate(niveles)}
+    return re.sub(r"(</?h)([1-6])>", lambda m: f"{m.group(1)}{nuevos[m.group(2)]}>", html_text)
+
+
 class MarkdownParser:
     def __init__(self, extensions: list[str] | None = None) -> None:
         self.extensions = extensions or ["fenced_code", "tables"]
 
-    def to_html(self, text: str) -> str:
+    def to_html(self, text: str, titulos_desde: int | None = None) -> str:
+        """Convierte a HTML. `titulos_desde`: nivel del primer título cuando la página ya tiene los de arriba."""
         if not text:
             return ""
         raw_html = markdown.markdown(text, extensions=self.extensions)
-        return _sanitize_html(raw_html)
+        # Un <th> vacío se anuncia como encabezado sin nombre: la esquina de una tabla es una celda común.
+        limpio = _sanitize_html(raw_html).replace("<th></th>", "<td></td>")
+        return limpio if titulos_desde is None else _renumerar_titulos(limpio, titulos_desde)

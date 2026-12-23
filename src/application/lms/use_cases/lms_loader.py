@@ -69,7 +69,7 @@ class LmsLoader:
                                                                 with open(file_path, encoding="utf-8") as cf:
                                                                     raw_markdown = cf.read()
                                                                     item["content"] = self.markdown_parser.to_html(
-                                                                        raw_markdown
+                                                                        raw_markdown, titulos_desde=2
                                                                     )
                                                             else:
                                                                 item["content"] = (
