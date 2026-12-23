@@ -68,11 +68,23 @@ def test_describe_el_chat_de_atencion() -> None:
         "nombre, empresa, teléfono o correo y tu mensaje",
         "responder tu consulta",
         "sección 5",
-        "colaboradores externos",
         "acceso, rectificación o supresión",
         "info@datamaq.com.ar",
     ):
         assert fragmento in texto, fragmento
+
+
+def test_dice_quienes_acceden_al_sistema_de_consultas() -> None:
+    """Dos electricistas de confianza acceden al CRM (decisión 2026-12-20 del repo padre, actualizada el 2026-12-23)."""
+    texto = _texto_privacidad()
+    for fragmento in (
+        "acceden DataMaq y los electricistas de confianza",
+        "Pueden ver tus mensajes y tus datos de contacto, aunque tu consulta no se les haya derivado",
+        "solo para responderte, cotizar o hacer el trabajo",
+    ):
+        assert fragmento in texto, fragmento
+    for frase in ("es solo de DataMaq", "los colaboradores externos no lo tienen"):
+        assert frase not in texto, frase
 
 
 def test_cookies_declara_lo_que_guarda_el_chat() -> None:
