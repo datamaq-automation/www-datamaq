@@ -46,7 +46,7 @@
                 {% else %}
                 <input id="{{ field.id }}" name="{{ field.id }}" type="{{ field.type or 'text' }}" class="c-contact__input tw:min-h-[48px] tw:touch-manipulation" autocomplete="{{ field.autocomplete }}" maxlength="80" aria-invalid="false" aria-describedby="{{ field.id }}-helper">
                 {% endif %}
-                <small id="{{ field.id }}-helper" class="c-contact__helper">{{ data.optional_text }}</small>
+                <small id="{{ field.id }}-helper" class="c-contact__helper">{{ field.helper or data.optional_text }}</small>
             </div>
             {% endfor %}
         </div>

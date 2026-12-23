@@ -35,3 +35,34 @@ test('equipo y lugar van al detalle, sin ocupar distribuidora ni tarifa', () => 
     assert.equal(datos.comment, '[Tipo de equipo: Split | Lugar: Oficina]');
     assert.equal(datos.distribuidora, null);
 });
+
+const { validarCampos } = await cargar('formularios/dominio.js');
+const campo = (/** @type {string} */ tipo, /** @type {string} */ valor, requerido = false) => ({ tipo, valor, requerido });
+
+test('sin email ni teléfono el error va al primero de los dos y nombra ambos', () => {
+    const campos = [campo('text', 'Ana'), campo('email', ' '), campo('tel', '')];
+    const errores = validarCampos(campos);
+    assert.equal(errores.length, 1);
+    assert.equal(errores[0].campo, campos[1]);
+    assert.match(errores[0].mensaje, /email.*teléfono/i);
+});
+
+test('con un solo medio de contacto alcanza', () => {
+    assert.deepEqual(validarCampos([campo('email', 'a@b.co'), campo('tel', '')]), []);
+    assert.deepEqual(validarCampos([campo('email', ''), campo('tel', '11 5555-0000')]), []);
+});
+
+test('un medio mal escrito se avisa aunque el otro esté bien', () => {
+    const campos = [campo('email', 'a@b'), campo('tel', '11 5555-0000')];
+    assert.deepEqual(validarCampos(campos).map((e) => e.campo), [campos[0]]);
+    assert.equal(validarCampos([campo('tel', '123')]).length, 1);
+});
+
+test('los obligatorios vacíos dan un error cada uno, sin repetir el del contacto', () => {
+    const campos = [campo('text', '', true), campo('tel', '', true)];
+    assert.deepEqual(validarCampos(campos).map((e) => e.campo), campos);
+});
+
+test('un formulario sin medios de contacto no exige lo que no pregunta', () => {
+    assert.deepEqual(validarCampos([campo('text', '')]), []);
+});

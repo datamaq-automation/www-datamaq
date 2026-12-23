@@ -281,9 +281,11 @@ contact:
         - id: "contacto-email"
           label: "Email corporativo / de contacto"
           autocomplete: "email"
+          helper: "Con uno de los dos alcanza"
         - id: "contacto-telefono"
           label: "Teléfono / WhatsApp de contacto"
           autocomplete: "tel"
+          helper: "Con uno de los dos alcanza"
 
 legal:
   text: "La información publicada es referencial y puede actualizarse según alcance, tablero, señales disponibles, conectividad, sistema destino y condiciones de implementación."

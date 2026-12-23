@@ -157,6 +157,25 @@
     box-shadow: 0 0 0 3px rgba(var(--dm-accent-orange-rgb), .25);
 }
 
+.c-contact__campo-error {
+    margin: .4rem 0 0;
+    color: #fca5a5; /* 9:1 sobre el fondo del formulario */
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+/* Al recibir el foco, que la etiqueta no quede debajo del encabezado fijo. */
+.c-contact__step-title,
+.c-contact form :is(input, select, textarea),
+form[data-component="contact-form"] :is(input, select, textarea) {
+    scroll-margin-top: calc(var(--sticky-header-offset) + 3rem);
+}
+
+.c-contact__step-title:focus,
+.c-contact [role="status"]:focus {
+    outline: none; /* reciben foco solo para anunciarse, no son controles */
+}
+
 .c-contact__helper {
     display: block;
     font-size: .72rem;
