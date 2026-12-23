@@ -1,8 +1,7 @@
-"""src/infrastructure/cli/medir_contencion.py — Tasa de contención del bot, desde el registro.
-
-Uso: journalctl -u SERVICIO --since "7 days ago" | python -m src.infrastructure.cli.medir_contencion
-"""
+"""src/infrastructure/cli/medir_contencion.py — Tasa de contención del bot, desde el registro."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# journalctl -u SERVICIO --since "7 days ago" | python3 -m src.infrastructure.cli.medir_contencion
 
 import sys
 

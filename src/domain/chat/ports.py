@@ -4,7 +4,7 @@
 from abc import ABC, abstractmethod
 from typing import Any
 
-from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Prioridad, Respuesta, RespuestaConocida
+from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Prioridad, Respuesta
 
 
 class ResponderGateway(ABC):
@@ -12,18 +12,6 @@ class ResponderGateway(ABC):
 
     @abstractmethod
     def responder(self, estado: EstadoChat, entrada: str, contexto: ContextoChat) -> Respuesta:
-        raise NotImplementedError
-
-
-class ConocimientoGateway(ABC):
-    """Lo que el bot puede contestar sin una persona. Solo textos ya aprobados."""
-
-    @abstractmethod
-    def responder_pregunta(self, texto: str) -> RespuestaConocida | None:
-        raise NotImplementedError
-
-    @abstractmethod
-    def aviso_fuera_de_alcance(self) -> str:
         raise NotImplementedError
 
 

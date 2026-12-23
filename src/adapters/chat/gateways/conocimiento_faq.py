@@ -5,11 +5,10 @@ from collections.abc import Mapping
 
 from src.domain.asistente.services.dialogo import IndiceFaq, normalizar
 from src.domain.chat.entities import RespuestaConocida
-from src.domain.chat.ports import ConocimientoGateway
 
 
-class ConocimientoFaq(ConocimientoGateway):
-    """Busca por parecido entre las formas de preguntar y devuelve el texto publicado."""
+class ConocimientoFaq:
+    """Lo que el bot puede contestar sin una persona. Busca por parecido entre las formas de preguntar y devuelve el texto publicado."""
 
     def __init__(self, indice: IndiceFaq | None, textos: Mapping[str, str]) -> None:
         self._indice = indice

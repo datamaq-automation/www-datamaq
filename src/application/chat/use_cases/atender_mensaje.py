@@ -64,6 +64,16 @@ def _acaba_de_saludar(estado: EstadoChat) -> bool:
     return estado.paso is Paso.CONTACTO and not estado.contacto
 
 
+def _anotar_vuelta(entrada: EntradaChat, *, derivada: bool, faqs: str) -> None:
+    """Para medir la contención: solo ids y resultado, nunca lo que la persona escribió."""
+    logger.info(
+        "[Chat] Vuelta: conversacion=%s derivada=%s faqs=%s",
+        entrada.conversacion_id,
+        "si" if derivada else "no",
+        faqs or "-",
+    )
+
+
 class AtenderMensaje:
     """Orquesta una vuelta del bot: decide, registra el lead, responde y, al terminar, pasa a una persona."""
 
@@ -105,13 +115,7 @@ class AtenderMensaje:
             eco=entrada.texto if entrada.desde_seleccion else "",
         )
         await self._publicar(entrada, respuesta, nuevo)
-        # Para medir la contención: solo ids y resultado, nunca lo que la persona escribió.
-        logger.info(
-            "[Chat] Vuelta: conversacion=%s derivada=%s faqs=%s",
-            entrada.conversacion_id,
-            "si" if respuesta.derivar else "no",
-            nuevo.faqs or "-",
-        )
+        _anotar_vuelta(entrada, derivada=respuesta.derivar, faqs=nuevo.faqs)
         if respuesta.derivar:
             return "derivado"
         return "saludado" if _acaba_de_saludar(nuevo) else "respondido"

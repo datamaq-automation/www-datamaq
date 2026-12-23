@@ -1,6 +1,7 @@
 """tests/unit/test_chat_preguntas.py — El bot contesta, filtra, prioriza y se puede medir (#285)."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import io
 import json
 import logging
 from datetime import datetime
@@ -14,6 +15,7 @@ from src.application.chat.dtos.chatwoot_dto import EntradaChat
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.chat.use_cases.medir_contencion import medir_contencion
 from src.domain.chat.entities import FUERA_DE_ALCANCE, ContextoChat, EstadoChat, Paso, Prioridad, Respuesta
+from src.infrastructure.cli import medir_contencion as cli_contencion
 from src.infrastructure.composicion.chat import crear_responder
 from tests.unit.test_chat_flujo import ChatSimulado, LeadsSimulados
 
@@ -168,6 +170,13 @@ async def test_la_contencion_se_mide_sin_guardar_lo_que_se_escribio(caplog: pyte
     assert len(vueltas) == 6
     assert "5555" not in "".join(vueltas)
     assert "zonas" not in "".join(vueltas)
+
+
+def test_el_comando_resume_el_registro(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    registro = "INFO app: [Chat] Vuelta: conversacion=1 derivada=no faqs=precios\notra línea\n"
+    monkeypatch.setattr("sys.stdin", io.StringIO(registro))
+    assert cli_contencion.main() == 0
+    assert "Resueltas por el bot: 1 (contención 100%)" in capsys.readouterr().out
 
 
 @pytest.mark.asyncio

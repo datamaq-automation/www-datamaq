@@ -4,6 +4,7 @@
 import re
 from dataclasses import replace
 
+from src.adapters.chat.gateways.conocimiento_faq import ConocimientoFaq
 from src.adapters.chat.gateways.responder_por_reglas import PIDE_PERSONA, elige_linea, es_contacto, pregunta_pendiente
 from src.domain.chat.entities import (
     FUERA_DE_ALCANCE,
@@ -14,7 +15,7 @@ from src.domain.chat.entities import (
     Prioridad,
     Respuesta,
 )
-from src.domain.chat.ports import ConocimientoGateway, ResponderGateway
+from src.domain.chat.ports import ResponderGateway
 
 # Una localidad («Pilar») o una descripción se parecen a una pregunta frecuente: solo se contesta lo que se pregunta.
 _ES_PREGUNTA = re.compile(
@@ -41,7 +42,7 @@ def _prioridad(estado: EstadoChat) -> Prioridad:
 class ResponderConPreguntas(ResponderGateway):
     """Envuelve al flujo guiado: contesta lo que ya está escrito y deja el resto como estaba."""
 
-    def __init__(self, guiado: ResponderGateway, conocimiento: ConocimientoGateway) -> None:
+    def __init__(self, guiado: ResponderGateway, conocimiento: ConocimientoFaq) -> None:
         self._guiado = guiado
         self._conocimiento = conocimiento
 
