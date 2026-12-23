@@ -66,7 +66,7 @@
 
 .c-cursos-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
     gap: 2rem;
     padding-top: 3rem;
 }
@@ -1209,6 +1209,19 @@ pre.c-code-block--output code {
     background-color: rgba(var(--dm-surface-1-rgb), 0.3);
 }
 
+/* Rutas y fórmulas largas pasan de renglón: sin esto ensanchan toda la página en un celular (WCAG 1.4.10). */
+:is(.c-lesson-body, .c-curso-detail__body) :not(pre) > code {
+    overflow-wrap: anywhere;
+}
+.c-lesson-body .katex-display > .katex > .katex-html {
+    white-space: normal;
+}
+@media (max-width: 22.5rem) {
+    .c-lesson-body .katex-display {
+        font-size: 0.8em;
+    }
+}
+
 /* --- Barra de Navegación de Lecciones --- */
 .c-lesson-navigation {
     display: grid;
@@ -1494,7 +1507,7 @@ body:has(.c-lesson-layout) .c-home-dock,
 
 /* Tablas de las lecciones a 320 px: cortan con guion en lugar de ensanchar la página (WCAG 1.4.10). */
 @media (max-width: 575.98px) {
-    .c-lesson-body :is(th, td) {
+    :is(.c-lesson-body, .c-curso-detail__body) :is(th, td) {
         overflow-wrap: anywhere;
         hyphens: auto;
     }
