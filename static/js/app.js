@@ -5,6 +5,7 @@ import { FormManager } from './formularios/arranque.js';
 import { getAttributionSource, getRawReferrer } from './atribucion/arranque.js';
 import { captureAndPersistCampaign, updateWhatsAppLinks } from './whatsapp/arranque.js';
 import { initDirectContactTracking, initEmailProtection } from './contacto/arranque.js';
+import { initMenuCelular } from './navegacion/arranque.js';
 import { initChatbotWidget } from './chatbot/arranque.js';
 import { initChatwootLauncher } from './chat/arranque.js';
 import * as logger from './compartido/logger.js';
@@ -29,6 +30,13 @@ document.addEventListener("DOMContentLoaded", () => {
         updateWhatsAppLinks();
     } catch (e) {
         logger.error("[App] Fallo al actualizar enlaces dinámicos de WhatsApp:", e);
+    }
+
+    // 0b. Menú de navegación en celular
+    try {
+        initMenuCelular();
+    } catch (e) {
+        logger.error("[App] Fallo al inicializar el menú:", e);
     }
 
     // 1. Cookies y consentimiento (Fail-closed)

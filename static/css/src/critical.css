@@ -67,6 +67,7 @@ html { scroll-behavior: smooth; }
 .c-home-header__brand { display: inline-flex; align-items: center; gap: .75rem; color: var(--dm-text-0); font-weight: 800; text-decoration: none; letter-spacing: .02em; }
 .c-home-header__brand-icon { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: rgba(var(--dm-accent-orange-rgb), .14); color: rgb(var(--dm-accent-orange-rgb)); font-size: 1.15rem; }
 .c-home-header__nav { display: flex; align-items: center; gap: 1.5rem; }
+@media (max-width: 991.98px) { .c-home-header__nav { display: none; } }
 .c-home-header__nav-link { position: relative; color: rgba(var(--dm-text-0-rgb), .8); text-decoration: none; font-size: .95rem; padding-bottom: .2rem; transition: color .25s; }
 .c-home-header__nav-link:hover { color: rgb(var(--dm-accent-orange-rgb)); }
 .c-home-header__cta { min-height: 2.65rem; white-space: nowrap; }

@@ -8,7 +8,6 @@ import pytest
 from tests.e2e.navegador.conftest import AbrirPagina
 
 AXE = Path(__file__).resolve().parents[3] / "node_modules" / "axe-core" / "axe.min.js"
-REFLOW = "datamaq-automation/0-datamaq-orquestador#278"
 SEMANTICA = "datamaq-automation/0-datamaq-orquestador#280"
 
 # Una página por tipo de plantilla.
@@ -26,7 +25,6 @@ ANCHOS = [320, 390, 1366]
 # Deuda conocida: (página, regla) -> Issue que la corrige. Al corregirla el test exige borrarla de acá,
 # así la lista solo puede achicarse.
 CONOCIDAS: dict[tuple[str, str], str] = {
-    **{(pagina, "desborde"): REFLOW for pagina in PAGINAS},
     ("home", "scrollable-region-focusable"): SEMANTICA,
     ("home", "target-size"): SEMANTICA,
     ("industria", "heading-order"): SEMANTICA,
