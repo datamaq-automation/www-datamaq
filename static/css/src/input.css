@@ -99,53 +99,6 @@ img {
     padding-bottom: var(--floating-safe-area);
 }
 
-/* Botón de chat (Chatwoot): a la izquierda, para no superponerse con el FAB de WhatsApp (derecha). */
-.c-chat-fab {
-    position: fixed;
-    bottom: calc(var(--fab-offset, 1rem) + env(safe-area-inset-bottom, 0px));
-    left: 1.5rem;
-    z-index: var(--z-index-whatsapp);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 48px;
-    padding: 0.625rem 1.125rem;
-    border: none;
-    border-radius: 9999px;
-    background-color: var(--dm-accent-orange, #ff6a00);
-    color: #111;
-    font-weight: 600;
-    box-shadow: 0 .75rem 1.75rem rgba(0, 0, 0, 0.35);
-    cursor: pointer;
-}
-
-.c-chat-fab:focus-visible {
-    outline: 3px solid #fff;
-    outline-offset: 4px;
-}
-
-body.has-consent-banner .c-chat-fab {
-    bottom: calc(var(--fab-offset, 1rem) + env(safe-area-inset-bottom, 0px) + var(--cookie-banner-height, 6rem) + .75rem);
-}
-
-body.dmq-offcanvas-open .c-chat-fab,
-body.offcanvas-open .c-chat-fab {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-}
-
-@media (max-width: 767.98px) {
-    .c-chat-fab {
-        left: 1rem;
-        bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
-    }
-
-    body.has-consent-banner .c-chat-fab {
-        bottom: calc(env(safe-area-inset-bottom, 0px) + var(--cookie-banner-height, 6rem) + .75rem);
-    }
-}
-
 .c-cta-stack {
     display: flex;
     flex-direction: column;
@@ -337,7 +290,7 @@ body.offcanvas-open .c-chat-fab {
    5. IMPORTACIÓN DE HOJAS DE ESTILOS LEGACY (Unificadas en el bundle)
    ========================================================================== */
 @import "../CookieBanner.css";
-@import "../WhatsappFab.css";
+@import "../Flotantes.css";
 @import "../useContactPageActions.css";
 @import "../LegalPage.css";
 @import "../cursos.css";

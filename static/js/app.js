@@ -107,6 +107,13 @@ document.addEventListener("DOMContentLoaded", () => {
         logger.error("[App] Fallo al inicializar ChatwootLauncher:", e);
     }
 
+    // 3e. Asistente propio (ASISTENTE_HABILITADO): su código se descarga solo si la página lo tiene.
+    if (document.querySelector('[data-component="asistente-fab"]')) {
+        import('./asistente/arranque.js')
+            .then(({ initAsistenteWidget }) => initAsistenteWidget())
+            .catch((e) => logger.error("[App] Fallo al inicializar AsistenteWidget:", e));
+    }
+
     // 4. Tracking & Notificaciones WhatsApp (GA4, Google Ads y Notificación Backend a Telegram)
     try {
         /** @type {NodeListOf<HTMLAnchorElement>} */

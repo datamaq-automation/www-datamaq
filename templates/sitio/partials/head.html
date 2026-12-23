@@ -25,6 +25,9 @@
 
     <!-- CSS Principal de la Aplicación -->
     <link rel="stylesheet" href="{{ url_para('static', path='css/index.css') }}?v={{ static_version() }}">
+    {% if config.ASISTENTE_HABILITADO %}
+    <link rel="stylesheet" href="{{ url_para('static', path='css/asistente.css') }}?v={{ static_version() }}">
+    {% endif %}
 
     <script>
         window.APP_CONFIG = {

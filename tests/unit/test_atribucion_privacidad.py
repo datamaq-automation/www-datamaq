@@ -126,7 +126,7 @@ def test_revocar_y_rechazar_consentimiento_limpian_atribucion_en_localstorage() 
         "};\n"
         "globalThis.window = { location: { reload: () => { reloads += 1; } } };\n"
         "const clases = () => { const s = new Set(); return { add: (c) => s.add(c), remove: (c) => s.delete(c), has: (c) => s.has(c) }; };\n"
-        "globalThis.document = { body: { classList: clases() } };\n"
+        "globalThis.document = { body: { classList: clases(), style: { setProperty() {} } }, querySelector: () => null };\n"
         f"const cookieMod = await import({json.dumps(url_modulo('consentimiento/arranque.js'))});\n"
         "cookieMod.revokeConsent();\n"
         "const trasRevocar = { ...store };\n"

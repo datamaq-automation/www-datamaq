@@ -84,7 +84,7 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
     ),
     Excepcion(
         regla="test_css_reglas",
-        ruta="static/css/WhatsappFab.css",
+        ruta="static/css/Flotantes.css",
         motivo="Cambiar estas reglas puede alterar lo que se ve.",
         issue=ISSUE_270,
     ),

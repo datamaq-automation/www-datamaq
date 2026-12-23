@@ -1,0 +1,228 @@
+/* ==========================================================================
+   Widget del Asistente Técnico DataMaq
+   Usa exclusivamente tokens de static/css/src/tokens.css.
+   ========================================================================== */
+
+.c-asistente-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--dm-border-1);
+    border-radius: 9999px;
+    background: var(--dm-surface-1);
+    color: var(--dm-text-0);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 12px 28px var(--dm-bg-0);
+    transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.c-asistente-fab:hover,
+.c-asistente-fab:focus-visible {
+    border-color: var(--dm-data-cyan);
+    background: var(--dm-bg-1);
+    transform: translateY(-1px);
+    outline: none;
+}
+
+.c-asistente-fab__dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 9999px;
+    background: var(--dm-data-cyan);
+    flex-shrink: 0;
+}
+
+.c-asistente-panel {
+    /* Dentro de .c-flotantes: se abre arriba de los botones, a cualquier altura que estén. */
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + .75rem);
+    width: min(24rem, calc(100vw - 2rem));
+    max-height: min(34rem, calc(100dvh - var(--flotantes-base) - 9.5rem));
+    display: flex;
+    flex-direction: column;
+    background: var(--dm-surface-0);
+    border: 1px solid var(--dm-border-1);
+    border-radius: var(--dm-radius-1);
+    box-shadow: 0 20px 44px var(--dm-bg-0);
+    overflow: hidden;
+}
+
+.c-asistente-panel[hidden] {
+    display: none;
+}
+
+.c-asistente-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: var(--dm-surface-1);
+    border-bottom: 1px solid var(--dm-border-0);
+}
+
+.c-asistente-panel__titulo {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--dm-text-0);
+}
+
+.c-asistente-panel__cerrar {
+    background: transparent;
+    border: none;
+    color: var(--dm-text-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+}
+
+.c-asistente-panel__cerrar:hover {
+    color: var(--dm-text-0);
+}
+
+.c-asistente-panel__mensajes {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.c-asistente-msg {
+    max-width: 88%;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.65rem;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.c-asistente-msg--bot {
+    align-self: flex-start;
+    background: var(--dm-surface-1);
+    border: 1px solid var(--dm-border-0);
+    color: var(--dm-text-0);
+}
+
+.c-asistente-msg--operador {
+    align-self: flex-start;
+    background: var(--dm-bg-1);
+    border: 1px solid var(--dm-data-cyan);
+    color: var(--dm-text-0);
+}
+
+.c-asistente-msg--usuario {
+    align-self: flex-end;
+    background: var(--dm-data-cyan);
+    color: var(--dm-bg-0);
+    font-weight: 600;
+}
+
+.c-asistente-opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0 0.85rem 0.6rem;
+}
+
+.c-asistente-chip {
+    background: var(--dm-surface-1);
+    border: 1px solid var(--dm-border-1);
+    color: var(--dm-text-0);
+    border-radius: 9999px;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.c-asistente-chip:hover {
+    border-color: var(--dm-data-cyan);
+    color: var(--dm-accent-orange);
+}
+
+.c-asistente-contacto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.65rem 0.85rem;
+    border-top: 1px solid var(--dm-border-0);
+    background: var(--dm-surface-1);
+}
+
+.c-asistente-contacto input {
+    background: var(--dm-bg-0);
+    border: 1px solid var(--dm-border-1);
+    border-radius: 0.4rem;
+    color: var(--dm-text-0);
+    padding: 0.4rem 0.6rem;
+    font-size: 0.82rem;
+}
+
+.c-asistente-panel__form {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.65rem 0.85rem;
+    border-top: 1px solid var(--dm-border-0);
+    background: var(--dm-surface-1);
+}
+
+.c-asistente-panel__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: var(--dm-bg-0);
+    border: 1px solid var(--dm-border-1);
+    border-radius: 0.5rem;
+    color: var(--dm-text-0);
+    padding: 0.5rem 0.7rem;
+    font-size: 0.85rem;
+}
+
+.c-asistente-panel__btn {
+    min-height: 36px;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--dm-border-1);
+    background: var(--dm-bg-1);
+    color: var(--dm-text-0);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.c-asistente-panel__btn--enviar {
+    background: var(--dm-data-cyan);
+    border-color: var(--dm-data-cyan);
+    color: var(--dm-bg-0);
+}
+
+.c-asistente-panel__btn--grabando {
+    background: var(--dm-accent-orange);
+    border-color: var(--dm-data-cyan);
+    color: var(--dm-bg-0);
+}
+
+.c-asistente-wa-link {
+    display: inline-block;
+    margin: 0.35rem 0.85rem 0.65rem;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--dm-status-green);
+    color: var(--dm-bg-0);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.c-asistente-wa-link:hover {
+    background: var(--dm-status-green-hover);
+}

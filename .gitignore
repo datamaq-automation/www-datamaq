@@ -18,3 +18,4 @@ uv.lock
 data/content/pricing_structure.yaml
 data/ads/
 public/
+data/asistente.db*

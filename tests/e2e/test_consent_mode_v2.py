@@ -154,7 +154,7 @@ def _banner(consentimiento_previo: str | None, accion: str | None) -> dict[str, 
         " setItem: (k, v) => { almacen[k] = String(v); }, removeItem: (k) => { delete almacen[k]; } };\n"
         "const clases = () => { const s = new Set(); return { add: (c) => s.add(c), remove: (c) => s.delete(c),"
         " has: (c) => s.has(c) }; };\n"
-        "globalThis.document = { body: { classList: clases() } };\n"
+        "globalThis.document = { body: { classList: clases(), style: { setProperty() {} } }, querySelector: () => null };\n"
         "const boton = () => { const h = []; return { addEventListener: (_e, f) => h.push(f), click: () => h.forEach((f) => f()) }; };\n"
         "const banner = { classList: clases() }; const aceptar = boton(); const rechazar = boton();\n"
         "let cargas = 0;\n"
