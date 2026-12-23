@@ -32,19 +32,18 @@ def test_crea_las_tablas_y_repetirlo_conserva_los_datos(tmp_path: Path, monkeypa
 
 @pytest.mark.parametrize("url", ["mysql+aiomysql://usuario:secreta@127.0.0.1/leads", "sqlite+aiosqlite:///:memory:"])
 def test_se_niega_si_no_es_un_archivo_sqlite_local(
-    url: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    url: str, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     assert _correr(monkeypatch, url) == 1
-    salida = capsys.readouterr()
-    assert "SQLite local" in salida.err
-    assert "secreta" not in salida.err + salida.out
+    assert "SQLite local" in caplog.text
+    assert "secreta" not in caplog.text
 
 
 def test_avisa_si_la_base_es_de_una_version_anterior(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     archivo = tmp_path / "leads.db"
     with sqlite3.connect(archivo) as base:
         base.execute("CREATE TABLE leads (id VARCHAR(36) PRIMARY KEY)")
     assert _correr(monkeypatch, f"sqlite+aiosqlite:///{archivo}") == 1
-    assert "leads.name" in capsys.readouterr().err
+    assert "leads.name" in caplog.text

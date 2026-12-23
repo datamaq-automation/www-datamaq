@@ -1,7 +1,4 @@
-"""src/infrastructure/cli/preparar_base_local.py — Crea las tablas de la base SQLite de desarrollo.
-
-Solo para la máquina de quien desarrolla: en staging y producción el esquema lo maneja Alembic.
-"""
+"""src/infrastructure/cli/preparar_base_local.py — Crea las tablas de la base SQLite de desarrollo."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
@@ -16,6 +13,10 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from src.infrastructure.persistence.models.leads import Base
 from src.infrastructure.settings import config
+from src.infrastructure.settings.logger import setup_logger
+
+# Solo para la máquina de quien desarrolla: en staging y producción el esquema lo maneja Alembic.
+logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
 
 
 class BaseNoLocalError(ValueError):
@@ -60,16 +61,16 @@ def main() -> int:
     try:
         faltantes = asyncio.run(preparar(config.require_database_url()))
     except BaseNoLocalError as exc:
-        print(f"Error: {exc}", file=sys.stderr)
+        logger.error("%s", exc)  # noqa: TRY400 — es un aviso para la persona, no una falla
         return 1
     if faltantes:
-        print(
-            f"Error: la base local es de una versión anterior y le faltan columnas: {', '.join(faltantes)}.\n"
-            "Mové el archivo a otro lado (guardalo si tiene datos que te sirvan) y volvé a correr este comando.",
-            file=sys.stderr,
+        logger.error(
+            "La base local es de una versión anterior y le faltan columnas: %s. Mové el archivo a otro lado "
+            "(guardalo si tiene datos que te sirvan) y volvé a correr este comando.",
+            ", ".join(faltantes),
         )
         return 1
-    print("Base local lista.")
+    logger.info("Base local lista.")
     return 0
 
 

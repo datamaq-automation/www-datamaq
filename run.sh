@@ -47,16 +47,16 @@ if [ ! -f .env ]; then
 fi
 
 if [ ! -d "$VENV_DIR" ]; then
-  python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' || {
+  if [[ ! "$(python3 --version)" =~ ^Python\ 3\.1[2-9] ]]; then
     echo "Hace falta Python 3.12 o superior; python3 es $(python3 --version)." >&2
     exit 1
-  }
+  fi
   echo "Creando el entorno virtual en $VENV_DIR/..."
   python3 -m venv "$VENV_DIR"
 fi
 # shellcheck disable=SC1091
 source "$VENV_DIR/bin/activate"
-if ! python -c 'import uvicorn, greenlet' >/dev/null 2>&1; then
+if ! python -m pip show -q uvicorn greenlet >/dev/null 2>&1; then
   echo "Instalando dependencias desde requirements.txt..."
   pip install -r requirements.txt
 fi
