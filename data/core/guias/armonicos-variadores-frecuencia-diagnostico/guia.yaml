@@ -6,7 +6,7 @@ category: "Calidad de Red & Potencia"
 reading_time: "6 min de lectura"
 summary: "Los variadores de frecuencia bajan el consumo activo pero inyectan corrientes armónicas en la instalación. Guía de diagnóstico bajo estándar IEEE 519 para evitar sobrecalentamientos y disparos de protecciones."
 problem: "La presencia de armónicos de orden elevado genera sobrecalentamiento de transformadores y conductores neutros, disparos espurios de diferenciales y fallas en electrónica de control."
-solution: "Medición de espectro armónico y THD con analizador Powermeter SmartPlus en tablero general y seccionales críticos, y especificación de mitigación según orden dominante."
+solution: "Medición de espectro armónico y THD con analizador Powermeter Smart Pro en tablero general y seccionales críticos, y especificación de mitigación según orden dominante."
 key_takeaways:
   - "Un variador de frecuencia es una carga no lineal que inyecta corrientes armónicas en la red."
   - "El riesgo principal es el sobrecalentamiento térmico en transformadores, neutros y fallas en electrónica."
@@ -45,7 +45,7 @@ content: |
   * **Espectro por orden armónico:** la magnitud de cada componente, al menos hasta el orden 25. Acá se ve si domina el 5°, el 7°, el 11° o el 13°, que es lo que determina el tipo de mitigación.
   * **Corriente de neutro y desbalance de fases:** cuantifica cuánto del problema proviene de cargas monofásicas no lineales.
 
-  La medición se hace con el analizador **Powermeter SmartPlus** sobre el tablero general y, cuando hay que aislar responsabilidades, también sobre el seccional que alimenta los variadores.
+  La medición se hace con el analizador **Powermeter Smart Pro** sobre el tablero general y, cuando hay que aislar responsabilidades, también sobre el seccional que alimenta los variadores.
 
   ---
 

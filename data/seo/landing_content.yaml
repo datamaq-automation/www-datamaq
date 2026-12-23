@@ -64,9 +64,9 @@ industrias:
     title: "Soluciones para la Industria Plástica"
     paragraphs:
       - "En plantas de inyección, extrusión y soplado, los ciclos de máquinas, la temperatura de pirómetros y el consumo de compresores y chillers son factores críticos de costo. Capturar datos operativos ayuda a reducir tiempos muertos y optimizar la potencia contratada."
-      - "Instalamos Powermeter Gateway para digitalizar pirómetros (PT100/4-20mA), SmartPlus para telemetría eléctrica y Automate para corte inteligente de cargas no prioritarias."
+      - "Instalamos Powermeter Gateway para leer equipos con Modbus, Automate para sensores de 4-20 mA y corte de cargas no prioritarias, y SmartPlus para telemetría eléctrica."
     bullets:
-      - "Retrofit IoT con Powermeter Gateway en inyectoras, extrusoras, pirómetros y chillers"
+      - "Retrofit IoT con Powermeter Gateway y Automate en inyectoras, extrusoras, pirómetros y chillers"
       - "Control inteligente de demanda máxima y compresores con Powermeter Automate"
       - "Telemetría de temperatura en tiempo real y alerta de anomalías térmicas"
 
@@ -131,19 +131,19 @@ industrias:
     title: "Soluciones para la Industria Metalúrgica"
     paragraphs:
       - "Hornos, soldadoras, plegadoras, centros de mecanizado CNC y hornos de tratamiento térmico definen el perfil de alta potencia de la metalurgia. Medir consumos por celda de trabajo permite recontratar la potencia justa, mitigar recargos y proteger la electrónica sensible."
-      - "Realizamos relevamientos en plantas metalmecánicas para instalar hardware Powermeter (SmartPlus, Gateway, Automate) y diagnosticar armónicos y demanda."
+      - "Realizamos relevamientos en plantas metalmecánicas para instalar hardware Powermeter (Smart Pro, Gateway, Automate) y diagnosticar armónicos y demanda."
     bullets:
       - "Monitoreo de energía y distorsión armónica en hornos y máquinas herramienta"
-      - "Retrofit IoT en pirómetros y balanzas industriales con Powermeter Gateway"
+      - "Retrofit IoT en pirómetros y balanzas industriales con Powermeter Gateway y Automate"
       - "Adecuación de potencia contratada y mitigación de excesos de demanda"
 
   siderurgica:
     title: "Soluciones para la Industria Siderúrgica"
     paragraphs:
       - "La industria siderúrgica opera con procesos continuos de altísima exigencia: hornos eléctricos, colada continua, laminadores y bombas de refrigeración. Medir calidad de energía, temperatura y variables de proceso permite anticipar fallas, reducir paradas imprevistas y optimizar contratos de potencia."
-      - "Trabajamos con plantas siderúrgicas para instalar analizadores Powermeter SmartPlus, telemetría de calidad de red y control lógico de corte con Automate."
+      - "Trabajamos con plantas siderúrgicas para instalar analizadores Powermeter Smart Pro, telemetría de calidad de red y control lógico de corte con Automate."
     bullets:
-      - "Monitoreo de calidad de energía en hornos y laminadores con SmartPlus"
+      - "Monitoreo de calidad de energía en hornos y laminadores con Smart Pro"
       - "Diagnóstico de armónicos, calidad de red y demanda máxima"
       - "Captura de variables de temperatura y proceso en líneas críticas"
 
@@ -151,17 +151,17 @@ industrias:
     title: "Soluciones para la Industria de Cables"
     paragraphs:
       - "La fabricación de cables involucra trefilería, extrusión de aislación, cableado y ensayos de calidad. El control de tensión, temperatura y velocidad son críticos para la calidad del producto final. La distorsión armónica de los variadores de frecuencia afecta tanto la medición como la vida útil de los equipos."
-      - "Realizamos diagnóstico de calidad de energía en plantas de cables, medición con Powermeter SmartPlus conectado a los TI y TV existentes y operativos de la planta (sin obras ni intervenciones en la instalación de media tensión) y retrofit IoT con Gateway y Automate para telemetría de pirómetros y variadores VFD."
+      - "Realizamos diagnóstico de calidad de energía en plantas de cables, medición con Powermeter Smart Pro conectado a los TI y TV existentes y operativos de la planta (sin obras ni intervenciones en la instalación de media tensión) y retrofit IoT con Gateway y Automate para telemetría de pirómetros y variadores VFD."
     bullets:
       - "Calidad de energía y armónicos en plantas de trefilería y extrusión"
-      - "Retrofit IoT con Powermeter Gateway en líneas de extrusión y pirómetros"
+      - "Retrofit IoT con Powermeter Gateway y Automate en líneas de extrusión y pirómetros"
       - "Monitoreo de tensión, temperatura y variables operativas de proceso"
 
   energia:
     title: "Eficiencia Energética para Plantas Industriales"
     paragraphs:
       - "Servicios integrales de auditoría eléctrica, recontratación de potencia y telemetría de variables operativas para plantas industriales en Zona Norte del GBA. Diagnóstico de armónicos IEEE 519 y optimización de curvas de carga."
-      - "Instalación en campo de la suite Powermeter (SmartPlus, Gateway y Automate) para telemetría, control de picos y eficiencia energética."
+      - "Instalación en campo de la suite Powermeter (SmartPlus, Smart Pro, Gateway y Automate) para telemetría, control de picos y eficiencia energética."
     bullets:
       - "Auditoría de curva de carga y optimización de potencia contratada"
       - "Telemetría de demanda y análisis de armónicos IEEE 519"
@@ -179,11 +179,11 @@ localidades:
         paragraphs:
           - "Garín concentra la mayor densidad industrial del partido de Escobar. El Parque Industrial Garín y los corredores de la Ruta 26 y el Ramal Escobar de la Panamericana reúnen plantas gráficas, plásticas, metalúrgicas, papeleras y de alimentos que operan con suministros T2 y T3 (la distribuidora de cada planta se confirma con la factura). Es también nuestra base operativa: los relevamientos en Garín se coordinan sin viático."
           - "El problema recurrente en la zona no es la falta de energía sino la calidad con la que se consume y la potencia contratada mal dimensionada. Motores de gran porte, compresores en ciclo intermitente, prensas y variadores de frecuencia generan distorsión armónica, desbalances de fase y picos de demanda cuartohoraria que encarecen la factura eléctrica bajo la Res. ENRE 304/2025."
-          - "Trabajamos con un analizador de redes Powermeter SmartPlus instalado en el tablero general durante un ciclo productivo completo, para medir potencia activa, armónicos y curva de demanda con la planta en carga real. Sobre esa medición evaluamos si la potencia contratada está sobredimensionada o si existen excesos evitables, que es una de las fugas de dinero más comunes en las plantas de la zona."
-          - "Para las máquinas que ya están en la línea y no se van a reemplazar, el retrofit con Powermeter Gateway digitaliza balanzas, pirómetros PT100, variadores y PLC existentes por Modbus RS485 o 4-20 mA, sin tocar la lógica de control. Los datos quedan disponibles en telemetría cloud y Asistente de IA (Servidor MCP para Claude en la Web y Desktop) bonificados de cortesía sin programas instalados."
+          - "Trabajamos con un analizador de redes Powermeter Smart Pro instalado en el tablero general durante un ciclo productivo completo, para medir potencia activa, armónicos y curva de demanda con la planta en carga real. Sobre esa medición evaluamos si la potencia contratada está sobredimensionada o si existen excesos evitables, que es una de las fugas de dinero más comunes en las plantas de la zona."
+          - "Para las máquinas que ya están en la línea y no se van a reemplazar, el retrofit digitaliza balanzas, pirómetros, variadores y PLC existentes: con Powermeter Gateway si tienen Modbus y con Automate si entregan 4-20 mA, sin tocar la lógica de control. Los datos quedan disponibles en telemetría cloud y Asistente de IA (Servidor MCP para Claude en la Web y Desktop) bonificados de cortesía sin programas instalados."
         bullets:
           - "Base operativa propia en Garín: relevamiento coordinado sin viático"
-          - "Auditoría en carga con analizador SmartPlus sobre tablero general y seccionales"
+          - "Auditoría en carga con analizador Smart Pro sobre tablero general y seccionales"
           - "Verificación de potencia contratada T2/T3 y análisis de armónicos IEEE 519"
           - "Retrofit IoT sobre maquinaria existente por Modbus RS485 y 4-20 mA"
           - "Rubros habituales en la zona: gráfica, plástica, metalúrgica, papelera y alimentos"
@@ -205,7 +205,7 @@ localidades:
         paragraphs:
           - "Belén de Escobar es la cabecera del partido y concentra actividad comercial, logística y de transformación alrededor del casco urbano y del corredor de la Ruta 25. El perfil productivo es más fragmentado que el de Garín: predominan pymes de menor porte, depósitos con cámaras de frío, talleres metalúrgicos y establecimientos vinculados a la floricultura y la agroindustria."
           - "En este tipo de suministros el costo eléctrico suele estar dominado por dos factores que no se ven en la factura a simple vista: picos de demanda cuartohorarios de motores y equipos de refrigeración que trabajan en ciclo, y una potencia contratada que quedó fijada años atrás y ya no corresponde al consumo actual. Ambos se corrigen con medición, no con recambio de maquinaria."
-          - "El trabajo arranca con una auditoría en carga sobre el tablero general con analizador Powermeter SmartPlus. Medimos potencia activa, armónicos, desbalance de fases y picos de demanda a lo largo de un ciclo completo de operación. Con esos datos se determina si conviene recontratar la potencia bajo Res. ENRE 304/2025 o redistribuir arranques."
+          - "El trabajo arranca con una auditoría en carga sobre el tablero general con analizador Powermeter Smart Pro. Medimos potencia activa, armónicos, desbalance de fases y picos de demanda a lo largo de un ciclo completo de operación. Con esos datos se determina si conviene recontratar la potencia bajo Res. ENRE 304/2025 o redistribuir arranques."
           - "Para plantas que quieren visibilidad continua y no sólo un diagnóstico puntual, dejamos instalada telemetría cloud y Asistente de IA (Servidor MCP para Claude en la Web y Desktop) bonificados al 100% de cortesía para consultar desde el navegador o celular sin software instalado. Sobre la misma infraestructura se puede sumar después la captura de variables de proceso mediante Powermeter Gateway."
         bullets:
           - "Cobertura sin viático desde la base en Garín, a menos de 10 km"
@@ -232,7 +232,7 @@ localidades:
         paragraphs:
           - "Tigre es la cabecera de un partido con dos perfiles productivos bien distintos: la zona continental, con parques industriales y logística pesada sobre la Ruta 197 y el Acceso Norte, y el frente del Delta, con astilleros, náutica y talleres de reparación. Cada uno plantea un problema eléctrico diferente y requiere un abordaje distinto."
           - "En la zona continental el foco está en la calidad de energía y el control de demanda: motores, compresores y variadores generan distorsión armónica (IEEE 519) y picos de potencia cuartohorarios que encarecen el suministro bajo Res. ENRE 304/2025. En el frente del Delta, en cambio, el problema suele ser la estabilidad del suministro y la trazabilidad del consumo por sector."
-          - "El procedimiento es el mismo en ambos casos: instalamos un analizador Powermeter SmartPlus sobre el tablero general y los seccionales críticos, medimos durante un ciclo productivo completo y sobre esa base verificamos la potencia contratada, detectamos desbalances de fase y relevamos armónicos que puedan estar deteriorando la instalación."
+          - "El procedimiento es el mismo en ambos casos: instalamos un analizador Powermeter Smart Pro sobre el tablero general y los seccionales críticos, medimos durante un ciclo productivo completo y sobre esa base verificamos la potencia contratada, detectamos desbalances de fase y relevamos armónicos que puedan estar deteriorando la instalación."
           - "El resultado no es un informe cerrado sino telemetría continua bonificada: la planta queda viendo su propia curva de carga, sus picos de demanda y sus parámetros de red de forma continua, lo que permite reprogramar encendidos de maquinaria pesada y nivelar la curva sin invertir un peso adicional."
         bullets:
           - "Cobertura de la zona continental y del frente del Delta"
@@ -258,7 +258,7 @@ localidades:
         paragraphs:
           - "Don Torcuato alberga uno de los polos industriales más consolidados del partido de Tigre, con acceso directo por la Panamericana y la Ruta 197. La zona reúne metalmecánica, autopartes, plásticos y talleres de mecanizado, en general con maquinaria de años de servicio que sigue siendo productiva pero no fue pensada para entregar datos."
           - "Ese perfil genera dos frentes de trabajo simultáneos. Por un lado, la optimización tarifaria y calidad de red: motores de inducción, prensas y soldadoras generan picos de demanda cuartohoraria y distorsión armónica que encarecen el suministro bajo Res. ENRE 304/2025. Por otro, la falta de trazabilidad: no hay registro de cuánto consume cada línea ni de cuándo se producen los picos."
-          - "La medición en carga con Powermeter SmartPlus resuelve el primer frente. El retrofit con Powermeter Gateway resuelve el segundo: se conecta a la instrumentación que la máquina ya tiene —balanzas, pirómetros PT100, variadores, PLC— por Modbus RS485, 4-20 mA o 0-10 V, sin reemplazar equipamiento ni intervenir la lógica de control existente."
+          - "La medición en carga con Powermeter Smart Pro resuelve el primer frente. El retrofit resuelve el segundo: se conecta a la instrumentación que la máquina ya tiene —balanzas, pirómetros, variadores, PLC—, con Powermeter Gateway por Modbus o con Automate por 4-20 mA, sin reemplazar equipamiento ni intervenir la lógica de control existente."
           - "Cuando el problema es el pico de demanda máxima, el Powermeter Automate permite cortar automáticamente cargas no críticas antes de que el pico se registre, lo que evita el sobrecosto tarifario sin afectar la producción."
         bullets:
           - "Zona de metalmecánica, autopartes, plásticos y mecanizado"
@@ -273,7 +273,7 @@ localidades:
             url: "/guias/detectar-potencia-contratada-de-mas"
         faq:
           - question: "Mi máquina tiene 30 años, ¿se puede digitalizar igual?"
-            answer: "En general sí. Si el equipo tiene alguna señal disponible —una salida analógica, un PLC con puerto serie, un variador, una balanza— el gateway la lee sin modificar la lógica de control. Si no tiene ninguna, se instrumenta desde el tablero."
+            answer: "En general sí. Si el equipo tiene alguna señal disponible —una salida analógica, un PLC con puerto serie, un variador, una balanza— la leemos con Gateway (Modbus) o Automate (4-20 mA) sin modificar la lógica de control. Si no tiene ninguna, se instrumenta desde el tablero."
           - question: "¿El retrofit invalida la garantía del equipo?"
             answer: "No, porque no se interviene el control de la máquina: se lee la señal que ya existe. En equipos bajo garantía vigente lo verificamos con el proveedor antes de tocar nada."
           - question: "¿Cómo funciona el corte automático de cargas?"
@@ -284,8 +284,8 @@ localidades:
         paragraphs:
           - "El Talar es una de las localidades industriales de mayor peso dentro de Tigre, sobre el corredor de la Ruta 197 y con salida rápida al Acceso Norte y a la Ruta 9. La zona reúne plantas químicas, laboratorios, alimentos y depósitos con procesos que dependen de condiciones controladas de temperatura y de continuidad de suministro."
           - "En procesos de este tipo la continuidad y calidad de la red son críticas. Las perturbaciones armónicas, desbalances de fase o subdimensionamientos en tableros generan disparos intempestivos de variadores y paradas no programadas que en una planta con proceso térmico o cadena de frío cuestan mucho más que cualquier auditoría preventiva."
-          - "El relevamiento con analizador Powermeter SmartPlus mide el comportamiento real del suministro durante un ciclo completo: armónicos (IEEE 519), curva de demanda, desbalance de fases y estabilidad de tensión. Sobre eso se verifica si la potencia contratada es la adecuada y se documenta el estado de la instalación."
-          - "Para el seguimiento de proceso, el Powermeter Gateway captura variables operativas de la instrumentación existente —pirómetros PT100, balanzas, variadores— por Modbus RS485 o 4-20 mA, y las publica junto a las variables energéticas en la telemetría bonificada de cortesía."
+          - "El relevamiento con analizador Powermeter Smart Pro mide el comportamiento real del suministro durante un ciclo completo: armónicos (IEEE 519), curva de demanda, desbalance de fases y estabilidad de tensión. Sobre eso se verifica si la potencia contratada es la adecuada y se documenta el estado de la instalación."
+          - "Para el seguimiento de proceso, capturamos variables operativas de la instrumentación existente —pirómetros, balanzas, variadores— con Powermeter Gateway por Modbus o con Automate por 4-20 mA, y las publicamos junto a las variables energéticas en la telemetría bonificada de cortesía."
         bullets:
           - "Perfil de plantas químicas, laboratorios, alimentos y logística con frío"
           - "Auditoría de potencia contratada (Res. ENRE 304/2025) y prevención de picos"
@@ -299,7 +299,7 @@ localidades:
             url: "/guias/como-digitalizar-maquinas-modbus-gateway-iot"
         faq:
           - question: "¿Pueden medir temperatura de proceso además de energía?"
-            answer: "Sí. El gateway lee pirómetros y sensores PT100 por 4-20 mA o Modbus, así que las variables de proceso quedan en la misma plataforma que el consumo eléctrico, con la misma estampa de tiempo."
+            answer: "Sí. Leemos pirómetros y transmisores de PT100: con Gateway si tienen Modbus, con Automate si entregan 4-20 mA. Las variables de proceso quedan en la misma plataforma que el consumo eléctrico, con la misma estampa de tiempo."
           - question: "¿Qué detecta el análisis de calidad de red en una planta con frío?"
             answer: "Permite detectar armónicos de variadores, microcortes, caídas de tensión y desbalances entre fases antes de que disparen protecciones o dañen compresores."
           - question: "¿Entregan documentación técnica del relevamiento?"
@@ -310,7 +310,7 @@ localidades:
         paragraphs:
           - "General Pacheco es el corazón del polo automotriz del norte del conurbano. Alrededor de la terminal y del corredor de la Ruta 197 se ubica una red densa de autopartistas, matricerías, plantas de estampado y proveedores de segundo y tercer nivel, con exigencias de trazabilidad que vienen impuestas por la propia cadena de suministro."
           - "Ese contexto define la prioridad: acá no alcanza con bajar la factura, hay que poder demostrar el dato. Las plantas de la zona necesitan registro continuo de consumo por línea, líneas de base energéticas comparables en el tiempo y trazabilidad de variables de proceso, muchas veces como requisito de auditoría de sus propios clientes."
-          - "Instrumentamos el tablero general y los seccionales por línea con analizadores Powermeter SmartPlus, lo que permite asignar consumo a centro de costos y no sólo al total de la planta. En paralelo, la medición en carga verifica la potencia contratada bajo Res. ENRE 304/2025 y releva armónicos en líneas robotizadas y soldadoras."
+          - "Instrumentamos el tablero general y los seccionales por línea con analizadores Powermeter Smart Pro, lo que permite asignar consumo a centro de costos y no sólo al total de la planta. En paralelo, la medición en carga verifica la potencia contratada bajo Res. ENRE 304/2025 y releva armónicos en líneas robotizadas y soldadoras."
           - "Sobre esa base se construyen líneas de base energéticas compatibles con ISO 50001 y, si la planta lo necesita, se integran las variables al ERP por API REST para que el costo energético aparezca en el costeo de producto y no como un gasto general indiferenciado."
         bullets:
           - "Polo automotriz: autopartistas, matricerías y plantas de estampado"
@@ -337,7 +337,7 @@ localidades:
         paragraphs:
           - "Pilar combina el casco urbano cabecera con uno de los corredores industriales más extensos del norte bonaerense, sobre la Ruta 8 y el Ramal Pilar de la Panamericana. Fuera del parque industrial hay una franja amplia de plantas medianas, depósitos, talleres y establecimientos de servicios que operan con suministros T2 y T3 de Edenor."
           - "El patrón que encontramos con más frecuencia en esta franja es la potencia contratada mal dimensionada. Muchas plantas contrataron potencia hace años, en función de una capacidad instalada que hoy no usan, y siguen pagando por una reserva que nunca ocupan. Es un costo fijo mensual que se puede optimizar sin obra, sólo con medición y recontratación."
-          - "El segundo frente es la calidad de red y los picos de demanda. Variadores de frecuencia, compresores y cargas no lineales generan armónicos (IEEE 519) y desbalances de fase que sobrecargan conductores y tableros. La medición en carga con analizador Powermeter SmartPlus releva la curva real de demanda y calidad de suministro durante un ciclo productivo completo."
+          - "El segundo frente es la calidad de red y los picos de demanda. Variadores de frecuencia, compresores y cargas no lineales generan armónicos (IEEE 519) y desbalances de fase que sobrecargan conductores y tableros. La medición en carga con analizador Powermeter Smart Pro releva la curva real de demanda y calidad de suministro durante un ciclo productivo completo."
           - "El relevamiento cubre ambos frentes con una sola instalación: se mide un ciclo productivo completo y se entrega el informe de calidad de red junto con el análisis de potencia contratada y la recomendación de recontratación si corresponde."
         bullets:
           - "Corredor de la Ruta 8 y Ramal Pilar de la Panamericana"
@@ -363,8 +363,8 @@ localidades:
         paragraphs:
           - "El Parque Industrial Pilar, sobre la Ruta 8, es uno de los conglomerados con mayor cantidad de empresas radicadas de la región. Reúne laboratorios farmacéuticos, plantas de alimentos, química, plásticos, cosmética y logística, en general con suministros T3 de porte considerable y con estándares de proceso más exigentes que el promedio del conurbano."
           - "En un parque de esta escala el costo eléctrico es una línea significativa del costo de producción, y una potencia contratada mal calibrada o picos cuartohorarios bajo Res. ENRE 304/2025 impactan de inmediato en la factura. Con suministros T3, el sobrecosto mensual por capacidad ociosa o excesos justifica por sí solo la auditoría de potencia."
-          - "Nuestro trabajo empieza con una auditoría en carga sobre el tablero general y los seccionales críticos, usando analizadores Powermeter SmartPlus durante un ciclo productivo completo. Medimos armónicos, desbalance de fases, curva de demanda y estabilidad, y sobre esa base evaluamos la potencia contratada y el perfil de carga por sector."
-          - "Para plantas con proceso instrumentado, el Powermeter Gateway suma la captura de variables operativas —temperatura, peso, velocidad, estado de máquina— desde el equipamiento existente por Modbus RS485 o 4-20 mA. Energía y proceso quedan en la misma plataforma de telemetría, lo que permite correlacionar consumo con producción real en lugar de mirar el total de la factura."
+          - "Nuestro trabajo empieza con una auditoría en carga sobre el tablero general y los seccionales críticos, usando analizadores Powermeter Smart Pro durante un ciclo productivo completo. Medimos armónicos, desbalance de fases, curva de demanda y estabilidad, y sobre esa base evaluamos la potencia contratada y el perfil de carga por sector."
+          - "Para plantas con proceso instrumentado, sumamos la captura de variables operativas —temperatura, peso, velocidad, estado de máquina— desde el equipamiento existente, con Powermeter Gateway por Modbus o con Automate por 4-20 mA. Energía y proceso quedan en la misma plataforma de telemetría, lo que permite correlacionar consumo con producción real en lugar de mirar el total de la factura."
         bullets:
           - "Suministros T3 de porte: optimización de Capacidad Contratada (ENRE 304/2025)"
           - "Auditoría en carga sobre tablero general y seccionales críticos"
@@ -390,7 +390,7 @@ localidades:
         paragraphs:
           - "Campana es un polo petroquímico, siderúrgico y metalúrgico de escala nacional, articulado sobre la Ruta 9 y la Ruta 6. Junto a las grandes plantas opera una red amplia de proveedores, talleres de mantenimiento, metalúrgicas y empresas de servicios industriales que trabajan con suministros de porte y, en muchos casos, con acometidas en media tensión."
           - "En tarifa T3 en media tensión el peso del componente de potencia contratada y la calidad de onda sobre la factura y la continuidad operativa es sustancialmente mayor que en baja tensión. Picos de demanda cuartohorarios o capacidad ociosa bajo Res. ENRE 303/2025 generan sobrecostos mensuales de magnitud."
-          - "El relevamiento se hace con analizador Powermeter SmartPlus sobre el tablero general y los seccionales que concentran carga motriz, midiendo un ciclo productivo completo. En instalaciones con variadores de frecuencia y hornos el análisis armónico bajo IEEE 519 es clave para diagnosticar sobrecargas en neutros, transformadores y disparos erráticos."
+          - "El relevamiento se hace con analizador Powermeter Smart Pro sobre el tablero general y los seccionales que concentran carga motriz, midiendo un ciclo productivo completo. En instalaciones con variadores de frecuencia y hornos el análisis armónico bajo IEEE 519 es clave para diagnosticar sobrecargas en neutros, transformadores y disparos erráticos."
           - "Sobre la medición se entrega el análisis de potencia contratada, el espectro armónico y la especificación técnica para adecuaciones de tablero, además de telemetría continua bonificada que deja a la planta viendo su propia curva de carga de forma continua."
         bullets:
           - "Zona de suministros de gran porte, con acometidas en media tensión"
@@ -417,7 +417,7 @@ localidades:
         paragraphs:
           - "General San Martín es uno de los partidos industriales históricos del primer cordón del conurbano, con una densidad de pymes metalúrgicas, textiles, plásticas y de manufactura difícil de igualar en el AMBA. A diferencia de los parques del segundo cordón, acá la industria convive con el tejido urbano y opera sobre una red de distribución con muchos años de servicio."
           - "Esa combinación produce un problema de calidad de energía particular: instalaciones internas antiguas, tableros que crecieron por agregado a lo largo de décadas, desbalances entre fases y potencias contratadas que ya no reflejan el perfil productivo actual."
-          - "El relevamiento con analizador Powermeter SmartPlus sobre el tablero general permite ver el comportamiento real: demanda por fase, en qué momentos del turno se producen picos, qué armónicos hay presentes y si la potencia contratada corresponde al uso actual. En instalaciones que crecieron por agregado, la medición suele revelar además desequilibrios de fase y conductores exigidos que nadie estaba mirando."
+          - "El relevamiento con analizador Powermeter Smart Pro sobre el tablero general permite ver el comportamiento real: demanda por fase, en qué momentos del turno se producen picos, qué armónicos hay presentes y si la potencia contratada corresponde al uso actual. En instalaciones que crecieron por agregado, la medición suele revelar además desequilibrios de fase y conductores exigidos que nadie estaba mirando."
           - "Para talleres y pymes que no van a encarar una obra grande, el camino es incremental: primero la medición y el ordenamiento de carga y potencia contratada; después, si el proceso lo justifica, el retrofit con Powermeter Gateway para capturar variables de máquina sin reemplazar instrumentación."
         bullets:
           - "Alta densidad de pymes metalúrgicas, textiles, plásticas y de manufactura"
