@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 import uvicorn
-from playwright.sync_api import Browser, Page, Route, sync_playwright
+from playwright.sync_api import Browser, BrowserContext, Page, sync_playwright
 
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.generador import generar_sitio_publico
@@ -29,6 +29,17 @@ VARIANTES: dict[str, dict[str, object]] = {
 }
 
 AbrirPagina = Callable[..., Page]
+
+# Los tests corren con el .env de quien desarrolla: un envío de verdad saldría por su correo o su Telegram.
+# El que necesite probar un envío lo intercepta con `page.route` y define `window.__permitirEnvios`.
+SIN_ENVIOS = """
+navigator.sendBeacon = () => true;
+const fetchReal = window.fetch.bind(window);
+window.fetch = (url, opciones) =>
+    !window.__permitirEnvios && (opciones?.method || 'GET').toUpperCase() !== 'GET'
+        ? Promise.reject(new Error('Envío bloqueado en los tests'))
+        : fetchReal(url, opciones);
+"""
 
 
 @pytest.fixture(scope="session")
@@ -73,24 +84,49 @@ def chrome() -> Generator[Browser, None, None]:
         assert not os.getenv("CI"), "Falta Chrome: los tests de navegador no pueden correr"
         pytest.skip("Chrome no está instalado (definí CHROME_BIN para usar otro)")
     with sync_playwright() as pw:
-        navegador = pw.chromium.launch(executable_path=CHROME)
+        navegador = pw.chromium.launch(
+            executable_path=CHROME,
+            # Sin salida a internet: solo resuelve el servidor local.
+            args=["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"],
+        )
         yield navegador
         navegador.close()
 
 
+@pytest.fixture(scope="module")
+def contextos(chrome: Browser) -> Generator[Callable[[int, bool], BrowserContext], None, None]:
+    """Un contexto por ancho y estado del banner: se reutiliza para aprovechar la caché del navegador."""
+    abiertos: dict[tuple[int, bool], BrowserContext] = {}
+
+    def _contexto(ancho: int, banner: bool) -> BrowserContext:
+        if (ancho, banner) not in abiertos:
+            movil = ancho < 768
+            contexto = chrome.new_context(
+                viewport={"width": ancho, "height": 844 if movil else 768},
+                has_touch=movil,
+                is_mobile=movil,
+                locale="es-AR",
+            )
+            contexto.add_init_script(SIN_ENVIOS)
+            if not banner:
+                contexto.add_init_script("localStorage.setItem('userConsent', 'rejected')")
+            abiertos[(ancho, banner)] = contexto
+        return abiertos[(ancho, banner)]
+
+    yield _contexto
+    for contexto in abiertos.values():
+        contexto.close()
+
+
 @pytest.fixture
 def abrir(
-    chrome: Browser, url_base: str, sitios: Callable[[str], Path], monkeypatch: pytest.MonkeyPatch
+    contextos: Callable[[int, bool], BrowserContext],
+    url_base: str,
+    sitios: Callable[[str], Path],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> Generator[AbrirPagina, None, None]:
-    """Devuelve `abrir(ruta, ancho, variante=..., banner=...)`. Solo deja salir GET al servidor local."""
+    """Devuelve `abrir(ruta, ancho, variante=..., banner=...)`."""
     abiertas: list[Page] = []
-
-    def _filtrar(route: Route) -> None:
-        pedido = route.request
-        if pedido.method == "GET" and pedido.url.startswith((url_base, "data:", "blob:")):
-            route.continue_()
-        else:
-            route.abort()
 
     def _abrir(ruta: str, ancho: int, variante: str = "whatsapp", banner: bool = False) -> Page:
         for nombre, valor in VARIANTES[variante].items():
@@ -99,14 +135,7 @@ def abrir(
         monkeypatch.setattr(config, "CHATWOOT_BASE_URL", "https://chat.example.test" if widget else "")
         monkeypatch.setattr(config, "CHATWOOT_WEBSITE_TOKEN", "token-de-prueba" if widget else "")
         monkeypatch.setattr(config, "PUBLIC_DIR", str(sitios(variante)))
-        movil = ancho < 768
-        contexto = chrome.new_context(
-            viewport={"width": ancho, "height": 844 if movil else 768}, has_touch=movil, is_mobile=movil, locale="es-AR"
-        )
-        contexto.route("**/*", _filtrar)
-        if not banner:
-            contexto.add_init_script("localStorage.setItem('userConsent', 'rejected')")
-        pagina = contexto.new_page()
+        pagina = contextos(ancho, banner).new_page()
         abiertas.append(pagina)
         respuesta = pagina.goto(url_base + ruta, wait_until="load")
         assert respuesta is not None
@@ -117,4 +146,4 @@ def abrir(
 
     yield _abrir
     for pagina in abiertas:
-        pagina.context.close()
+        pagina.close()

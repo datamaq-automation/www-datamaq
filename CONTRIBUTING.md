@@ -66,9 +66,19 @@ Los PR a `develop` y a `main` disparan CI en runners estándar `ubuntu-latest` d
 ## Gauntlet local antes de cada push
 
 ```bash
-./scripts/quality_gate.sh        # gauntlet completo (contenido, CSS, ruff, pyright, tests y cobertura >= 85 %)
-npm run typecheck:js             # si tocaste static/js/
+./scripts/quality_gate.sh                   # completo, lo mismo que el CI (contenido, CSS, ruff, tipos de Python y JS, tests, navegador y cobertura >= 85 %)
+./scripts/quality_gate.sh --tests-rapidos   # mientras programás: controles estáticos y tests sin HTTP ni navegador
+./scripts/quality_gate.sh --fast            # solo controles estáticos
 ```
+### Dónde va cada prueba
+| Carpeta | Qué prueba | Ejemplo |
+|---|---|---|
+| `tests/unit` | Una pieza sola, sin red ni disco compartido | El horario de atención |
+| `tests/integration` | Varias piezas juntas, con base o API simulada | Un repositorio con SQLite |
+| `tests/e2e` | La aplicación completa por HTTP, sin navegador | Que `/contact` responda 200 |
+| `tests/e2e/navegador` | Lo que ve y toca una persona, en Chrome | Que nada tape un botón |
+
+Que el HTML tenga la clase correcta no prueba que el botón se pueda tocar: lo que depende del diseño va en `navegador`. Las violaciones conocidas están en `CONOCIDAS` (`test_paginas.py`), cada una con su Issue; al corregir una, el test obliga a borrarla.
 
 Para que git corra el gauntlet rápido en cada push y bloquee el push directo a `main`, activá los hooks del repo una sola vez:
 

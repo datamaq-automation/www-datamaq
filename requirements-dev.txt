@@ -2,7 +2,7 @@
 # Instalación:
 #   source venv/bin/activate
 #   pip install -r requirements-dev.txt
-#   playwright install chromium
+#   Los tests de tests/e2e/navegador usan Google Chrome instalado (o CHROME_BIN); no descargan otro navegador.
 
 playwright>=1.40.0
 
@@ -10,6 +10,7 @@ playwright>=1.40.0
 pytest>=8.4.2
 pytest-asyncio>=0.26.0
 pytest-cov>=5.0.0
+pytest-xdist>=3.6.0
 coverage>=7.14.1
 
 # SQLite async para desarrollo local (MySQL + aiomysql en prod)
