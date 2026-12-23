@@ -172,7 +172,7 @@ async def test_incluye_el_boton_flotante_de_whatsapp(slug: str) -> None:
 @pytest.mark.asyncio  # type: ignore
 @pytest.mark.parametrize("slug", FOCO)  # type: ignore
 async def test_los_titulos_de_seccion_usan_el_estilo_del_sitio(slug: str) -> None:
-    """Los `<h2>` de la página llevan el atributo con el que HomePage.css les da estilo."""
+    """Los `<h2>` de la página llevan la clase con la que HomePage.css les da estilo."""
     html = await _pagina(slug)
     main = re.search(r"<main[^>]*>(.*?)</main>", html, re.S)
     assert main
@@ -180,7 +180,6 @@ async def test_los_titulos_de_seccion_usan_el_estilo_del_sitio(slug: str) -> Non
     h2 = re.findall(r"<h2\b[^>]*>", main.group(1))[1:]
     assert len(h2) >= 4
     assert [h for h in h2 if "c-home-section-title" not in h] == []
-    assert [h for h in h2 if "data-v-236fef00" not in h] == []
 
 
 @pytest.mark.asyncio  # type: ignore

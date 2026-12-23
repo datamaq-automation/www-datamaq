@@ -30,7 +30,7 @@
 {{ planes_macro.planes(pricing, config.WHATSAPP_PHONE, planes, show_header=False) }}
 
 {% call section_macro.section_wrapper('faq', content.faq.title, content.faq.eyebrow, None, 'c-home-faq') %}
-<div data-v-c938c92c="" data-v-236fef00="" class="c-home-faq__stack">
+<div class="c-home-faq__stack">
 {% for item in content.faq.questions %}
 {{ faq_macro.faq_item(item.question, item.answer, loop.first, loop.index) }}
 {% endfor %}

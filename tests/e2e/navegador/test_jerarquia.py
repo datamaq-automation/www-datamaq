@@ -77,3 +77,14 @@ def test_el_formulario_muestra_su_accion_principal_y_separa_los_campos(abrir: Ab
     assert len({round(p.evaluate("e => e.getBoundingClientRect().top")) for p in pasos.all()}) == 1
     recortados = "es => es.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent)"
     assert pagina.locator(".c-contact__stepper-label").evaluate_all(recortados) == []
+
+
+@pytest.mark.parametrize("ancho", [390, 1366])
+def test_los_titulos_de_la_home_parecen_titulos(abrir: AbrirPagina, ancho: int) -> None:
+    """Más grandes que el texto común y más chicos que el H1. Antes se veían como texto de 16 px (#283)."""
+    pagina = abrir("/", ancho)
+    tamano = "e => parseFloat(getComputedStyle(e).fontSize)"
+    h1 = pagina.locator("h1").evaluate(tamano)
+    secciones = pagina.locator("h2.c-home-section-title").evaluate_all(f"es => es.map({tamano})")
+    assert len(secciones) >= 5
+    assert all(16 * 1.5 < s < h1 for s in secciones), (h1, secciones)

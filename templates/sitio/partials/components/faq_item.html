@@ -1,10 +1,10 @@
 {% import 'partials/components/icon.html' as icon_macro %}
 {% macro faq_item(question, answer, is_open=False, index=1, link_url=None, link_label=None) %}
-<details data-v-c938c92c="" class="c-home-faq__item" {% if is_open %}open=""{% endif %}>
-    <summary data-v-c938c92c="" id="faq-trigger-{{ index }}" class="c-home-faq__summary" aria-expanded="{{ 'true' if is_open else 'false' }}" aria-controls="faq-answer-{{ index }}">
-        <span data-v-c938c92c="">{{ question }}</span>
-        <span data-v-c938c92c="" class="c-home-faq__toggle" aria-hidden="true"><span class="c-home-faq__icono--mas">{{ icon_macro.bootstrap_icon('plus-lg') }}</span><span class="c-home-faq__icono--menos">{{ icon_macro.bootstrap_icon('dash-lg') }}</span></span>
+<details class="c-home-faq__item" {% if is_open %}open=""{% endif %}>
+    <summary id="faq-trigger-{{ index }}" class="c-home-faq__summary" aria-expanded="{{ 'true' if is_open else 'false' }}" aria-controls="faq-answer-{{ index }}">
+        <span>{{ question }}</span>
+        <span class="c-home-faq__toggle" aria-hidden="true"><span class="c-home-faq__icono--mas">{{ icon_macro.bootstrap_icon('plus-lg') }}</span><span class="c-home-faq__icono--menos">{{ icon_macro.bootstrap_icon('dash-lg') }}</span></span>
     </summary>
-    <p data-v-c938c92c="" id="faq-answer-{{ index }}" role="region" aria-labelledby="faq-trigger-{{ index }}" class="c-home-faq__answer">{% if link_url and link_label and link_label in answer %}{% set partes = answer.split(link_label, 1) %}{{ partes[0] }}<a href="{{ link_url }}">{{ link_label }}</a>{{ partes[1] }}{% else %}{{ answer }}{% endif %}</p>
+    <p id="faq-answer-{{ index }}" role="region" aria-labelledby="faq-trigger-{{ index }}" class="c-home-faq__answer">{% if link_url and link_label and link_label in answer %}{% set partes = answer.split(link_label, 1) %}{{ partes[0] }}<a href="{{ link_url }}">{{ link_label }}</a>{{ partes[1] }}{% else %}{{ answer }}{% endif %}</p>
 </details>
 {% endmacro %}
