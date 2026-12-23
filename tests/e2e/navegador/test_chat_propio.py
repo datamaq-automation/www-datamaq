@@ -163,3 +163,11 @@ def test_el_bot_habla_primero_sin_crear_una_conversacion(chatwoot: ChatwootFalso
     pagina.locator(".c-chat__opcion").first.click()
     expect(pagina.locator(BURBUJAS)).to_have_count(1)
     expect(pagina.locator(".c-chat__opcion")).to_have_count(0)
+
+
+@pytest.mark.parametrize("ancho", [320, 1366])
+def test_ninguna_opcion_corta_su_texto(chatwoot: ChatwootFalso, abrir: AbrirPagina, ancho: int) -> None:
+    pagina = _abrir_chat(abrir, ancho)
+    opciones = pagina.locator(".c-chat__opcion")
+    expect(opciones).to_have_count(7)
+    assert opciones.evaluate_all("l => l.filter(e => e.scrollHeight > e.clientHeight).map(e => e.textContent)") == []

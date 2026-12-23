@@ -169,6 +169,8 @@
     /* Con el teclado abierto queda poco alto: las opciones se desplazan antes de tapar la conversación. */
     .c-chat__opciones {
         display: grid;
+        /* Con altura máxima, `auto` achica las filas hasta el min-height y corta los textos de dos renglones. */
+        grid-auto-rows: max-content;
         gap: .4rem;
         flex: none;
         max-height: 50%;
