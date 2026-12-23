@@ -160,6 +160,25 @@ Mirar siempre también las **abandonadas**: si suben junto con la contención, e
 sudo systemctl restart <servicio>   # en la VPS lo corre DevOps, con la confirmación del dueño
 ```
 
+## Precios de venta
+
+Los precios de venta viven en la tabla `precios_venta` de la base de la web, y la única forma de leerlos es `ConsultarPrecio` (`src/application/precios/`). Sin precio vigente y publicable, responde «A cotizar». Ningún importe va en el repositorio, los tests ni los commits, y no se cargan costos ni márgenes.
+
+El CSV se guarda fuera del repositorio, con estas columnas exactas:
+
+```text
+codigo,descripcion,unidad,importe,vigente_desde,vigente_hasta,publicable
+```
+
+`importe` va sin separador de miles y con punto decimal. `vigente_hasta` puede quedar vacío. `publicable` vacío es «no».
+
+```bash
+python3 -m src.infrastructure.cli.cargar_precios <lista.csv> --autor "<nombre>"            # simula
+python3 -m src.infrastructure.cli.cargar_precios <lista.csv> --autor "<nombre>" --aplicar  # guarda
+```
+
+La carga solo agrega filas: el precio anterior queda guardado. Antes del primer uso en cada entorno hay que aplicar la migración `11_add_precios_venta` (`alembic upgrade head`).
+
 ## Conservación de consultas: anonimización y conversión
 
 Plazos (decisión del dueño, 2026-12-20): las consultas no convertidas en trabajo se anonimizan a los 24 meses del último contacto; las convertidas se conservan 10 años. Detalle en `specs/conservacion-leads.md`.

@@ -292,11 +292,9 @@ def test_no_critical_god_files():
 # Componentes consolidados del dominio actual autorizados bajo refactor progresivo
 GOD_CLASSES_ALLOWLIST: set[str] = {
     "DataService",  # Orquestador central de carga de contenido estático YAML
-    "PricingService",  # Motor de cálculo presupuestario con reglas de descuentos
 }
 
 GOD_FUNCTIONS_ALLOWLIST: set[str] = {
-    "calcular_presupuesto_obra",  # pricing_service.py
     "sitemap",  # rastreo_routes.py
     "get_contenido",  # data_service.py
     "track_direct_contact",  # contact_routes.py

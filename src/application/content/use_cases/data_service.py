@@ -14,7 +14,6 @@ from src.application.content.dtos.content_dto import (
     TelemetryPlanModel,
 )
 from src.application.content.use_cases.editorial_loader import EditorialLoader
-from src.application.content.use_cases.pricing_service import PricingService
 from src.application.lms.use_cases.lms_loader import LmsLoader
 from src.application.seo.use_cases.seo_loader import SeoLoader
 
@@ -31,7 +30,6 @@ class DataService(SeoLoader, LmsLoader, EditorialLoader):
         SeoLoader.__init__(self, data_dir)
         LmsLoader.__init__(self, data_dir)
         EditorialLoader.__init__(self, data_dir)
-        self.pricing_service = PricingService(data_dir=self.data_dir)
 
         # Deducir rutas según la arquitectura física por Bounded Contexts
         self.brand_path = os.path.join(self.data_dir, "config", "brand.yaml")
@@ -169,21 +167,11 @@ class DataService(SeoLoader, LmsLoader, EditorialLoader):
             self._cached_industrias = IndustriaModel(**raw_data)
         return self._cached_industrias
 
-    def get_pricing_service(self) -> PricingService:
-        return self.pricing_service
-
     def get_planes(self) -> list[TelemetryPlanModel]:
         if self._cached_planes is None:
             with open(self.planes_path, encoding="utf-8") as f:
                 raw_data: dict[str, Any] = yaml.safe_load(f) or {}
-            planes: list[TelemetryPlanModel] = []
-            for plan in raw_data.get("planes", []):
-                plan_model = TelemetryPlanModel.model_validate(plan)
-                plan_model.price = self.pricing_service.get_plan_display_price(
-                    plan_model.id, default_price=plan_model.price
-                )
-                planes.append(plan_model)
-            self._cached_planes = planes
+            self._cached_planes = [TelemetryPlanModel.model_validate(plan) for plan in raw_data.get("planes", [])]
         return self._cached_planes
 
     def get_landing_campaigns(self) -> LandingCampaignsContainerModel:

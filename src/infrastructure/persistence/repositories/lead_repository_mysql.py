@@ -160,6 +160,11 @@ def _get_engine() -> AsyncEngine:
     return _engine
 
 
+def engine_compartido() -> AsyncEngine:
+    """El mismo pool para los demás repositorios de esta base."""
+    return _get_engine()
+
+
 async def cerrar_engine() -> None:
     """Cierra el pool. Los comandos lo llaman antes de que termine asyncio.run: si no, aiomysql intenta
     cerrar las conexiones con el loop ya cerrado ("RuntimeError: Event loop is closed")."""
