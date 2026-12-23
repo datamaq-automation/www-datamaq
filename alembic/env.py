@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
 from src.infrastructure.persistence.models.leads import Base
+from src.infrastructure.persistence.models.precios import PrecioVentaModel
 from src.infrastructure.settings import config as app_config
 
 # Objeto de configuración de Alembic
@@ -15,6 +16,8 @@ if config.config_file_name is not None:
     # disable_existing_loggers=False: el logging de alembic no debe silenciar los loggers de la app.
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
+# Nombrar el modelo registra su tabla en Base.metadata.
+MODELOS = (PrecioVentaModel,)
 target_metadata = Base.metadata
 
 

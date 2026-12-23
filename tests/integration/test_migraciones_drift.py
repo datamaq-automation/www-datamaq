@@ -27,6 +27,7 @@ REVISION_07 = "f5c8b2d9a3e6"
 REVISION_08 = "a7d3e9f1c2b8"
 REVISION_09 = "b8e4f2a6c1d9"
 REVISION_10 = "c9f1a3d7e2b5"
+REVISION_11 = "d1a7c4e9b3f6"
 
 
 def _alembic_config(url: str, monkeypatch: pytest.MonkeyPatch) -> Config:
@@ -91,7 +92,7 @@ def test_base_vacia_con_upgrade_head_no_tiene_drift(tmp_path: Path, monkeypatch:
     for nombre, esperado in modelo_outbox.items():
         assert real_outbox[nombre] == esperado, f"drift en outbox.{nombre}: db={real_outbox[nombre]} modelo={esperado}"
 
-    assert _version(destino) == REVISION_10
+    assert _version(destino) == REVISION_11
 
 
 def test_upgrade_05_sobre_base_que_ya_tiene_lead_source_es_no_op(
