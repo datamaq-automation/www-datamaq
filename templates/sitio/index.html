@@ -122,7 +122,7 @@
 
 {% call section_macro.section_wrapper('servicios', content.services.title, content.services.eyebrow, content.services.description, 'c-home-services') %}
 
-<div data-v-236fef00="" class="c-home-services__grid">
+<div class="c-home-services__grid">
 {% for card in content.services.cards %}
 {% set card_icon = 'lightning-charge-fill' if card.id == 'calidad-energia' else ('terminal-fill' if card.id == 'retrofit-iot' else ('bar-chart-line-fill' if card.id == 'consultoria-gestion-energia' else ('journal-bookmark-fill' if card.id == 'gestion-mantenimiento' else 'arrow-left-right'))) %}
 {% set card_cta_url = ('https://wa.me/' ~ config.WHATSAPP_PHONE ~ '?text=Hola%20Agust%C3%ADn%2C%20quisiera%20consultar%20por%20' ~ card.title | urlencode) if config.WHATSAPP_PHONE else '/contact' %}
@@ -273,7 +273,7 @@
 
 {% call section_macro.section_wrapper('faq', content.faq.title, content.faq.eyebrow, None, 'c-home-faq') %}
 
-<div data-v-c938c92c="" data-v-236fef00="" class="c-home-faq__stack">
+<div class="c-home-faq__stack">
 {% for item in content.faq.questions %}
 {{ faq_macro.faq_item(item.question, item.answer, loop.first, loop.index) }}
 {% endfor %}

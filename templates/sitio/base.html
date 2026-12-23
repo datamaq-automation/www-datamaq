@@ -6,11 +6,11 @@
     <script type="importmap">{{ {"imports": mapa_de_modulos()} | tojson }}</script>
 </head>
 <body>
-    <div id="app" data-v-app="">
-        <div data-v-236fef00="" id="top" class="app-shell app-shell--home tw:min-h-screen app-shell--variant-direct">
-            <a data-v-236fef00="" class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+    <div id="app">
+        <div id="top" class="app-shell app-shell--home tw:min-h-screen app-shell--variant-direct">
+            <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
             {% block header %}{% endblock %}
-            <main data-v-236fef00="" id="contenido-principal" class="c-home-main with-floating-cta">
+            <main id="contenido-principal" class="c-home-main with-floating-cta">
                 {% block main_content %}{% endblock %}
             </main>
             {% from 'partials/components/chatwoot_launcher.html' import chatwoot_launcher %}

@@ -1347,7 +1347,7 @@ pre.c-code-block--output code {
 /* Ocultar dock de navegación en lecciones de cursos en todas las pantallas y universalmente en desktop (>=1024px) */
 .c-lesson-layout .c-home-dock,
 body:has(.c-lesson-layout) .c-home-dock,
-.c-home-dock[data-v-236fef00] {
+.c-home-dock {
     display: none !important;
 }
 
@@ -1360,7 +1360,7 @@ body:has(.c-lesson-layout) .c-home-dock,
 
     /* Mostrar dock solo fuera de las lecciones en móviles */
     body:not(:has(.c-lesson-layout)) .c-home-dock,
-    body:not(:has(.c-lesson-layout)) .c-home-dock[data-v-236fef00] {
+    body:not(:has(.c-lesson-layout)) .c-home-dock {
         display: grid !important;
     }
 

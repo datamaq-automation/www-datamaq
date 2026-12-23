@@ -7,7 +7,7 @@
                 <div class="tw:bg-dm-surface tw:border tw:border-dm-border tw:rounded-2xl tw:shadow-2xl c-contact__card">
                     <div class="tw:p-5 tw:lg:p-8">
                         {% if not titulo_externo %}
-                        <h2 id="contacto-title" class="tw:text-2xl tw:lg:text-3xl tw:font-bold c-contact__title tw:mb-2">{{ data.title }}</h2>
+                        <h2 id="contacto-title" class="c-contact__title tw:mb-2">{{ data.title }}</h2>
                         <p class="tw:text-dm-text-muted tw:mb-5 c-contact__subtitle">{{ data.subtitle }}</p>
                         {% endif %}
                         {{ caller() }}

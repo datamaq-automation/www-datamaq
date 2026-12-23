@@ -169,6 +169,18 @@ Marcar la consulta como convertida (presupuesto aceptado, orden o factura) **ant
 2. Un timer de systemd mensual (el día 1 a las 04:50, después del respaldo) que corra `src/infrastructure/cli/anonimizar_leads.py --dry-run` como el usuario `datamaq`, en la carpeta de la app y con su `.env`, manteniendo `--dry-run` fijo hasta que el dueño apruebe el modo real.
 3. Que el timer avise por Telegram todos los meses aunque el conteo sea 0, sin pegar líneas de log con datos.
 
+## CSS: capas, tokens y dónde va cada cosa
+
+El orden de capas es `theme, base, components, utilities`, de menor a mayor prioridad (`static/css/src/input.css`).
+Una utilidad como `tw:hidden` le gana siempre a un componente. **Todo el CSS propio va en `@layer components`**:
+lo que queda fuera de una capa le gana a todas, sin importar la especificidad, y vuelve invisible el error.
+
+- Un token (`--dm-*`) se define en `tokens.css` solo si alguien lo usa.
+- Un componente toma su estilo de su clase, no de un atributo ni de dónde está ubicado.
+- Los botones se definen una sola vez, en `critical.css`.
+
+`tests/unit/test_tokens_css.py` falla si hay reglas fuera de capa, tokens sin uso o sin definir, o atributos `data-v-*`.
+
 ## Clases de Tailwind: el prefijo `tw:` va primero
 
 Con Tailwind v4 y el prefijo `tw:`, la variante va **después** del prefijo: `tw:hover:underline`,
