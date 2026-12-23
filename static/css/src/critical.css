@@ -101,21 +101,8 @@
     .c-home-hero__title { margin: 0; font-size: clamp(2rem, 3.8vw, 3.4rem); line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; font-weight: 800; }
     .c-home-hero__subtitle { color: rgba(var(--dm-text-0-rgb), .78); line-height: 1.6; max-width: 52ch; margin: .95rem 0 0; }
     .c-home-hero__actions { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: 1.5rem; }
-    .c-home-hero__primary, .c-home-hero__secondary { min-height: 3.2rem; }
+    .c-home-hero__primary, .c-home-hero__secondary { min-height: 3.2rem; gap: .5rem; }
     .c-home-hero__image { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 1rem; border: 1px solid var(--dm-border-0); }
-    .c-home-hero__media-label {
-        margin: 0 0 .85rem; color: rgba(var(--dm-text-0-rgb), .75); text-transform: uppercase;
-        letter-spacing: .15em; font-size: .72rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between;
-    }
-    .c-live-dot {
-        width: 0.55rem; height: 0.55rem; border-radius: 9999px; background-color: rgb(var(--dm-status-green-rgb));
-        display: inline-block; margin-right: 0.4rem; box-shadow: 0 0 8px rgba(var(--dm-status-green-rgb), 0.8);
-        animation: live-pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    @keyframes live-pulse {
-        0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.4; transform: scale(0.85); }
-    }
 
     /* Hero Genérico (Cursos, Casos, Contacto) */
     .c-hero {

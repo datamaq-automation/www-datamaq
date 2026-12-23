@@ -4,6 +4,8 @@ Verifica que la home vende Instalación en campo (núcleo) y Consultoría en Ges
 Energía (2º pilar), con Xubio degradado a accesorio (solo 4ª tarjeta + select del formulario).
 """
 
+from pathlib import Path
+
 import pytest
 from httpx import ASGITransport, AsyncClient
 
@@ -146,3 +148,9 @@ def test_tarjeta_gestion_mantenimiento_sin_precio_y_con_evaluacion_online() -> N
     assert "sin abono mensual ni guardia" in texto
     for prohibido in ("$", "iso", "matrícula", "software", "ahorro", "nuestro"):
         assert prohibido not in texto
+
+
+# --- El dibujo de la portada es una ilustración: no se rotula como dato en vivo (AGENTS §7.5) ---
+def test_la_portada_no_rotula_en_vivo_una_ilustracion() -> None:
+    plantilla = Path("templates/sitio/partials/components/hero.html").read_text(encoding="utf-8")
+    assert "En vivo" not in plantilla
