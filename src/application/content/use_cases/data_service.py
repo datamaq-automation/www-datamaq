@@ -122,7 +122,7 @@ class DataService(SeoLoader, LmsLoader, EditorialLoader):
             industrias_data = self.get_industrias()
             industrias_links: list[dict[str, str]] = []
             for industria_key, nombre_industria in industrias_data.industrias.items():
-                label = nombre_industria.replace("Industria ", "")
+                label = nombre_industria.removeprefix("Industria ").removeprefix("de ")
                 industrias_links.append({"label": label, "href": f"/industria/{industria_key}"})
 
             industrias_group: dict[str, Any] = {"title": "Industrias", "links": industrias_links}
