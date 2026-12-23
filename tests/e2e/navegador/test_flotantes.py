@@ -13,6 +13,7 @@ RUTAS = [
     "/",
     "/contact",
     "/landing/factor-potencia",
+    "/landing/instalacion-powermeter",
     "/industria/grafica",
     "/guias/detectar-potencia-contratada-de-mas",
     "/cursos/entende-tu-factura-energia",

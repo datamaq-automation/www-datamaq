@@ -50,6 +50,7 @@ LANDINGS_PLANTILLAS: tuple[tuple[str, str], ...] = (
     ("electronica-industrial-grafica-papelera", "landings/electronica_industrial_grafica_papelera.html"),
     ("factor-potencia", "landings/factor_potencia.html"),
     ("control-demanda", "landings/control_demanda.html"),
+    ("instalacion-powermeter", "landings/instalacion_powermeter.html"),
 )
 
 

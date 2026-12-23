@@ -69,7 +69,7 @@
             <!-- Formulario de Evaluación Inicial Online -->
             <div class="tw:lg:col-span-5" id="formulario">
                 {% if campaign.form %}
-                {{ form_macro.single_step_contact_form(campaign.form.title, campaign.form.subtitle, campaign.form.cta_button, "landing_" ~ landing_evento, lead_event="generate_lead_industrial", lead_event_label="form_" ~ landing_evento, texto=campaign.form, localidad="CABA y GBA") }}
+                {{ form_macro.single_step_contact_form(campaign.form.title, campaign.form.subtitle, campaign.form.cta_button, "landing_" ~ landing_evento, lead_event="generate_lead_industrial", lead_event_label="form_" ~ landing_evento, texto=campaign.form, localidad=campaign.zona_servida or "CABA y GBA") }}
                 {% endif %}
             </div>
         </div>
@@ -94,10 +94,42 @@
                     {{ icon_macro.bootstrap_icon('gear-wide-connected') }}
                 </div>
                 <h3 class="tw:text-base tw:font-bold tw:text-white tw:mb-2">{{ benefit.title }}</h3>
-                <p class="tw:text-xs tw:text-dm-text-muted tw:leading-relaxed">{{ benefit.text }}</p>
+                <p class="tw:text-sm tw:text-dm-text-muted tw:leading-relaxed">{{ benefit.text }}</p>
             </div>
             {% endfor %}
         </div>
+    </div>
+</section>
+{% endif %}
+
+{% if campaign.pasos_titulo and campaign.pasos %}
+<!-- Pasos del trabajo -->
+<section class="tw:py-16" aria-labelledby="pasos-title">
+    <div class="tw:container tw:mx-auto tw:px-4">
+        <h2 id="pasos-title" class="tw:text-2xl tw:md:text-3xl tw:font-bold tw:text-white tw:text-center tw:mb-10">{{ campaign.pasos_titulo }}</h2>
+        <ol class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:lg:grid-cols-4 tw:gap-6 tw:list-none tw:p-0 tw:m-0">
+            {% for paso in campaign.pasos %}
+            <li class="tw:p-6 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-2xl">
+                <span class="tw:w-10 tw:h-10 tw:rounded-xl tw:bg-cyan-900/30 tw:text-cyan-300 tw:font-bold tw:flex tw:items-center tw:justify-center tw:mb-4 tw:text-lg" aria-hidden="true">{{ loop.index }}</span>
+                <h3 class="tw:text-base tw:font-bold tw:text-white tw:mb-2">{{ paso.title }}</h3>
+                <p class="tw:text-sm tw:text-dm-text-muted tw:leading-relaxed">{{ paso.text }}</p>
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>
+{% endif %}
+
+<!-- Respaldo técnico -->
+{% if campaign.proof_items %}
+<section class="tw:py-16">
+    <div class="tw:container tw:mx-auto tw:px-4 tw:max-w-3xl tw:space-y-4">
+        {% for proof in campaign.proof_items %}
+        <div class="tw:p-4 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-xl">
+            <h3 class="tw:text-base tw:font-bold tw:text-white">{{ proof.title }}</h3>
+            <p class="tw:text-sm tw:text-dm-text-muted tw:mt-1">{{ proof.description }}</p>
+        </div>
+        {% endfor %}
     </div>
 </section>
 {% endif %}
@@ -112,20 +144,6 @@
             <li class="tw:flex"><a href="{{ link.url }}" class="c-home-relacionado"><span>{{ link.label }}</span><span aria-hidden="true">→</span></a></li>
             {% endfor %}
         </ul>
-    </div>
-</section>
-{% endif %}
-
-<!-- Respaldo técnico -->
-{% if campaign.proof_items %}
-<section class="tw:py-16">
-    <div class="tw:container tw:mx-auto tw:px-4 tw:max-w-3xl tw:space-y-4">
-        {% for proof in campaign.proof_items %}
-        <div class="tw:p-4 tw:bg-dm-surface tw:border tw:border-dm-border-0 tw:rounded-xl">
-            <h3 class="tw:text-base tw:font-bold tw:text-white">{{ proof.title }}</h3>
-            <p class="tw:text-xs tw:text-dm-text-muted tw:mt-1">{{ proof.description }}</p>
-        </div>
-        {% endfor %}
     </div>
 </section>
 {% endif %}

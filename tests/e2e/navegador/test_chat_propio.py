@@ -6,6 +6,7 @@ from collections.abc import Generator
 import pytest
 from playwright.sync_api import Page, expect
 
+from src.domain.chat.entities import LINEAS
 from src.infrastructure.composicion.chat import crear_chat_web
 from src.infrastructure.fastapi import middleware
 from src.infrastructure.fastapi.app import app
@@ -158,7 +159,7 @@ def test_con_el_teclado_abierto_se_sigue_viendo_la_conversacion(chatwoot: Chatwo
 def test_el_bot_habla_primero_sin_crear_una_conversacion(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:
     pagina = _abrir_chat(abrir, 390)
     expect(pagina.locator("[data-chat-saludo]")).to_contain_text("asistente")
-    expect(pagina.locator(".c-chat__opcion")).to_have_count(7)
+    expect(pagina.locator(".c-chat__opcion")).to_have_count(len(LINEAS))
     assert chatwoot.conversaciones == {}
     pagina.locator(".c-chat__opcion").first.click()
     expect(pagina.locator(BURBUJAS)).to_have_count(1)
@@ -169,5 +170,5 @@ def test_el_bot_habla_primero_sin_crear_una_conversacion(chatwoot: ChatwootFalso
 def test_ninguna_opcion_corta_su_texto(chatwoot: ChatwootFalso, abrir: AbrirPagina, ancho: int) -> None:
     pagina = _abrir_chat(abrir, ancho)
     opciones = pagina.locator(".c-chat__opcion")
-    expect(opciones).to_have_count(7)
+    expect(opciones).to_have_count(len(LINEAS))
     assert opciones.evaluate_all("l => l.filter(e => e.scrollHeight > e.clientHeight).map(e => e.textContent)") == []

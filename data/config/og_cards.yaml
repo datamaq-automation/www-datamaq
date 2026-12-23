@@ -19,6 +19,10 @@ tarjetas:
     imagen: "/static/og/og-guia-potencia-contratada.jpg"
     etiqueta: "Guía técnica"
     titulo: "Potencia contratada T2 y T3 en Edenor y Edesur: cómo revisarla"
+  "/landing/instalacion-powermeter":
+    imagen: "/static/og/og-instalacion-powermeter.jpg"
+    etiqueta: "Zona Norte del GBA"
+    titulo: "Instalamos medidores de energía Powermeter en tu tablero"
   "/landing/factor-potencia":
     imagen: "/static/og/og-factor-potencia.jpg"
     etiqueta: "CABA y GBA"

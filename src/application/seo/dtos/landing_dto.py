@@ -105,6 +105,9 @@ class LandingCampaignModel(BaseModel):
     """Título de la sección de servicios. Si falta, la sección no se muestra."""
     beneficios_bajada: str | None = None
     """Bajada de la sección de servicios."""
+    pasos_titulo: str | None = None
+    """Título de la sección de pasos del trabajo. Si falta, la sección no se muestra."""
+    pasos: list[LandingBenefitModel] = Field(default_factory=list[LandingBenefitModel])
     zona_servida: str | None = None
     """Zona declarada en el JSON-LD del servicio (areaServed)."""
 
@@ -119,3 +122,4 @@ class LandingCampaignsContainerModel(BaseModel):
     electronica_industrial_grafica_papelera: LandingCampaignModel | None = None
     factor_potencia: LandingCampaignModel | None = None
     control_demanda: LandingCampaignModel | None = None
+    instalacion_powermeter: LandingCampaignModel | None = None
