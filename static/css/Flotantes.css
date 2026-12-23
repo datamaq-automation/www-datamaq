@@ -46,7 +46,9 @@ body.offcanvas-open .c-flotantes {
     visibility: hidden;
 }
 
-.c-whatsapp-fab {
+/* Misma burbuja para WhatsApp y para el chat (ES_WHATSAPP=false): nunca conviven. */
+.c-whatsapp-fab,
+.c-chat-fab {
     width: 3.25rem;
     height: 3.25rem;
     background-color: #25d366; /* Verde WhatsApp */
@@ -64,7 +66,8 @@ body.offcanvas-open .c-flotantes {
     text-decoration: none;
 }
 
-.c-whatsapp-fab:hover {
+.c-whatsapp-fab:hover,
+.c-chat-fab:hover {
     transform: translateY(-2px);
     background-color: #1ebe5d;
     box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.4);
@@ -72,50 +75,32 @@ body.offcanvas-open .c-flotantes {
     color: #fff;
 }
 
-.c-whatsapp-fab:focus-visible {
+.c-whatsapp-fab:focus-visible,
+.c-chat-fab:focus-visible {
     outline: 3px solid rgba(255, 106, 0, 0.95);
     outline-offset: 4px;
 }
 
-.c-whatsapp-fab:active {
+.c-whatsapp-fab:active,
+.c-chat-fab:active {
     transform: scale(0.95);
 }
 
-.c-whatsapp-fab__icon {
+.c-burbuja-icono {
     width: 1.6rem;
     height: 1.6rem;
 }
 
 @media (max-width: 767.98px) {
-    .c-whatsapp-fab {
+    .c-whatsapp-fab,
+    .c-chat-fab {
         width: 3.5rem;
         height: 3.5rem;
         opacity: 1;
     }
 
-    .c-whatsapp-fab__icon {
+    .c-burbuja-icono {
         width: 1.75rem;
         height: 1.75rem;
     }
-}
-
-/* Botón de chat (Chatwoot): reemplaza al de WhatsApp con ES_WHATSAPP=false, nunca conviven. */
-.c-chat-fab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 48px;
-    padding: 0.625rem 1.125rem;
-    border: none;
-    border-radius: 9999px;
-    background-color: var(--dm-accent-orange, #ff6a00);
-    color: #111;
-    font-weight: 600;
-    box-shadow: 0 .75rem 1.75rem rgba(0, 0, 0, 0.35);
-    cursor: pointer;
-}
-
-.c-chat-fab:focus-visible {
-    outline: 3px solid #fff;
-    outline-offset: 4px;
 }
