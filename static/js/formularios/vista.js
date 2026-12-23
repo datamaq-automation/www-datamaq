@@ -141,11 +141,78 @@ export function pintarPaso(refs, index) {
 }
 
 /**
+ * Lleva el foco a un elemento que no es un control, para que el lector de pantalla lo anuncie.
+ * @param {HTMLElement | null} elemento
+ * @returns {void}
+ */
+export function enfocarParaAnunciar(elemento) {
+    elemento?.setAttribute('tabindex', '-1');
+    elemento?.focus();
+}
+
+/**
+ * @typedef {HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement} Control
+ * @typedef {{ elemento: Control, tipo: string, valor: string, requerido: boolean }} CampoLeido
+ */
+
+/**
+ * @param {HTMLFormElement} form
+ * @returns {CampoLeido[]} Los campos que completa la persona (sin ocultos ni el señuelo anti-spam).
+ */
+export function leerCampos(form) {
+    /** @type {NodeListOf<Control>} */
+    const controles = form.querySelectorAll('input:not([type="hidden"]), select, textarea');
+    return Array.from(controles)
+        .filter((c) => c.name !== 'website_url_hp' && !c.name.startsWith('cf-'))
+        .map((c) => ({ elemento: c, tipo: c.type, valor: c.value, requerido: c.required }));
+}
+
+/**
+ * @param {Control} control
+ * @returns {void}
+ */
+function limpiarErrorDeCampo(control) {
+    const aviso = document.getElementById(`${control.id}-error`);
+    if (!aviso) return;
+    aviso.remove();
+    control.setAttribute('aria-invalid', 'false');
+    const ayuda = (control.getAttribute('aria-describedby') || '').split(' ').filter((id) => id && id !== aviso.id);
+    if (ayuda.length) {
+        control.setAttribute('aria-describedby', ayuda.join(' '));
+    } else {
+        control.removeAttribute('aria-describedby');
+    }
+}
+
+/**
+ * Pone cada error junto a su campo y enfoca el primero: el foco hace que se lea el campo con su error.
+ * @param {CampoLeido[]} campos
+ * @param {{ campo: CampoLeido, mensaje: string }[]} errores
+ * @returns {void}
+ */
+export function pintarErroresDeCampos(campos, errores) {
+    campos.forEach((c) => limpiarErrorDeCampo(c.elemento));
+    errores.forEach(({ campo: { elemento }, mensaje }) => {
+        const aviso = document.createElement('p');
+        aviso.id = `${elemento.id}-error`;
+        aviso.className = 'c-contact__campo-error';
+        aviso.textContent = mensaje;
+        elemento.insertAdjacentElement('afterend', aviso);
+        elemento.setAttribute('aria-invalid', 'true');
+        // Primero el error: es lo que la persona necesita escuchar.
+        elemento.setAttribute('aria-describedby', `${aviso.id} ${elemento.getAttribute('aria-describedby') || ''}`.trim());
+        elemento.addEventListener('input', () => limpiarErrorDeCampo(elemento), { once: true });
+    });
+    errores[0]?.campo.elemento.focus();
+}
+
+/**
  * @param {HTMLFormElement} form
  * @returns {void}
  */
 export function pintarExito(form) {
-    form.innerHTML = '<div class="tw:p-6 tw:bg-dm-surface tw:border tw:border-green-500/30 tw:rounded-xl tw:text-center"><p class="tw:text-green-400 tw:font-semibold tw:text-lg tw:mb-2">¡Consulta enviada con éxito!</p><p class="tw:text-dm-text-muted tw:text-sm">Agustín Bustos revisará tu consulta y te responderá en menos de 24 hs.</p></div>';
+    form.innerHTML = '<div role="status" class="tw:p-6 tw:bg-dm-surface tw:border tw:border-green-500/30 tw:rounded-xl tw:text-center"><p class="tw:text-green-400 tw:font-semibold tw:text-lg tw:mb-2">¡Consulta enviada con éxito!</p><p class="tw:text-dm-text-muted tw:text-sm">Agustín Bustos revisará tu consulta y te responderá en menos de 24 hs.</p></div>';
+    enfocarParaAnunciar(form.querySelector('[role="status"]'));
 }
 
 /**
@@ -158,6 +225,7 @@ export function pintarError(form, mensaje) {
     if (!errorMsg) {
         errorMsg = document.createElement('p');
         errorMsg.className = 'c-contact__error-msg tw:text-red-400 tw:text-sm tw:mt-3 tw:text-center';
+        errorMsg.setAttribute('role', 'alert');
         form.querySelector('.c-contact__actions')?.appendChild(errorMsg);
     }
     errorMsg.textContent = mensaje;

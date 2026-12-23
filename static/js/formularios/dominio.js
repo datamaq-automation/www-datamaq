@@ -98,3 +98,36 @@ export function armarPayload(getVal, contexto) {
     };
     return data;
 }
+
+/** Mismo mínimo que `tiene_medio_de_contacto` en src/domain/leads/value_objects.py. */
+const DIGITOS_MINIMOS_TELEFONO = 6;
+
+/**
+ * Qué falta o está mal antes de enviar. Hace falta un email o un teléfono; con uno alcanza.
+ *
+ * @template {{ tipo: string, valor: string, requerido: boolean }} C
+ * @param {C[]} campos
+ * @returns {{ campo: C, mensaje: string }[]} En el orden del formulario; vacío si se puede enviar.
+ */
+export function validarCampos(campos) {
+    const vacio = (/** @type {C} */ c) => !c.valor.trim();
+    const medios = campos.filter((c) => c.tipo === 'email' || c.tipo === 'tel');
+    const sinContacto = medios.length > 0 && medios.every(vacio);
+    /** @type {{ campo: C, mensaje: string }[]} */
+    const errores = [];
+    for (const campo of campos) {
+        if (sinContacto && campo === medios[0]) {
+            errores.push({
+                campo,
+                mensaje: medios.length > 1 ? 'Dejanos un email o un teléfono para poder responderte.' : 'Completá este dato para poder responderte.',
+            });
+        } else if (vacio(campo)) {
+            if (campo.requerido) errores.push({ campo, mensaje: 'Completá este dato.' });
+        } else if (campo.tipo === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(campo.valor.trim())) {
+            errores.push({ campo, mensaje: 'Revisá el email: tiene que ser como nombre@empresa.com.' });
+        } else if (campo.tipo === 'tel' && campo.valor.replace(/\D/g, '').length < DIGITOS_MINIMOS_TELEFONO) {
+            errores.push({ campo, mensaje: 'Revisá el teléfono: le faltan números.' });
+        }
+    }
+    return errores;
+}

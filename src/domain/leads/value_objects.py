@@ -7,6 +7,15 @@ from dataclasses import dataclass, field
 
 _EMAIL_REGEX: re.Pattern[str] = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
+_DIGITOS_MINIMOS_TELEFONO = 6
+
+
+def tiene_medio_de_contacto(email: str | None, telefono: str | None) -> bool:
+    """Una consulta se puede responder si trae un email o un teléfono; con uno alcanza (#277)."""
+    if email and email.strip():
+        return True
+    return sum(c.isdigit() for c in telefono or "") >= _DIGITOS_MINIMOS_TELEFONO
+
 
 @dataclass(frozen=True)
 class ContactInfo:

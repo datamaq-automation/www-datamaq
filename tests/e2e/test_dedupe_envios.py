@@ -256,7 +256,9 @@ def test_clave_con_formato_no_v4_se_rechaza_en_el_dto() -> None:
 
 
 def test_clave_uuid_v4_valida_pasa_el_dto() -> None:
-    payload = ContactSubmitPayload.model_validate({"name": "Ana", "comment": "Consulta", "submissionKey": CLAVE_A})
+    payload = ContactSubmitPayload.model_validate(
+        {"name": "Ana", "comment": "Consulta", "phone": "1155550000", "submissionKey": CLAVE_A}
+    )
     assert payload.submissionKey == CLAVE_A
 
 

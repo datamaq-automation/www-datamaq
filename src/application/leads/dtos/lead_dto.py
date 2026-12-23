@@ -1,7 +1,9 @@
 """src/application/leads/dtos/lead_dto.py — DTOs de Pydantic para el subdominio de leads y contacto."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, model_validator
+
+from src.domain.leads.value_objects import tiene_medio_de_contacto
 
 
 class OptionModel(BaseModel):
@@ -15,6 +17,8 @@ class FieldModel(BaseModel):
     autocomplete: str | None = None
     type: str | None = "text"  # "text", "textarea", "select"
     options: list[OptionModel] | None = None
+    helper: str | None = None
+    """Ayuda del campo. Si falta, se muestra el texto general (`optional_text`)."""
 
 
 class StepModel(BaseModel):
@@ -95,6 +99,15 @@ class ContactSubmitPayload(BaseModel):
         max_length=36,
         pattern=r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
     )
+
+    @model_validator(mode="after")
+    def exigir_medio_de_contacto(self) -> "ContactSubmitPayload":
+        """También del lado del servidor: la validación del navegador se puede saltear."""
+        es_descarte = self.qualificationStatus == "descartado"  # estadística del chatbot, no espera respuesta
+        es_senuelo = bool((self.website_url_hp or "").strip() or (self.empresa_verificacion or "").strip())
+        if not (es_descarte or es_senuelo or tiene_medio_de_contacto(self.email, self.phone)):
+            raise ValueError("Falta un medio de contacto: email o teléfono.")
+        return self
 
 
 class WhatsAppClickPayload(BaseModel):
