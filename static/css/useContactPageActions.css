@@ -178,8 +178,8 @@ form[data-component="contact-form"] :is(input, select, textarea) {
 
 .c-contact__helper {
     display: block;
-    font-size: .72rem;
-    color: rgba(var(--dm-text-0-rgb), .5);
+    font-size: .75rem;
+    color: rgba(var(--dm-text-0-rgb), .68);
     margin-top: .25rem;
 }
 

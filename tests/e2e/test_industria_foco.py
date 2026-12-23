@@ -176,7 +176,8 @@ async def test_los_titulos_de_seccion_usan_el_estilo_del_sitio(slug: str) -> Non
     html = await _pagina(slug)
     main = re.search(r"<main[^>]*>(.*?)</main>", html, re.S)
     assert main
-    h2 = re.findall(r"<h2\b[^>]*>", main.group(1))
+    # El primero es el título del formulario, que va dentro de su tarjeta con estilo propio.
+    h2 = re.findall(r"<h2\b[^>]*>", main.group(1))[1:]
     assert len(h2) >= 4
     assert [h for h in h2 if "c-home-section-title" not in h] == []
     assert [h for h in h2 if "data-v-236fef00" not in h] == []

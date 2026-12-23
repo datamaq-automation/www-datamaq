@@ -46,7 +46,7 @@
             <div data-v-236fef00="" class="c-home-footer__lower-links">
                 <a href="{{ footer.terms_href }}">{{ footer.terms_label }}</a>{% if footer.privacy_href %} · <a href="{{ footer.privacy_href }}">{{ footer.privacy_label }}</a>{% endif %}{% if footer.source_code_href %} · <a href="{{ footer.source_code_href }}" rel="license noopener">{{ footer.source_code_label }}</a>{% endif %}
                 <button type="button" id="manage-consent" class="c-home-footer__link-manage-consent">Gestionar consentimiento</button>
-                <p data-v-236fef00="" class="c-home-footer__note">&copy; {{ year }} {{ brand.brandName }}. {{ footer.copyright_suffix }}{% if commit_sha and commit_sha != 'dev' %} &middot; <span class="tw:opacity-75" title="Versión de despliegue">commit {{ commit_sha }}</span>{% endif %}</p>
+                <p data-v-236fef00="" class="c-home-footer__note">&copy; {{ year }} {{ brand.brandName }}. {{ footer.copyright_suffix }}{% if commit_sha and commit_sha != 'dev' %} &middot; <span title="Versión de despliegue">commit {{ commit_sha }}</span>{% endif %}</p>
             </div>
         </div>
     </div>

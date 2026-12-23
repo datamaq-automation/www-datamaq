@@ -1,6 +1,6 @@
 {% import 'partials/components/icon.html' as icon_macro %}
 {# texto: textos propios de una industria (ver LandingFormTextoModel); sin él, el texto general. #}
-{% macro single_step_contact_form(title, subtitle, cta_button="Solicitar Diagnóstico Express", lead_source="landing_direct", lead_event="", lead_event_label="", texto=None, mostrar_factura=True, nivel_titulo="h3", localidad="Zona Norte GBA") %}
+{% macro single_step_contact_form(title, subtitle, cta_button="Solicitar Diagnóstico Express", lead_source="landing_direct", lead_event="", lead_event_label="", texto=None, mostrar_factura=True, nivel_titulo="h2", localidad="Zona Norte GBA") %}
 {% set t = texto or {} %}
 <div class="tw:p-6 tw:md:p-8 tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-2xl tw:shadow-xl">
     <div class="tw:mb-6">
