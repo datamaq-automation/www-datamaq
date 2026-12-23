@@ -1,13 +1,10 @@
 """tests/e2e/navegador/test_paginas.py — Accesibilidad (axe) y reflow de las páginas representativas (#282)."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from pathlib import Path
-
 import pytest
 
-from tests.e2e.navegador.conftest import AbrirPagina
+from tests.e2e.navegador.conftest import AbrirPagina, violaciones_de_axe
 
-AXE = Path(__file__).resolve().parents[3] / "node_modules" / "axe-core" / "axe.min.js"
 SEMANTICA = "datamaq-automation/0-datamaq-orquestador#280"
 
 # Una página por tipo de plantilla.
@@ -38,14 +35,6 @@ CONOCIDAS: dict[tuple[str, str], str] = {
     ("leccion", "landmark-unique"): SEMANTICA,
 }
 
-BUSCAR_VIOLACIONES = """async () => {
-    const r = await axe.run(document, {
-        runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
-        resultTypes: ['violations'],
-    });
-    return r.violations.map((v) => [v.id, v.nodes.length, v.nodes[0].target.join(' ')]);
-}"""
-
 
 @pytest.mark.parametrize("pagina", PAGINAS)
 def test_sin_violaciones_de_axe_ni_desborde(abrir: AbrirPagina, pagina: str) -> None:
@@ -55,8 +44,7 @@ def test_sin_violaciones_de_axe_ni_desborde(abrir: AbrirPagina, pagina: str) -> 
         desborde = vista.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
         if desborde > 0:
             encontradas.setdefault("desborde", []).append((ancho, f"{desborde} px"))
-        vista.evaluate(AXE.read_text(encoding="utf-8"))
-        for regla, nodos, ejemplo in vista.evaluate(BUSCAR_VIOLACIONES):
+        for regla, (nodos, ejemplo) in violaciones_de_axe(vista).items():
             encontradas.setdefault(regla, []).append((ancho, nodos, ejemplo))
 
     conocidas = {regla for (p, regla) in CONOCIDAS if p == pagina}

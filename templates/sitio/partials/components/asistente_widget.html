@@ -3,24 +3,23 @@
         data-component="asistente-fab"
         aria-expanded="false"
         aria-controls="dm-asistente-panel"
-        aria-label="Abrir asistente técnico DataMaq"
         class="c-asistente-fab">
     <span class="c-asistente-fab__dot" aria-hidden="true"></span>
     <span>Asistente IA</span>
 </button>
-<aside id="dm-asistente-panel"
-       class="c-asistente-panel"
-       role="dialog"
-       aria-modal="false"
-       aria-labelledby="dm-asistente-titulo"
-       hidden>
+<div id="dm-asistente-panel"
+     class="c-asistente-panel"
+     role="dialog"
+     aria-modal="false"
+     aria-labelledby="dm-asistente-titulo"
+     hidden>
     <header class="c-asistente-panel__header">
         <h3 id="dm-asistente-titulo" class="c-asistente-panel__titulo">Asistente Técnico DataMaq</h3>
         <button id="dm-asistente-cerrar" type="button" class="c-asistente-panel__cerrar" aria-label="Cerrar asistente">✕</button>
     </header>
-    <div id="dm-asistente-mensajes" class="c-asistente-panel__mensajes" aria-live="polite"></div>
+    <div id="dm-asistente-mensajes" class="c-asistente-panel__mensajes" role="log" aria-label="Conversación" tabindex="0"></div>
     <div id="dm-asistente-opciones" class="c-asistente-opciones"></div>
-    <div id="dm-asistente-contacto"></div>
+    <div id="dm-asistente-contacto" class="c-asistente-panel__contacto"></div>
     {% if phone %}
     <a href="https://wa.me/{{ phone }}"
        data-cta="asistente_whatsapp"
@@ -41,5 +40,5 @@
         <button id="dm-asistente-audio" type="button" class="c-asistente-panel__btn" aria-label="Grabar audio">Audio</button>
         <button id="dm-asistente-enviar" type="button" class="c-asistente-panel__btn c-asistente-panel__btn--enviar">Enviar</button>
     </div>
-</aside>
+</div>
 {% endmacro %}

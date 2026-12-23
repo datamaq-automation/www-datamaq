@@ -19,6 +19,7 @@ const CLAVE_SESION = 'dm_asistente_sesion_id';
  * Inicializa el widget conversacional si está presente en el DOM.
  */
 export function initAsistenteWidget() {
+    /** @type {HTMLButtonElement | null} */
     const fab = document.querySelector('[data-component="asistente-fab"]');
     const panel = document.getElementById('dm-asistente-panel');
     const cerrarBtn = document.getElementById('dm-asistente-cerrar');
@@ -101,11 +102,17 @@ export function initAsistenteWidget() {
         }
     };
 
+    const estaAbierto = () => !panel.hasAttribute('hidden');
+    // El foco vuelve al botón: si se ocultara con el panel, quien usa teclado perdería su lugar en la página.
+    const cerrar = () => {
+        panel.setAttribute('hidden', '');
+        fab.setAttribute('aria-expanded', 'false');
+        fab.focus();
+    };
+
     fab.addEventListener('click', () => {
-        const abierto = !panel.hasAttribute('hidden');
-        if (abierto) {
-            panel.setAttribute('hidden', '');
-            fab.setAttribute('aria-expanded', 'false');
+        if (estaAbierto()) {
+            cerrar();
         } else {
             panel.removeAttribute('hidden');
             fab.setAttribute('aria-expanded', 'true');
@@ -114,9 +121,11 @@ export function initAsistenteWidget() {
         }
     });
 
-    cerrarBtn?.addEventListener('click', () => {
-        panel.setAttribute('hidden', '');
-        fab.setAttribute('aria-expanded', 'false');
+    cerrarBtn?.addEventListener('click', cerrar);
+    document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && estaAbierto()) {
+            cerrar();
+        }
     });
 
     enviarBtn.addEventListener('click', () => {
@@ -138,6 +147,7 @@ export function initAsistenteWidget() {
                 grabando = true;
                 audioBtn.classList.add('c-asistente-panel__btn--grabando');
                 audioBtn.textContent = 'Detener';
+                audioBtn.setAttribute('aria-label', 'Detener grabación');
             } catch (_) {
                 agregarBurbuja(mensajesEl, 'bot', 'No pudimos acceder al micrófono.');
             }
@@ -146,6 +156,7 @@ export function initAsistenteWidget() {
         grabando = false;
         audioBtn.classList.remove('c-asistente-panel__btn--grabando');
         audioBtn.textContent = 'Audio';
+        audioBtn.setAttribute('aria-label', 'Grabar audio');
         try {
             const wav = await grabador.detener();
             if (!wav || !sesionId) {
