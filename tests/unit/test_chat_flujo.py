@@ -369,3 +369,7 @@ async def test_dos_mensajes_seguidos_no_se_pisan_ni_repiten_la_pregunta() -> Non
     assert chat.mensajes[-1].texto != chat.mensajes[-2].texto
     # Un reintento del primero, con los datos viejos, no se atiende de nuevo.
     assert await caso.ejecutar(EntradaChat(7, "4", "Garín", viejos, False)) == "duplicado"
+
+
+def test_roto_a_proposito() -> None:
+    raise AssertionError("roto a propósito")

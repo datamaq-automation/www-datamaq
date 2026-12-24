@@ -711,3 +711,7 @@ async def test_sin_preconnect_a_origenes_que_la_pagina_no_usa_al_cargar(monkeypa
             html = (await ac.get(ruta)).text
             assert "rel='preconnect'" not in html and 'rel="preconnect"' not in html, ruta
             assert "fonts.googleapis.com" not in html and "fonts.gstatic.com" not in html, ruta
+
+
+def test_roto_a_proposito() -> None:
+    raise AssertionError("roto a propósito")

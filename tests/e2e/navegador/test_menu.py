@@ -81,3 +81,7 @@ def test_en_escritorio_no_hay_boton_de_menu(abrir: AbrirPagina) -> None:
     boton, menu = _menu(abrir("/", 1366))
     expect(boton).to_have_count(0)  # oculto: tampoco está en el árbol de accesibilidad
     expect(menu).to_be_visible()
+
+
+def test_roto_a_proposito() -> None:
+    raise AssertionError("roto a propósito")

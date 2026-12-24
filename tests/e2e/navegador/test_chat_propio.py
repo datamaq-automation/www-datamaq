@@ -172,3 +172,7 @@ def test_ninguna_opcion_corta_su_texto(chatwoot: ChatwootFalso, abrir: AbrirPagi
     opciones = pagina.locator(".c-chat__opcion")
     expect(opciones).to_have_count(len(LINEAS))
     assert opciones.evaluate_all("l => l.filter(e => e.scrollHeight > e.clientHeight).map(e => e.textContent)") == []
+
+
+def test_roto_a_proposito() -> None:
+    raise AssertionError("roto a propósito")
