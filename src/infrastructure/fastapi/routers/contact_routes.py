@@ -1,6 +1,7 @@
 """src/infrastructure/fastapi/routers/contact_routes.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from hashlib import sha256
 from typing import Any
@@ -215,6 +216,92 @@ async def submit_contact(
         raise HTTPException(status_code=500, detail="Error interno del servidor")
 
 
+def _atribucion(payload: WhatsAppClickPayload | DirectContactPayload) -> dict[str, str | None]:
+    """Campaña y referrer del clic, con los nombres que usan el lead y el aviso."""
+    return {
+        "gclid": payload.gclid,
+        "gbraid": payload.gbraid,
+        "wbraid": payload.wbraid,
+        "utm_source": payload.utmSource,
+        "utm_medium": payload.utmMedium,
+        "utm_campaign": payload.utmCampaign,
+        # Sin el referrer crudo, todo clic sin UTM se reportaría en Telegram como "Tráfico Directo".
+        "raw_referrer": payload.rawReferrer,
+    }
+
+
+def _lead_de_whatsapp(payload: WhatsAppClickPayload, clic: dict[str, Any]) -> Lead:
+    return Lead.create(
+        contact=ContactInfo(name=f"⚡ Clic en {clic['element']}", email=None, phone=None, company=None),
+        comment=f"Usuario hizo clic en {clic['element']} desde la página: {clic['page_location']}",
+        preferred_contact_channel="whatsapp",
+        page_location=clic["page_location"],
+        traffic_source=clic["traffic_source"],
+        user_agent=clic["user_agent"],
+        lead_source="whatsapp_cta",
+        landing_slug=payload.landingSlug,
+        cta_element=payload.ctaElement,
+        **_atribucion(payload),
+    )
+
+
+def _lead_de_contacto_directo(payload: DirectContactPayload, clic: dict[str, Any]) -> Lead:
+    destino = clic["target_value"]
+    es_email = "email" in payload.action
+    descripcion = {
+        "email_click": f"Clic en Email mailto ({destino})",
+        "email_copy": f"Copia de Email al portapapeles ({destino})",
+        "phone_click": f"Clic en Teléfono tel ({destino})",
+        "phone_copy": f"Copia de Teléfono al portapapeles ({destino})",
+    }.get(payload.action, f"Interacción directa ({payload.action}) con {destino}")
+    return Lead.create(
+        contact=ContactInfo(
+            name=f"⚡ {descripcion}",
+            email=destino if es_email else None,
+            phone=destino if "phone" in payload.action else None,
+            company=None,
+        ),
+        comment=f"Usuario interactuó con datos de contacto ({descripcion}) desde la página: {clic['page_location']}",
+        preferred_contact_channel="email" if es_email else "phone",
+        page_location=clic["page_location"],
+        traffic_source=clic["traffic_source"],
+        user_agent=clic["user_agent"],
+        lead_source=f"direct_contact_{payload.action}",
+        landing_slug=payload.landingSlug,
+        cta_element=payload.ctaElement,
+        **_atribucion(payload),
+    )
+
+
+async def _persistir_clic(repository: LeadRepository, crear_lead: Callable[[], Lead], evento: str) -> str | None:
+    """Guarda el clic y devuelve su id. Si falla, lo registra y sigue: el aviso sale igual."""
+    try:
+        lead = crear_lead()
+        await repository.save(lead)
+        logger.info("[%s] Clic persistido: lead_id=lead_%s", evento, lead.id)
+        registry.cta_clicks_total.inc()
+        return f"lead_{lead.id}"
+    except Exception as e:
+        logger.error("[%s] Error al persistir el clic: error_type=%s", evento, type(e).__name__)  # noqa: TRY400  # sin traceback: el mensaje del driver puede traer PII
+        return None
+
+
+async def _avisar_clic(
+    notificar: Callable[[dict[str, Any]], Awaitable[object]], datos: dict[str, Any], evento: str
+) -> None:
+    try:
+        await notificar(datos)
+    except Exception as e:
+        logger.warning("[%s] Error no bloqueante al notificar: %s", evento, e)
+
+
+def _respuesta_de_clic(lead_id: str | None) -> dict[str, Any]:
+    respuesta: dict[str, Any] = {"status": "ok", "tracked": True}
+    if lead_id:
+        respuesta["leadId"] = lead_id
+    return respuesta
+
+
 @router.post("/api/v1/events/whatsapp-click", status_code=200)
 async def track_whatsapp_click(
     request: Request,
@@ -222,81 +309,24 @@ async def track_whatsapp_click(
     repository: LeadRepository = Depends(get_lead_repository),
     notification_gateway: NotificationGateway = Depends(get_notification_gateway),
 ) -> dict[str, Any]:
-    logger.info("[track_whatsapp_click] Recibiendo evento click en WhatsApp")
-    page_url = (payload and payload.pageLocation) or request.headers.get("referer", "No especificada")
-    traffic = (payload and payload.trafficSource) or "Botón WhatsApp CTA"
-    element = (payload and payload.element) or "Botón Flotante (FAB)"
-    user_agent = request.headers.get("user-agent", "No especificado")
-    cookie_consent = payload.cookieConsent if payload else None
-
-    # 0. Dedupe de clics: evitar duplicados dentro de 60 segundos
-    if _is_cta_click_duplicate(page_url, element, user_agent, _client_ip(request)):
-        logger.info("[track_whatsapp_click] Clic duplicado descartado (dedupe)")
+    evento = "track_whatsapp_click"
+    logger.info("[%s] Recibiendo evento click en WhatsApp", evento)
+    datos = payload or WhatsAppClickPayload.model_validate({})
+    clic: dict[str, Any] = {
+        "page_location": datos.pageLocation or request.headers.get("referer", "No especificada"),
+        "traffic_source": datos.trafficSource or "Botón WhatsApp CTA",
+        "element": datos.element or "Botón Flotante (FAB)",
+        "cookie_consent": datos.cookieConsent,
+        "user_agent": request.headers.get("user-agent", "No especificado"),
+        **_atribucion(datos),
+    }
+    if _is_cta_click_duplicate(clic["page_location"], clic["element"], clic["user_agent"], _client_ip(request)):
+        logger.info("[%s] Clic duplicado descartado (dedupe)", evento)
         return {"status": "ok", "tracked": True, "duplicate": True}
 
-    # 1. Persistir el evento de clic en la base de datos de leads
-    lead_id: str | None = None
-    try:
-        landing_slug = payload.landingSlug if payload else None
-        cta_element = payload.ctaElement if payload else None
-
-        lead = Lead.create(
-            contact=ContactInfo(
-                name=f"⚡ Clic en {element}",
-                email=None,
-                phone=None,
-                company=None,
-            ),
-            comment=f"Usuario hizo clic en {element} desde la página: {page_url}",
-            preferred_contact_channel="whatsapp",
-            page_location=page_url,
-            traffic_source=traffic,
-            user_agent=user_agent,
-            gclid=payload.gclid if payload else None,
-            gbraid=payload.gbraid if payload else None,
-            wbraid=payload.wbraid if payload else None,
-            utm_source=payload.utmSource if payload else None,
-            utm_medium=payload.utmMedium if payload else None,
-            utm_campaign=payload.utmCampaign if payload else None,
-            lead_source="whatsapp_cta",
-            raw_referrer=payload.rawReferrer if payload else None,
-            landing_slug=landing_slug,
-            cta_element=cta_element,
-        )
-        await repository.save(lead)
-        lead_id = f"lead_{lead.id}"
-        logger.info("[track_whatsapp_click] Clic WhatsApp persistido: lead_id=%s", lead_id)
-        registry.cta_clicks_total.inc()
-    except Exception as e:
-        logger.error("[track_whatsapp_click] Error al persistir clic WhatsApp: error_type=%s", type(e).__name__)  # noqa: TRY400  # sin traceback: el mensaje del driver puede traer PII
-
-    # 2. Notificación instantánea a Telegram (formato conciso para eventos)
-    click_data: dict[str, Any] = {
-        "page_location": page_url,
-        "traffic_source": traffic,
-        "element": element,
-        "cookie_consent": cookie_consent,
-        "user_agent": user_agent,
-        "utm_source": payload.utmSource if payload else None,
-        "utm_medium": payload.utmMedium if payload else None,
-        "utm_campaign": payload.utmCampaign if payload else None,
-        "gclid": payload.gclid if payload else None,
-        "gbraid": payload.gbraid if payload else None,
-        "wbraid": payload.wbraid if payload else None,
-        # El referrer crudo ya se persiste con el lead; sin esta clave nunca llegaba
-        # a Telegram y todo clic sin UTM se reportaba como "Tráfico Directo".
-        "raw_referrer": payload.rawReferrer if payload else None,
-    }
-
-    try:
-        await notification_gateway.notify_whatsapp_click(click_data)
-    except Exception as e:
-        logger.warning("[track_whatsapp_click] Error no bloqueante al notificar evento WhatsApp: %s", e)
-
-    response_data: dict[str, Any] = {"status": "ok", "tracked": True}
-    if lead_id:
-        response_data["leadId"] = lead_id
-    return response_data
+    lead_id = await _persistir_clic(repository, lambda: _lead_de_whatsapp(datos, clic), evento)
+    await _avisar_clic(notification_gateway.notify_whatsapp_click, clic, evento)
+    return _respuesta_de_clic(lead_id)
 
 
 @router.post("/api/v1/events/direct-contact", status_code=200)
@@ -306,88 +336,22 @@ async def track_direct_contact(
     repository: LeadRepository = Depends(get_lead_repository),
     notification_gateway: NotificationGateway = Depends(get_notification_gateway),
 ) -> dict[str, Any]:
-    logger.info("[track_direct_contact] Recibiendo evento contacto directo (%s)", payload.action)
-    page_url = payload.pageLocation or request.headers.get("referer", "No especificada")
-    traffic = payload.trafficSource or "Directo / Desconocido"
-    element = payload.element or "Enlace Directo"
-    target_value = payload.targetValue or config.NOTIFICATION_EMAIL
-    user_agent = request.headers.get("user-agent", "No especificado")
-    cookie_consent = payload.cookieConsent
-
-    # 0. Dedupe de clics: evitar duplicados dentro de 60 segundos
-    if _is_cta_click_duplicate(page_url, element, user_agent, _client_ip(request)):
-        logger.info("[track_direct_contact] Clic duplicado descartado (dedupe)")
+    evento = "track_direct_contact"
+    logger.info("[%s] Recibiendo evento contacto directo (%s)", evento, payload.action)
+    clic: dict[str, Any] = {
+        "action": payload.action,
+        "target_value": payload.targetValue or config.NOTIFICATION_EMAIL,
+        "page_location": payload.pageLocation or request.headers.get("referer", "No especificada"),
+        "traffic_source": payload.trafficSource or "Directo / Desconocido",
+        "element": payload.element or "Enlace Directo",
+        "cookie_consent": payload.cookieConsent,
+        "user_agent": request.headers.get("user-agent", "No especificado"),
+        **_atribucion(payload),
+    }
+    if _is_cta_click_duplicate(clic["page_location"], clic["element"], clic["user_agent"], _client_ip(request)):
+        logger.info("[%s] Clic duplicado descartado (dedupe)", evento)
         return {"status": "ok", "tracked": True, "duplicate": True}
 
-    # 1. Persistir el evento en la base de datos de leads
-    lead_id: str | None = None
-    action_desc = {
-        "email_click": f"Clic en Email mailto ({target_value})",
-        "email_copy": f"Copia de Email al portapapeles ({target_value})",
-        "phone_click": f"Clic en Teléfono tel ({target_value})",
-        "phone_copy": f"Copia de Teléfono al portapapeles ({target_value})",
-    }.get(payload.action, f"Interacción directa ({payload.action}) con {target_value}")
-
-    pref_channel = "email" if "email" in payload.action else "phone"
-
-    try:
-        landing_slug = payload.landingSlug
-        cta_element = payload.ctaElement
-
-        lead = Lead.create(
-            contact=ContactInfo(
-                name=f"⚡ {action_desc}",
-                email=target_value if "email" in payload.action else None,
-                phone=target_value if "phone" in payload.action else None,
-                company=None,
-            ),
-            comment=f"Usuario interactuó con datos de contacto ({action_desc}) desde la página: {page_url}",
-            preferred_contact_channel=pref_channel,
-            page_location=page_url,
-            traffic_source=traffic,
-            user_agent=user_agent,
-            gclid=payload.gclid,
-            gbraid=payload.gbraid,
-            wbraid=payload.wbraid,
-            utm_source=payload.utmSource,
-            utm_medium=payload.utmMedium,
-            utm_campaign=payload.utmCampaign,
-            lead_source=f"direct_contact_{payload.action}",
-            raw_referrer=payload.rawReferrer,
-            landing_slug=landing_slug,
-            cta_element=cta_element,
-        )
-        await repository.save(lead)
-        lead_id = f"lead_{lead.id}"
-        logger.info("[track_direct_contact] Evento contacto directo persistido: lead_id=%s", lead_id)
-        registry.cta_clicks_total.inc()
-    except Exception as e:
-        logger.error("[track_direct_contact] Error al persistir contacto directo: error_type=%s", type(e).__name__)  # noqa: TRY400  # sin traceback: el mensaje del driver puede traer PII
-
-    # 2. Notificación instantánea a Telegram
-    contact_data: dict[str, Any] = {
-        "action": payload.action,
-        "target_value": target_value,
-        "page_location": page_url,
-        "traffic_source": traffic,
-        "element": element,
-        "cookie_consent": cookie_consent,
-        "user_agent": user_agent,
-        "utm_source": payload.utmSource,
-        "utm_medium": payload.utmMedium,
-        "utm_campaign": payload.utmCampaign,
-        "gclid": payload.gclid,
-        "gbraid": payload.gbraid,
-        "wbraid": payload.wbraid,
-        "raw_referrer": payload.rawReferrer,
-    }
-
-    try:
-        await notification_gateway.notify_direct_contact(contact_data)
-    except Exception as e:
-        logger.warning("[track_direct_contact] Error no bloqueante al notificar contacto directo: %s", e)
-
-    response_data: dict[str, Any] = {"status": "ok", "tracked": True}
-    if lead_id:
-        response_data["leadId"] = lead_id
-    return response_data
+    lead_id = await _persistir_clic(repository, lambda: _lead_de_contacto_directo(payload, clic), evento)
+    await _avisar_clic(notification_gateway.notify_direct_contact, clic, evento)
+    return _respuesta_de_clic(lead_id)

@@ -24,10 +24,10 @@ done
 # Puerto ocupado: se reemplaza solo un servidor anterior de este mismo sitio. Cualquier otro programa se respeta.
 PIDS="$(lsof -t -sTCP:LISTEN -iTCP:"$PORT" 2>/dev/null || true)"
 for pid in $PIDS; do
-  comando="$(ps -o args= -p "$pid" || true)"
+  comando="$(ps -ww -o args= -p "$pid" || true)"
   # Con --reload escucha también un hijo cuyo comando no nombra la aplicación: se mira a su padre.
   padre="$(ps -o ppid= -p "$pid" | tr -d ' ' || true)"
-  if [[ "$comando $(ps -o args= -p "${padre:-0}" 2>/dev/null || true)" != *"$APP"* ]]; then
+  if [[ "$comando $(ps -ww -o args= -p "${padre:-0}" 2>/dev/null || true)" != *"$APP"* ]]; then
     echo "El puerto $PORT lo usa otro programa (pid $pid): $comando" >&2
     echo "No lo detengo. Elegí otro puerto: ./run.sh 8002" >&2
     exit 1
