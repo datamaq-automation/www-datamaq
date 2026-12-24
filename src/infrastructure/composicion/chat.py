@@ -11,7 +11,7 @@ from src.adapters.chat.controllers.webhook_controller import ChatwootWebhookCont
 from src.adapters.chat.gateways.aviso_por_correo import AvisoPorCorreo
 from src.adapters.chat.gateways.bandeja_gateway import BandejaGateway
 from src.adapters.chat.gateways.chatwoot_gateway import ChatwootGateway
-from src.adapters.chat.gateways.comprobacion import ComprobacionChatwoot
+from src.adapters.chat.gateways.comprobacion import POR_COMPROBAR, ComprobacionChatwoot
 from src.adapters.chat.gateways.conocimiento_faq import ConocimientoFaq
 from src.adapters.chat.gateways.responder_con_preguntas import ResponderConPreguntas
 from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
@@ -91,5 +91,9 @@ async def comprobar_chat() -> None:
         problemas = [f"no se pudo comprobar la configuración ({type(exc).__name__})"]
     for problema in problemas:
         logger.error("[Chat] CONFIGURACIÓN: %s", problema)
-    if not problemas:
-        logger.info("[Chat] Configuración comprobada: token, cuenta y canal coinciden.")
+    if problemas:
+        logger.info("[Chat] %s", POR_COMPROBAR)
+    else:
+        logger.info(
+            "[Chat] Configuración comprobada: token y canal válidos; correo de aviso cargado. %s", POR_COMPROBAR
+        )

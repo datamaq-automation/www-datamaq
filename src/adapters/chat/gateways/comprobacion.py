@@ -9,10 +9,13 @@ import httpx
 from src.adapters.chat.gateways.reintentos import Esperar, pedir_con_reintentos
 
 _TOKEN_INVALIDO = "Invalid Access Token"  # noqa: S105 — texto de Chatwoot v4.21.0, no una credencial.
+POR_COMPROBAR = (
+    "Se comprueba con el primer mensaje: que la cuenta exista, el secreto del webhook y el robot asignado al canal."
+)
 
 
 class ComprobacionChatwoot:
-    """Devuelve los problemas, en palabras. No puede ver el secreto del webhook ni si el robot está asignado al canal."""
+    """Devuelve los problemas, en palabras. Lo que no puede ver está en `POR_COMPROBAR`."""
 
     def __init__(
         self,
@@ -44,7 +47,8 @@ class ComprobacionChatwoot:
         )
 
     async def _robot(self, cliente: httpx.AsyncClient) -> list[str]:
-        # La conversación 0 no existe: 404 dice que el token vale. Una cuenta que no existe también da 404.
+        # La conversación 0 no existe: con un token válido, Chatwoot responde 404. También si la cuenta no existe,
+        # así que ese caso no se distingue acá: lo muestra el primer mensaje, que falla y avisa por correo.
         respuesta = await self._pedir(cliente, "GET", f"{self._conversaciones}/0", headers=self._cabeceras)
         if respuesta.status_code == 401:
             if _TOKEN_INVALIDO in respuesta.text:
@@ -52,11 +56,7 @@ class ComprobacionChatwoot:
             return ["CHATWOOT_ACCOUNT_ID no es la cuenta del robot, o la cuenta está suspendida"]
         if respuesta.status_code != 404:
             return [f"no se pudo comprobar el robot (HTTP {respuesta.status_code})"]
-        # HEAD: alcanza con saber si está; no trae datos de nadie.
-        primera = await self._pedir(cliente, "HEAD", f"{self._conversaciones}/1", headers=self._cabeceras)
-        if primera.status_code == 200:
-            return []
-        return ["no se pudo confirmar CHATWOOT_ACCOUNT_ID: la cuenta no existe o no tiene la conversación 1"]
+        return []
 
     async def _bandeja(self, cliente: httpx.AsyncClient) -> list[str]:
         respuesta = await self._pedir(cliente, "GET", self._canal)

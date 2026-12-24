@@ -170,6 +170,15 @@ async def test_con_el_token_rechazado_avisa_por_correo_sin_datos_del_visitante()
     assert not any(dato in texto for dato in ("Ana", "5555", "token-de-prueba"))
 
 
+async def test_con_la_cuenta_equivocada_el_primer_mensaje_avisa(caplog: pytest.LogCaptureFixture) -> None:
+    servidor, correo = Servidor(404, 404), Correo()
+    assert await _robot(servidor, correo).procesar(_mensaje()) == "error"
+    [aviso] = correo.enviados
+    assert "CHATWOOT_ACCOUNT_ID" in aviso.get_content()
+    assert "Sigue como pendiente" in aviso.get_content()
+    assert "Fallo atendiendo conversación 12: HTTP 404" in caplog.text
+
+
 async def test_si_el_token_sirve_la_conversacion_queda_abierta() -> None:
     # Se guardan los datos y falla el envío del mensaje.
     servidor, correo = Servidor(200, 500), Correo()
@@ -224,11 +233,11 @@ async def test_si_el_aviso_no_sale_queda_en_el_registro_y_se_vuelve_a_intentar(
 # --- Comprobación al arrancar ---
 
 
-def _chatwoot(acepta: str = "bueno", cuenta: str = "1", canal: str = "canal", **extra: Any) -> Callable[..., Any]:
-    """Contesta como Chatwoot v4.21.0 a las tres lecturas."""
+def _chatwoot(acepta: str = "bueno", canal: str = "canal", **extra: Any) -> Callable[..., Any]:
+    """Contesta como Chatwoot v4.21.0 a las dos lecturas."""
 
     def atender(pedido: httpx.Request) -> httpx.Response:
-        assert pedido.method in {"GET", "HEAD"}
+        assert pedido.method == "GET"
         ruta = pedido.url.path
         if ruta.startswith("/public/"):
             datos = {"identity_validation_enabled": extra.get("identidad", False)}
@@ -237,8 +246,7 @@ def _chatwoot(acepta: str = "bueno", cuenta: str = "1", canal: str = "canal", **
             return httpx.Response(401, json={"error": "Invalid Access Token"})
         if ruta.split("/")[4] == "2":
             return httpx.Response(401, json={"error": "Bot is not authorized to access this account"})
-        existe = ruta == f"/api/v1/accounts/{cuenta}/conversations/1"
-        return httpx.Response(200 if existe else 404, json={})
+        return httpx.Response(404, json={"error": "Resource could not be found"})
 
     return atender
 
@@ -254,8 +262,10 @@ async def _problemas(atender: Callable[..., Any], cuenta: str = "1") -> str:
     return " | ".join(await comprobacion.problemas())
 
 
-async def test_con_todo_bien_no_hay_problemas() -> None:
-    assert await _problemas(_chatwoot()) == ""
+@pytest.mark.parametrize("cuenta", ["1", "99"])
+async def test_sin_errores_a_la_vista_no_hay_problemas(cuenta: str) -> None:
+    """La cuenta 99 no existe y Chatwoot no lo distingue: no se da por mala ni por buena."""
+    assert await _problemas(_chatwoot(), cuenta) == ""
 
 
 @pytest.mark.parametrize(
@@ -263,7 +273,6 @@ async def test_con_todo_bien_no_hay_problemas() -> None:
     [
         (_chatwoot(acepta="otro"), "1", "CHATWOOT_BOT_TOKEN no es válido"),
         (_chatwoot(), "2", "CHATWOOT_ACCOUNT_ID no es la cuenta"),
-        (_chatwoot(), "99", "no se pudo confirmar CHATWOOT_ACCOUNT_ID"),
         (_chatwoot(canal="otro"), "1", "CHATWOOT_INBOX_IDENTIFIER no corresponde"),
         (_chatwoot(identidad=True), "1", "validar la identidad"),
         (_roto, "1", "HTTP 500"),
@@ -316,3 +325,16 @@ async def test_un_error_inesperado_al_comprobar_no_baja_la_web(
     await composicion.comprobar_chat()
     assert "CONFIGURACIÓN: no se pudo comprobar la configuración (RuntimeError)" in caplog.text
     assert "bueno" not in caplog.text
+
+
+@pytest.mark.parametrize("problemas", [[], ["algo está mal"]])
+async def test_el_registro_dice_que_se_comprobo_y_que_falta(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, problemas: list[str]
+) -> None:
+    _encender(monkeypatch)
+    monkeypatch.setattr(composicion, "_problemas_del_chat", AsyncMock(return_value=problemas))
+    with caplog.at_level(logging.INFO):
+        await composicion.comprobar_chat()
+    assert "Se comprueba con el primer mensaje: que la cuenta exista" in caplog.text
+    assert ("Configuración comprobada" in caplog.text) is not bool(problemas)
+    assert ("CONFIGURACIÓN: algo está mal" in caplog.text) is bool(problemas)
