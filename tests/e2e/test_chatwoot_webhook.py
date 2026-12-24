@@ -53,7 +53,7 @@ async def _post(controlador: ChatwootWebhookController | None, cuerpo: bytes, ca
 def _controlador() -> tuple[ChatwootWebhookController, AsyncMock]:
     atender = AsyncMock()
     atender.ejecutar.return_value = "respondido"
-    return ChatwootWebhookController(SECRETO, atender, logging.getLogger("test")), atender
+    return ChatwootWebhookController(SECRETO, atender, AsyncMock(), logging.getLogger("test")), atender
 
 
 @pytest.mark.asyncio  # type: ignore

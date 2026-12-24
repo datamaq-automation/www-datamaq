@@ -140,6 +140,15 @@ class EmailNotificationGateway(NotificationGateway):
             self._logger.exception("[EmailNotificationGateway] Error al enviar email: %s", type(e).__name__)
             raise
 
+    async def enviar_texto(self, asunto: str, cuerpo: str) -> None:
+        """Aviso interno que no es un lead. Lanza si no se pudo enviar."""
+        msg = EmailMessage()
+        msg["Subject"] = asunto
+        msg["From"] = self._username
+        msg["To"] = self._to_email
+        msg.set_content(cuerpo)
+        await asyncio.get_running_loop().run_in_executor(None, self._send_email, msg)
+
     async def notify_whatsapp_click(self, click_data: dict[str, Any]) -> dict[str, Any]:
         """Los clics en WhatsApp no generan envío de correo electrónico."""
         return {"status": "skipped", "reason": "email_not_sent_for_clicks"}

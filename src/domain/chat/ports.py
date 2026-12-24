@@ -30,3 +30,12 @@ class ConversacionesGateway(ABC):
     async def derivar(self, conversacion_id: int, etiquetas: list[str], prioridad: Prioridad | None = None) -> None:
         """Pasa la conversación a una persona (estado `open`), la etiqueta y le pone prioridad."""
         raise NotImplementedError
+
+
+class AvisosGateway(ABC):
+    """Aviso al equipo por un camino que no pasa por el chat."""
+
+    @abstractmethod
+    async def avisar_falla(self, conversacion_id: int, error: str, *, abierta: bool) -> None:
+        """`error` es el tipo de falla. Nunca lleva datos del visitante."""
+        raise NotImplementedError

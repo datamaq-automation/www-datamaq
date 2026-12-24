@@ -273,13 +273,14 @@ async def test_si_falta_la_etiqueta_se_deriva_igual_y_se_registra(caplog: Any) -
         llamadas.append(pedido.url.path.rsplit("/", 1)[-1])
         return httpx.Response(404 if pedido.url.path.endswith("labels") else 200, json={})
 
-    original = httpx.AsyncClient
-    httpx.AsyncClient = lambda **kw: original(transport=httpx.MockTransport(responder), **kw)  # type: ignore[assignment,misc]
-    try:
-        pasarela = ChatwootGateway("https://chat.test", "1", "token-de-prueba", logging.getLogger("test"))
-        await pasarela.derivar(7, ["linea-inexistente"])
-    finally:
-        httpx.AsyncClient = original  # type: ignore[misc]
+    pasarela = ChatwootGateway(
+        "https://chat.test",
+        "1",
+        "token-de-prueba",
+        logging.getLogger("test"),
+        transporte=httpx.MockTransport(responder),
+    )
+    await pasarela.derivar(7, ["linea-inexistente"])
     assert llamadas == ["labels", "toggle_status"]
     assert "token-de-prueba" not in caplog.text
 

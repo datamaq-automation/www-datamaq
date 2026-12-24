@@ -34,21 +34,27 @@ async def cerrar_persistencia() -> None:
     await cerrar_engine()
 
 
+def crear_correo() -> EmailNotificationGateway | None:
+    """None si faltan las variables de SMTP."""
+    if not (config.SMTP_USERNAME and config.SMTP_PASSWORD and config.NOTIFICATION_EMAIL):
+        return None
+    return EmailNotificationGateway(
+        host=config.SMTP_HOST,
+        port=config.SMTP_PORT,
+        username=config.SMTP_USERNAME,
+        password=config.SMTP_PASSWORD,
+        to_email=config.NOTIFICATION_EMAIL,
+        base_url=config.BASE_URL,
+        logger=logger,
+    )
+
+
 def get_notification_gateway() -> NotificationGateway:
     active_gateways: list[NotificationGateway] = []
 
-    if config.SMTP_USERNAME and config.SMTP_PASSWORD and config.NOTIFICATION_EMAIL:
-        active_gateways.append(
-            EmailNotificationGateway(
-                host=config.SMTP_HOST,
-                port=config.SMTP_PORT,
-                username=config.SMTP_USERNAME,
-                password=config.SMTP_PASSWORD,
-                to_email=config.NOTIFICATION_EMAIL,
-                base_url=config.BASE_URL,
-                logger=logger,
-            )
-        )
+    correo = crear_correo()
+    if correo is not None:
+        active_gateways.append(correo)
 
     if config.TELEGRAM_BOT_TOKEN and config.TELEGRAM_CHAT_ID:
         active_gateways.append(
