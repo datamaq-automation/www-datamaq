@@ -297,15 +297,11 @@ GOD_CLASSES_ALLOWLIST: set[str] = {
 GOD_FUNCTIONS_ALLOWLIST: set[str] = {
     "sitemap",  # rastreo_routes.py
     "get_contenido",  # data_service.py
-    "track_direct_contact",  # contact_routes.py
     "execute",  # submit_lead.py
-    "track_whatsapp_click",  # contact_routes.py
     "notify_lead",  # email/telegram/datamaq_hub gateways
     "vista_leccion",  # course_routes.py
     "get_notification_gateway",  # dependencies.py
-    "describe_origin",  # telegram_formato.py
     "get_cursos_container",  # lms_loader.py
-    "parse_device_info",  # telegram_formato.py
 }
 
 

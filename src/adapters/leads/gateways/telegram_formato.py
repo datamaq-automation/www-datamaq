@@ -18,10 +18,33 @@ _ELEMENTOS_POR_DEFECTO: frozenset[str] = frozenset({"Botón Flotante (FAB)", "En
 # Qué significa realmente "Directo" cuando el navegador no mandó referrer.
 _DIRECTO_SIN_REFERRER = "Directo — sin referrer (probable app de WhatsApp, ficha de Google o URL guardada)"
 
+# Marcas del User-Agent, de la más específica a la más general.
+_EQUIPOS = ((("iphone",), "iPhone"), (("ipad",), "iPad"), (("android",), "Android Tablet"), (("mobi",), "Mobile"))
+_NAVEGADORES = (
+    (("edg",), "Edge"),
+    (("chrome", "crios"), "Chrome"),
+    (("safari",), "Safari"),
+    (("firefox", "fxios"), "Firefox"),
+)
+
 
 def _tiene_dato(valor: Any) -> bool:
     """Indica si un campo del payload trae información aprovechable."""
     return bool(valor) and str(valor).strip().lower() not in _SIN_DATO
+
+
+def _buscar(ua: str, reglas: tuple[tuple[tuple[str, ...], str], ...], por_defecto: str) -> str:
+    """Nombre de la primera regla con alguna de sus marcas en el User-Agent. El orden importa."""
+    return next((nombre for marcas, nombre in reglas if any(marca in ua for marca in marcas)), por_defecto)
+
+
+def _sistema_operativo(ua: str, device: str) -> str:
+    if "windows" in ua:
+        return "Windows"
+    # Los UA de iPhone/iPad incluyen "like Mac OS X": sin mirar el equipo, un iPhone se reportaba como macOS.
+    if device == "Desktop" and ("macintosh" in ua or "mac os" in ua):
+        return "macOS"
+    return "Linux" if "linux" in ua and "android" not in ua else ""
 
 
 def parse_device_info(user_agent: str | None) -> str:
@@ -29,40 +52,12 @@ def parse_device_info(user_agent: str | None) -> str:
     if not user_agent or user_agent in {"No especificado", "unknown", "None"}:
         return "Dispositivo no identificado"
     ua = user_agent.lower()
-    if "iphone" in ua:
-        device = "iPhone"
-    elif "ipad" in ua:
-        device = "iPad"
-    elif "android" in ua:
-        device = "Android Mobile" if "mobi" in ua else "Android Tablet"
-    elif "mobi" in ua:
-        device = "Mobile"
-    else:
-        device = "Desktop"
-
-    browser = "Navegador Web"
-    if "edg" in ua:
-        browser = "Edge"
-    elif "chrome" in ua or "crios" in ua:
-        browser = "Chrome"
-    elif "safari" in ua:
-        browser = "Safari"
-    elif "firefox" in ua or "fxios" in ua:
-        browser = "Firefox"
-
-    os_name = ""
-    if "windows" in ua:
-        os_name = "Windows"
-    elif device == "Desktop" and ("macintosh" in ua or "mac os" in ua):
-        # Los UA de iPhone/iPad incluyen "like Mac OS X": sin este guard un iPhone
-        # se reportaba como macOS.
-        os_name = "macOS"
-    elif "linux" in ua and "android" not in ua:
-        os_name = "Linux"
-
-    if os_name:
-        return f"{device} ({browser} / {os_name})"
-    return f"{device} ({browser})"
+    device = _buscar(ua, _EQUIPOS, "Desktop")
+    if device == "Android Tablet" and "mobi" in ua:
+        device = "Android Mobile"
+    browser = _buscar(ua, _NAVEGADORES, "Navegador Web")
+    os_name = _sistema_operativo(ua, device)
+    return f"{device} ({browser} / {os_name})" if os_name else f"{device} ({browser})"
 
 
 def detect_in_app_browser(user_agent: str | None) -> str | None:
@@ -130,6 +125,15 @@ def shorten_page(page_location: str | None) -> str:
     return parsed.path or "/"
 
 
+def _base_del_origen(fuente: str, host: str | None, in_app: str | None) -> str:
+    """Lo que se sabe de la fuente; si es "directo", el navegador embebido, el referrer o las causas probables."""
+    if fuente and "directo" not in fuente.lower() and "desconocido" not in fuente.lower():
+        return f"{fuente} · referrer: {host}" if host and host not in fuente else fuente
+    if in_app:
+        return f"📲 Abierto desde {in_app}"
+    return f"🔗 Referido desde {host} (sin clasificar)" if host else _DIRECTO_SIN_REFERRER
+
+
 def describe_origin(
     traffic_source: str | None,
     raw_referrer: str | None = None,
@@ -147,22 +151,8 @@ def describe_origin(
     función prefiere mostrar el referrer crudo —que el frontend ya envía y hasta ahora
     se descartaba— o nombrar las causas probables, en lugar de repetir "Directo".
     """
-    host = referrer_host(raw_referrer)
-    in_app = detect_in_app_browser(user_agent)
     fuente = str(traffic_source).strip() if _tiene_dato(traffic_source) else ""
-    es_directo = not fuente or "directo" in fuente.lower() or "desconocido" in fuente.lower()
-
-    if es_directo:
-        if in_app:
-            base = f"📲 Abierto desde {in_app}"
-        elif host:
-            base = f"🔗 Referido desde {host} (sin clasificar)"
-        else:
-            base = _DIRECTO_SIN_REFERRER
-    else:
-        base = fuente
-        if host and host not in base:
-            base += f" · referrer: {host}"
+    base = _base_del_origen(fuente, referrer_host(raw_referrer), detect_in_app_browser(user_agent))
 
     detalles: list[str] = []
     if _tiene_dato(utm_campaign) and str(utm_campaign) not in base:
