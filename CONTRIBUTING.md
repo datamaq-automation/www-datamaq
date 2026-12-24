@@ -87,7 +87,7 @@ El CI reparte `./scripts/quality_gate.sh` en partes. Para repetir una que falló
 
 Que el HTML tenga la clase correcta no prueba que el botón se pueda tocar: lo que depende del diseño va en `navegador`. Las violaciones conocidas están en `CONOCIDAS` (`test_paginas.py`), cada una con su Issue; al corregir una, el test obliga a borrarla.
 
-Para que git corra los controles rápidos en cada push y bloquee el push directo a `main`, activá los hooks del repo una sola vez:
+Para que git corra los controles rápidos y los tests que cambiaste (menos los de navegador) en cada push y bloquee el push directo a `main`, activá los hooks del repo una sola vez:
 
 ```bash
 git config core.hooksPath .githooks
