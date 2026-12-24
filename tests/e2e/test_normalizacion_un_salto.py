@@ -28,6 +28,8 @@ def _rutas_sitemap() -> list[str]:
 
 
 RUTAS = _rutas_sitemap()
+# Con la lista vacía, pytest omite todos los casos sin fallar.
+assert RUTAS, "Falta el sitio generado: corré `python3 -m src.infrastructure.cli.generar_sitio`"
 
 
 def _variantes(ruta: str) -> list[tuple[str, str, dict[str, str]]]:

@@ -13,8 +13,10 @@ import yaml
 RAIZ = Path(__file__).resolve().parents[2]
 GATE = RAIZ / "scripts" / "quality_gate.sh"
 JOBS: dict[str, Any] = yaml.safe_load((RAIZ / ".github/workflows/ci-pr.yml").read_text(encoding="utf-8"))["jobs"]
+CHAT = ["tests/e2e/navegador/test_flotantes.py", "tests/e2e/navegador/test_chat_propio.py"]
 GRUPOS = {
-    "navegador": ["tests/e2e/navegador"],
+    "navegador-chat": CHAT,
+    "navegador-paginas": ["tests/e2e/navegador", *(f"--ignore={ruta}" for ruta in CHAT)],
     "e2e": ["tests/e2e", "--ignore=tests/e2e/navegador"],
     "resto": ["tests", "--ignore=tests/e2e"],
 }
@@ -55,9 +57,12 @@ def test_el_ci_corre_todos_los_grupos() -> None:
 
 
 @pytest.mark.parametrize("grupo", GRUPOS)
-def test_cada_grupo_corre_lo_suyo_y_los_tres_cubren_todo(tmp_path: Path, grupo: str) -> None:
+def test_cada_grupo_corre_lo_suyo_y_entre_todos_cubren_todo(tmp_path: Path, grupo: str) -> None:
     proceso = _gate(tmp_path, "--grupo", grupo)
     assert proceso.returncode == 0, proceso.stderr
+    assert all((RAIZ / ruta).exists() for ruta in GRUPOS[grupo] if not ruta.startswith("--"))
+    generar, tests = proceso.stdout.index("cli.generar_sitio"), proceso.stdout.index("-m pytest")
+    assert generar < tests, "hay tests que se arman con el sitemap de public/"
     assert f"-m pytest {' '.join(GRUPOS[grupo])} -n" in proceso.stdout
     assert f"[tmp/partes/cobertura-{grupo}]" in proceso.stdout
 
@@ -67,10 +72,10 @@ def test_un_grupo_que_no_existe_corta(tmp_path: Path, opciones: tuple[str, ...])
     assert _gate(tmp_path, *opciones).returncode == 2
 
 
-def test_la_cobertura_exige_las_tres_partes_y_el_minimo(tmp_path: Path) -> None:
+def test_la_cobertura_exige_todas_las_partes_y_el_minimo(tmp_path: Path) -> None:
     partes = tmp_path / "tmp" / "partes"
     partes.mkdir(parents=True)
-    for grupo in ("navegador", "e2e"):
+    for grupo in GRUPOS.keys() - {"resto"}:
         (partes / f"cobertura-{grupo}").write_text("x", encoding="utf-8")
     incompleta = _gate(tmp_path, "--cobertura")
     assert incompleta.returncode == 1

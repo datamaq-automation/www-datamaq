@@ -59,7 +59,7 @@ No se usa tag anotado como compuerta (a diferencia de `www-madypack`): GitHub no
 
 | Workflow | Se dispara con | Qué hace |
 |---|---|---|
-| `ci-pr.yml` | PR hacia `develop` y `main` (CI-2) | Quality gate repartido en jobs paralelos: controles, y tests en tres grupos (`navegador`, `e2e` y `resto`). El check «Quality gate» junta la cobertura (≥ 85 %) y falla si alguna parte falla o se cancela |
+| `ci-pr.yml` | PR hacia `develop` y `main` (CI-2) | Quality gate repartido en jobs paralelos: controles, y tests en cuatro grupos (`navegador-chat`, `navegador-paginas`, `e2e` y `resto`). El check «Quality gate» junta la cobertura (≥ 85 %) y falla si alguna parte falla o se cancela |
 | `deploy-staging.yml` | `push` a `develop` y `workflow_dispatch` | Quality gate + deploy a `www-dev` (si `STAGING_ENABLED=true`) |
 | `deploy.yml` | Solo `workflow_dispatch` sobre `main`, con aprobación en `production` | Quality gate + deploy a producción + verificación de `x-commit-sha` desde afuera |
 
@@ -75,7 +75,7 @@ nice -n 15 python3 -m pytest -n 2 <tests que tocaste>  # con el entorno virtual 
 npm run build:css                                     # solo si cambiaste CSS o clases en plantillas
 ```
 
-El CI reparte `./scripts/quality_gate.sh` en partes. Para repetir una que falló: `--sin-tests` o `--grupo navegador|e2e|resto`. Un test nuevo entra solo en su grupo, según su carpeta.
+El CI reparte `./scripts/quality_gate.sh` en partes. Para repetir una que falló: `--sin-tests` o `--grupo NOMBRE`. Un test nuevo entra solo en su grupo, según su carpeta.
 
 ### Dónde va cada prueba
 | Carpeta | Qué prueba | Ejemplo |

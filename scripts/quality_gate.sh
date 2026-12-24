@@ -21,8 +21,8 @@ Uso: ./scripts/quality_gate.sh [--fast | --tests-rapidos | --sin-tests | --grupo
   --fast            Solo controles estáticos, sin tests. Lo usa el hook pre-push.
 Partes en que el CI reparte lo mismo que corre sin opción:
   --sin-tests       Todos los controles que no son tests.
-  --grupo NOMBRE    Los tests de un grupo (navegador, e2e o resto), con su cobertura en tmp/partes/.
-  --cobertura       Junta la cobertura de los tres grupos y exige el mínimo.
+  --grupo NOMBRE    Los tests de un grupo (navegador-chat, navegador-paginas, e2e o resto), con su cobertura en tmp/partes/.
+  --cobertura       Junta la cobertura de todos los grupos y exige el mínimo.
 AYUDA
 }
 FAST=false
@@ -54,18 +54,22 @@ fi
 : "${PYTHONPATH:=.}"; export PYTHONPATH
 
 PARTES="tmp/partes"
-GRUPOS=(navegador e2e resto)
+GRUPOS=(navegador-chat navegador-paginas e2e resto)
+NAVEGADOR_CHAT=(tests/e2e/navegador/test_flotantes.py tests/e2e/navegador/test_chat_propio.py)
 
-# Cada test cae en un solo grupo. «resto» se define por exclusión: una carpeta nueva entra ahí sin tocar nada.
+# Cada test cae en un solo grupo. «navegador-paginas» y «resto» se definen por exclusión: un archivo nuevo entra solo.
 if [ -n "$GRUPO" ]; then
   case "$GRUPO" in
-    navegador) RUTAS=(tests/e2e/navegador);;
+    navegador-chat) RUTAS=("${NAVEGADOR_CHAT[@]}");;
+    navegador-paginas) RUTAS=(tests/e2e/navegador "${NAVEGADOR_CHAT[@]/#/--ignore=}");;
     e2e) RUTAS=(tests/e2e --ignore=tests/e2e/navegador);;
     resto) RUTAS=(tests --ignore=tests/e2e);;
-    *) echo "Error: grupo desconocido: $GRUPO (navegador, e2e o resto)" >&2; exit 2;;
+    *) echo "Error: grupo desconocido: $GRUPO (${GRUPOS[*]})" >&2; exit 2;;
   esac
   mkdir -p "$PARTES"
-  # Una parte sola no llega al mínimo de cobertura: se exige sobre las tres juntas, con --cobertura.
+  # Hay tests que se arman con el sitemap de public/: sin el sitio generado no existirían.
+  _time_step "Generar sitio estático en public/" "$PYTHON" -m src.infrastructure.cli.generar_sitio
+  # Una parte sola no llega al mínimo de cobertura: se exige sobre todas juntas, con --cobertura.
   COVERAGE_FILE="$PARTES/cobertura-$GRUPO" _time_step "Tests del grupo $GRUPO" \
     "$PYTHON" -m pytest "${RUTAS[@]}" -n "${PYTEST_WORKERS:-4}" --cov=src --cov-fail-under=0 --cov-report= \
     --junitxml="$PARTES/tests-$GRUPO.xml" --durations=25
