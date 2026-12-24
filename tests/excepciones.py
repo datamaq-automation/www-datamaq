@@ -204,12 +204,6 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
     ),
     Excepcion(
         regla="test_convenciones_scripts_shell",
-        ruta="scripts/deploy-server.sh",
-        motivo="Lo usa el despliegue: no se toca hasta después del release.",
-        issue=ISSUE_271,
-    ),
-    Excepcion(
-        regla="test_convenciones_scripts_shell",
         ruta="scripts/generar_sitio.sh",
         motivo="Lo usa el despliegue: no se toca hasta después del release.",
         issue=ISSUE_271,
