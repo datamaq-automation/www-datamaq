@@ -94,4 +94,6 @@ async def comprobar_chat() -> None:
     if problemas:
         logger.info("[Chat] %s", POR_COMPROBAR)
     else:
-        logger.info("[Chat] Configuración comprobada: token y canal válidos; correo de aviso cargado. %s", POR_COMPROBAR)
+        logger.info(
+            "[Chat] Configuración comprobada: token y canal válidos; correo de aviso cargado. %s", POR_COMPROBAR
+        )
