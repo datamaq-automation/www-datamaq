@@ -7,7 +7,10 @@ from src.adapters.chat.gateways.reintentos import PAUSAS_S, Esperar
 from src.adapters.leads.gateways.email_notification_gateway import EmailNotificationGateway
 from src.domain.chat.ports import AvisosGateway
 
-_REVISAR_CREDENCIALES = "Revisá CHATWOOT_BOT_TOKEN y CHATWOOT_ACCOUNT_ID: Chatwoot no acepta al robot."
+_QUE_REVISAR = {
+    "HTTP 401": "Revisá CHATWOOT_BOT_TOKEN y CHATWOOT_ACCOUNT_ID: Chatwoot no acepta al robot.",
+    "HTTP 404": "Revisá CHATWOOT_ACCOUNT_ID: Chatwoot no encuentra la conversación en esa cuenta.",
+}
 
 
 class CorreoNoConfiguradoError(RuntimeError):
@@ -26,8 +29,8 @@ def _cuerpo(conversacion_id: int, error: str, *, abierta: bool) -> str:
         estado,
         f"Error: {error}",
     ]
-    if error == "HTTP 401":
-        lineas.append(_REVISAR_CREDENCIALES)
+    if error in _QUE_REVISAR:
+        lineas.append(_QUE_REVISAR[error])
     return "\n".join(lineas)
 
 
