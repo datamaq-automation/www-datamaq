@@ -17,8 +17,8 @@ permissions:
   contents: read
 
 jobs:
-  quality-gate:
-    name: Quality gate (contenido, CSS, ruff, pyright, cobertura >= 85%)
+  controles:
+    name: Controles (contenido, CSS, arquitectura, ruff y tipos)
     # Corre en runners estándar de GitHub Actions; los PRs de forks requieren aprobación previa
     # del mantenedor mediante fork-pr-contributor-approval (all_external_contributors).
     runs-on: [ubuntu-latest]
@@ -36,26 +36,72 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: python3 scripts/verificar_politica_pr.py
 
-      - name: Setup Python 3.12
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Preparar Python y Node
+        uses: ./.github/actions/preparar
+
+      - name: Controles
+        run: ./scripts/quality_gate.sh --sin-tests
+
+  tests:
+    name: Tests (${{ matrix.grupo }})
+    runs-on: [ubuntu-latest]
+    strategy:
+      fail-fast: false
+      matrix:
+        grupo: [navegador-chat, navegador-paginas, e2e-variantes, e2e, resto]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: "3.12"
-          cache: pip
+          fetch-depth: 0
 
-      - name: Setup Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Preparar Python y Node
+        uses: ./.github/actions/preparar
+
+      - name: Tests del grupo
+        env:
+          GRUPO: ${{ matrix.grupo }}
+        run: ./scripts/quality_gate.sh --grupo "$GRUPO"
+
+      - name: Guardar la cobertura del grupo
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          node-version: "22"
-          cache: npm
+          name: parte-${{ matrix.grupo }}
+          path: tmp/partes/
+          if-no-files-found: error
+          retention-days: 3
 
-      - name: Instalar dependencias Python
-        run: pip install -r requirements.txt -r requirements-dev.txt
+  quality-gate:
+    # `develop` y `main` exigen este nombre: no cambiarlo. Resume las partes y falla si alguna no terminó bien.
+    name: Quality gate (contenido, CSS, ruff, pyright, cobertura >= 85%)
+    needs: [controles, tests]
+    # Sin always(), una parte fallida dejaría este check «omitido», y GitHub toma un omitido como aprobado.
+    if: always()
+    runs-on: [ubuntu-latest]
+    steps:
+      - name: Exigir que todas las partes hayan pasado
+        env:
+          CONTROLES: ${{ needs.controles.result }}
+          TESTS: ${{ needs.tests.result }}
+        run: |
+          echo "controles=$CONTROLES tests=$TESTS"
+          [ "$CONTROLES" = "success" ] && [ "$TESTS" = "success" ]
 
-      - name: Instalar dependencias Node
-        run: npm ci
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Ejecutar quality gate (CI)
-        run: ./scripts/quality_gate.sh
+      - name: Traer la cobertura de los grupos
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: parte-*
+          path: tmp/partes
+          merge-multiple: true
+
+      - name: Cobertura total
+        run: |
+          python3 -m venv venv
+          venv/bin/pip install --quiet "$(grep '^coverage' requirements-dev.txt)"
+          ./scripts/quality_gate.sh --cobertura
 
   arranque:
     # Solo requirements.txt, sin las herramientas de desarrollo: así se ve si falta declarar una dependencia.

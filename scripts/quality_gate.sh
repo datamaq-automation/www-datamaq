@@ -15,18 +15,28 @@ _time_step() {
 # Flags
 uso() {
   cat <<'AYUDA'
-Uso: ./scripts/quality_gate.sh [--fast | --tests-rapidos]
-  (sin opción)      Todo: CSS, contenido, arquitectura, lint, tipos, tests, navegador y cobertura. Es lo que corre el CI.
+Uso: ./scripts/quality_gate.sh [--fast | --tests-rapidos | --sin-tests | --grupo NOMBRE | --cobertura]
+  (sin opción)      Todo: CSS, contenido, arquitectura, lint, tipos, tests, navegador y cobertura.
   --tests-rapidos   Controles estáticos y tests sin HTTP ni navegador. Para usar mientras se programa.
   --fast            Solo controles estáticos, sin tests. Lo usa el hook pre-push.
+Partes en que el CI reparte lo mismo que corre sin opción:
+  --sin-tests       Todos los controles que no son tests.
+  --grupo NOMBRE    Los tests de un grupo (ver GRUPOS), con su cobertura en tmp/partes/.
+  --cobertura       Junta la cobertura de todos los grupos y exige el mínimo.
 AYUDA
 }
 FAST=false
 TESTS_RAPIDOS=false
+SIN_TESTS=false
+GRUPO=""
+COBERTURA=false
 while [[ "$#" -gt 0 ]]; do
   case $1 in
     --fast) FAST=true; shift;;
     --tests-rapidos) FAST=true; TESTS_RAPIDOS=true; shift;;
+    --sin-tests) SIN_TESTS=true; shift;;
+    --grupo) GRUPO="${2:-}"; [ -n "$GRUPO" ] || { echo "Error: --grupo necesita un nombre" >&2; uso >&2; exit 2; }; shift 2;;
+    --cobertura) COBERTURA=true; shift;;
     -h|--help) uso; exit 0;;
     # Una opción mal escrita corta: ignorarla haría creer que corrió otra cosa.
     *) echo "Error: opción desconocida: $1" >&2; uso >&2; exit 2;;
@@ -42,6 +52,47 @@ else
   PYTHON="python3"
 fi
 : "${PYTHONPATH:=.}"; export PYTHONPATH
+
+PARTES="tmp/partes"
+GRUPOS=(navegador-chat navegador-paginas e2e-variantes e2e resto)
+NAVEGADOR_CHAT=(tests/e2e/navegador/test_flotantes.py tests/e2e/navegador/test_chat_propio.py)
+# Generan el sitio de nuevo con otra configuración: son los más lentos sin navegador.
+E2E_VARIANTES=(
+  tests/e2e/test_chatwoot_widget.py
+  tests/e2e/test_staging_noindex.py
+  tests/e2e/test_es_whatsapp.py
+  tests/e2e/test_asistente_interruptor.py
+  tests/e2e/test_chatbot_calificacion.py
+)
+
+# Cada test cae en un solo grupo. «navegador-paginas», «e2e» y «resto» se definen por exclusión: un archivo nuevo entra solo.
+if [ -n "$GRUPO" ]; then
+  case "$GRUPO" in
+    navegador-chat) RUTAS=("${NAVEGADOR_CHAT[@]}");;
+    navegador-paginas) RUTAS=(tests/e2e/navegador "${NAVEGADOR_CHAT[@]/#/--ignore=}");;
+    e2e-variantes) RUTAS=("${E2E_VARIANTES[@]}");;
+    e2e) RUTAS=(tests/e2e --ignore=tests/e2e/navegador "${E2E_VARIANTES[@]/#/--ignore=}");;
+    resto) RUTAS=(tests --ignore=tests/e2e);;
+    *) echo "Error: grupo desconocido: $GRUPO (${GRUPOS[*]})" >&2; exit 2;;
+  esac
+  mkdir -p "$PARTES"
+  # Hay tests que se arman con el sitemap de public/: sin el sitio generado no existirían.
+  _time_step "Generar sitio estático en public/" "$PYTHON" -m src.infrastructure.cli.generar_sitio
+  # Una parte sola no llega al mínimo de cobertura: se exige sobre todas juntas, con --cobertura.
+  COVERAGE_FILE="$PARTES/cobertura-$GRUPO" _time_step "Tests del grupo $GRUPO" \
+    "$PYTHON" -m pytest "${RUTAS[@]}" -n "${PYTEST_WORKERS:-4}" --cov=src --cov-fail-under=0 --cov-report= \
+    --junitxml="$PARTES/tests-$GRUPO.xml" --durations=25
+  exit 0
+fi
+
+if $COBERTURA; then
+  for grupo in "${GRUPOS[@]}"; do
+    [ -s "$PARTES/cobertura-$grupo" ] || { echo "Error: falta la cobertura del grupo $grupo" >&2; exit 1; }
+  done
+  "$PYTHON" -m coverage combine --keep "${GRUPOS[@]/#/$PARTES/cobertura-}"
+  "$PYTHON" -m coverage report --fail-under=85
+  exit 0
+fi
 
 # 1️⃣ CSS crítico (solo en modo full)
 if ! $FAST; then
@@ -87,7 +138,9 @@ _time_step "Chequeo de tipado con pyright" "${PYRIGHT_CMD[@]}"
 _time_step "Chequeo de tipado de JavaScript" npm run --silent typecheck:js
 
 # 8️⃣ Tests con cobertura (solo en modo full). En paralelo: PYTEST_WORKERS=1 para depurar en serie.
-if ! $FAST; then
+if $SIN_TESTS; then
+  _time_step "Generar sitio estático en public/" $PYTHON -m src.infrastructure.cli.generar_sitio
+elif ! $FAST; then
   _time_step "Generar sitio estático en public/" $PYTHON -m src.infrastructure.cli.generar_sitio
   _time_step "Ejecutar pruebas con cobertura" $PYTHON -m pytest -n "${PYTEST_WORKERS:-4}" --cov=src --cov-fail-under=85
 elif $TESTS_RAPIDOS; then

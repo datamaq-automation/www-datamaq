@@ -49,7 +49,7 @@ Con el entorno activado (`source venv/bin/activate`):
 
 ```bash
 ./scripts/quality_gate.sh --tests-rapidos   # mientras programás: controles estáticos y tests sin navegador
-./scripts/quality_gate.sh                   # antes de subir: todo, igual que el CI
+./scripts/quality_gate.sh --fast            # antes de subir: controles estáticos; la suite completa la corre el CI
 pytest tests/unit                           # una carpeta o un archivo puntual
 npm run build:css                           # después de tocar CSS o clases en las plantillas
 ```

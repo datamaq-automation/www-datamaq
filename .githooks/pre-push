@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Hook pre-push de www-datamaq. Se activa con: git config core.hooksPath .githooks
 #  1. Bloquea el push directo a main (entra solo por PR; el release lo autoriza el dueño).
-#  2. Corre el gauntlet rápido (contenido, templates, ruff, pyright) antes de subir.
+#  2. Corre los controles rápidos (contenido, templates, ruff, pyright) antes de subir.
+#  3. Corre los tests que cambiaron respecto de develop, con prioridad baja y 2 procesos.
+#     Los de navegador y la suite completa los corre el CI.
 # Para saltearlo en un caso justificado: SKIP_PRE_PUSH=1 git push
 set -euo pipefail
 
@@ -17,4 +19,15 @@ while read -r _local_ref _local_sha remote_ref _remote_sha; do
 done
 
 cd "$(git rev-parse --show-toplevel)"
+# git define GIT_DIR para el hook: los tests que crean su propio repositorio terminarían usando este.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
 ./scripts/quality_gate.sh --fast
+
+base="$(git merge-base HEAD origin/develop 2>/dev/null || true)"
+[ -n "$base" ] || exit 0
+mapfile -t tests < <(git diff --name-only --diff-filter=d "$base" HEAD -- tests | grep -E '(^|/)test_[^/]+\.py$' | grep -v '^tests/e2e/navegador/' || true)
+[ "${#tests[@]}" -gt 0 ] || exit 0
+python=python3
+for entorno in venv .venv; do [ -x "$entorno/bin/python" ] && python="$entorno/bin/python"; done
+PYTHONPATH=. nice -n 15 "$python" -m pytest -q -n 2 "${tests[@]}"

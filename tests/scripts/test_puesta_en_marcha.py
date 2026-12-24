@@ -15,6 +15,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 README = (RAIZ / "README.md").read_text(encoding="utf-8")
 RUN = (RAIZ / "run.sh").read_text(encoding="utf-8")
 CI = (RAIZ / ".github/workflows/ci-pr.yml").read_text(encoding="utf-8")
+PREPARAR = (RAIZ / ".github/actions/preparar/action.yml").read_text(encoding="utf-8")
 
 
 def test_el_puerto_y_el_entorno_virtual_coinciden() -> None:
@@ -35,7 +36,8 @@ def test_el_ci_prueba_las_versiones_que_promete_el_readme() -> None:
     assert matriz
     assert node
     assert prometidas.groups() == matriz.groups()
-    assert f'node-version: "{node.group(1)}"' in CI
+    assert f'node-version: "{node.group(1)}"' in PREPARAR
+    assert "uses: ./.github/actions/preparar" in CI
 
 
 @pytest.mark.skipif(shutil.which("lsof") is None, reason="run.sh usa lsof")
