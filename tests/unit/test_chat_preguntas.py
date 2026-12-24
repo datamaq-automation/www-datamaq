@@ -6,6 +6,7 @@ import json
 import logging
 from datetime import datetime
 from typing import Any
+from unittest.mock import AsyncMock
 
 import httpx
 import pytest
@@ -182,9 +183,7 @@ def test_el_comando_resume_el_registro(monkeypatch: pytest.MonkeyPatch, capsys: 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("estado_prioridad", [200, 500])
-async def test_la_prioridad_llega_a_chatwoot_y_su_falla_no_frena(
-    monkeypatch: pytest.MonkeyPatch, estado_prioridad: int
-) -> None:
+async def test_la_prioridad_llega_a_chatwoot_y_su_falla_no_frena(estado_prioridad: int) -> None:
     pedidos: list[tuple[str, Any]] = []
 
     def _servidor(pedido: httpx.Request) -> httpx.Response:
@@ -192,13 +191,18 @@ async def test_la_prioridad_llega_a_chatwoot_y_su_falla_no_frena(
         pedidos.append((ruta, json.loads(pedido.content)))
         return httpx.Response(estado_prioridad if ruta == "toggle_priority" else 200, json={})
 
-    original = httpx.AsyncClient
-    monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: original(transport=httpx.MockTransport(_servidor), **kw))
-    chat = ChatwootGateway("http://chat.test", "1", "token-de-prueba", logging.getLogger("prueba"))
+    chat = ChatwootGateway(
+        "http://chat.test",
+        "1",
+        "token-de-prueba",
+        logging.getLogger("prueba"),
+        esperar=AsyncMock(),
+        transporte=httpx.MockTransport(_servidor),
+    )
     await chat.derivar(7, ["fuera-de-alcance"], Prioridad.BAJA)
     assert pedidos == [
         ("labels", {"labels": ["fuera-de-alcance"]}),
-        ("toggle_priority", {"priority": "low"}),
+        *[("toggle_priority", {"priority": "low"})] * (1 if estado_prioridad == 200 else 3),
         ("toggle_status", {"status": "open"}),
     ]
 

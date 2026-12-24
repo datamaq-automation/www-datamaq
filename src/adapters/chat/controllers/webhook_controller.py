@@ -6,22 +6,42 @@ import hashlib
 import hmac
 import json
 import logging
-from typing import Any
+from typing import Any, cast
 
+import httpx
 from pydantic import ValidationError
 
 from src.application.chat.dtos.chatwoot_dto import EntradaChat, EventoChatwootDTO, interpretar
+from src.application.chat.use_cases.atender_falla import AtenderFalla
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 
 VENTANA_FIRMA_SEGUNDOS = 300
 
 
+def _tipo_de_error(exc: Exception) -> str:
+    """Sin el texto de la excepción: puede llevar datos de la persona."""
+    return f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError) else type(exc).__name__
+
+
+def _conversacion_sin_leer(datos: Any) -> int | None:
+    """Número de conversación de un mensaje del visitante que no se pudo interpretar."""
+    if not isinstance(datos, dict):
+        return None
+    evento = cast("dict[str, Any]", datos)
+    if evento.get("event") != "message_created" or evento.get("message_type") != "incoming":
+        return None
+    conversacion = evento.get("conversation")
+    numero = cast("dict[str, Any]", conversacion).get("id") if isinstance(conversacion, dict) else None
+    return numero if isinstance(numero, int) else None
+
+
 class ChatwootWebhookController:
     """Verifica la firma de Chatwoot y atiende el evento; nunca lanza hacia afuera."""
 
-    def __init__(self, secreto: str, atender: AtenderMensaje, logger: logging.Logger) -> None:
+    def __init__(self, secreto: str, atender: AtenderMensaje, falla: AtenderFalla, logger: logging.Logger) -> None:
         self._secreto = secreto.encode()
         self._atender = atender
+        self._falla = falla
         self._logger = logger
         self._candados: dict[int, asyncio.Lock] = {}
 
@@ -37,11 +57,15 @@ class ChatwootWebhookController:
         return hmac.compare_digest(esperado, firma)
 
     async def procesar(self, cuerpo: bytes) -> str:
+        datos: Any = None
         try:
-            datos: Any = json.loads(cuerpo)
+            datos = json.loads(cuerpo)
             evento = EventoChatwootDTO.model_validate(datos)
         except (ValueError, ValidationError):
             self._logger.warning("[Chat] Payload de webhook ilegible")
+            numero = _conversacion_sin_leer(datos)
+            if numero is not None:
+                await self._falla.ejecutar(numero, "mensaje ilegible")
             return "payload_invalido"
         entrada = interpretar(evento)
         if not isinstance(entrada, EntradaChat):
@@ -52,9 +76,10 @@ class ChatwootWebhookController:
             async with candado:
                 resultado = await self._atender.ejecutar(entrada)
         except Exception as exc:  # noqa: BLE001
-            self._logger.error(  # noqa: TRY400
-                "[Chat] Fallo atendiendo conversación %s: %s", entrada.conversacion_id, type(exc).__name__
-            )
+            error = _tipo_de_error(exc)
+            self._logger.error("[Chat] Fallo atendiendo conversación %s: %s", entrada.conversacion_id, error)  # noqa: TRY400
+            # Chatwoot ya recibió el 202 y no va a reintentar: sin esto, nadie se entera.
+            await self._falla.ejecutar(entrada.conversacion_id, error)
             return "error"
         finally:
             if not candado.locked():
