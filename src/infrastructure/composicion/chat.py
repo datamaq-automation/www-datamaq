@@ -8,16 +8,24 @@ from pathlib import Path
 from src.adapters.asistente.gateways.faq_yaml import cargar_faq, cargar_textos
 from src.adapters.chat.controllers.chat_web_controller import ChatWebController
 from src.adapters.chat.controllers.webhook_controller import ChatwootWebhookController
+from src.adapters.chat.gateways.aviso_por_correo import AvisoPorCorreo
 from src.adapters.chat.gateways.bandeja_gateway import BandejaGateway
 from src.adapters.chat.gateways.chatwoot_gateway import ChatwootGateway
+from src.adapters.chat.gateways.comprobacion import ComprobacionChatwoot
 from src.adapters.chat.gateways.conocimiento_faq import ConocimientoFaq
 from src.adapters.chat.gateways.responder_con_preguntas import ResponderConPreguntas
 from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
+from src.application.chat.use_cases.atender_falla import AtenderFalla
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.content.use_cases.data_service import DataService
 from src.domain.chat.ports import ResponderGateway
 from src.domain.chat.value_objects.cobertura import Cobertura
-from src.infrastructure.composicion.leads import crear_submit_lead, get_lead_repository, get_notification_gateway
+from src.infrastructure.composicion.leads import (
+    crear_correo,
+    crear_submit_lead,
+    get_lead_repository,
+    get_notification_gateway,
+)
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
@@ -38,15 +46,17 @@ def obtener_controlador_chat() -> ChatwootWebhookController | None:
     """None si el bot está apagado: faltan variables de entorno de Chatwoot."""
     if not config.CHAT_BOT_HABILITADO:
         return None
+    conversaciones = ChatwootGateway(
+        config.CHATWOOT_API_URL, config.CHATWOOT_ACCOUNT_ID, config.CHATWOOT_BOT_TOKEN, logger
+    )
     atender = AtenderMensaje(
         responder=crear_responder(),
-        conversaciones=ChatwootGateway(
-            config.CHATWOOT_API_URL, config.CHATWOOT_ACCOUNT_ID, config.CHATWOOT_BOT_TOKEN, logger
-        ),
+        conversaciones=conversaciones,
         submit_lead=crear_submit_lead(get_lead_repository(), get_notification_gateway()),
         ahora=lambda: datetime.now(UTC),
     )
-    return ChatwootWebhookController(config.CHATWOOT_WEBHOOK_SECRET, atender, logger)
+    falla = AtenderFalla(conversaciones, AvisoPorCorreo(crear_correo()), ahora=lambda: datetime.now(UTC))
+    return ChatwootWebhookController(config.CHATWOOT_WEBHOOK_SECRET, atender, falla, logger)
 
 
 def crear_chat_web() -> ChatWebController | None:
@@ -54,3 +64,32 @@ def crear_chat_web() -> ChatWebController | None:
     if not config.chat_propio_habilitado():
         return None
     return ChatWebController(BandejaGateway(config.CHATWOOT_API_URL, config.CHATWOOT_INBOX_IDENTIFIER, logger))
+
+
+async def _problemas_del_chat() -> list[str]:
+    if not config.CHAT_BOT_HABILITADO:
+        nombres = ("CHATWOOT_ACCOUNT_ID", "CHATWOOT_BOT_TOKEN", "CHATWOOT_WEBHOOK_SECRET")
+        faltan = [nombre for nombre in nombres if not getattr(config, nombre)]
+        return [f"el panel se ve pero el robot está apagado: falta {', '.join(faltan)}"]
+    problemas = [] if crear_correo() else ["no hay correo configurado: si el robot falla, nadie recibe el aviso"]
+    comprobacion = ComprobacionChatwoot(
+        config.CHATWOOT_API_URL,
+        config.CHATWOOT_ACCOUNT_ID,
+        config.CHATWOOT_BOT_TOKEN,
+        config.CHATWOOT_INBOX_IDENTIFIER,
+    )
+    return problemas + await comprobacion.problemas()
+
+
+async def comprobar_chat() -> None:
+    """Al arrancar, con el chat encendido. Solo registra: un chat mal configurado no puede bajar la web."""
+    if not config.chat_propio_habilitado():
+        return
+    try:
+        problemas = await _problemas_del_chat()
+    except Exception as exc:  # noqa: BLE001
+        problemas = [f"no se pudo comprobar la configuración ({type(exc).__name__})"]
+    for problema in problemas:
+        logger.error("[Chat] CONFIGURACIÓN: %s", problema)
+    if not problemas:
+        logger.info("[Chat] Configuración comprobada: token, cuenta y canal coinciden.")

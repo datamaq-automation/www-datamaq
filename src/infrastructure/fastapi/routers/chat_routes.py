@@ -18,6 +18,7 @@ from src.adapters.chat.controllers.chat_web_controller import (
     leer_sesion,
     nombre_limpio,
 )
+from src.adapters.chat.gateways.bandeja_gateway import ConversacionInexistenteError
 from src.application.chat.dtos.chat_web_dto import MensajeWebDTO, OrigenChatDTO
 from src.domain.chat.entities import ArchivoRecibido
 from src.infrastructure.composicion.chat import crear_chat_web
@@ -30,6 +31,9 @@ DURACION_COOKIE_S = 365 * 24 * 3600
 ENVIOS_POR_MINUTO = 20
 LECTURAS_POR_MINUTO = 60
 CONVERSACIONES_POR_HORA = 5
+
+# Un 404 al iniciar es que CHATWOOT_INBOX_IDENTIFIER no corresponde a ningún canal.
+FALLAS_DE_CHATWOOT = (httpx.HTTPError, ConversacionInexistenteError)
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
@@ -80,7 +84,7 @@ async def leer_mensajes(
     sesion = leer_sesion(cookie)
     try:
         mensajes = await chat.mensajes(sesion, completo=completo)
-    except httpx.HTTPError:
+    except FALLAS_DE_CHATWOOT:
         return _sin_servicio()
     return JSONResponse(
         {"conversacion": sesion.conversacion if sesion else None, "mensajes": mensajes},
@@ -100,7 +104,7 @@ async def enviar_mensaje(
         )
     except DemasiadasConversacionesError:
         raise HTTPException(status_code=429, detail="Demasiadas conversaciones nuevas.") from None
-    except httpx.HTTPError:
+    except FALLAS_DE_CHATWOOT:
         return _sin_servicio()
     return _responder(envio)
 
@@ -136,6 +140,6 @@ async def enviar_archivo(
         envio = await chat.enviar_archivo(leer_sesion(cookie), archivo, origen, lambda: _puede_iniciar(request))
     except DemasiadasConversacionesError:
         raise HTTPException(status_code=429, detail="Demasiadas conversaciones nuevas.") from None
-    except httpx.HTTPError:
+    except FALLAS_DE_CHATWOOT:
         return _sin_servicio()
     return _responder(envio)

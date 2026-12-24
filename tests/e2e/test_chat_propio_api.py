@@ -4,9 +4,12 @@
 import logging
 from collections.abc import Generator
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from src.adapters.chat.controllers.chat_web_controller import ChatWebController
+from src.adapters.chat.gateways.bandeja_gateway import BandejaGateway
 from src.infrastructure.composicion.chat import crear_chat_web
 from src.infrastructure.fastapi import middleware
 from src.infrastructure.fastapi.app import app
@@ -161,3 +164,18 @@ def test_al_abrir_se_recupera_la_conversacion_larga(chatwoot: ChatwootFalso, cli
     textos = [m["texto"] for m in cliente.get(MENSAJES, params={"completo": "true"}).json()["mensajes"]]
     assert textos == [f"Mensaje {n}" for n in range(45)]
     assert len(cliente.get(MENSAJES).json()["mensajes"]) == 20
+
+
+def test_un_identificador_de_canal_equivocado_da_502(cliente: TestClient) -> None:
+    transporte = httpx.MockTransport(lambda _: httpx.Response(404, json={"error": "no"}))
+    pasarela = BandejaGateway("https://chat.example.test", "equivocado", logging.getLogger("x"), transporte=transporte)
+    app.dependency_overrides[crear_chat_web] = lambda: ChatWebController(pasarela)
+    middleware._rate_store.clear()  # pyright: ignore[reportPrivateUsage]
+    try:
+        respuesta = cliente.post(MENSAJES, json={"texto": "Hola"})
+        archivo = cliente.post(ARCHIVOS, content=PNG, headers={"content-type": "image/png"})
+    finally:
+        app.dependency_overrides.pop(crear_chat_web)
+        middleware._rate_store.clear()  # pyright: ignore[reportPrivateUsage]
+    assert (respuesta.status_code, archivo.status_code) == (502, 502)
+    assert respuesta.json()
