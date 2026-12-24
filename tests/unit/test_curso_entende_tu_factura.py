@@ -3,7 +3,7 @@
 Validan el contenido de datos (data/core/cursos/entende-tu-factura-energia/) contra el
 modelo de dominio (CourseModel) y el loader DataService, y las reglas de redacción de la
 spec cursos-economicos-clientes (D5 y "sin precios inventados", AGENTS §7.4).
-Siguen el patrón de tests/test_curso_electronica_industrial.py.
+Siguen el patrón de tests/e2e/test_curso_electronica_industrial.py.
 """
 
 import os

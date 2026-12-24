@@ -1,9 +1,9 @@
 """tests/e2e/test_tracking_entorno.py — Guard de desarrollo y orden de contacto directo.
 
-Cubre dos pendientes de docs/ga4-sin-eventos-lead-oct2026.md:
-- Pendiente 3: no se inyectan IDs de GA4, Ads ni Clarity en DEBUG, y los scripts de terceros
+Cubre dos pendientes de la investigación de GA4 de octubre de 2026:
+- No se inyectan IDs de GA4, Ads ni Clarity en DEBUG, y los scripts de terceros
   no se cargan en localhost / 127.0.0.1 (así el tráfico de desarrollo no contamina las propiedades).
-- Pendiente 4: los enlaces mailto: de EmailProtector existen antes de que se engancha el listener
+- Los enlaces mailto: de EmailProtector existen antes de que se engancha el listener
   de DirectContactTracker. Es un orden de inicialización, y estos tests lo fijan.
 """
 
