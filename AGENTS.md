@@ -32,7 +32,7 @@ Las páginas se generan en `public/` con `./scripts/generar_sitio.sh`. Ninguna r
 
 ## Antes de subir
 
-`./scripts/quality_gate.sh`. El código nuevo lleva tipos explícitos. Las ramas salen de `develop` y vuelven por PR, con los checks en verde.
+`./scripts/quality_gate.sh --fast` y los tests de los archivos que tocaste, con `nice -n 15` y 2 procesos como máximo. La suite completa la corre el CI: no la corras en la máquina. El código nuevo lleva tipos explícitos. Las ramas salen de `develop` y vuelven por PR, con los checks en verde.
 
 Staging: `.github/workflows/deploy-staging.yml` corre con cada push a `develop`. Compará `x-commit-sha` de `www-dev` con el commit esperado antes de pedir una revisión.
 

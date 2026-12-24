@@ -14,7 +14,7 @@ Decisiones: `decisions/2026-10-21_www-develop-y-staging-www-dev.md` y `decisions
 ## Flujo: develop → www-dev → release/AAAA-MM-DD → main
 
 1. **Ramas de trabajo** desde `develop`: `feat/issue-<N>-<slug>`, `fix/issue-<N>-<slug>`, `chore/issue-<N>-<slug>`. Nunca commitear directo a `develop` ni a `main`.
-2. **Pull request hacia `develop`**. Cada PR referencia su Issue con `Closes #<N>`. **El PR a `develop` dispara el CI (`ci-pr.yml`) en runners estándar `ubuntu-latest` de GitHub Actions**: antes de pushear se corre el gauntlet local (`./scripts/quality_gate.sh`), y el PR se mergea solo con el check en verde (`gh pr checks`). Los PRs desde forks requieren aprobación previa del mantenedor antes de ejecutar CI.
+2. **Pull request hacia `develop`**. Cada PR referencia su Issue con `Closes #<N>`. **El PR a `develop` dispara el CI (`ci-pr.yml`) en runners estándar `ubuntu-latest` de GitHub Actions**: antes de pushear se corren los controles rápidos en la máquina, la suite completa la corre el CI, y el PR se mergea solo con el check en verde (`gh pr checks`). Los PRs desde forks requieren aprobación previa del mantenedor antes de ejecutar CI.
 3. **Merge a `develop`**: despliega staging automáticamente (`deploy-staging.yml` corre con cada push a `develop`, PR #9), si `STAGING_ENABLED=true`.
 4. **Revisión del copy en `www-dev`**. Antes de pedirle al dueño la aprobación del copy (o de cualquier texto que vea el cliente), la sesión:
    1. toma el run de `deploy-staging.yml` que disparó el merge (o lo dispara a mano con `workflow_dispatch` desde `develop`);
@@ -59,19 +59,24 @@ No se usa tag anotado como compuerta (a diferencia de `www-madypack`): GitHub no
 
 | Workflow | Se dispara con | Qué hace |
 |---|---|---|
-| `ci-pr.yml` | PR hacia `develop` y `main` (CI-2) | Quality gate (contenido, CSS, ruff, pyright, cobertura ≥ 85 %) |
+| `ci-pr.yml` | PR hacia `develop` y `main` (CI-2) | Quality gate repartido en jobs paralelos: controles, y tests en tres grupos (`navegador`, `e2e` y `resto`). El check «Quality gate» junta la cobertura (≥ 85 %) y falla si alguna parte falla o se cancela |
 | `deploy-staging.yml` | `push` a `develop` y `workflow_dispatch` | Quality gate + deploy a `www-dev` (si `STAGING_ENABLED=true`) |
 | `deploy.yml` | Solo `workflow_dispatch` sobre `main`, con aprobación en `production` | Quality gate + deploy a producción + verificación de `x-commit-sha` desde afuera |
 
-Los PR a `develop` y a `main` disparan CI en runners estándar `ubuntu-latest` de GitHub Actions (`ci-pr.yml`). Los PRs de contribuyentes externos/forks requieren aprobación del mantenedor para ejecutar workflows. El push directo a `develop` no dispara CI: `develop` se valida con el gauntlet local antes de cada push, y el PR a `develop` es el punto donde corre el check.
+Los PR a `develop` y a `main` disparan CI en runners estándar `ubuntu-latest` de GitHub Actions (`ci-pr.yml`). Los PRs de contribuyentes externos/forks requieren aprobación del mantenedor para ejecutar workflows. El push directo a `develop` no dispara CI: todo cambio entra por PR, que es donde corre el check.
 
-## Gauntlet local antes de cada push
+## Antes de cada push
+
+La suite completa corre en el CI. En la máquina alcanza con los controles rápidos y los tests de lo que tocaste:
 
 ```bash
-./scripts/quality_gate.sh                   # completo, lo mismo que el CI (contenido, CSS, ruff, tipos de Python y JS, tests, navegador y cobertura >= 85 %)
-./scripts/quality_gate.sh --tests-rapidos   # mientras programás: controles estáticos y tests sin HTTP ni navegador
-./scripts/quality_gate.sh --fast            # solo controles estáticos
+./scripts/quality_gate.sh --fast                      # contenido, plantillas, ruff y tipos de Python y JS
+nice -n 15 python3 -m pytest -n 2 <tests que tocaste>  # con el entorno virtual activado
+npm run build:css                                     # solo si cambiaste CSS o clases en plantillas
 ```
+
+El CI reparte `./scripts/quality_gate.sh` en partes. Para repetir una que falló: `--sin-tests` o `--grupo navegador|e2e|resto`. Un test nuevo entra solo en su grupo, según su carpeta.
+
 ### Dónde va cada prueba
 | Carpeta | Qué prueba | Ejemplo |
 |---|---|---|
@@ -82,7 +87,7 @@ Los PR a `develop` y a `main` disparan CI en runners estándar `ubuntu-latest` d
 
 Que el HTML tenga la clase correcta no prueba que el botón se pueda tocar: lo que depende del diseño va en `navegador`. Las violaciones conocidas están en `CONOCIDAS` (`test_paginas.py`), cada una con su Issue; al corregir una, el test obliga a borrarla.
 
-Para que git corra el gauntlet rápido en cada push y bloquee el push directo a `main`, activá los hooks del repo una sola vez:
+Para que git corra los controles rápidos en cada push y bloquee el push directo a `main`, activá los hooks del repo una sola vez:
 
 ```bash
 git config core.hooksPath .githooks
