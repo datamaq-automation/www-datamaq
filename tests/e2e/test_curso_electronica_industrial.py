@@ -2,8 +2,8 @@
 
 Validan el contenido de datos (data/core/cursos/electronica-industrial-inicial/)
 contra el modelo de dominio existente (CourseModel) y el loader DataService,
-sin modificar src/. Siguen el patrón de tests/test_cursos.py y
-tests/test_yaml_integrity.py.
+sin modificar src/. Siguen el patrón de tests/e2e/test_cursos.py y
+tests/unit/test_yaml_integrity.py.
 """
 
 import os

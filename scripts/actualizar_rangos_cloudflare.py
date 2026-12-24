@@ -35,7 +35,7 @@ _ENCABEZADO = """\
 # CF-Connecting-IP solo si la conexión viene de un nodo de Cloudflare.
 # Fuente: https://www.cloudflare.com/ips-v4 y https://www.cloudflare.com/ips-v6
 # Se actualiza con `python3 scripts/actualizar_rangos_cloudflare.py` (en cada release).
-# tests/test_rangos_cloudflare.py falla si `actualizado` tiene más de 180 días.
+# tests/unit/test_rangos_cloudflare.py falla si `actualizado` tiene más de 180 días.
 """
 
 

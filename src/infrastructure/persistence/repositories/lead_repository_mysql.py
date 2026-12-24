@@ -402,9 +402,9 @@ class LeadRepositorySQL(LeadRepository):
     async def is_healthy(self) -> bool:
         """Verifica la conectividad y que `leads` tenga todas las columnas que usa el INSERT.
 
-        En 2026-09 el INSERT falló durante un mes por columnas que faltaban en producción
-        (docs/remediacion-leads-migraciones.md). Con este chequeo, /ready da 503 si una
-        migración no se aplicó, y el deploy lo detecta antes de que se pierdan leads.
+        En 2026-09 el INSERT falló durante un mes por columnas que faltaban en producción.
+        Con este chequeo, /ready da 503 si una migración no se aplicó, y el deploy lo
+        detecta antes de que se pierdan leads.
         """
         try:
             async with self._engine.connect() as conn:

@@ -11,10 +11,10 @@ Detecta antipatrones de sobreingeniería y código muerto comunes en código gen
   5. SPECULATIVE_MICRO_FILE: Archivos micro-fragmentados (< 10 líneas de código efectivo).
 
 Uso:
-  python3 tests/test_clean_design.py           # Reporte visual
-  python3 tests/test_clean_design.py --strict  # Falla (exit code 1) si hay violaciones críticas
-  python3 tests/test_clean_design.py --json    # Salida JSON estructurada para LLMs / agentes
-  pytest tests/test_clean_design.py -v         # Suite de pruebas automatizada
+  python3 tests/unit/test_clean_design.py           # Reporte visual
+  python3 tests/unit/test_clean_design.py --strict  # Falla (exit code 1) si hay violaciones críticas
+  python3 tests/unit/test_clean_design.py --json    # Salida JSON estructurada para LLMs / agentes
+  pytest tests/unit/test_clean_design.py -v         # Suite de pruebas automatizada
 """
 
 from __future__ import annotations

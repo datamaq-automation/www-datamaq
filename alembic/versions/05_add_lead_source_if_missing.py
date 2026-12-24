@@ -9,7 +9,7 @@ está en el modelo y en producción, pero ninguna migración la creaba. Una base
 alembic no la tenía y el guardado de leads fallaba.
 
 Es idempotente: si la columna ya existe (producción, donde se agregó a mano antes de la cadena
-de alembic), no hace nada. Ver docs/remediacion-leads-migraciones.md y specs/migracion-05-drift-leads.md.
+de alembic), no hace nada.
 """
 
 from collections.abc import Sequence

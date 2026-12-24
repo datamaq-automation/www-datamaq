@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
 from tests.docs.test_documentacion import (
+    verify_documentos_citados,
+    verify_indice_de_documentos,
     verify_limite_400_lineas,
     verify_links_y_anclas,
     verify_rutas_en_backticks,
@@ -85,3 +88,38 @@ def test_sin_textos_de_data_en_docs_detecta_copia(tmp_path: Path) -> None:
     errors = verify_sin_textos_de_data_en_docs(tmp_path)
     assert len(errors) == 1
     assert "data/catalogo.yaml" in errors[0]
+
+
+def test_un_archivo_que_git_ignora_cuenta_como_roto(tmp_path: Path) -> None:
+    """El enlace anda en la PC de quien lo escribió y está roto para los demás."""
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    _write(tmp_path, ".gitignore", "docs/privado.md\n")
+    _write(tmp_path, "docs/privado.md", "# Interno\n")
+    _write(tmp_path, "docs/referencia/publico.md", "# Público\n")
+    _write(
+        tmp_path,
+        "CONTRIBUTING.md",
+        "[a](docs/privado.md) [b](docs/referencia/publico.md) [c](docs) `docs/privado.md` `docs/referencia/`\n",
+    )
+    subprocess.run(["git", "-C", str(tmp_path), "add", "."], check=True)
+
+    assert verify_links_y_anclas(tmp_path) == [
+        "[DOCS LINK] Enlace relativo roto en 'CONTRIBUTING.md': 'docs/privado.md'."
+    ]
+    [error] = verify_rutas_en_backticks(tmp_path)
+    assert "`docs/privado.md`" in error
+
+
+def test_un_comentario_no_puede_citar_un_documento_que_no_esta(tmp_path: Path) -> None:
+    _write(tmp_path, "docs/referencia/chat.md", "# Chat\n")
+    _write(tmp_path, "src/a.py", "# Ver docs/referencia/chat.md y specs/vieja.md.\n")
+    [error] = verify_documentos_citados(tmp_path)
+    assert "'src/a.py' nombra 'specs/vieja.md'" in error
+
+
+def test_el_indice_tiene_que_nombrar_cada_documento(tmp_path: Path) -> None:
+    _write(tmp_path, "docs/referencia/chat.md", "# Chat\n")
+    _write(tmp_path, "docs/guias/publicar.md", "# Publicar\n")
+    _write(tmp_path, "README.md", "[Chat](docs/referencia/chat.md#chat)\n")
+    [error] = verify_indice_de_documentos(tmp_path)
+    assert "docs/guias/publicar.md" in error

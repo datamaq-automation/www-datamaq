@@ -13,8 +13,8 @@ Produce:
   - Salida JSON estructurada (--json) para auditoría automática o consumo por LLMs.
 
 Uso:
-  - Con Pytest:  pytest tests/test_god_components.py -v
-  - Como Script: python3 tests/test_god_components.py [--json] [--top 5]
+  - Con Pytest:  pytest tests/unit/test_god_components.py -v
+  - Como Script: python3 tests/unit/test_god_components.py [--json] [--top 5]
 """
 
 from __future__ import annotations

@@ -10,7 +10,7 @@
 #   python3 -m src.infrastructure.cli.anonimizar_leads --dry-run   # solo cuenta
 #   python3 -m src.infrastructure.cli.anonimizar_leads             # anonimiza
 #
-# Lo programa DevOps con un timer (ver CONTRIBUTING.md); no corre dentro de la app.
+# Lo programa DevOps con un timer (ver docs/referencia/conservacion-de-datos.md); no corre dentro de la app.
 
 import argparse
 import asyncio
