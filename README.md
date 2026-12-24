@@ -2,17 +2,18 @@
 
 Sitio web y plataforma técnica de **DataMaq** (*"Ingeniería de datos: de la planta a la oficina"*). Aplicación web Server-Side Rendered (SSR) construida con **FastAPI** y Python bajo Arquitectura Hexagonal / DDD. Gestiona la presencia comercial, prospección B2B hiperlocal en Zona Norte del GBA (Garín, Pilar, Escobar, Tigre, Campana, San Martín), catálogo de cursos técnicos (`/cursos`), y captura de leads con notificaciones instantáneas a Telegram y correo corporativo.
 
-## 2. Estructura del Proyecto
+## 1. Estructura del Proyecto
 
 * **[src/](src)**: Código fuente organizado en capas limpias (`domain`, `application`, `adapters`, `infrastructure`).
 * **[data/](data)**: Archivos YAML y Markdown de contenido estático (servicios, cobertura, planes, cursos y lecciones).
 * **[templates/sitio/](templates/sitio)**: Plantillas Jinja2 para la interfaz de usuario.
 * **[static/](static)**: Hojas de estilo CSS (Critical CSS + Tailwind v4), JavaScript tipado con JSDoc y assets.
 * **[tests/](tests)**: Pruebas unitarias, de integración y en navegador.
+* **[docs/](docs)**: Guías y referencia técnica (ver [Documentación](#documentación)).
 
 ---
 
-## 3. Inicio Rápido Local
+## 2. Inicio Rápido Local
 
 ### Requisitos Previos
 * **Python 3.12 a 3.14** (el CI prueba las dos puntas) y **Node.js 22**.
@@ -42,7 +43,7 @@ La base local se puede preparar sola con `python -m src.infrastructure.cli.prepa
 
 ---
 
-## 4. Control de Calidad y Pruebas
+## 3. Control de Calidad y Pruebas
 
 Con el entorno activado (`source venv/bin/activate`):
 
@@ -57,25 +58,41 @@ Qué va en cada carpeta de `tests/` y las reglas para los PR están en [CONTRIBU
 
 ---
 
-## 5. Captura de Leads y Gobernanza de Contactos (Roundcube SSOT)
+## 4. Consultas y avisos
 
-La plataforma implementa un pipeline desacoplado y resiliente para la gestión de prospectos y eventos de interacción:
-
-1. **Formularios de Contacto (`/contact`, landings):**
-   - **Fuente Única de Verdad (SSOT):** Los contactos se consolidan en la libreta de direcciones de **Roundcube** (`roundcube.contacts` en MySQL) bajo la cuenta institucional (`info@datamaq.com.ar`). Se aplica **deduplicación** por email y teléfono: si el contacto ya existe, se actualiza su vCard 3.0 con el nuevo historial de consulta en lugar de crear registros duplicados.
-   - **Backup Inmutable:** Cada envío se almacena íntegro en la base de datos MySQL (`datamaq_leads.leads`) con metadatos completos de auditoría (UTMs, `gclid`, `page_location`, IP, timestamps).
-   - **Notificación por Correo Electrónico:** Despacho vía SMTP al buzón de entrada para respaldo directo.
-   - **Alerta Instantánea en Telegram:** Notificación en tiempo real con datos de contacto y enlace directo a chat de WhatsApp (`wa.me/...`).
-
-2. **Eventos de Interacción con CTAs (WhatsApp Flotante, Click/Copia de Mail/Teléfono):**
-   - **Alerta en Telegram:** Notificación instantánea y concisa con contexto de navegación (página, origen, campaña UTM, elemento y dispositivo).
-   - **Buzón Limpio (Sin Spam por Email):** No se despachan correos electrónicos por meros clics o interacciones en botones.
-   - **Libreta de Contactos Libre de Basura:** No se crean contactos vacíos ni incompletos en Roundcube.
-   - **Auditoría Analítica:** Registro del evento en la base de datos de leads para atribución de conversiones (First-Touch).
+- **Formularios y chat:** cada consulta se guarda en la tabla `leads` junto con su aviso pendiente, en una sola operación. El aviso sale por correo y Telegram, y se reintenta si falla. Un envío repetido no crea otra consulta.
+- **Clics en WhatsApp, correo o teléfono:** se registran y avisan por Telegram, nunca por correo.
+- **Canales opcionales:** medición en GA4 desde el servidor y envío a `datamaq-hub`, si están configurados.
 
 ---
 
-## 7. Licencia
+## Documentación
+
+| Tema | Dónde |
+|---|---|
+| Cómo contribuir, publicar y probar | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Chat de atención y botones de contacto | [docs/referencia/chat.md](docs/referencia/chat.md) |
+| Precios de venta | [docs/referencia/precios.md](docs/referencia/precios.md) |
+| Conservación de las consultas | [docs/referencia/conservacion-de-datos.md](docs/referencia/conservacion-de-datos.md) |
+| Marcas y contenidos | [docs/referencia/trademarks.md](docs/referencia/trademarks.md) |
+| Avisar a los buscadores después de publicar | [docs/guias/indexnow.md](docs/guias/indexnow.md) |
+| Archivos que se instalan en el servidor | [deploy/README.md](deploy/README.md) |
+
+**Qué va en cada lugar:**
+
+| Pregunta | Tipo | Dónde | Cuándo termina |
+|---|---|---|---|
+| ¿Por qué se eligió esto? | Decisión | `decisions/` del repo padre | No se edita: otra la reemplaza |
+| ¿Qué se va a construir? | Spec | Carpeta `specs` de `docs/`, solo mientras está en curso | Al terminar, lo vigente pasa a `docs/` y la spec se borra |
+| ¿Cómo se hace una tarea? | Guía | `docs/guias` | Se mantiene al día |
+| ¿Cómo funciona hoy? | Referencia | `docs/referencia` | Se mantiene al día |
+| ¿Qué falta hacer? | Issue | GitHub | Se cierra |
+
+Hace falta una spec si el cambio toca varios repos, datos personales o un servicio externo. Para lo demás alcanzan el Issue y el PR. Cada tema tiene una sola página: las demás la enlazan.
+
+---
+
+## 5. Licencia
 
 El **código** de este repositorio (Python, plantillas, CSS, JavaScript, scripts y configuración) se publica bajo la **GNU Affero General Public License v3.0 o posterior** (`AGPL-3.0-or-later`, ver [`LICENSE`](LICENSE)).
 
