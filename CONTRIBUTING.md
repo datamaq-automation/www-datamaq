@@ -59,7 +59,7 @@ No se usa tag anotado como compuerta (a diferencia de `www-madypack`): GitHub no
 
 | Workflow | Se dispara con | Qué hace |
 |---|---|---|
-| `ci-pr.yml` | PR hacia `develop` y `main` (CI-2) | Quality gate repartido en jobs paralelos: controles, y tests en cuatro grupos (`navegador-chat`, `navegador-paginas`, `e2e` y `resto`). El check «Quality gate» junta la cobertura (≥ 85 %) y falla si alguna parte falla o se cancela |
+| `ci-pr.yml` | PR hacia `develop` y `main` (CI-2) | Quality gate repartido en jobs paralelos: controles, y tests en cinco grupos (los `GRUPOS` de `quality_gate.sh`). El check «Quality gate» junta la cobertura (≥ 85 %) y falla si alguna parte falla o se cancela |
 | `deploy-staging.yml` | `push` a `develop` y `workflow_dispatch` | Quality gate + deploy a `www-dev` (si `STAGING_ENABLED=true`) |
 | `deploy.yml` | Solo `workflow_dispatch` sobre `main`, con aprobación en `production` | Quality gate + deploy a producción + verificación de `x-commit-sha` desde afuera |
 

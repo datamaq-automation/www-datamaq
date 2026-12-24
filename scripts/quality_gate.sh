@@ -21,7 +21,7 @@ Uso: ./scripts/quality_gate.sh [--fast | --tests-rapidos | --sin-tests | --grupo
   --fast            Solo controles estáticos, sin tests. Lo usa el hook pre-push.
 Partes en que el CI reparte lo mismo que corre sin opción:
   --sin-tests       Todos los controles que no son tests.
-  --grupo NOMBRE    Los tests de un grupo (navegador-chat, navegador-paginas, e2e o resto), con su cobertura en tmp/partes/.
+  --grupo NOMBRE    Los tests de un grupo (ver GRUPOS), con su cobertura en tmp/partes/.
   --cobertura       Junta la cobertura de todos los grupos y exige el mínimo.
 AYUDA
 }
@@ -54,15 +54,24 @@ fi
 : "${PYTHONPATH:=.}"; export PYTHONPATH
 
 PARTES="tmp/partes"
-GRUPOS=(navegador-chat navegador-paginas e2e resto)
+GRUPOS=(navegador-chat navegador-paginas e2e-variantes e2e resto)
 NAVEGADOR_CHAT=(tests/e2e/navegador/test_flotantes.py tests/e2e/navegador/test_chat_propio.py)
+# Generan el sitio de nuevo con otra configuración: son los más lentos sin navegador.
+E2E_VARIANTES=(
+  tests/e2e/test_chatwoot_widget.py
+  tests/e2e/test_staging_noindex.py
+  tests/e2e/test_es_whatsapp.py
+  tests/e2e/test_asistente_interruptor.py
+  tests/e2e/test_chatbot_calificacion.py
+)
 
-# Cada test cae en un solo grupo. «navegador-paginas» y «resto» se definen por exclusión: un archivo nuevo entra solo.
+# Cada test cae en un solo grupo. «navegador-paginas», «e2e» y «resto» se definen por exclusión: un archivo nuevo entra solo.
 if [ -n "$GRUPO" ]; then
   case "$GRUPO" in
     navegador-chat) RUTAS=("${NAVEGADOR_CHAT[@]}");;
     navegador-paginas) RUTAS=(tests/e2e/navegador "${NAVEGADOR_CHAT[@]/#/--ignore=}");;
-    e2e) RUTAS=(tests/e2e --ignore=tests/e2e/navegador);;
+    e2e-variantes) RUTAS=("${E2E_VARIANTES[@]}");;
+    e2e) RUTAS=(tests/e2e --ignore=tests/e2e/navegador "${E2E_VARIANTES[@]/#/--ignore=}");;
     resto) RUTAS=(tests --ignore=tests/e2e);;
     *) echo "Error: grupo desconocido: $GRUPO (${GRUPOS[*]})" >&2; exit 2;;
   esac

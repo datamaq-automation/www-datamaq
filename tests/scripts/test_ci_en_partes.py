@@ -14,10 +14,18 @@ RAIZ = Path(__file__).resolve().parents[2]
 GATE = RAIZ / "scripts" / "quality_gate.sh"
 JOBS: dict[str, Any] = yaml.safe_load((RAIZ / ".github/workflows/ci-pr.yml").read_text(encoding="utf-8"))["jobs"]
 CHAT = ["tests/e2e/navegador/test_flotantes.py", "tests/e2e/navegador/test_chat_propio.py"]
+VARIANTES = [
+    "tests/e2e/test_chatwoot_widget.py",
+    "tests/e2e/test_staging_noindex.py",
+    "tests/e2e/test_es_whatsapp.py",
+    "tests/e2e/test_asistente_interruptor.py",
+    "tests/e2e/test_chatbot_calificacion.py",
+]
 GRUPOS = {
     "navegador-chat": CHAT,
     "navegador-paginas": ["tests/e2e/navegador", *(f"--ignore={ruta}" for ruta in CHAT)],
-    "e2e": ["tests/e2e", "--ignore=tests/e2e/navegador"],
+    "e2e-variantes": VARIANTES,
+    "e2e": ["tests/e2e", "--ignore=tests/e2e/navegador", *(f"--ignore={ruta}" for ruta in VARIANTES)],
     "resto": ["tests", "--ignore=tests/e2e"],
 }
 
@@ -43,7 +51,7 @@ def test_el_check_obligatorio_resume_todas_las_partes() -> None:
 
 
 @pytest.mark.parametrize(
-    ("controles", "tests"), itertools.product(["success", "failure", "cancelled", "skipped", ""], repeat=2)
+    ("controles", "tests"), list(itertools.product(["success", "failure", "cancelled", "skipped", ""], repeat=2))
 )
 def test_solo_aprueba_si_las_dos_partes_pasaron(controles: str, tests: str) -> None:
     paso = JOBS["quality-gate"]["steps"][0]["run"]
