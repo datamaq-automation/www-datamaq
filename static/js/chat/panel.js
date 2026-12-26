@@ -101,6 +101,15 @@ export const marcarFallida = (burbuja, texto, alReintentar) => {
 };
 
 /**
+ * La consulta quedó guardada por otro camino: el mensaje deja de pedir un reintento.
+ * @param {HTMLElement} burbuja
+ * @returns {void}
+ */
+export const marcarRecibida = (burbuja) => {
+    burbuja.querySelector('.c-chat__reintentar')?.remove();
+};
+
+/**
  * Agrupa las burbujas seguidas del mismo autor: solo la primera lleva la punta.
  * @param {HTMLElement} contenedor
  * @returns {void}

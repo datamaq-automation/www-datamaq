@@ -109,6 +109,14 @@ Al arrancar con el panel propio encendido se comprueban el token y el canal, sin
 
 Que la cuenta exista, el secreto del webhook y el robot asignado al canal se comprueban con el primer mensaje. Con un secreto equivocado o un robot sin asignar **no llega ningún correo**: hay que ver que el bot conteste.
 
+### Si el CRM no responde
+
+El sitio corta cada operación a los 6 segundos (12 si es un archivo). La persona ve su mensaje con un botón para reintentar y un enlace a WhatsApp que queda a la vista mientras haya algo sin enviar. Un reintento fallido no gasta el cupo de conversaciones.
+
+Si lo que escribió trae un teléfono o un email, la consulta se guarda en la base de la web, con los mensajes anteriores que no llegaron, y sale el aviso habitual. El comentario aclara que no está en la bandeja. Hasta 5 por hora y por IP. Pasa lo mismo si el CRM se cae cuando el bot atiende el mensaje con el contacto.
+
+Límites: un archivo no se guarda; lo que no se envió se pierde si la persona cambia de página; si el CRM estaba lento y no caído, la consulta puede quedar en los dos lados; y estas consultas no se cuentan en `chat_lead_registrado`.
+
 ## Medición
 
 Todo depende del consentimiento de cookies.
@@ -138,4 +146,4 @@ En el agent bot del canal local, usar `https://<subdominio>.ngrok-free.app/integ
 
 ## Pruebas automáticas
 
-`tests/unit/test_chat_flujo.py`, `tests/unit/test_chat_preguntas.py`, `tests/unit/test_chat_falla_visible.py`, `tests/e2e/test_chatwoot_webhook.py`, `tests/e2e/test_chat_propio_api.py`, `tests/e2e/test_chatwoot_widget.py`, `tests/e2e/test_es_whatsapp.py` y `tests/e2e/navegador/test_chat_propio.py`.
+`tests/unit/test_chat_flujo.py`, `tests/unit/test_chat_preguntas.py`, `tests/unit/test_chat_falla_visible.py`, `tests/e2e/test_chatwoot_webhook.py`, `tests/e2e/test_chat_propio_api.py`, `tests/e2e/test_chat_crm_caido.py`, `tests/e2e/test_chatwoot_widget.py`, `tests/e2e/test_es_whatsapp.py` y `tests/e2e/navegador/test_chat_propio.py`.
