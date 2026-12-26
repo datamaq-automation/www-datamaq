@@ -74,6 +74,13 @@ def contacto_en(texto: str) -> str:
     return ""
 
 
+def contacto_sin_robot(texto: str) -> str:
+    """Con el CRM caído no se puede repreguntar: también vale un número suelto sin característica."""
+    limpio = texto.strip()
+    suelto = re.fullmatch(r"[\d\s()+.-]+", limpio) and not _CUIT.fullmatch(limpio)
+    return contacto_en(texto) or (limpio if suelto and 8 <= len(re.sub(r"\D", "", limpio)) <= 13 else "")
+
+
 def _sumar(descripcion: str, texto: str) -> str:
     return f"{descripcion}\n{texto}" if descripcion else texto
 

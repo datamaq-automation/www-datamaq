@@ -22,7 +22,7 @@ from src.adapters.chat.gateways.bandeja_gateway import ConversacionInexistenteEr
 from src.application.chat.dtos.chat_web_dto import MensajeWebDTO, OrigenChatDTO
 from src.domain.chat.entities import ArchivoRecibido
 from src.infrastructure.composicion.chat import crear_chat_web
-from src.infrastructure.fastapi.middleware import excede_limite, get_client_ip
+from src.infrastructure.fastapi.middleware import devolver_cupo, excede_limite, get_client_ip
 from src.infrastructure.settings import config
 
 # Mismo nombre y duración que declara /privacidad (sección 7).
@@ -31,9 +31,10 @@ DURACION_COOKIE_S = 365 * 24 * 3600
 ENVIOS_POR_MINUTO = 20
 LECTURAS_POR_MINUTO = 60
 CONVERSACIONES_POR_HORA = 5
+REGISTROS_SIN_CRM_POR_HORA = 5
 
 # Un 404 al iniciar es que CHATWOOT_INBOX_IDENTIFIER no corresponde a ningún canal.
-FALLAS_DE_CHATWOOT = (httpx.HTTPError, ConversacionInexistenteError)
+FALLAS_DE_CHATWOOT = (httpx.HTTPError, ConversacionInexistenteError, TimeoutError)
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
@@ -52,8 +53,24 @@ def _limitar(request: Request, operacion: str, maximo: int) -> None:
         raise HTTPException(status_code=429, detail="Demasiados mensajes seguidos. Probá en un minuto.")
 
 
-def _puede_iniciar(request: Request) -> bool:
-    return not excede_limite(f"chat:nueva:{get_client_ip(request)}", CONVERSACIONES_POR_HORA, 3600)
+class _CupoDeConversaciones:
+    """Una conversación que no se pudo crear no gasta cupo: si no, cinco reintentos con el CRM caído bloquean una hora."""
+
+    def __init__(self, request: Request) -> None:
+        self._clave = f"chat:nueva:{get_client_ip(request)}"
+        self._tomado = False
+
+    def tomar(self) -> bool:
+        self._tomado = not excede_limite(self._clave, CONVERSACIONES_POR_HORA, 3600)
+        return self._tomado
+
+    def devolver(self) -> None:
+        if self._tomado:
+            devolver_cupo(self._clave)
+
+
+def _puede_registrar(request: Request) -> bool:
+    return not excede_limite(f"chat:sin-crm:{get_client_ip(request)}", REGISTROS_SIN_CRM_POR_HORA, 3600)
 
 
 def _responder(envio: Envio) -> JSONResponse:
@@ -96,15 +113,20 @@ async def leer_mensajes(
 async def enviar_mensaje(
     request: Request, cuerpo: MensajeWebDTO, controlador: Controlador, cookie: Sesion = None
 ) -> Any:
+    """Si el CRM no responde y la persona dejó un contacto, contesta `registrada` y la consulta queda en la base."""
     chat = _exigir(controlador)
     _limitar(request, "enviar", ENVIOS_POR_MINUTO)
+    cupo = _CupoDeConversaciones(request)
+    origen = cuerpo.origen.atributos()
     try:
-        envio = await chat.enviar_texto(
-            leer_sesion(cookie), cuerpo.texto, cuerpo.origen.atributos(), lambda: _puede_iniciar(request)
-        )
+        envio = await chat.enviar_texto(leer_sesion(cookie), cuerpo.texto, origen, cupo.tomar)
     except DemasiadasConversacionesError:
         raise HTTPException(status_code=429, detail="Demasiadas conversaciones nuevas.") from None
     except FALLAS_DE_CHATWOOT:
+        cupo.devolver()
+        textos = [*cuerpo.pendientes, cuerpo.texto]
+        if await chat.registrar_sin_crm(textos, origen, lambda: _puede_registrar(request)):
+            return JSONResponse({"conversacion": None, "mensaje": None, "registrada": True})
         return _sin_servicio()
     return _responder(envio)
 
@@ -136,10 +158,12 @@ async def enviar_archivo(
         raise HTTPException(status_code=415, detail="Solo se aceptan fotos (JPG, PNG, WebP) y PDF.")
     archivo = ArchivoRecibido(nombre_limpio(unquote(nombre)), tipo, contenido)
     origen = OrigenChatDTO(pagina_origen=pagina_origen).atributos()
+    cupo = _CupoDeConversaciones(request)
     try:
-        envio = await chat.enviar_archivo(leer_sesion(cookie), archivo, origen, lambda: _puede_iniciar(request))
+        envio = await chat.enviar_archivo(leer_sesion(cookie), archivo, origen, cupo.tomar)
     except DemasiadasConversacionesError:
         raise HTTPException(status_code=429, detail="Demasiadas conversaciones nuevas.") from None
     except FALLAS_DE_CHATWOOT:
+        cupo.devolver()
         return _sin_servicio()
     return _responder(envio)

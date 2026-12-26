@@ -148,7 +148,13 @@ class AtenderMensaje:
         if respuesta.derivar:
             atributos.update(atributos_de_registro(nuevo))
         # Primero se marca el mensaje como atendido: un reintento de Chatwoot no duplica respuestas.
-        await self._guardar(entrada, atributos)
+        try:
+            await self._guardar(entrada, atributos)
+        except Exception:
+            # Con el CRM caído nadie más va a guardar el contacto: Chatwoot no reintenta el aviso.
+            if respuesta.lead is not None:
+                await self._registrar(respuesta.lead, entrada)
+            raise
         mensajes = list(respuesta.mensajes)
         if respuesta.lead is not None and await self._registrar(respuesta.lead, entrada) and mensajes:
             mensajes[0] = replace(mensajes[0], marca=MARCA_CONSULTA_REGISTRADA)

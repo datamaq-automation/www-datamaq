@@ -14,9 +14,10 @@ from src.adapters.chat.gateways.chatwoot_gateway import ChatwootGateway
 from src.adapters.chat.gateways.comprobacion import POR_COMPROBAR, ComprobacionChatwoot
 from src.adapters.chat.gateways.conocimiento_faq import ConocimientoFaq
 from src.adapters.chat.gateways.responder_con_preguntas import ResponderConPreguntas
-from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
+from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas, contacto_sin_robot
 from src.application.chat.use_cases.atender_falla import AtenderFalla
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
+from src.application.chat.use_cases.registrar_sin_chat import RegistrarSinChat
 from src.application.content.use_cases.data_service import DataService
 from src.domain.chat.ports import ResponderGateway
 from src.domain.chat.value_objects.cobertura import Cobertura
@@ -64,7 +65,11 @@ def crear_chat_web() -> ChatWebController | None:
     """None si el panel propio está apagado (`config.chat_propio_habilitado`)."""
     if not config.chat_propio_habilitado():
         return None
-    return ChatWebController(BandejaGateway(config.CHATWOOT_API_URL, config.CHATWOOT_INBOX_IDENTIFIER, logger))
+    submit_lead = crear_submit_lead(get_lead_repository(), get_notification_gateway(), segundo_plano.lanzar)
+    return ChatWebController(
+        BandejaGateway(config.CHATWOOT_API_URL, config.CHATWOOT_INBOX_IDENTIFIER, logger),
+        RegistrarSinChat(contacto_sin_robot, submit_lead),
+    )
 
 
 async def _problemas_del_chat() -> list[str]:
