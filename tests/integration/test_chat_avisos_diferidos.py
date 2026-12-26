@@ -18,9 +18,9 @@ from src.application.leads.use_cases.outbox_processor import OutboxNotificationP
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput
 from src.infrastructure.composicion import chat as composicion
 from src.infrastructure.composicion.leads import crear_submit_lead
+from src.infrastructure.composicion.segundo_plano import SegundoPlano, segundo_plano
 from src.infrastructure.persistence.repositories import lead_repository_mysql
 from src.infrastructure.persistence.repositories.lead_repository_mysql import LeadRepositorySQL
-from src.infrastructure.segundo_plano import SegundoPlano, segundo_plano
 from src.infrastructure.settings import config
 
 pytestmark = pytest.mark.asyncio
