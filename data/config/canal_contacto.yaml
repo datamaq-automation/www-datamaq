@@ -53,11 +53,6 @@ paginas:
   - buscar: "contactarnos directamente por WhatsApp."
     reemplazar: "contactarnos directamente por el chat."
 
-# Reemplazos en /privacidad.
-privacidad:
-  - buscar: "hasta que tocás el botón Chatear;"
-    reemplazar: "hasta que tocás un botón de chat («Chatear» o «Consultar por chat»);"
-
 # Reemplazos en llms.txt y llms-full.txt.
 llms:
   - buscar: "- **WhatsApp Directo (Prioritario):**"
