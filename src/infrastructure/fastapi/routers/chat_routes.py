@@ -84,11 +84,22 @@ def _responder(envio: Envio) -> JSONResponse:
 
 
 def _tras_la_falla(respuesta: JSONResponse, falla: EnvioFallidoError, cupo: _Cupo) -> JSONResponse:
-    """Si la conversación llegó a crearse, el reintento la usa; si no, no gastó cupo."""
-    if falla.sesion is not None:
-        return _recordar(respuesta, falla.sesion)
-    cupo.devolver()
-    return respuesta
+    """Si la conversación llegó a crearse, el reintento la usa; si es seguro que no, no gastó cupo."""
+    if falla.sin_crear:
+        cupo.devolver()
+    return respuesta if falla.sesion is None else _recordar(respuesta, falla.sesion)
+
+
+async def _registrar_sin_crm(request: Request, chat: ChatWebController, cuerpo: MensajeWebDTO) -> JSONResponse | None:
+    """None si no hay contacto o la consulta no quedó en ningún lado."""
+    cupo = _Cupo(request, "sin-crm", REGISTROS_SIN_CRM_POR_HORA)
+    contacto = await chat.registrar_sin_crm(
+        [*cuerpo.pendientes, cuerpo.texto], cuerpo.origen.atributos(), cupo.tomar, cuerpo.contacto
+    )
+    if not contacto:
+        cupo.devolver()
+        return None
+    return JSONResponse({"conversacion": None, "mensaje": None, "registrada": True, "contacto": contacto})
 
 
 def _sin_servicio() -> JSONResponse:
@@ -122,19 +133,17 @@ async def enviar_mensaje(
     chat = _exigir(controlador)
     _limitar(request, "enviar", ENVIOS_POR_MINUTO)
     cupo = _Cupo(request, "nueva", CONVERSACIONES_POR_HORA)
-    origen = cuerpo.origen.atributos()
     try:
-        envio = await chat.enviar_texto(leer_sesion(cookie), cuerpo.texto, origen, cupo.tomar)
+        envio = await chat.enviar_texto(leer_sesion(cookie), cuerpo.texto, cuerpo.origen.atributos(), cupo.tomar)
     except DemasiadasConversacionesError:
-        raise HTTPException(status_code=429, detail="Demasiadas conversaciones nuevas.") from None
+        # El tope puede haberse gastado en reintentos con el CRM colgado: un contacto no se pierde por eso.
+        registrada = await _registrar_sin_crm(request, chat, cuerpo)
+        if registrada is None:
+            raise HTTPException(status_code=429, detail="Demasiadas conversaciones nuevas.") from None
+        return registrada
     except EnvioFallidoError as falla:
-        cupo_registro = _Cupo(request, "sin-crm", REGISTROS_SIN_CRM_POR_HORA)
-        contacto = await chat.registrar_sin_crm([*cuerpo.pendientes, cuerpo.texto], origen, cupo_registro.tomar)
-        if not contacto:
-            cupo_registro.devolver()
-            return _tras_la_falla(_sin_servicio(), falla, cupo)
-        registrada: dict[str, Any] = {"conversacion": None, "mensaje": None, "registrada": True, "contacto": contacto}
-        return _tras_la_falla(JSONResponse(registrada), falla, cupo)
+        registrada = await _registrar_sin_crm(request, chat, cuerpo)
+        return _tras_la_falla(registrada or _sin_servicio(), falla, cupo)
     return _responder(envio)
 
 

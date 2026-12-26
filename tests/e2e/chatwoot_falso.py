@@ -26,10 +26,11 @@ class ConsultasFalsas(SubmitLeadUseCase):
     def __init__(self) -> None:
         self.recibidas: list[SubmitLeadInput] = []
         self.estado = "success"
+        self.avisos: list[str] = []
 
     async def execute(self, input: SubmitLeadInput) -> LeadSubmissionResult:  # noqa: A002
         self.recibidas.append(input)
-        return LeadSubmissionResult(status=self.estado, lead_id="lead_1", notifications=[], errors=[])
+        return LeadSubmissionResult(status=self.estado, lead_id="lead_1", notifications=self.avisos, errors=[])
 
 
 class ChatwootFalso:

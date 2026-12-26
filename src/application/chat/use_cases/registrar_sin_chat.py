@@ -20,9 +20,15 @@ class RegistrarSinChat:
         self._buscar_contacto = buscar_contacto
         self._submit_lead = submit_lead
 
-    async def ejecutar(self, textos: Sequence[str], origen: dict[str, str], permitido: Callable[[], bool]) -> str:
-        """`textos`: lo que no llegó al CRM, del más viejo al más nuevo. Devuelve el contacto, o vacío si no quedó guardado."""
-        contacto = next((c for c in map(self._buscar_contacto, reversed(textos)) if c), "")
+    async def ejecutar(
+        self, textos: Sequence[str], origen: dict[str, str], permitido: Callable[[], bool], contacto_previo: str = ""
+    ) -> str:
+        """`textos`: lo que no llegó al CRM, del más viejo al más nuevo. Devuelve el contacto, o vacío si nadie la recibió.
+
+        `contacto_previo` manda: un número escrito después puede ser el de un medidor. Si es otro teléfono, queda en
+        el comentario.
+        """
+        contacto = next((c for c in map(self._buscar_contacto, (contacto_previo, *reversed(textos))) if c), "")
         if not contacto or not permitido():
             return ""
         es_email = "@" in contacto
@@ -44,4 +50,6 @@ class RegistrarSinChat:
             )
         )
         logger.info("[Chat] Consulta registrada sin el CRM: estado=%s", resultado.status)
-        return contacto if resultado.status in {"success", "partial_success"} else ""
+        # Con la base caída también vale si salió el aviso: el equipo ya la tiene, y un reintento la mandaría de nuevo.
+        recibida = resultado.status in {"success", "partial_success"} or bool(resultado.notifications)
+        return contacto if recibida else ""
