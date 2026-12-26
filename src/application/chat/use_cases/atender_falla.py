@@ -49,4 +49,6 @@ class AtenderFalla:
         except Exception as exc:  # noqa: BLE001
             logger.error("[Chat] La conversación %s quedó pendiente: %s", conversacion_id, type(exc).__name__)  # noqa: TRY400
             return False
+        # La misma línea que escribe AtenderMensaje: sin ella, medir_contencion la contaría como resuelta por el robot.
+        logger.info("[Chat] Vuelta: conversacion=%s derivada=si faqs=-", conversacion_id)
         return True

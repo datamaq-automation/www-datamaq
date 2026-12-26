@@ -22,6 +22,7 @@ from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
 from src.adapters.leads.gateways.email_notification_gateway import EmailNotificationGateway
 from src.application.chat.use_cases.atender_falla import ENTRE_AVISOS, AtenderFalla
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
+from src.application.chat.use_cases.medir_contencion import medir_contencion
 from src.domain.chat.entities import MensajeBot
 from src.domain.chat.ports import AvisosGateway
 from src.infrastructure.composicion import chat as composicion
@@ -98,11 +99,16 @@ def _robot(servidor: Servidor, correo: Correo | None) -> ChatwootWebhookControll
     pasarela, leads = servidor.pasarela(), AsyncMock()
     atender = AtenderMensaje(ResponderPorReglas(), pasarela, leads, lambda: AHORA)
     falla = AtenderFalla(pasarela, AvisoPorCorreo(correo, esperar=_sin_espera), lambda: AHORA)
-    return ChatwootWebhookController("secreto", atender, falla, logging.getLogger("prueba.chat"))
+    return ChatwootWebhookController("secreto", atender, falla, logging.getLogger("prueba.chat"), lambda: AHORA)
 
 
 def _mensaje(
-    texto: Any = "Soy Ana Pérez, 11 5555 1234", *, numero: int = 55, estado: str = "pending", privado: bool = False
+    texto: Any = "Soy Ana Pérez, 11 5555 1234",
+    *,
+    numero: int = 55,
+    estado: str = "pending",
+    privado: bool = False,
+    creado: Any = None,
 ) -> bytes:
     return json.dumps(
         {
@@ -112,6 +118,7 @@ def _mensaje(
             "content": texto,
             "content_type": "text",
             "private": privado,
+            "created_at": creado,
             "sender": {"id": 3, "type": "contact"},
             "conversation": {"id": 12, "status": estado, "custom_attributes": {}},
         }
@@ -216,6 +223,34 @@ async def test_si_la_paso_a_una_persona_el_robot_no_contesta_lo_que_esperaba() -
     assert servidor.rutas() == ["custom_attributes", "messages", "toggle_status"]
     # Si la persona la devuelve al robot, vuelve a contestar.
     assert not (await robot.procesar(_mensaje("Hola", numero=57))).startswith("ignorado")
+
+
+@pytest.mark.parametrize(
+    ("antes", "despues"),
+    [
+        ("2026-12-23T09:59:59.500Z", "2026-12-23T10:00:01.500Z"),
+        ("2026-12-23T06:59:59-03:00", "2026-12-23T07:00:01-03:00"),
+        (AHORA.timestamp() - 1, AHORA.timestamp() + 1),
+    ],
+)
+async def test_un_aviso_atrasado_no_se_contesta_y_lo_escrito_despues_si(antes: Any, despues: Any) -> None:
+    robot = _robot(Servidor(200, 500), Correo())
+    assert await robot.procesar(_mensaje()) == "error"
+    # Llega con el estado viejo cuando ya nadie espera turno.
+    assert await robot.procesar(_mensaje("Hola", numero=56, creado=antes)) == "ignorado:conversacion_derivada"
+    # Una persona se la devolvió al robot.
+    assert not (await robot.procesar(_mensaje("Hola", numero=57, creado=despues))).startswith("ignorado")
+
+
+async def test_una_fecha_con_otro_formato_no_impide_atender() -> None:
+    assert await _robot(Servidor(), Correo()).procesar(_mensaje(creado="ayer")) == "saludado"
+
+
+async def test_la_medicion_cuenta_las_derivadas_por_una_falla(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.INFO)
+    await _robot(Servidor(200, 500), Correo()).procesar(_mensaje())
+    resultado = medir_contencion(caplog.text.splitlines())
+    assert (resultado.total, resultado.derivadas, resultado.resueltas) == (1, 1, 0)
 
 
 async def test_el_turno_dura_mientras_haya_mensajes_en_espera() -> None:
