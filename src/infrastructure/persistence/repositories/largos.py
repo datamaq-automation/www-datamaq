@@ -39,8 +39,8 @@ def _telefono_compacto(texto: str) -> str | None:
     return numero if re.fullmatch(r"\+?\d{8,15}", numero) else None
 
 
-def _ajustar(campo: str, valor: str, maximo: int) -> str | None:
-    if len(valor) <= maximo:
+def _ajustar(campo: str, valor: str, maximo: int | None) -> str | None:
+    if maximo is None or len(valor) <= maximo:
         return valor
     # Un contacto recortado parecería bueno y no serviría.
     if campo == "phone":
@@ -48,21 +48,25 @@ def _ajustar(campo: str, valor: str, maximo: int) -> str | None:
     return None if campo == "email" else valor[:maximo]
 
 
+def _con_contacto_original(datos: dict[str, Any], ajustados: dict[str, Any]) -> Any:
+    """Lo que la persona escribió como contacto no se pierde: pasa al comienzo del comentario."""
+    comentario = datos.get("comment")
+    originales = [f"Contacto que escribió: {datos[c]}" for c in ("phone", "email") if ajustados.get(c) != datos.get(c)]
+    return "\n".join([*originales, comentario]) if isinstance(comentario, str) else comentario
+
+
 def ajustar_a_columnas(datos: dict[str, Any], tabla: Table) -> tuple[dict[str, Any], list[str]]:
     """Copia de `datos` que entra en `tabla`, y los campos que hubo que tocar (solo el nombre, para el registro)."""
     ajustados = dict(datos)
-    for columna in tabla.columns:
-        valor = datos.get(columna.name)
-        if isinstance(valor, str) and not isinstance(columna.type, Text) and isinstance(columna.type, String):
-            ajustados[columna.name] = _ajustar(columna.name, valor, columna.type.length or len(valor))
-    # Lo que la persona escribió como contacto no se pierde: pasa al comienzo del comentario.
-    originales = [str(datos[c]) for c in ("phone", "email") if c in datos and ajustados[c] != datos[c]]
-    if originales and isinstance(datos.get("comment"), str):
-        ajustados["comment"] = "\n".join([*(f"Contacto que escribió: {o}" for o in originales), datos["comment"]])
-    for columna in tabla.columns:
-        valor = ajustados.get(columna.name)
-        if isinstance(valor, str) and isinstance(columna.type, Text):
-            ajustados[columna.name] = _prefijo_mas_largo(valor, lambda t: _bytes(t) <= BYTES_DE_TEXT)
+    columnas = [c for c in tabla.columns if isinstance(datos.get(c.name), str) and isinstance(c.type, String)]
+    largos = [c for c in columnas if isinstance(c.type, Text)]
+    for columna in columnas:
+        if not isinstance(columna.type, Text):
+            ajustados[columna.name] = _ajustar(columna.name, datos[columna.name], getattr(columna.type, "length", None))
+    if "comment" in datos:
+        ajustados["comment"] = _con_contacto_original(datos, ajustados)
+    for columna in largos:
+        ajustados[columna.name] = _prefijo_mas_largo(ajustados[columna.name], lambda t: _bytes(t) <= BYTES_DE_TEXT)
     return ajustados, [campo for campo, valor in ajustados.items() if valor != datos[campo]]
 
 
