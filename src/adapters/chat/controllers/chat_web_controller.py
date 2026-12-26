@@ -1,15 +1,20 @@
 """src/adapters/chat/controllers/chat_web_controller.py — Panel de chat del sitio, sin dependencias web."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import asyncio
 import re
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
 
 from src.adapters.chat.gateways.bandeja_gateway import BandejaGateway, ConversacionInexistenteError
+from src.application.chat.use_cases.registrar_sin_chat import RegistrarSinChat
 from src.domain.chat.entities import ATRIBUTO_SALUDADO, ArchivoRecibido, MensajeVisible, SesionChat
 
 TAMANO_MAXIMO = 10 * 1024 * 1024
+PLAZO_S = 6.0
+"""Tope de toda la operación: el primer mensaje hace tres pedidos al CRM y cada uno tiene su propia espera."""
+PLAZO_ARCHIVO_S = 12.0
 _FIRMAS = {
     "image/jpeg": b"\xff\xd8\xff",
     "image/png": b"\x89PNG\r\n\x1a\n",
@@ -56,8 +61,24 @@ def nombre_limpio(nombre: str) -> str:
 class ChatWebController:
     """La conversación se crea con el primer mensaje: abrir el panel no deja nada en la bandeja."""
 
-    def __init__(self, bandeja: BandejaGateway) -> None:
+    def __init__(
+        self,
+        bandeja: BandejaGateway,
+        respaldo: RegistrarSinChat | None = None,
+        *,
+        plazo: float = PLAZO_S,
+        plazo_archivo: float = PLAZO_ARCHIVO_S,
+    ) -> None:
         self._bandeja = bandeja
+        self._respaldo = respaldo
+        self._plazo = plazo
+        self._plazo_archivo = plazo_archivo
+
+    async def registrar_sin_crm(
+        self, textos: Sequence[str], origen: dict[str, str], permitido: Callable[[], bool]
+    ) -> bool:
+        """El CRM falló: si la persona dejó un contacto, la consulta queda en la base de la web."""
+        return self._respaldo is not None and await self._respaldo.ejecutar(textos, origen, permitido)
 
     async def _enviar(
         self, sesion: SesionChat | None, origen: dict[str, str], puede_iniciar: Callable[[], bool], enviar: Enviar
@@ -78,7 +99,8 @@ class ChatWebController:
     async def enviar_texto(
         self, sesion: SesionChat | None, texto: str, origen: dict[str, str], puede_iniciar: Callable[[], bool]
     ) -> Envio:
-        return await self._enviar(sesion, origen, puede_iniciar, lambda s: self._bandeja.enviar_texto(s, texto))
+        async with asyncio.timeout(self._plazo):
+            return await self._enviar(sesion, origen, puede_iniciar, lambda s: self._bandeja.enviar_texto(s, texto))
 
     async def enviar_archivo(
         self,
@@ -87,12 +109,14 @@ class ChatWebController:
         origen: dict[str, str],
         puede_iniciar: Callable[[], bool],
     ) -> Envio:
-        return await self._enviar(sesion, origen, puede_iniciar, lambda s: self._bandeja.enviar_archivo(s, archivo))
+        async with asyncio.timeout(self._plazo_archivo):
+            return await self._enviar(sesion, origen, puede_iniciar, lambda s: self._bandeja.enviar_archivo(s, archivo))
 
     async def mensajes(self, sesion: SesionChat | None, *, completo: bool = False) -> list[dict[str, Any]]:
         if sesion is None:
             return []
         try:
-            return [asdict(m) for m in await self._bandeja.mensajes(sesion, completo=completo)]
+            async with asyncio.timeout(self._plazo):
+                return [asdict(m) for m in await self._bandeja.mensajes(sesion, completo=completo)]
         except ConversacionInexistenteError:
             return []

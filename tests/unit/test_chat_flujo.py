@@ -4,9 +4,10 @@
 import logging
 from datetime import datetime
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 from zoneinfo import ZoneInfo
 
+import httpx
 import pytest
 
 from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
@@ -369,3 +370,13 @@ async def test_dos_mensajes_seguidos_no_se_pisan_ni_repiten_la_pregunta() -> Non
     assert chat.mensajes[-1].texto != chat.mensajes[-2].texto
     # Un reintento del primero, con los datos viejos, no se atiende de nuevo.
     assert await caso.ejecutar(EntradaChat(7, "4", "Garín", viejos, False)) == "duplicado"
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_si_el_crm_se_cae_al_atender_el_contacto_la_consulta_igual_se_registra() -> None:
+    caso, chat, leads = _armar()
+    await _decir(caso, chat, "hola", 1)
+    chat.guardar_atributos = AsyncMock(side_effect=httpx.ConnectError("caído"))  # type: ignore[method-assign]
+    with pytest.raises(httpx.ConnectError):
+        await _decir(caso, chat, "11 5555 1234", 2)
+    assert [lead.phone for lead in leads.recibidos] == ["11 5555 1234"]

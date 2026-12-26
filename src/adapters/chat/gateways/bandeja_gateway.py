@@ -79,6 +79,10 @@ class BandejaGateway:
         except httpx.HTTPError as exc:
             self._logger.warning("[ChatWeb] %s falló: %s", operacion, type(exc).__name__)
             raise
+        except ValueError:
+            # Una página de mantenimiento con código 200.
+            self._logger.warning("[ChatWeb] %s no devolvió JSON", operacion)
+            raise httpx.DecodingError("respuesta ilegible") from None
 
     def _mensajes(self, sesion: SesionChat) -> str:
         return f"/{sesion.contacto}/conversations/{sesion.conversacion}/messages"
