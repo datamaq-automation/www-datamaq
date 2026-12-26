@@ -102,12 +102,12 @@ class ChatwootWebhookController:
             self._derivadas[conversacion_id] = self._ahora()
 
     def _es_anterior_a_la_derivacion(self, entrada: EntradaChat) -> bool:
-        """Un aviso atrasado trae el estado viejo (`pending`). Lo escrito después, si volvió a estar pendiente, es
-        porque una persona se la devolvió al robot."""
+        """Un aviso atrasado trae el estado viejo (`pending`). Si la conversación cambió después de derivarla y está
+        pendiente, es porque una persona se la devolvió al robot."""
         ahora = self._ahora()
         self._derivadas = {c: d for c, d in self._derivadas.items() if ahora - d < MEMORIA_DE_DERIVADAS}
         derivada = self._derivadas.get(entrada.conversacion_id)
-        return derivada is not None and entrada.creado is not None and entrada.creado <= derivada
+        return derivada is not None and entrada.modificada is not None and entrada.modificada <= derivada
 
     async def procesar(self, cuerpo: bytes) -> str:
         datos: Any = None
