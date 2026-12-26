@@ -24,15 +24,25 @@ def _tipo_de_error(exc: Exception) -> str:
 
 
 def _conversacion_sin_leer(datos: Any) -> int | None:
-    """Número de conversación de un mensaje del visitante que no se pudo interpretar."""
+    """Número de conversación de un mensaje del visitante que no se pudo interpretar y le tocaba al robot."""
     if not isinstance(datos, dict):
         return None
     evento = cast("dict[str, Any]", datos)
     if evento.get("event") != "message_created" or evento.get("message_type") != "incoming":
         return None
     conversacion = evento.get("conversation")
-    numero = cast("dict[str, Any]", conversacion).get("id") if isinstance(conversacion, dict) else None
-    return numero if isinstance(numero, int) else None
+    if evento.get("private") or not isinstance(conversacion, dict):
+        return None
+    datos_conversacion = cast("dict[str, Any]", conversacion)
+    numero = datos_conversacion.get("id")
+    # Si no está pendiente ya la lleva una persona: no hay nada que derivar ni avisar.
+    return numero if datos_conversacion.get("status") == "pending" and isinstance(numero, int) else None
+
+
+class _Candado(asyncio.Lock):
+    """`derivada`: el robot falló y la conversación pasó a una persona mientras otros mensajes esperaban."""
+
+    derivada = False
 
 
 class ChatwootWebhookController:
@@ -43,7 +53,7 @@ class ChatwootWebhookController:
         self._atender = atender
         self._falla = falla
         self._logger = logger
-        self._candados: dict[int, asyncio.Lock] = {}
+        self._candados: dict[int, _Candado] = {}
 
     def firma_valida(self, cuerpo: bytes, marca_de_tiempo: str | None, firma: str | None, ahora: float) -> bool:
         """Chatwoot firma `"<timestamp>.<cuerpo>"` con HMAC-SHA256 y manda `sha256=<hex>`; no impone ventana de tiempo."""
@@ -71,17 +81,19 @@ class ChatwootWebhookController:
         if not isinstance(entrada, EntradaChat):
             return f"ignorado:{entrada}"
         # Un candado por conversación: dos mensajes seguidos no pisan el estado del otro.
-        candado = self._candados.setdefault(entrada.conversacion_id, asyncio.Lock())
+        candado = self._candados.setdefault(entrada.conversacion_id, _Candado())
         try:
             async with candado:
-                resultado = await self._atender.ejecutar(entrada)
-        except Exception as exc:  # noqa: BLE001
-            error = _tipo_de_error(exc)
-            self._logger.error("[Chat] Fallo atendiendo conversación %s: %s", entrada.conversacion_id, error)  # noqa: TRY400
-            # Chatwoot ya recibió el 202 y no va a reintentar: sin esto, nadie se entera.
-            await self._falla.ejecutar(entrada.conversacion_id, error)
-            return "error"
+                if candado.derivada:
+                    return "ignorado:conversacion_derivada"
+                try:
+                    return await self._atender.ejecutar(entrada)
+                except Exception as exc:  # noqa: BLE001
+                    error = _tipo_de_error(exc)
+                    self._logger.error("[Chat] Fallo atendiendo conversación %s: %s", entrada.conversacion_id, error)  # noqa: TRY400
+                    # Chatwoot ya recibió el 202 y no va a reintentar: sin esto, nadie se entera.
+                    candado.derivada = await self._falla.ejecutar(entrada.conversacion_id, error)
+                    return "error"
         finally:
             if not candado.locked():
                 self._candados.pop(entrada.conversacion_id, None)
-        return resultado

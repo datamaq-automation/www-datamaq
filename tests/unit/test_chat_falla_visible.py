@@ -1,6 +1,7 @@
 """tests/unit/test_chat_falla_visible.py — Si el robot falla, una persona se entera."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import asyncio
 import json
 import logging
 import smtplib
@@ -41,8 +42,9 @@ class Servidor:
         self.pedidos: list[httpx.Request] = []
         self.pausas: list[float] = []
 
-    def _atender(self, pedido: httpx.Request) -> httpx.Response:
+    async def _atender(self, pedido: httpx.Request) -> httpx.Response:
         self.pedidos.append(pedido)
+        await asyncio.sleep(0)  # Como en la red: mientras contesta, entran otros mensajes.
         paso = self.pasos.pop(0) if self.pasos else 200
         if isinstance(paso, Exception):
             raise paso
@@ -99,17 +101,19 @@ def _robot(servidor: Servidor, correo: Correo | None) -> ChatwootWebhookControll
     return ChatwootWebhookController("secreto", atender, falla, logging.getLogger("prueba.chat"))
 
 
-def _mensaje(texto: Any = "Soy Ana Pérez, 11 5555 1234") -> bytes:
+def _mensaje(
+    texto: Any = "Soy Ana Pérez, 11 5555 1234", *, numero: int = 55, estado: str = "pending", privado: bool = False
+) -> bytes:
     return json.dumps(
         {
             "event": "message_created",
-            "id": 55,
+            "id": numero,
             "message_type": "incoming",
             "content": texto,
             "content_type": "text",
-            "private": False,
+            "private": privado,
             "sender": {"id": 3, "type": "contact"},
-            "conversation": {"id": 12, "status": "pending", "custom_attributes": {}},
+            "conversation": {"id": 12, "status": estado, "custom_attributes": {}},
         }
     ).encode()
 
@@ -195,6 +199,25 @@ async def test_un_mensaje_que_no_se_puede_leer_tambien_avisa() -> None:
     assert "mensaje ilegible" in correo.enviados[0].get_content()
 
 
+@pytest.mark.parametrize(("estado", "privado"), [("open", False), ("snoozed", False), ("pending", True)])
+async def test_un_mensaje_ilegible_que_no_es_del_robot_no_avisa(estado: str, privado: bool) -> None:
+    servidor, correo = Servidor(), Correo()
+    cuerpo = _mensaje({"raro": 1}, estado=estado, privado=privado)
+    assert await _robot(servidor, correo).procesar(cuerpo) == "payload_invalido"
+    assert not servidor.pedidos
+    assert not correo.enviados
+
+
+async def test_si_la_paso_a_una_persona_el_robot_no_contesta_lo_que_esperaba() -> None:
+    servidor, correo = Servidor(200, 500), Correo()
+    robot = _robot(servidor, correo)
+    resultados = await asyncio.gather(robot.procesar(_mensaje()), robot.procesar(_mensaje("Hola", numero=56)))
+    assert resultados == ["error", "ignorado:conversacion_derivada"]
+    assert servidor.rutas() == ["custom_attributes", "messages", "toggle_status"]
+    # Si la persona la devuelve al robot, vuelve a contestar.
+    assert not (await robot.procesar(_mensaje("Hola", numero=57))).startswith("ignorado")
+
+
 @pytest.mark.parametrize("cuerpo", [b"no es json", b"[]", b'{"event": "message_created", "message_type": 3}'])
 async def test_un_evento_ilegible_que_no_es_del_visitante_no_avisa(cuerpo: bytes) -> None:
     correo = Correo()
@@ -211,6 +234,16 @@ async def test_avisa_una_vez_por_conversacion_y_de_nuevo_pasada_la_ventana() -> 
     reloj[0] += ENTRE_AVISOS + timedelta(seconds=1)
     await falla.ejecutar(12, "HTTP 401")
     assert avisos.avisadas == [12, 13, 12]
+
+
+async def test_avisa_de_nuevo_si_antes_quedo_abierta_y_ahora_no() -> None:
+    conversaciones, avisos = AsyncMock(), AvisosEnMemoria()
+    falla = AtenderFalla(conversaciones, avisos, lambda: AHORA)
+    assert await falla.ejecutar(12, "HTTP 500")
+    conversaciones.derivar.side_effect = httpx.ConnectError("x")
+    for _ in range(2):
+        assert not await falla.ejecutar(12, "HTTP 401")
+    assert avisos.avisadas == [12, 12]
 
 
 async def test_el_correo_se_reintenta() -> None:
