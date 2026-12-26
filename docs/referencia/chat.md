@@ -26,7 +26,7 @@ sudo systemctl restart <servicio>   # en la VPS lo corre DevOps, con la confirma
 En modo chat:
 
 - Cada enlace a `wa.me/<número de DataMaq>` abre el chat, y los que nombran WhatsApp cambian de rótulo. El botón flotante de WhatsApp no se muestra: queda el del chat.
-- **Salida a WhatsApp:** si no se puede cargar el panel propio, o el widget no está listo en 8 segundos, el botón sigue a WhatsApp en la misma pestaña. Si el panel abre pero un mensaje no sale, ofrece seguir por WhatsApp.
+- **Salida a WhatsApp:** si no se puede cargar el panel propio, o el widget no está listo en 8 segundos, el botón sigue a WhatsApp en la misma pestaña. Si el panel abre pero un mensaje no sale, ofrece seguir por WhatsApp. Si no se carga el JavaScript del sitio, el botón flotante lleva a WhatsApp.
 - `/contact` conserva un enlace a WhatsApp (`data-canal="whatsapp"`) que nunca abre el chat.
 - Los textos y la línea de servicio de cada página están en `data/config/canal_contacto.yaml`.
 
