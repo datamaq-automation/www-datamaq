@@ -74,6 +74,55 @@ def contacto_en(texto: str) -> str:
     return ""
 
 
+_NOMBRA_UN_TELEFONO = re.compile(
+    r"\b(?:tel(?:s|[eé]f\w*)?|cel(?:s|u|ular(?:es)?)?|whats\w*|wsp|wpp"
+    r"|(?<!se )ll[aá]m(?!o\b|amos\b|ativ)\w*)\b",  # «me llamo» y «se llama» no piden un llamado.
+    re.IGNORECASE,
+)
+_ROTULA_OTRO_NUMERO = re.compile(
+    r"\b(?:dni|cui[tl]|medidor|serie|factura|suministro|nis|(?:n[uú]mero|nro\.?|n[°º]) de cliente)\b"
+    r"(?:\W|\b(?:es|el|n[oº]?|nro|n[uú]mero)\b)*$",
+    re.IGNORECASE,
+)
+"""«mi DNI es 12.345.678», pero no «por la factura al 42551234»."""
+_CERCA = 45
+"""Hasta dónde se busca el número después de «llamame» o «tel»."""
+_NUMERO = re.compile(r"\d[\d\s.-]{6,}\d")
+_FECHA = re.compile(
+    r"(?:0?[1-9]|[12]\d|3[01])([-./ ])(?:0?[1-9]|1[0-2])\1(?:(?:19|20)\d\d|\d\d)"
+    r"|(?:19|20)\d\d([-./ ])(?:0?[1-9]|1[0-2])\2(?:0?[1-9]|[12]\d|3[01])"
+)
+_DNI = re.compile(r"\d{1,3}(\.\d{3})+")
+_TELEFONO_LOCAL = re.compile(r"(?<![\d-])(?!(?:19|20)\d\d-(?:19|20)\d\d)\d{4}-\d{4}(?![\d-])")
+
+
+def _puede_ser_telefono(numero: str) -> bool:
+    es_otra_cosa = _CUIT.fullmatch(numero) or _FECHA.fullmatch(numero)
+    return not es_otra_cosa and 8 <= len(re.sub(r"\D", "", numero)) <= 13
+
+
+def _telefono_nombrado(texto: str) -> str:
+    for palabra in _NOMBRA_UN_TELEFONO.finditer(texto):
+        for numero in _NUMERO.finditer(texto, palabra.end()):
+            entre = texto[palabra.end() : numero.start()]
+            if len(entre) <= _CERCA and not _ROTULA_OTRO_NUMERO.search(entre) and _puede_ser_telefono(numero[0]):
+                return numero[0]
+    return ""
+
+
+def contacto_sin_robot(texto: str) -> str:
+    """Con el CRM caído no se puede repreguntar: también vale un número sin característica, si parece un teléfono."""
+    encontrado = contacto_en(texto) or _telefono_nombrado(texto)
+    if encontrado:
+        return encontrado
+    local = _TELEFONO_LOCAL.search(texto)
+    if local:
+        return local[0]
+    limpio = texto.strip()
+    suelto = re.fullmatch(r"[\d\s()+.-]+", limpio) and _puede_ser_telefono(limpio) and not _DNI.fullmatch(limpio)
+    return limpio if suelto else ""
+
+
 def _sumar(descripcion: str, texto: str) -> str:
     return f"{descripcion}\n{texto}" if descripcion else texto
 

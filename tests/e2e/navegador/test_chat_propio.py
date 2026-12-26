@@ -4,6 +4,7 @@
 import time
 from collections.abc import Generator
 
+import httpx
 import pytest
 from playwright.sync_api import Page, expect
 
@@ -148,6 +149,76 @@ def test_un_envio_fallido_se_puede_reintentar(chatwoot: ChatwootFalso, abrir: Ab
     expect(pagina.locator(BURBUJAS)).to_contain_text("✓")
     expect(pagina.locator(BURBUJAS)).to_have_count(1)
     assert len(chatwoot.conversaciones) == 1
+
+
+def test_con_el_crm_caido_el_contacto_queda_registrado_y_no_se_pierde_el_texto(
+    chatwoot: ChatwootFalso, abrir: AbrirPagina
+) -> None:
+    pagina = _abrir_chat(abrir, 390)
+    chatwoot.falla = httpx.Response(502, text="<html></html>")
+    _escribir(pagina, "No enfría el aire")
+    aviso, whatsapp = pagina.locator("[data-chat-error]"), pagina.locator("[data-chat-whatsapp]")
+    expect(aviso).to_contain_text("Escribí tu teléfono o email")
+    # La lectura siguiente sale bien (no hay conversación que pedir) y no tiene que esconder la salida.
+    pagina.wait_for_timeout(3500)
+    expect(whatsapp).to_be_visible()
+    expect(aviso).to_contain_text("Escribí tu teléfono o email")
+    expect(pagina.locator(BURBUJAS)).to_contain_text("No enfría el aire")
+    _escribir(pagina, "11 5555-1234")
+    expect(pagina.locator(BURBUJAS).last).to_contain_text("recibimos tu consulta")
+    expect(pagina.locator(".c-chat__reintentar")).to_have_count(0)
+    expect(aviso).to_be_empty()
+    [consulta] = chatwoot.consultas.recibidas
+    assert consulta.comment.endswith("\nNo enfría el aire\n11 5555-1234")
+    # Lo que agregue después también se guarda, sin pedirle el contacto de nuevo.
+    _escribir(pagina, "Es en Garín")
+    expect(pagina.locator(BURBUJAS).filter(has_text="recibimos tu consulta")).to_have_count(2)
+    assert chatwoot.consultas.recibidas[1].comment.endswith("]\nEs en Garín")
+    assert chatwoot.consultas.recibidas[1].phone == "11 5555-1234"
+
+
+def test_dos_mensajes_seguidos_con_el_crm_lento_se_registran_juntos(
+    chatwoot: ChatwootFalso, abrir: AbrirPagina
+) -> None:
+    pagina = _abrir_chat(abrir, 390)
+    chatwoot.demora, chatwoot.plazo = 5, 1
+    _escribir(pagina, "No enfría el aire")
+    _escribir(pagina, "11 5555-1234")
+    expect(pagina.locator(BURBUJAS).last).to_contain_text("recibimos tu consulta")
+    [consulta] = chatwoot.consultas.recibidas
+    assert consulta.comment.endswith("\nNo enfría el aire\n11 5555-1234")
+    expect(pagina.locator(".c-chat__reintentar")).to_have_count(0)
+    expect(pagina.locator("[data-chat-error]")).to_be_empty()
+
+
+def test_un_mensaje_que_llego_tarde_no_se_ofrece_reintentar(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:
+    pagina = _abrir_chat(abrir, 390)
+    _escribir(pagina, "Hola")
+    expect(pagina.locator(BURBUJAS)).to_contain_text("✓")
+    chatwoot.falla_al_enviar = chatwoot.guarda_igual = True
+    _escribir(pagina, "Garín")
+    expect(pagina.locator(BURBUJAS)).to_have_count(2)
+    expect(pagina.locator(BURBUJAS).last).to_contain_text("✓")
+    expect(pagina.locator(".c-chat__reintentar")).to_have_count(0)
+    expect(pagina.locator("[data-chat-whatsapp]")).to_be_hidden()
+    expect(pagina.locator("[data-chat-error]")).to_be_empty()
+    # Registrado sin el CRM, pero el CRM también lo tenía: se ve una sola vez.
+    _escribir(pagina, "11 5555-1234")
+    expect(pagina.locator(BURBUJAS).filter(has_text="recibimos tu consulta")).to_have_count(1)
+    pagina.wait_for_timeout(3500)
+    expect(pagina.locator(BURBUJAS).filter(has_text="11 5555-1234")).to_have_count(1)
+
+
+def test_si_el_crm_se_cae_a_mitad_de_la_conversacion(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:
+    pagina = _abrir_chat(abrir, 390)
+    _escribir(pagina, "Hola")
+    expect(pagina.locator(BURBUJAS)).to_contain_text("✓")
+    chatwoot.falla = httpx.Response(502, text="<html></html>")
+    expect(pagina.locator("[data-chat-error]")).to_contain_text("Sin conexión con el chat")
+    expect(pagina.locator("[data-chat-whatsapp]")).to_be_visible()
+    chatwoot.falla = None
+    expect(pagina.locator("[data-chat-error]")).to_be_empty()
+    expect(pagina.locator("[data-chat-whatsapp]")).to_be_hidden()
 
 
 def test_el_html_ajeno_se_muestra_como_texto(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:

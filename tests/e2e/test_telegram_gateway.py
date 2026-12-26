@@ -413,3 +413,12 @@ def test_parse_device_info_no_confunde_iphone_con_macos() -> None:
         parse_device_info("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120")
         == "Desktop (Chrome / macOS)"
     )
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_una_consulta_larguisima_entra_en_un_mensaje_de_telegram() -> None:
+    gateway = TelegramNotificationGateway(bot_token="t", chat_id="1")  # noqa: S106
+    enviar = AsyncMock(return_value={"status": "sent"})
+    with patch.object(gateway, "_send_telegram_message", enviar):
+        await gateway.notify_lead({"name": "Ana", "phone": "1155551234", "comment": "a" * 12000})
+    assert len(enviar.call_args.args[0]) < 4096

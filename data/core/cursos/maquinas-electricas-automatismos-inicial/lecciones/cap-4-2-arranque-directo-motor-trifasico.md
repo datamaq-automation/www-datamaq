@@ -44,7 +44,7 @@ Después del montaje, se energiza brevemente y se observa el sentido de rotació
 
 ### Micro-desafío práctico
 
-> Para un motor de 5,5 kW / 380 V / cos φ 0,85 / rendimiento 0,88, calculá la corriente nominal y el pico de arranque estimado (×6). Después buscá la corriente nominal del interruptor general del tablero donde lo instalarías y decidí si el arranque directo es viable o si necesitás un método suave.
+> Para un motor de 5,5 kW / 380 V / cos φ 0,85 / rendimiento 0,88, calculá la corriente nominal y el pico de arranque estimado (×6). Después suponé un interruptor general de 63 A y decidí si el arranque directo es viable o si necesitás un método suave.
 
 ### Resumen
 

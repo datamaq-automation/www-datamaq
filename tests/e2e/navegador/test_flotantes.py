@@ -78,8 +78,9 @@ def test_nada_tapa_a_los_botones_flotantes(
     [("whatsapp", ".c-whatsapp-fab"), ("whatsapp_con_widget", ".c-whatsapp-fab"), ("chat", ".c-chat-fab")],
 )
 def test_hay_un_solo_boton_flotante_segun_es_whatsapp(abrir: AbrirPagina, variante: str, esperado: str) -> None:
+    # En celular puede estar cediendo el lugar; en tableta se ve siempre.
     for ruta in ("/", "/contact", "/landing/factor-potencia"):
-        assert list(_tapado(abrir(ruta, 390, variante))) == [esperado], ruta
+        assert list(_tapado(abrir(ruta, 800, variante))) == [esperado], ruta
 
 
 ASPECTO = """e => {
@@ -116,11 +117,52 @@ def test_con_el_banner_el_boton_flotante_cede_ante_la_accion_principal(abrir: Ab
     expect(fab).to_be_visible()
 
 
+PISADOS = """() => {
+    const boton = document.querySelector('.c-chat-fab, .c-whatsapp-fab');
+    if (getComputedStyle(boton).visibility === 'hidden') return [];
+    const b = boton.getBoundingClientRect();
+    return [...document.querySelectorAll('main input, main select, main textarea, main button, main [data-cta]')]
+        .filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.width && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top;
+        })
+        .map((e) => e.name || e.textContent.trim());
+}"""
+
+
+@pytest.mark.parametrize("alto", [740, 844])
+@pytest.mark.parametrize("ruta", ["/contact", "/landing/factor-potencia"])
+def test_en_celular_no_pisa_campos_ni_botones(abrir: AbrirPagina, ruta: str, alto: int) -> None:
+    pagina = abrir(ruta, 390, "chat")
+    pagina.set_viewport_size({"width": 360 if alto == 740 else 390, "height": alto})
+    fin = pagina.evaluate("document.documentElement.scrollHeight - innerHeight")
+    visto = False
+    for y in range(0, min(fin, 4000), 150):
+        pagina.evaluate("y => window.scrollTo({ top: y, behavior: 'instant' })", y)
+        pagina.wait_for_timeout(60)  # el observador responde en el cuadro siguiente
+        assert pagina.evaluate(PISADOS) == [], y
+        visto = visto or pagina.locator(".c-chat-fab").is_visible()
+    assert visto, "el botón no puede quedar oculto en toda la página"
+
+
 def test_el_panel_del_asistente_entra_entero_en_la_pantalla(abrir: AbrirPagina) -> None:
-    pagina = abrir("/contact", 390, "asistente")
+    pagina = abrir("/", 390, "asistente")
     pagina.locator(".c-asistente-fab").click()
     caja = pagina.locator("#dm-asistente-panel").bounding_box()
     assert caja is not None
     assert caja["x"] >= 0
     assert caja["y"] >= 0
     assert caja["x"] + caja["width"] <= 390
+
+
+def test_con_el_asistente_abierto_no_cede_el_lugar(abrir: AbrirPagina) -> None:
+    """El panel vive junto al botón: si cediera, desaparecería mientras la persona escribe."""
+    pagina = abrir("/", 390, "asistente")
+    pagina.locator(".c-asistente-fab").click()
+    cedio = False
+    for y in range(0, 4000, 150):
+        pagina.evaluate("y => window.scrollTo({ top: y, behavior: 'instant' })", y)
+        pagina.wait_for_timeout(60)
+        cedio = cedio or pagina.evaluate("document.body.classList.contains('flotante-cede')")
+        assert pagina.locator("#dm-asistente-panel").is_visible(), y
+    assert cedio, "el recorrido no pasó por ningún control"

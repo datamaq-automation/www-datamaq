@@ -78,6 +78,13 @@ Los PR a `develop` y a `main` disparan CI en runners estándar `ubuntu-latest` d
 | `tests/e2e` | La aplicación completa por HTTP, sin navegador | Que `/contact` responda 200 |
 | `tests/e2e/navegador` | Lo que ve y toca una persona, en Chrome | Que nada tape un botón |
 
+**Lo que se guarda en la base se prueba en MySQL** (`tests/integration/mysql`), con el esquema de las migraciones y en los dos modos: el de producción, que recorta en silencio lo que no entra, y el estricto, que lo rechaza. SQLite no controla ninguno de los dos casos. El CI del PR las exige; en local se omiten si no definís `MYSQL_DE_PRUEBA_URL`:
+
+```bash
+docker run -d --rm --name www-mysql-prueba -e MYSQL_ROOT_PASSWORD=prueba -p 127.0.0.1:33306:3306 --tmpfs /var/lib/mysql mysql:8.0.46
+MYSQL_DE_PRUEBA_URL='mysql+aiomysql://root:prueba@127.0.0.1:33306' python -m pytest tests/integration/mysql
+```
+
 Que el HTML tenga la clase correcta no prueba que el botón se pueda tocar: lo que depende del diseño va en `navegador`. Las violaciones conocidas están en `CONOCIDAS` (`test_paginas.py`), cada una con su Issue; al corregir una, el test obliga a borrarla.
 
 Para que git corra el gauntlet rápido en cada push y bloquee el push directo a `main`, activá los hooks del repo una sola vez:

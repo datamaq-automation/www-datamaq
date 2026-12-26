@@ -6,6 +6,7 @@ import { getAttributionSource, getRawReferrer } from './atribucion/arranque.js';
 import { captureAndPersistCampaign, updateWhatsAppLinks } from './whatsapp/arranque.js';
 import { initDirectContactTracking, initEmailProtection } from './contacto/arranque.js';
 import { initMenuCelular } from './navegacion/arranque.js';
+import { initFlotantes } from './navegacion/flotantes.js';
 import { initChatbotWidget } from './chatbot/arranque.js';
 import { initChatwootLauncher } from './chat/arranque.js';
 import * as logger from './compartido/logger.js';
@@ -37,6 +38,13 @@ document.addEventListener("DOMContentLoaded", () => {
         initMenuCelular();
     } catch (e) {
         logger.error("[App] Fallo al inicializar el menú:", e);
+    }
+
+    // 0c. Botón flotante
+    try {
+        initFlotantes();
+    } catch (e) {
+        logger.error("[App] Fallo al inicializar el botón flotante:", e);
     }
 
     // 1. Cookies y consentimiento (Fail-closed)

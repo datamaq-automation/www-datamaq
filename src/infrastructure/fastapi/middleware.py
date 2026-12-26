@@ -51,6 +51,12 @@ def excede_limite(clave: str, maximo: int, ventana_s: float) -> bool:
     return False
 
 
+def devolver_cupo(clave: str) -> None:
+    """Borra el último pedido anotado de `clave`: no se llegó a hacer."""
+    if _rate_store[clave]:
+        _rate_store[clave].pop()
+
+
 def get_client_ip(request: Request) -> str:
     """
     IP real del cliente (datamaq#228). Nunca confía en headers de un peer cualquiera.
