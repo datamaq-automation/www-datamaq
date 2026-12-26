@@ -45,6 +45,7 @@ class ChatwootFalso:
         self.falla: httpx.Response | None = None
         """Lo que contesta el proxy en lugar del CRM: un 502, una página de mantenimiento."""
         self.demora = 0.0
+        self.falla_al_crear: httpx.Response | None = None
         self.falla_al_enviar = False
         self.guarda_igual = False
         """Con `falla_al_enviar`: el CRM recibió el mensaje, pero la confirmación no llegó."""
@@ -89,6 +90,8 @@ class ChatwootFalso:
             return httpx.Response(200, json={"id": 1, "source_id": datos["source_id"]})
         if conversacion is None:
             assert contacto in self.contactos
+            if self.falla_al_crear is not None:
+                return httpx.Response(self.falla_al_crear.status_code)
             clave = (contacto, len(self.conversaciones) + 1)
             self.conversaciones[clave] = []
             self.atributos.append(json.loads(pedido.content)["custom_attributes"])

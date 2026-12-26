@@ -74,34 +74,43 @@ def contacto_en(texto: str) -> str:
     return ""
 
 
-_FECHA_O_DNI = re.compile(r"\d{1,2}([-./ ])\d{1,2}\1\d{2,4}|\d{4}([-./ ])\d{1,2}\2\d{1,2}|\d{1,3}(\.\d{3})+")
-
-
-_TELEFONO_NOMBRADO = re.compile(
-    r"\b(?:tel|tel[eé]fono|cel|celu|celular|whatsapp|wsp|wpp|ll[aá]m[ae](?:me|nme|r|rme)?)\b[^\d\n]{0,25}(\d[\d\s.-]{6,}\d)",
-    re.IGNORECASE,
+_NOMBRA_UN_TELEFONO = re.compile(
+    r"\b(?:tel(?:s|[eé]f\w*)?|cel(?:s|u|ular(?:es)?)?|whats\w*|wsp|wpp|ll[aá]m\w*)\b", re.IGNORECASE
 )
+_CERCA = 45
+"""Hasta dónde se busca el número después de «llamame» o «tel»."""
+_NUMERO = re.compile(r"\d[\d\s.-]{6,}\d")
+_FECHA = re.compile(
+    r"(?:0?[1-9]|[12]\d|3[01])([-./ ])(?:0?[1-9]|1[0-2])\1(?:(?:19|20)\d\d|\d\d)"
+    r"|(?:19|20)\d\d([-./ ])(?:0?[1-9]|1[0-2])\2(?:0?[1-9]|[12]\d|3[01])"
+)
+_DNI = re.compile(r"\d{1,3}(\.\d{3})+")
 _TELEFONO_LOCAL = re.compile(r"(?<![\d-])(?!(?:19|20)\d\d-(?:19|20)\d\d)\d{4}-\d{4}(?![\d-])")
 
 
 def _puede_ser_telefono(numero: str) -> bool:
-    es_otra_cosa = _CUIT.fullmatch(numero) or _FECHA_O_DNI.fullmatch(numero)
+    es_otra_cosa = _CUIT.fullmatch(numero) or _FECHA.fullmatch(numero)
     return not es_otra_cosa and 8 <= len(re.sub(r"\D", "", numero)) <= 13
+
+
+def _telefono_nombrado(texto: str) -> str:
+    for palabra in _NOMBRA_UN_TELEFONO.finditer(texto):
+        for numero in _NUMERO.finditer(texto, palabra.end()):
+            if numero.start() - palabra.end() <= _CERCA and _puede_ser_telefono(numero[0]):
+                return numero[0]
+    return ""
 
 
 def contacto_sin_robot(texto: str) -> str:
     """Con el CRM caído no se puede repreguntar: también vale un número sin característica, si parece un teléfono."""
-    con_caracteristica = contacto_en(texto)
-    if con_caracteristica:
-        return con_caracteristica
-    nombrado = _TELEFONO_NOMBRADO.search(texto)
-    if nombrado and _puede_ser_telefono(nombrado[1]):
-        return nombrado[1]
+    encontrado = contacto_en(texto) or _telefono_nombrado(texto)
+    if encontrado:
+        return encontrado
     local = _TELEFONO_LOCAL.search(texto)
     if local:
         return local[0]
     limpio = texto.strip()
-    suelto = re.fullmatch(r"[\d\s()+.-]+", limpio) and _puede_ser_telefono(limpio)
+    suelto = re.fullmatch(r"[\d\s()+.-]+", limpio) and _puede_ser_telefono(limpio) and not _DNI.fullmatch(limpio)
     return limpio if suelto else ""
 
 
