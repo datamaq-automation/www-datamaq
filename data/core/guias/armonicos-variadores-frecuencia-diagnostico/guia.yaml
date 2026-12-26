@@ -45,7 +45,7 @@ content: |
   * **Espectro por orden armónico:** la magnitud de cada componente, al menos hasta el orden 25. Acá se ve si domina el 5°, el 7°, el 11° o el 13°, que es lo que determina el tipo de mitigación.
   * **Corriente de neutro y desbalance de fases:** cuantifica cuánto del problema proviene de cargas monofásicas no lineales.
 
-  La medición se hace con el analizador **Powermeter Smart Pro** sobre el tablero general y, cuando hay que aislar responsabilidades, también sobre el seccional que alimenta los variadores.
+  La medición se hace con el analizador **Powermeter Smart Pro** sobre el tablero general y, cuando hay que aislar responsabilidades, también sobre el seccional que alimenta los variadores. La instalación la hace solo personal electricista habilitado.
 
   ---
 

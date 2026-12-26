@@ -36,7 +36,7 @@ El variador de frecuencia le dio al motor asincrónico trifásico la regulación
 
 ### Micro-desafío práctico
 
-> Identificá un motor monofásico en tu casa o taller y determiná su tipo de arranque (buscá si tiene capacitor visible). Después pensá cómo lo harías girar al revés y verificá si el fabricante lo permite; en muchos casos, el bobinado auxiliar no es accesible.
+> Identificá un motor monofásico en tu casa o taller y determiná su tipo de arranque (buscá si tiene capacitor visible, sin desarmarlo). Después pensá cómo lo harías girar al revés y verificá si el fabricante lo permite; en muchos casos, el bobinado auxiliar no es accesible.
 
 ### Resumen
 
