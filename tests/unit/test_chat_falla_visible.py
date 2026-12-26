@@ -218,6 +218,34 @@ async def test_si_la_paso_a_una_persona_el_robot_no_contesta_lo_que_esperaba() -
     assert not (await robot.procesar(_mensaje("Hola", numero=57))).startswith("ignorado")
 
 
+async def test_el_turno_dura_mientras_haya_mensajes_en_espera() -> None:
+    # El primero sale bien, el segundo falla y el tercero llega con el segundo en curso.
+    servidor, correo = Servidor(200, 200, 200, 500), Correo()
+    robot = _robot(servidor, correo)
+
+    async def tercero() -> str:
+        while len(servidor.pedidos) < 3:  # noqa: ASYNC110 — cede el turno hasta que el segundo esté en curso.
+            await asyncio.sleep(0)
+        return await robot.procesar(_mensaje("Hola", numero=57))
+
+    resultados = await asyncio.gather(
+        robot.procesar(_mensaje()), robot.procesar(_mensaje("Factor de potencia", numero=56)), tercero()
+    )
+    assert resultados == ["saludado", "error", "ignorado:conversacion_derivada"]
+
+
+async def test_un_mensaje_ilegible_espera_turno_y_tambien_deriva() -> None:
+    servidor, correo = Servidor(), Correo()
+    robot = _robot(servidor, correo)
+    resultados = await asyncio.gather(
+        robot.procesar(_mensaje()),
+        robot.procesar(_mensaje({"raro": 1}, numero=56)),
+        robot.procesar(_mensaje("Hola", numero=57)),
+    )
+    assert resultados == ["saludado", "payload_invalido", "ignorado:conversacion_derivada"]
+    assert servidor.rutas()[-1] == "toggle_status"
+
+
 @pytest.mark.parametrize("cuerpo", [b"no es json", b"[]", b'{"event": "message_created", "message_type": 3}'])
 async def test_un_evento_ilegible_que_no_es_del_visitante_no_avisa(cuerpo: bytes) -> None:
     correo = Correo()
@@ -243,6 +271,14 @@ async def test_avisa_de_nuevo_si_antes_quedo_abierta_y_ahora_no() -> None:
     conversaciones.derivar.side_effect = httpx.ConnectError("x")
     for _ in range(2):
         assert not await falla.ejecutar(12, "HTTP 401")
+    assert avisos.avisadas == [12, 12]
+
+
+async def test_el_ultimo_estado_conocido_decide_si_se_avisa_de_nuevo() -> None:
+    conversaciones, avisos = AsyncMock(), AvisosEnMemoria()
+    conversaciones.derivar.side_effect = [httpx.ConnectError("x"), None, httpx.ConnectError("x")]
+    falla = AtenderFalla(conversaciones, avisos, lambda: AHORA)
+    assert [await falla.ejecutar(12, "HTTP 500") for _ in range(3)] == [False, True, False]
     assert avisos.avisadas == [12, 12]
 
 
