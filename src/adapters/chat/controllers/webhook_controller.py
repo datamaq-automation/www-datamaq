@@ -97,17 +97,20 @@ class ChatwootWebhookController:
                 self._turnos.pop(conversacion_id, None)
 
     async def _derivar_por_falla(self, turno: _Turno, conversacion_id: int, error: str) -> None:
-        turno.derivada = await self._falla.ejecutar(conversacion_id, error)
-        if turno.derivada:
-            self._derivadas[conversacion_id] = self._ahora()
+        derivada = await self._falla.ejecutar(conversacion_id, error)
+        turno.derivada = derivada is not None
+        if derivada is not None:
+            self._derivadas[conversacion_id] = derivada
 
-    def _es_anterior_a_la_derivacion(self, entrada: EntradaChat) -> bool:
+    def _es_anterior_a_la_derivacion(self, turno: _Turno, entrada: EntradaChat) -> bool:
         """Un aviso atrasado trae el estado viejo (`pending`). Si la conversación cambió después de derivarla y está
         pendiente, es porque una persona se la devolvió al robot."""
         ahora = self._ahora()
         self._derivadas = {c: d for c, d in self._derivadas.items() if ahora - d < MEMORIA_DE_DERIVADAS}
         derivada = self._derivadas.get(entrada.conversacion_id)
-        return derivada is not None and entrada.modificada is not None and entrada.modificada <= derivada
+        if derivada is None or entrada.modificada is None:
+            return turno.derivada
+        return entrada.modificada <= derivada
 
     async def procesar(self, cuerpo: bytes) -> str:
         datos: Any = None
@@ -126,7 +129,7 @@ class ChatwootWebhookController:
         if not isinstance(entrada, EntradaChat):
             return f"ignorado:{entrada}"
         async with self._turno(entrada.conversacion_id) as turno:
-            if turno.derivada or self._es_anterior_a_la_derivacion(entrada):
+            if self._es_anterior_a_la_derivacion(turno, entrada):
                 return "ignorado:conversacion_derivada"
             try:
                 return await self._atender.ejecutar(entrada)
