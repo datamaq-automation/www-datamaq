@@ -2,14 +2,22 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+import logging
 import re
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
 
+import httpx
+
 from src.adapters.chat.gateways.bandeja_gateway import BandejaGateway, ConversacionInexistenteError
 from src.application.chat.use_cases.registrar_sin_chat import RegistrarSinChat
 from src.domain.chat.entities import ATRIBUTO_SALUDADO, ArchivoRecibido, MensajeVisible, SesionChat
+
+logger = logging.getLogger(__name__)
+
+# Un 404 al iniciar es que CHATWOOT_INBOX_IDENTIFIER no corresponde a ningún canal.
+FALLAS_DEL_CRM = (httpx.HTTPError, ConversacionInexistenteError, TimeoutError)
 
 TAMANO_MAXIMO = 10 * 1024 * 1024
 PLAZO_S = 6.0
@@ -28,6 +36,14 @@ Enviar = Callable[[SesionChat], Awaitable[MensajeVisible | None]]
 
 class DemasiadasConversacionesError(Exception):
     """El visitante abrió más conversaciones de las permitidas."""
+
+
+class EnvioFallidoError(Exception):
+    """El CRM no confirmó el envío. `sesion`: la conversación que sí llegó a crear, para que el reintento la use."""
+
+    def __init__(self, sesion: SesionChat | None) -> None:
+        super().__init__()
+        self.sesion = sesion
 
 
 @dataclass(frozen=True)
@@ -76,31 +92,43 @@ class ChatWebController:
 
     async def registrar_sin_crm(
         self, textos: Sequence[str], origen: dict[str, str], permitido: Callable[[], bool]
-    ) -> bool:
-        """El CRM falló: si la persona dejó un contacto, la consulta queda en la base de la web."""
-        return self._respaldo is not None and await self._respaldo.ejecutar(textos, origen, permitido)
+    ) -> str:
+        """El CRM falló: si la persona dejó un contacto, la consulta queda en la base. Devuelve ese contacto."""
+        return await self._respaldo.ejecutar(textos, origen, permitido) if self._respaldo else ""
 
     async def _enviar(
-        self, sesion: SesionChat | None, origen: dict[str, str], puede_iniciar: Callable[[], bool], enviar: Enviar
+        self,
+        sesion: SesionChat | None,
+        origen: dict[str, str],
+        puede_iniciar: Callable[[], bool],
+        enviar: Enviar,
+        plazo: float,
     ) -> Envio:
-        if sesion is not None:
-            try:
-                mensaje = await enviar(sesion)
-            except ConversacionInexistenteError:
-                pass  # La borraron en Chatwoot: se empieza otra y el mensaje no se pierde.
-            else:
-                return Envio(sesion, asdict(mensaje) if mensaje else None)
-        if not puede_iniciar():
-            raise DemasiadasConversacionesError
-        nueva = await self._bandeja.iniciar({**origen, ATRIBUTO_SALUDADO: "si"})
-        mensaje = await enviar(nueva)
+        nueva: SesionChat | None = None
+        try:
+            async with asyncio.timeout(plazo):
+                if sesion is not None:
+                    try:
+                        mensaje = await enviar(sesion)
+                    except ConversacionInexistenteError:
+                        pass  # La borraron en Chatwoot: se empieza otra y el mensaje no se pierde.
+                    else:
+                        return Envio(sesion, asdict(mensaje) if mensaje else None)
+                if not puede_iniciar():
+                    raise DemasiadasConversacionesError
+                nueva = await self._bandeja.iniciar({**origen, ATRIBUTO_SALUDADO: "si"})
+                mensaje = await enviar(nueva)
+        except FALLAS_DEL_CRM as exc:
+            logger.warning("[ChatWeb] Envío fallido: %s", type(exc).__name__)
+            raise EnvioFallidoError(nueva) from None
         return Envio(nueva, asdict(mensaje) if mensaje else None)
 
     async def enviar_texto(
         self, sesion: SesionChat | None, texto: str, origen: dict[str, str], puede_iniciar: Callable[[], bool]
     ) -> Envio:
-        async with asyncio.timeout(self._plazo):
-            return await self._enviar(sesion, origen, puede_iniciar, lambda s: self._bandeja.enviar_texto(s, texto))
+        return await self._enviar(
+            sesion, origen, puede_iniciar, lambda s: self._bandeja.enviar_texto(s, texto), self._plazo
+        )
 
     async def enviar_archivo(
         self,
@@ -109,14 +137,14 @@ class ChatWebController:
         origen: dict[str, str],
         puede_iniciar: Callable[[], bool],
     ) -> Envio:
-        async with asyncio.timeout(self._plazo_archivo):
-            return await self._enviar(sesion, origen, puede_iniciar, lambda s: self._bandeja.enviar_archivo(s, archivo))
+        return await self._enviar(
+            sesion, origen, puede_iniciar, lambda s: self._bandeja.enviar_archivo(s, archivo), self._plazo_archivo
+        )
 
     async def mensajes(self, sesion: SesionChat | None, *, completo: bool = False) -> list[dict[str, Any]]:
         if sesion is None:
             return []
         try:
-            async with asyncio.timeout(self._plazo):
-                return [asdict(m) for m in await self._bandeja.mensajes(sesion, completo=completo)]
+            return [asdict(m) for m in await self._bandeja.mensajes(sesion, completo=completo, plazo=self._plazo)]
         except ConversacionInexistenteError:
             return []

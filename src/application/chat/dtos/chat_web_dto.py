@@ -26,6 +26,6 @@ class MensajeWebDTO(BaseModel):
     model_config = ConfigDict(extra="ignore", str_strip_whitespace=True)
 
     texto: Texto
-    pendientes: list[Texto] = Field(default_factory=list[Texto], max_length=5)
-    """Mensajes anteriores que no llegaron. Solo se usan si este tampoco llega y hay que registrar la consulta."""
+    pendientes: list[Texto] = Field(default_factory=list[Texto], max_length=6)
+    """Hasta 5 mensajes anteriores que no llegaron y, si ya se registró una consulta, su contacto. Solo se usan si este tampoco llega y hay que registrar la consulta."""
     origen: OrigenChatDTO = Field(default_factory=OrigenChatDTO)

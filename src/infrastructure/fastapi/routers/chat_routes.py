@@ -4,23 +4,23 @@
 from typing import Annotated, Any
 from urllib.parse import unquote
 
-import httpx
 from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
 from src.adapters.chat.controllers.chat_web_controller import (
+    FALLAS_DEL_CRM,
     TAMANO_MAXIMO,
     ChatWebController,
     DemasiadasConversacionesError,
     Envio,
+    EnvioFallidoError,
     archivo_admitido,
     escribir_sesion,
     leer_sesion,
     nombre_limpio,
 )
-from src.adapters.chat.gateways.bandeja_gateway import ConversacionInexistenteError
 from src.application.chat.dtos.chat_web_dto import MensajeWebDTO, OrigenChatDTO
-from src.domain.chat.entities import ArchivoRecibido
+from src.domain.chat.entities import ArchivoRecibido, SesionChat
 from src.infrastructure.composicion.chat import crear_chat_web
 from src.infrastructure.fastapi.middleware import devolver_cupo, excede_limite, get_client_ip
 from src.infrastructure.settings import config
@@ -32,9 +32,6 @@ ENVIOS_POR_MINUTO = 20
 LECTURAS_POR_MINUTO = 60
 CONVERSACIONES_POR_HORA = 5
 REGISTROS_SIN_CRM_POR_HORA = 5
-
-# Un 404 al iniciar es que CHATWOOT_INBOX_IDENTIFIER no corresponde a ningún canal.
-FALLAS_DE_CHATWOOT = (httpx.HTTPError, ConversacionInexistenteError, TimeoutError)
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
@@ -53,15 +50,16 @@ def _limitar(request: Request, operacion: str, maximo: int) -> None:
         raise HTTPException(status_code=429, detail="Demasiados mensajes seguidos. Probá en un minuto.")
 
 
-class _CupoDeConversaciones:
-    """Una conversación que no se pudo crear no gasta cupo: si no, cinco reintentos con el CRM caído bloquean una hora."""
+class _Cupo:
+    """Tope por hora y por IP. Lo que no se pudo hacer no gasta: si no, cinco reintentos con el CRM caído lo agotan."""
 
-    def __init__(self, request: Request) -> None:
-        self._clave = f"chat:nueva:{get_client_ip(request)}"
+    def __init__(self, request: Request, operacion: str, maximo: int) -> None:
+        self._clave = f"chat:{operacion}:{get_client_ip(request)}"
+        self._maximo = maximo
         self._tomado = False
 
     def tomar(self) -> bool:
-        self._tomado = not excede_limite(self._clave, CONVERSACIONES_POR_HORA, 3600)
+        self._tomado = not excede_limite(self._clave, self._maximo, 3600)
         return self._tomado
 
     def devolver(self) -> None:
@@ -69,20 +67,27 @@ class _CupoDeConversaciones:
             devolver_cupo(self._clave)
 
 
-def _puede_registrar(request: Request) -> bool:
-    return not excede_limite(f"chat:sin-crm:{get_client_ip(request)}", REGISTROS_SIN_CRM_POR_HORA, 3600)
-
-
-def _responder(envio: Envio) -> JSONResponse:
-    respuesta = JSONResponse({"conversacion": envio.sesion.conversacion, "mensaje": envio.mensaje})
+def _recordar(respuesta: JSONResponse, sesion: SesionChat) -> JSONResponse:
     respuesta.set_cookie(
         COOKIE,
-        escribir_sesion(envio.sesion),
+        escribir_sesion(sesion),
         max_age=DURACION_COOKIE_S,
         httponly=True,
         samesite="lax",
         secure=config.BASE_URL.startswith("https://"),
     )
+    return respuesta
+
+
+def _responder(envio: Envio) -> JSONResponse:
+    return _recordar(JSONResponse({"conversacion": envio.sesion.conversacion, "mensaje": envio.mensaje}), envio.sesion)
+
+
+def _tras_la_falla(respuesta: JSONResponse, falla: EnvioFallidoError, cupo: _Cupo) -> JSONResponse:
+    """Si la conversación llegó a crearse, el reintento la usa; si no, no gastó cupo."""
+    if falla.sesion is not None:
+        return _recordar(respuesta, falla.sesion)
+    cupo.devolver()
     return respuesta
 
 
@@ -101,7 +106,7 @@ async def leer_mensajes(
     sesion = leer_sesion(cookie)
     try:
         mensajes = await chat.mensajes(sesion, completo=completo)
-    except FALLAS_DE_CHATWOOT:
+    except FALLAS_DEL_CRM:
         return _sin_servicio()
     return JSONResponse(
         {"conversacion": sesion.conversacion if sesion else None, "mensajes": mensajes},
@@ -116,18 +121,20 @@ async def enviar_mensaje(
     """Si el CRM no responde y la persona dejó un contacto, contesta `registrada` y la consulta queda en la base."""
     chat = _exigir(controlador)
     _limitar(request, "enviar", ENVIOS_POR_MINUTO)
-    cupo = _CupoDeConversaciones(request)
+    cupo = _Cupo(request, "nueva", CONVERSACIONES_POR_HORA)
     origen = cuerpo.origen.atributos()
     try:
         envio = await chat.enviar_texto(leer_sesion(cookie), cuerpo.texto, origen, cupo.tomar)
     except DemasiadasConversacionesError:
         raise HTTPException(status_code=429, detail="Demasiadas conversaciones nuevas.") from None
-    except FALLAS_DE_CHATWOOT:
-        cupo.devolver()
-        textos = [*cuerpo.pendientes, cuerpo.texto]
-        if await chat.registrar_sin_crm(textos, origen, lambda: _puede_registrar(request)):
-            return JSONResponse({"conversacion": None, "mensaje": None, "registrada": True})
-        return _sin_servicio()
+    except EnvioFallidoError as falla:
+        cupo_registro = _Cupo(request, "sin-crm", REGISTROS_SIN_CRM_POR_HORA)
+        contacto = await chat.registrar_sin_crm([*cuerpo.pendientes, cuerpo.texto], origen, cupo_registro.tomar)
+        if not contacto:
+            cupo_registro.devolver()
+            return _tras_la_falla(_sin_servicio(), falla, cupo)
+        registrada: dict[str, Any] = {"conversacion": None, "mensaje": None, "registrada": True, "contacto": contacto}
+        return _tras_la_falla(JSONResponse(registrada), falla, cupo)
     return _responder(envio)
 
 
@@ -158,12 +165,11 @@ async def enviar_archivo(
         raise HTTPException(status_code=415, detail="Solo se aceptan fotos (JPG, PNG, WebP) y PDF.")
     archivo = ArchivoRecibido(nombre_limpio(unquote(nombre)), tipo, contenido)
     origen = OrigenChatDTO(pagina_origen=pagina_origen).atributos()
-    cupo = _CupoDeConversaciones(request)
+    cupo = _Cupo(request, "nueva", CONVERSACIONES_POR_HORA)
     try:
         envio = await chat.enviar_archivo(leer_sesion(cookie), archivo, origen, cupo.tomar)
     except DemasiadasConversacionesError:
         raise HTTPException(status_code=429, detail="Demasiadas conversaciones nuevas.") from None
-    except FALLAS_DE_CHATWOOT:
-        cupo.devolver()
-        return _sin_servicio()
+    except EnvioFallidoError as falla:
+        return _tras_la_falla(_sin_servicio(), falla, cupo)
     return _responder(envio)

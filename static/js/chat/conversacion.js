@@ -28,6 +28,10 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
     const vistos = new Set();
     /** Burbujas que no se enviaron, con su texto. Mientras quede alguna, el aviso y WhatsApp siguen a la vista. @type {Map<HTMLElement, string>} */
     const fallidas = new Map();
+    /** Contacto de una consulta que se guardó sin el CRM: lo que se escriba después también se puede guardar. */
+    let contactoRegistrado = '';
+    /** Los textos salen de a uno: si el primero falla, el que sigue lo lleva como pendiente. @type {Promise<unknown>} */
+    let ultimoTexto = Promise.resolve();
     let enviosEnCurso = 0;
     let ultimaNovedad = Date.now();
     let historialLeido = false;
@@ -82,6 +86,13 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
         }
         nuevos.forEach((m) => {
             vistos.add(m.id);
+            // El CRM lo recibió, pero contestó tarde: reintentarlo lo mandaría dos veces.
+            const demorada = historialLeido && m.autor === 'visitante' && m.texto
+                ? [...fallidas].find(([, texto]) => texto === m.texto) : undefined;
+            if (demorada) {
+                fallidas.delete(demorada[0]);
+                demorada[0].remove();
+            }
             ui.mensajes.append(crearBurbuja(m, 'enviado'));
             // Lo que ya estaba en el historial se midió cuando pasó.
             if (historialLeido && m.marca === 'consulta_registrada' && conversacion) {
@@ -149,12 +160,13 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
         irAlFinal();
         enviosEnCurso += 1;
         try {
-            const { mensaje, registrada, incluidas = [] } = await enviar();
+            const { mensaje, registrada, contacto, incluidas = [] } = await enviar();
             if (mensaje) {
                 vistos.add(mensaje.id);
             }
             burbuja.replaceWith(crearBurbuja(mensaje ?? provisorio, 'enviado'));
             if (registrada) {
+                contactoRegistrado = contacto ?? '';
                 avisarRegistrada(incluidas);
             }
             mostrarFalla(false);
@@ -172,16 +184,28 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
             ultimaNovedad = Date.now();
             agrupar(ui.mensajes);
             irAlFinal();
-            programar();
+            // Tras una falla se lee enseguida: puede que el mensaje sí haya llegado.
+            if (fallidas.has(burbuja) && abierto()) {
+                leer();
+            } else {
+                programar();
+            }
         }
     };
 
     /** @param {string} texto */
     const mandarTexto = (texto) => {
-        mandar({ texto }, async () => {
-            const pendientes = [...fallidas].filter(([, anterior]) => anterior).slice(-5);
-            const envio = await enviarTexto(texto, origen(), pendientes.map(([, anterior]) => anterior));
-            return { ...envio, incluidas: pendientes.map(([burbuja]) => burbuja) };
+        mandar({ texto }, () => {
+            const envio = ultimoTexto.then(async () => {
+                const pendientes = [...fallidas].filter(([, anterior]) => anterior).slice(-5);
+                const textosPendientes = pendientes.map(([, anterior]) => anterior);
+                const respuesta = await enviarTexto(
+                    texto, origen(), contactoRegistrado ? [contactoRegistrado, ...textosPendientes] : textosPendientes);
+                return { ...respuesta, incluidas: pendientes.map(([burbuja]) => burbuja) };
+            });
+            // Una vuelta más, para que el siguiente encuentre anotada la falla de este.
+            ultimoTexto = envio.catch(() => undefined).then(() => new Promise((listo) => { setTimeout(listo); }));
+            return envio;
         });
     };
 
