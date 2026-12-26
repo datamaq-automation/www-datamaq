@@ -4,9 +4,9 @@
  * Se descarga recién con el primer clic en un botón de chat.
  */
 
-import { enviarArchivo, enviarTexto, leerMensajes } from './api.js';
+import { enviarArchivo, enviarTexto, ErrorDeChat, leerMensajes } from './api.js';
 import { archivoAdmitido, esperaEntreLecturas } from './dominio.js';
-import { agrupar, ajustarAlto, crearBurbuja, elementosDelPanel, marcarFallida, pintarOpciones } from './panel.js';
+import { agrupar, ajustarAlto, crearBurbuja, elementosDelPanel, marcarFallida, marcarRecibida, pintarOpciones } from './panel.js';
 
 /** @typedef {import('./api.js').MensajeChat} MensajeChat */
 /** @typedef {import('./api.js').Envio} Envio */
@@ -26,6 +26,8 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
     const enCelular = window.matchMedia('(max-width: 767.98px)');
     /** @type {Set<number>} */
     const vistos = new Set();
+    /** Burbujas que no se enviaron, con su texto. Mientras quede alguna, el aviso y WhatsApp siguen a la vista. @type {Map<HTMLElement, string>} */
+    const fallidas = new Map();
     let enviosEnCurso = 0;
     let ultimaNovedad = Date.now();
     let historialLeido = false;
@@ -44,11 +46,32 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
     const mostrarFalla = (falla) => {
         const aviso = textos.errorConexion ?? '';
         if (falla) {
-            ui.error.textContent = aviso;
+            // Si ya se explicó por qué no salió un mensaje, eso dice más que «sin conexión».
+            ui.error.textContent = (fallidas.size && ui.error.textContent) || aviso;
         } else if (ui.error.textContent === aviso) {
             ui.error.textContent = '';
         }
-        ui.whatsapp.hidden = !falla;
+        ui.whatsapp.hidden = !falla && !fallidas.size;
+    };
+
+    /**
+     * El CRM no responde, pero la consulta quedó guardada: ya no hace falta reintentar los mensajes que incluyó.
+     * @param {HTMLElement[]} incluidas
+     */
+    const avisarRegistrada = (incluidas) => {
+        incluidas.forEach((burbuja) => {
+            marcarRecibida(burbuja);
+            fallidas.delete(burbuja);
+        });
+        ui.mensajes.append(crearBurbuja({
+            id: 0,
+            autor: 'datamaq',
+            texto: textos.registrada ?? '',
+            enviado: Date.now() / 1000,
+            opciones: [],
+            archivos: [],
+            marca: '',
+        }, 'enviado'));
     };
 
     /** @param {number | null} conversacion @param {MensajeChat[]} mensajes */
@@ -105,7 +128,7 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
     /**
      * Muestra el mensaje al instante y lo confirma cuando responde el servidor.
      * @param {{ texto: string, archivo?: string }} contenido
-     * @param {() => Promise<Envio>} enviar
+     * @param {() => Promise<Envio & { incluidas?: HTMLElement[] }>} enviar
      */
     const mandar = async ({ texto, archivo }, enviar) => {
         /** @type {MensajeChat} */
@@ -126,14 +149,20 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
         irAlFinal();
         enviosEnCurso += 1;
         try {
-            const { mensaje } = await enviar();
+            const { mensaje, registrada, incluidas = [] } = await enviar();
             if (mensaje) {
                 vistos.add(mensaje.id);
             }
             burbuja.replaceWith(crearBurbuja(mensaje ?? provisorio, 'enviado'));
+            if (registrada) {
+                avisarRegistrada(incluidas);
+            }
             mostrarFalla(false);
-        } catch {
+        } catch (error) {
+            fallidas.set(burbuja, texto);
+            ui.error.textContent = (error instanceof ErrorDeChat && error.crmCaido && textos.errorCaido) || '';
             marcarFallida(burbuja, textos.errorEnvio ?? '', () => {
+                fallidas.delete(burbuja);
                 burbuja.remove();
                 mandar({ texto, archivo }, enviar);
             });
@@ -149,7 +178,11 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
 
     /** @param {string} texto */
     const mandarTexto = (texto) => {
-        mandar({ texto }, () => enviarTexto(texto, origen()));
+        mandar({ texto }, async () => {
+            const pendientes = [...fallidas].filter(([, anterior]) => anterior).slice(-5);
+            const envio = await enviarTexto(texto, origen(), pendientes.map(([, anterior]) => anterior));
+            return { ...envio, incluidas: pendientes.map(([burbuja]) => burbuja) };
+        });
     };
 
     /** El teclado del celular achica la parte visible, no la página: el panel sigue a la parte visible. */
