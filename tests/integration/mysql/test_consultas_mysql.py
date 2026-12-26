@@ -214,9 +214,10 @@ async def test_el_modelo_y_las_migraciones_tienen_los_mismos_largos(consultar: C
 @pytest.mark.parametrize(
     ("escrito", "guardado"),
     [
-        ("llamame al 11 5555-1234 de 9 a 17 hs", "1155551234"),
-        ("+54 9 11 5555-1234 (preguntar por Ana, interno 12)", "+5491155551234"),
-        ("11 5555-1234 o si no 11 4444-1234", None),
+        ("llamame al 11 5555-1234 9 a 17 hs", None),
+        ("El CUIT de la empresa es 20-12345678-3", None),
+        ("+54  (9)  (011)  5555 - 12 34   ", "+54901155551234"),
+        ("0054 / 9 / 11 / 5555 - 1234      ", "005491155551234"),
     ],
 )
 async def test_un_contacto_largo_no_se_convierte_en_un_numero_falso(

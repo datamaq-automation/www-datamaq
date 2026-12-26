@@ -33,11 +33,10 @@ def _prefijo_mas_largo(texto: str, entra: Callable[[str], bool]) -> str:
     return texto[:desde]
 
 
-def _unico_telefono(texto: str) -> str | None:
-    """Los dígitos del teléfono que haya en `texto`. None si no hay uno solo: juntarlos daría un número falso."""
-    numeros = [re.sub(r"[^\d+]", "", n) for n in re.findall(r"\+?\(?\d[\d\s().-]{6,}\d", texto)]
-    telefonos = [n for n in numeros if 8 <= len(n.lstrip("+")) <= 13]
-    return telefonos[0] if len(telefonos) == 1 else None
+def _telefono_compacto(texto: str) -> str | None:
+    """Solo si todo el texto es un número. Buscarlo entre palabras, horarios o fechas podría guardar uno falso."""
+    numero = re.sub(r"[\s().\-/]", "", texto)
+    return numero if re.fullmatch(r"\+?\d{8,15}", numero) else None
 
 
 def _ajustar(campo: str, valor: str, maximo: int) -> str | None:
@@ -45,7 +44,7 @@ def _ajustar(campo: str, valor: str, maximo: int) -> str | None:
         return valor
     # Un contacto recortado parecería bueno y no serviría.
     if campo == "phone":
-        return _unico_telefono(valor)
+        return _telefono_compacto(valor)
     return None if campo == "email" else valor[:maximo]
 
 

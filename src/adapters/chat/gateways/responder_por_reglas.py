@@ -75,8 +75,11 @@ def contacto_en(texto: str) -> str:
 
 
 _NOMBRA_UN_TELEFONO = re.compile(
-    r"\b(?:tel(?:s|[eé]f\w*)?|cel(?:s|u|ular(?:es)?)?|whats\w*|wsp|wpp|ll[aá]m\w*)\b", re.IGNORECASE
+    r"\b(?:tel(?:s|[eé]f\w*)?|cel(?:s|u|ular(?:es)?)?|whats\w*|wsp|wpp"
+    r"|ll[aá]m(?:en(?:me|nos)?|[aá](?:me|nos|da|r|rme|rnos)))\b",  # «me llamo» no pide un llamado.
+    re.IGNORECASE,
 )
+_ES_OTRO_NUMERO = re.compile(r"\b(?:dni|cui[tl]|medidor|serie|factura|cliente|suministro|nis)\b", re.IGNORECASE)
 _CERCA = 45
 """Hasta dónde se busca el número después de «llamame» o «tel»."""
 _NUMERO = re.compile(r"\d[\d\s.-]{6,}\d")
@@ -96,7 +99,8 @@ def _puede_ser_telefono(numero: str) -> bool:
 def _telefono_nombrado(texto: str) -> str:
     for palabra in _NOMBRA_UN_TELEFONO.finditer(texto):
         for numero in _NUMERO.finditer(texto, palabra.end()):
-            if numero.start() - palabra.end() <= _CERCA and _puede_ser_telefono(numero[0]):
+            entre = texto[palabra.end() : numero.start()]
+            if len(entre) <= _CERCA and not _ES_OTRO_NUMERO.search(entre) and _puede_ser_telefono(numero[0]):
                 return numero[0]
     return ""
 
