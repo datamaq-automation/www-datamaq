@@ -40,7 +40,7 @@ Un contactor bien elegido en AC-3 soporta la corriente de arranque de 5 a 8 vece
 
 ### Micro-desafío práctico
 
-> Identificá un contactor real y anotá: tensión de bobina, categoría de empleo, corriente nominal y qué contactos auxiliares trae de fábrica. Después contá cuántos contactos NA y NC libres te quedarían si usaras uno para autorretención. Ese conteo es lo que define si necesitás un bloque auxiliar adicional.
+> Con la hoja de datos de un contactor, anotá: tensión de bobina, categoría de empleo, corriente nominal y qué contactos auxiliares trae de fábrica. Después contá cuántos contactos NA y NC libres te quedarían si usaras uno para autorretención. Ese conteo es lo que define si necesitás un bloque auxiliar adicional.
 
 ### Resumen
 

@@ -105,6 +105,8 @@ content: |
 
   El **Powermeter Gateway** lee solo Modbus (RTU y TCP). El **Powermeter Automate** tiene entradas analógicas y también lee Modbus, de modo que una máquina con un variador Modbus y dos transmisores de 4-20 mA se puede resolver con un solo equipo.
 
+  El montaje y el conexionado los hace solo personal electricista habilitado.
+
   ---
 
   ## Dónde seguir
