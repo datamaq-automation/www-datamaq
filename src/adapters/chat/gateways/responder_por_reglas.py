@@ -74,6 +74,37 @@ def contacto_en(texto: str) -> str:
     return ""
 
 
+_FECHA_O_DNI = re.compile(r"\d{1,2}([-./ ])\d{1,2}\1\d{2,4}|\d{4}([-./ ])\d{1,2}\2\d{1,2}|\d{1,3}(\.\d{3})+")
+
+
+_TELEFONO_NOMBRADO = re.compile(
+    r"\b(?:tel|tel[eé]fono|cel|celu|celular|whatsapp|wsp|wpp|ll[aá]m[ae](?:me|nme|r|rme)?)\b[^\d\n]{0,25}(\d[\d\s.-]{6,}\d)",
+    re.IGNORECASE,
+)
+_TELEFONO_LOCAL = re.compile(r"(?<![\d-])(?!(?:19|20)\d\d-(?:19|20)\d\d)\d{4}-\d{4}(?![\d-])")
+
+
+def _puede_ser_telefono(numero: str) -> bool:
+    es_otra_cosa = _CUIT.fullmatch(numero) or _FECHA_O_DNI.fullmatch(numero)
+    return not es_otra_cosa and 8 <= len(re.sub(r"\D", "", numero)) <= 13
+
+
+def contacto_sin_robot(texto: str) -> str:
+    """Con el CRM caído no se puede repreguntar: también vale un número sin característica, si parece un teléfono."""
+    con_caracteristica = contacto_en(texto)
+    if con_caracteristica:
+        return con_caracteristica
+    nombrado = _TELEFONO_NOMBRADO.search(texto)
+    if nombrado and _puede_ser_telefono(nombrado[1]):
+        return nombrado[1]
+    local = _TELEFONO_LOCAL.search(texto)
+    if local:
+        return local[0]
+    limpio = texto.strip()
+    suelto = re.fullmatch(r"[\d\s()+.-]+", limpio) and _puede_ser_telefono(limpio)
+    return limpio if suelto else ""
+
+
 def _sumar(descripcion: str, texto: str) -> str:
     return f"{descripcion}\n{texto}" if descripcion else texto
 

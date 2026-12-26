@@ -5,6 +5,8 @@
      data-error-envio="{{ textos.error_envio }}"
      data-error-archivo="{{ textos.error_archivo }}"
      data-error-conexion="{{ textos.error_conexion }}"
+     data-error-caido="{{ textos.error_caido }}"
+     data-registrada="{{ textos.registrada }}"
      data-opciones-iniciales='{{ chat_lineas | tojson }}'>
     <div class="c-chat__cabecera">
         <button type="button" class="c-chat__icono" data-chat-cerrar aria-label="{{ textos.cerrar }}">
@@ -22,7 +24,7 @@
     </div>
     <div class="c-chat__opciones" data-chat-opciones role="group" aria-label="Respuestas sugeridas"></div>
     <p class="c-chat__error" data-chat-error role="status"></p>
-    <a class="c-chat__whatsapp" data-chat-whatsapp data-canal="whatsapp" data-cta="chat sin conexión" href="https://wa.me/{{ config.WHATSAPP_PHONE }}" hidden>{{ textos.whatsapp }}</a>
+    <a class="c-chat__whatsapp" data-chat-whatsapp data-canal="whatsapp" data-cta="chat sin conexión" href="https://wa.me/{{ config.WHATSAPP_PHONE }}" target="_blank" rel="noopener" hidden>{{ textos.whatsapp }}</a>
     <form class="c-chat__form" data-chat-form>
         <label class="c-chat__icono c-chat__adjuntar">
             <span class="tw:sr-only">{{ textos.adjuntar }}</span>

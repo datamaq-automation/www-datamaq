@@ -2,8 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Usa la API pública: el identificador de la bandeja y el secreto del contacto alcanzan, sin tokens de la cuenta.
 
+import asyncio
 import logging
 import uuid
+from collections.abc import Generator
+from contextlib import contextmanager
 from typing import Any, cast
 
 import httpx
@@ -17,6 +20,8 @@ PAGINAS_MAXIMAS = 5
 _ENTRANTE = 0
 _VISIBLES = {_ENTRANTE: Autor.VISITANTE, 1: Autor.DATAMAQ, 3: Autor.DATAMAQ}
 """Tipos de mensaje que se muestran. El 2 es actividad interna de la bandeja."""
+
+_SIN_RESPUESTA = (httpx.HTTPError, TimeoutError)
 
 
 class ConversacionInexistenteError(Exception):
@@ -45,6 +50,22 @@ def leer_mensaje(datos: dict[str, Any]) -> MensajeVisible | None:
         archivos=tuple(ArchivoVisible(_nombre_de(u), u) for u in urls),
         marca=str(atributos.get("datamaq_evento") or ""),
     )
+
+
+@contextmanager
+def _formato_esperado() -> Generator[None]:
+    """Un JSON que no es de Chatwoot (el de un proxy en mantenimiento) es una falla del CRM, no un error del sitio."""
+    try:
+        yield
+    except (KeyError, TypeError, AttributeError, ValueError):
+        raise httpx.DecodingError("respuesta inesperada") from None
+
+
+def _confirmado(datos: Any) -> MensajeVisible | None:
+    """Sin número de mensaje no hay confirmación: decir «enviado» sería perderlo."""
+    with _formato_esperado():
+        int(datos["id"])
+        return leer_mensaje(datos)
 
 
 class BandejaGateway:
@@ -79,6 +100,10 @@ class BandejaGateway:
         except httpx.HTTPError as exc:
             self._logger.warning("[ChatWeb] %s falló: %s", operacion, type(exc).__name__)
             raise
+        except ValueError:
+            # Una página de mantenimiento con código 200.
+            self._logger.warning("[ChatWeb] %s no devolvió JSON", operacion)
+            raise httpx.DecodingError("respuesta ilegible") from None
 
     def _mensajes(self, sesion: SesionChat) -> str:
         return f"/{sesion.contacto}/conversations/{sesion.conversacion}/messages"
@@ -89,24 +114,38 @@ class BandejaGateway:
         conversacion = await self._pedir(
             "crear conversación", "POST", f"/{contacto}/conversations", json={"custom_attributes": atributos}
         )
-        return SesionChat(contacto, int(conversacion["id"]))
+        with _formato_esperado():
+            return SesionChat(contacto, int(conversacion["id"]))
 
     async def enviar_texto(self, sesion: SesionChat, texto: str) -> MensajeVisible | None:
-        return leer_mensaje(await self._pedir("enviar texto", "POST", self._mensajes(sesion), json={"content": texto}))
+        datos = await self._pedir("enviar texto", "POST", self._mensajes(sesion), json={"content": texto})
+        return _confirmado(datos)
 
     async def enviar_archivo(self, sesion: SesionChat, archivo: ArchivoRecibido) -> MensajeVisible | None:
         archivos = {"attachments[]": (archivo.nombre, archivo.contenido, archivo.tipo)}
-        return leer_mensaje(await self._pedir("enviar archivo", "POST", self._mensajes(sesion), files=archivos))
+        datos = await self._pedir("enviar archivo", "POST", self._mensajes(sesion), files=archivos)
+        return _confirmado(datos)
 
-    async def mensajes(self, sesion: SesionChat, *, completo: bool = False) -> list[MensajeVisible]:
-        """Del más viejo al más nuevo: la última página o, con `completo`, hasta PAGINAS_MAXIMAS."""
+    async def mensajes(
+        self, sesion: SesionChat, *, completo: bool = False, plazo: float = 10.0
+    ) -> list[MensajeVisible]:
+        """Del más viejo al más nuevo: la última página o, con `completo`, hasta PAGINAS_MAXIMAS. Si `plazo` vence, lo que se alcanzó a leer."""
+        limite = asyncio.get_running_loop().time() + plazo
         crudos: list[dict[str, Any]] = []
         for _ in range(PAGINAS_MAXIMAS if completo else 1):
             antes = {"before": crudos[0]["id"]} if crudos else {}
-            pagina = cast(
-                "list[dict[str, Any]]", await self._pedir("leer mensajes", "GET", self._mensajes(sesion), params=antes)
-            )
+            try:
+                async with asyncio.timeout_at(limite):
+                    leido = await self._pedir("leer mensajes", "GET", self._mensajes(sesion), params=antes)
+            except _SIN_RESPUESTA:
+                if not crudos:
+                    raise
+                break
+            if not isinstance(leido, list):
+                raise httpx.DecodingError("respuesta inesperada")
+            pagina = cast("list[dict[str, Any]]", leido)
             crudos = pagina + crudos
             if len(pagina) < POR_PAGINA:
                 break
-        return [m for m in map(leer_mensaje, crudos) if m is not None]
+        with _formato_esperado():
+            return [m for m in map(leer_mensaje, crudos) if m is not None]
