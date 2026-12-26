@@ -8,7 +8,9 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-PLAZO_AL_APAGAR_S = 20.0
+PLAZO_AL_APAGAR_S = 45.0
+"""Más que la suma de los tiempos de espera de los canales de aviso (unos 35 s) y menos que los 90 s que systemd da
+por defecto. Si se corta antes, el aviso puede haber salido sin quedar marcado, y el reintento lo repetiría."""
 
 
 class SegundoPlano:
