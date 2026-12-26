@@ -77,12 +77,16 @@ def contacto_en(texto: str) -> str:
 _FECHA_O_DNI = re.compile(r"\d{1,2}([-./ ])\d{1,2}\1\d{2,4}|\d{4}([-./ ])\d{1,2}\2\d{1,2}|\d{1,3}(\.\d{3})+")
 
 
-_TELEFONO_NOMBRADO = re.compile(r"\b(?:tel|cel|llam|whats|wsp)[^\d\n]{0,25}(\d[\d\s.-]{6,}\d)", re.IGNORECASE)
+_TELEFONO_NOMBRADO = re.compile(
+    r"\b(?:tel|tel[eé]fono|cel|celu|celular|whatsapp|wsp|wpp|ll[aá]m[ae](?:me|nme|r|rme)?)\b[^\d\n]{0,25}(\d[\d\s.-]{6,}\d)",
+    re.IGNORECASE,
+)
 _TELEFONO_LOCAL = re.compile(r"(?<![\d-])(?!(?:19|20)\d\d-(?:19|20)\d\d)\d{4}-\d{4}(?![\d-])")
 
 
-def _digitos_de_telefono(numero: str) -> bool:
-    return 8 <= len(re.sub(r"\D", "", numero)) <= 13
+def _puede_ser_telefono(numero: str) -> bool:
+    es_otra_cosa = _CUIT.fullmatch(numero) or _FECHA_O_DNI.fullmatch(numero)
+    return not es_otra_cosa and 8 <= len(re.sub(r"\D", "", numero)) <= 13
 
 
 def contacto_sin_robot(texto: str) -> str:
@@ -91,14 +95,13 @@ def contacto_sin_robot(texto: str) -> str:
     if con_caracteristica:
         return con_caracteristica
     nombrado = _TELEFONO_NOMBRADO.search(texto)
-    if nombrado and _digitos_de_telefono(nombrado[1]):
+    if nombrado and _puede_ser_telefono(nombrado[1]):
         return nombrado[1]
     local = _TELEFONO_LOCAL.search(texto)
     if local:
         return local[0]
     limpio = texto.strip()
-    es_otra_cosa = _CUIT.fullmatch(limpio) or _FECHA_O_DNI.fullmatch(limpio)
-    suelto = re.fullmatch(r"[\d\s()+.-]+", limpio) and _digitos_de_telefono(limpio) and not es_otra_cosa
+    suelto = re.fullmatch(r"[\d\s()+.-]+", limpio) and _puede_ser_telefono(limpio)
     return limpio if suelto else ""
 
 

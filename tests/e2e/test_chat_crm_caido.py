@@ -35,12 +35,16 @@ def _en_mantenimiento(crm: ChatwootFalso) -> None:
     crm.falla = httpx.Response(200, text="<html>Volvemos en un rato</html>")
 
 
+def _con_otro_json(crm: ChatwootFalso) -> None:
+    crm.falla = httpx.Response(200, json={"status": "maintenance"})
+
+
 def _lento(crm: ChatwootFalso) -> None:
     """Cada pedido entra en el plazo, pero el primer mensaje hace tres."""
     crm.demora, crm.plazo = 0.2, 0.3
 
 
-FALLAS = [_sin_conexion, _con_502, _en_mantenimiento, _lento]
+FALLAS = [_sin_conexion, _con_502, _en_mantenimiento, _con_otro_json, _lento]
 Falla = Callable[[ChatwootFalso], None]
 
 
@@ -155,6 +159,13 @@ def test_con_el_crm_colgado_el_tope_sigue_y_un_contacto_no_se_pierde(crm: Chatwo
     assert _mandar(cliente, "ana@example.com").json()["registrada"] is True
 
 
+def test_un_504_no_devuelve_el_cupo(crm: ChatwootFalso, cliente: TestClient) -> None:
+    """El proxy se cansó de esperar, pero el CRM pudo crear la conversación."""
+    crm.falla = httpx.Response(504)
+    estados = [_mandar(cliente, "Hola").status_code for _ in range(CONVERSACIONES_POR_HORA + 1)]
+    assert estados == [502] * CONVERSACIONES_POR_HORA + [429]
+
+
 def test_si_la_conversacion_llego_a_crearse_el_reintento_la_usa(crm: ChatwootFalso, cliente: TestClient) -> None:
     crm.falla_al_enviar = True
     for _ in range(3):
@@ -206,6 +217,11 @@ def test_con_el_crm_andando_los_pendientes_no_se_registran(crm: ChatwootFalso, c
         ("tel 42551234", "42551234"),
         ("4255-1234, Juan", "4255-1234"),
         ("llamame al 4255 1234 a la tarde", "4255 1234"),
+        ("Llámenme al 42551234", "42551234"),
+        ("mi celular: 4255 1234", "4255 1234"),
+        ("llamame el 12-05-2026", ""),
+        ("telemedición del medidor 12345678", ""),
+        ("llamen, el CUIT es 20-12345678-3", ""),
         ("consumos 2024-2025", ""),
         ("el medidor es 12345678", ""),
         ("12-05-2026", ""),

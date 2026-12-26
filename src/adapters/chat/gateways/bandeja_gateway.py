@@ -5,6 +5,8 @@
 import asyncio
 import logging
 import uuid
+from collections.abc import Generator
+from contextlib import contextmanager
 from typing import Any, cast
 
 import httpx
@@ -48,6 +50,22 @@ def leer_mensaje(datos: dict[str, Any]) -> MensajeVisible | None:
         archivos=tuple(ArchivoVisible(_nombre_de(u), u) for u in urls),
         marca=str(atributos.get("datamaq_evento") or ""),
     )
+
+
+@contextmanager
+def _formato_esperado() -> Generator[None]:
+    """Un JSON que no es de Chatwoot (el de un proxy en mantenimiento) es una falla del CRM, no un error del sitio."""
+    try:
+        yield
+    except (KeyError, TypeError, AttributeError, ValueError):
+        raise httpx.DecodingError("respuesta inesperada") from None
+
+
+def _confirmado(datos: Any) -> MensajeVisible | None:
+    """Sin número de mensaje no hay confirmación: decir «enviado» sería perderlo."""
+    with _formato_esperado():
+        int(datos["id"])
+        return leer_mensaje(datos)
 
 
 class BandejaGateway:
@@ -96,14 +114,17 @@ class BandejaGateway:
         conversacion = await self._pedir(
             "crear conversación", "POST", f"/{contacto}/conversations", json={"custom_attributes": atributos}
         )
-        return SesionChat(contacto, int(conversacion["id"]))
+        with _formato_esperado():
+            return SesionChat(contacto, int(conversacion["id"]))
 
     async def enviar_texto(self, sesion: SesionChat, texto: str) -> MensajeVisible | None:
-        return leer_mensaje(await self._pedir("enviar texto", "POST", self._mensajes(sesion), json={"content": texto}))
+        datos = await self._pedir("enviar texto", "POST", self._mensajes(sesion), json={"content": texto})
+        return _confirmado(datos)
 
     async def enviar_archivo(self, sesion: SesionChat, archivo: ArchivoRecibido) -> MensajeVisible | None:
         archivos = {"attachments[]": (archivo.nombre, archivo.contenido, archivo.tipo)}
-        return leer_mensaje(await self._pedir("enviar archivo", "POST", self._mensajes(sesion), files=archivos))
+        datos = await self._pedir("enviar archivo", "POST", self._mensajes(sesion), files=archivos)
+        return _confirmado(datos)
 
     async def mensajes(
         self, sesion: SesionChat, *, completo: bool = False, plazo: float = 10.0
@@ -120,8 +141,11 @@ class BandejaGateway:
                 if not crudos:
                     raise
                 break
+            if not isinstance(leido, list):
+                raise httpx.DecodingError("respuesta inesperada")
             pagina = cast("list[dict[str, Any]]", leido)
             crudos = pagina + crudos
             if len(pagina) < POR_PAGINA:
                 break
-        return [m for m in map(leer_mensaje, crudos) if m is not None]
+        with _formato_esperado():
+            return [m for m in map(leer_mensaje, crudos) if m is not None]

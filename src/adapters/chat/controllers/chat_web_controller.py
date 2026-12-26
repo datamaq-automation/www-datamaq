@@ -40,7 +40,7 @@ class DemasiadasConversacionesError(Exception):
 
 class EnvioFallidoError(Exception):
     """El CRM no confirmó el envío. `sesion`: la conversación que sí llegó a crear, para que el reintento la use.
-    `sin_crear`: es seguro que no quedó ninguna nueva. Si venció el plazo, el CRM pudo crearla igual."""
+    `sin_crear`: es seguro que no quedó ninguna nueva. Si se cortó a mitad de camino, el CRM pudo crearla igual."""
 
     def __init__(self, sesion: SesionChat | None, *, sin_crear: bool) -> None:
         super().__init__()
@@ -54,6 +54,13 @@ class Envio:
 
     sesion: SesionChat
     mensaje: dict[str, Any] | None
+
+
+def _no_lo_proceso(exc: Exception) -> bool:
+    """Un 504 o un corte después de conectar no dicen si el CRM llegó a procesar el pedido."""
+    if isinstance(exc, httpx.HTTPStatusError):
+        return exc.response.status_code != httpx.codes.GATEWAY_TIMEOUT
+    return isinstance(exc, (httpx.ConnectError, httpx.ConnectTimeout, ConversacionInexistenteError))
 
 
 def leer_sesion(cookie: str | None) -> SesionChat | None:
@@ -124,8 +131,7 @@ class ChatWebController:
                 mensaje = await enviar(nueva)
         except FALLAS_DEL_CRM as exc:
             logger.warning("[ChatWeb] Envío fallido: %s", type(exc).__name__)
-            vencido = isinstance(exc, (TimeoutError, httpx.TimeoutException))
-            raise EnvioFallidoError(nueva, sin_crear=nueva is None and not vencido) from None
+            raise EnvioFallidoError(nueva, sin_crear=nueva is None and _no_lo_proceso(exc)) from None
         return Envio(nueva, asdict(mensaje) if mensaje else None)
 
     async def enviar_texto(
