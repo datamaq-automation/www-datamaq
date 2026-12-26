@@ -24,5 +24,13 @@
     {% include 'partials/components/burbuja_icono.html' %}
 </button>
 <template data-chat-cta-icono>{{ icon_macro.bootstrap_icon('chat-dots-fill') }}</template>
+{# Va suelto y no en un módulo: es para cuando los módulos del sitio no se pueden cargar. #}
+<script>
+    window.addEventListener('error', (evento) => {
+        if (!evento.target?.src?.includes('/js/app.js')) return;
+        const boton = document.querySelector('.c-chat-fab');
+        boton?.addEventListener('click', () => window.location.assign(`https://wa.me/${boton.dataset.whatsappPhone}`));
+    }, true);
+</script>
 {% endif %}
 {% endmacro %}
