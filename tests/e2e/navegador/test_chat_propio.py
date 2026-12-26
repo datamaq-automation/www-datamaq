@@ -1,6 +1,7 @@
 """tests/e2e/navegador/test_chat_propio.py — El panel de chat como lo usa una persona, primero en celular."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import time
 from collections.abc import Generator
 
 import pytest
@@ -68,6 +69,32 @@ def test_conversar_con_opciones_y_retomar_al_volver(chatwoot: ChatwootFalso, abr
     pagina.reload(wait_until="load")
     pagina.locator(".c-chat-fab").click()
     expect(burbujas).to_have_count(5)
+
+
+def _claves(pagina: Page) -> set[str]:
+    return set(pagina.evaluate("[...Object.keys(localStorage), ...Object.keys(sessionStorage)]"))
+
+
+@pytest.mark.parametrize("consentimiento", ["accepted", "rejected"])
+def test_guarda_en_el_navegador_solo_lo_que_declara_privacidad(
+    chatwoot: ChatwootFalso, abrir: AbrirPagina, consentimiento: str
+) -> None:
+    """Si esto cambia, hay que corregir la sección 7 de /privacidad (data/content/legal.yaml)."""
+    chatwoot.respuestas = [{"texto": "Listo.", "content_attributes": {"datamaq_evento": "consulta_registrada"}}]
+    pagina = _abrir_chat(abrir, 390)
+    pagina.evaluate("c => { localStorage.setItem('userConsent', c); window.gtag = () => {}; }", consentimiento)
+    expect(pagina.locator(".c-chat__opcion")).to_have_count(len(LINEAS))
+    antes = _claves(pagina)
+    assert pagina.context.cookies() == []
+
+    _escribir(pagina, "Hola")
+    expect(pagina.locator(BURBUJAS)).to_have_count(2)
+    (cookie,) = pagina.context.cookies()
+    assert cookie.get("name") == "cw_conversation"
+    assert 364 < (cookie.get("expires", 0) - time.time()) / 86400 <= 365
+    ((_, conversacion),) = chatwoot.conversaciones
+    marca = {f"dm_chat_registrado_{conversacion}"} if consentimiento == "accepted" else set[str]()
+    assert _claves(pagina) - antes == marca
 
 
 def test_en_celular_ocupa_la_pantalla_y_atras_lo_cierra(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:

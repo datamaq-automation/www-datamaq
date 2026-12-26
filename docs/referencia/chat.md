@@ -35,7 +35,8 @@ En modo chat:
 Habla con `/api/chat` (`src/infrastructure/fastapi/routers/chat_routes.py`), y ese servidor con un canal de tipo API de Chatwoot. El identificador del canal nunca llega al navegador. Si no está configurado, `/api/chat/*` responde 404; si Chatwoot no responde o el identificador está mal, 502.
 
 - No descarga código, ni crea cookies, ni abre una conversación hasta que hace falta: el código llega con el primer clic y la conversación con el primer mensaje.
-- La cookie `cw_conversation` (365 días, `HttpOnly`) permite retomar la conversación. Contiene un secreto: quien la tiene puede leerla.
+- La cookie `cw_conversation` (365 días desde el último envío, `HttpOnly`) se crea con el primer mensaje y permite retomar la conversación. Contiene un secreto: quien la tiene puede leerla.
+- Con las cookies aceptadas, `sessionStorage` guarda `dm_chat_registrado_<conversación>` para medir cada consulta una sola vez. No guarda nada más; `/privacidad` (secciones 7 y 8) lo declara y `tests/e2e/navegador/test_chat_propio.py` lo comprueba.
 - Límites por IP: 20 envíos y 60 lecturas por minuto, y 5 conversaciones nuevas por hora.
 - Archivos: JPG, PNG, WebP y PDF de hasta 10 MB. Se comprueba que el contenido coincida con el tipo declarado.
 - Consulta si hay respuestas cada 2,5 segundos mientras se conversa, y cada vez menos si no pasa nada.
@@ -55,7 +56,7 @@ Lo que guarda en el navegador, según el código público de esa versión:
 | `localStorage` `chatwoot_available_agents_*`, `chatwoot_campaigns_*`, `chatwoot_most_read_articles_*` | El servidor de Chatwoot (iframe) | 24 horas |
 | `localStorage` `emoji-icon-picker.recent-emojis` | El servidor de Chatwoot (iframe) | Sin vencimiento |
 
-No se usan campañas ni `setUser()`, que crearían otras cookies. `/privacidad` declara estos datos: si cambia la versión de Chatwoot, hay que volver a revisar las dos cosas.
+No se usan campañas ni `setUser()`, que crearían otras cookies. `/privacidad` **no** declara los datos de esta tabla, porque describe el panel propio: antes de encender el widget hay que volver a agregarlos.
 
 ## Bot
 
