@@ -25,15 +25,17 @@ class AtenderFalla:
         self._ahora = ahora
         self._avisadas: dict[int, tuple[datetime, bool]] = {}
 
-    async def ejecutar(self, conversacion_id: int, error: str) -> bool:
-        """Devuelve si la conversación quedó abierta para una persona."""
+    async def ejecutar(self, conversacion_id: int, error: str) -> datetime | None:
+        """Devuelve cuándo quedó abierta para una persona, o None. Es la hora de antes del aviso, que puede demorar:
+        en el medio, la persona ya pudo devolvérsela al robot."""
         abierta = await self._abrir(conversacion_id)
         ahora = self._ahora()
+        derivada = ahora if abierta else None
         self._avisadas = {c: aviso for c, aviso in self._avisadas.items() if ahora - aviso[0] < ENTRE_AVISOS}
         previo = self._avisadas.get(conversacion_id)
         if previo is not None and (abierta or not previo[1]):
             self._avisadas[conversacion_id] = (previo[0], abierta)
-            return abierta
+            return derivada
         self._avisadas[conversacion_id] = (ahora, abierta)
         try:
             await self._avisos.avisar_falla(conversacion_id, error, abierta=abierta)
@@ -41,7 +43,7 @@ class AtenderFalla:
             # Sin aviso entregado no cuenta como avisada: el próximo mensaje lo vuelve a intentar.
             self._avisadas.pop(conversacion_id, None)
             logger.error("[Chat] NADIE FUE AVISADO de la conversación %s: %s", conversacion_id, type(exc).__name__)  # noqa: TRY400
-        return abierta
+        return derivada
 
     async def _abrir(self, conversacion_id: int) -> bool:
         try:
@@ -49,4 +51,6 @@ class AtenderFalla:
         except Exception as exc:  # noqa: BLE001
             logger.error("[Chat] La conversación %s quedó pendiente: %s", conversacion_id, type(exc).__name__)  # noqa: TRY400
             return False
+        # La misma línea que escribe AtenderMensaje: sin ella, medir_contencion la contaría como resuelta por el robot.
+        logger.info("[Chat] Vuelta: conversacion=%s derivada=si faqs=-", conversacion_id)
         return True

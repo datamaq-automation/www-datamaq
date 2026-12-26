@@ -46,7 +46,7 @@ En ambos casos el orden físico es el mismo: protección → contactor → motor
 
 ### Micro-desafío práctico
 
-> Tomá un motor de 7,5 kW / 380 V. Calculá su corriente nominal, elegí el rango de regulación de relé térmico que necesitás y verificá que el dial pueda ajustarse a ese valor. Después revisá un tablero real: ¿el térmico está regulado a la corriente de chapa o quedó en el tope?
+> Tomá un motor de 7,5 kW / 380 V. Calculá su corriente nominal, elegí el rango de regulación de relé térmico que necesitás y verificá que el dial pueda ajustarse a ese valor. Después pensá qué pasaría si el térmico quedara regulado en el tope y no en la corriente de chapa. No abras un tablero para comprobarlo: eso lo hace solo personal electricista habilitado.
 
 ### Resumen
 

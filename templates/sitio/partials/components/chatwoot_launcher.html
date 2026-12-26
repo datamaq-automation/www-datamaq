@@ -24,5 +24,7 @@
     {% include 'partials/components/burbuja_icono.html' %}
 </button>
 <template data-chat-cta-icono>{{ icon_macro.bootstrap_icon('chat-dots-fill') }}</template>
+{# Script clásico y sin `defer`: tiene que estar escuchando antes de que fallen los módulos. #}
+<script src="{{ url_para('static', path='js/chat/respaldo.js') }}?v={{ static_version() }}"></script>
 {% endif %}
 {% endmacro %}

@@ -6,8 +6,9 @@ import hashlib
 import hmac
 import json
 import logging
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
 import httpx
@@ -18,6 +19,8 @@ from src.application.chat.use_cases.atender_falla import AtenderFalla
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 
 VENTANA_FIRMA_SEGUNDOS = 300
+MEMORIA_DE_DERIVADAS = timedelta(seconds=VENTANA_FIRMA_SEGUNDOS)
+"""Pasado ese tiempo, un aviso atrasado ya no tiene firma válida."""
 
 
 def _tipo_de_error(exc: Exception) -> str:
@@ -53,12 +56,21 @@ class _Turno:
 class ChatwootWebhookController:
     """Verifica la firma de Chatwoot y atiende el evento; nunca lanza hacia afuera."""
 
-    def __init__(self, secreto: str, atender: AtenderMensaje, falla: AtenderFalla, logger: logging.Logger) -> None:
+    def __init__(
+        self,
+        secreto: str,
+        atender: AtenderMensaje,
+        falla: AtenderFalla,
+        logger: logging.Logger,
+        ahora: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ) -> None:
         self._secreto = secreto.encode()
         self._atender = atender
         self._falla = falla
         self._logger = logger
         self._turnos: dict[int, _Turno] = {}
+        self._ahora = ahora
+        self._derivadas: dict[int, datetime] = {}
 
     def firma_valida(self, cuerpo: bytes, marca_de_tiempo: str | None, firma: str | None, ahora: float) -> bool:
         """Chatwoot firma `"<timestamp>.<cuerpo>"` con HMAC-SHA256 y manda `sha256=<hex>`; no impone ventana de tiempo."""
@@ -84,6 +96,22 @@ class ChatwootWebhookController:
             if not turno.usos:
                 self._turnos.pop(conversacion_id, None)
 
+    async def _derivar_por_falla(self, turno: _Turno, conversacion_id: int, error: str) -> None:
+        derivada = await self._falla.ejecutar(conversacion_id, error)
+        turno.derivada = derivada is not None
+        if derivada is not None:
+            self._derivadas[conversacion_id] = derivada
+
+    def _es_anterior_a_la_derivacion(self, turno: _Turno, entrada: EntradaChat) -> bool:
+        """Un aviso atrasado trae el estado viejo (`pending`). Si la conversación cambió después de derivarla y está
+        pendiente, es porque una persona se la devolvió al robot."""
+        ahora = self._ahora()
+        self._derivadas = {c: d for c, d in self._derivadas.items() if ahora - d < MEMORIA_DE_DERIVADAS}
+        derivada = self._derivadas.get(entrada.conversacion_id)
+        if derivada is None or entrada.modificada is None:
+            return turno.derivada
+        return entrada.modificada <= derivada
+
     async def procesar(self, cuerpo: bytes) -> str:
         datos: Any = None
         try:
@@ -95,13 +123,13 @@ class ChatwootWebhookController:
             if numero is not None:
                 async with self._turno(numero) as turno:
                     if not turno.derivada:
-                        turno.derivada = await self._falla.ejecutar(numero, "mensaje ilegible")
+                        await self._derivar_por_falla(turno, numero, "mensaje ilegible")
             return "payload_invalido"
         entrada = interpretar(evento)
         if not isinstance(entrada, EntradaChat):
             return f"ignorado:{entrada}"
         async with self._turno(entrada.conversacion_id) as turno:
-            if turno.derivada:
+            if self._es_anterior_a_la_derivacion(turno, entrada):
                 return "ignorado:conversacion_derivada"
             try:
                 return await self._atender.ejecutar(entrada)
@@ -109,5 +137,5 @@ class ChatwootWebhookController:
                 error = _tipo_de_error(exc)
                 self._logger.error("[Chat] Fallo atendiendo conversación %s: %s", entrada.conversacion_id, error)  # noqa: TRY400
                 # Chatwoot ya recibió el 202 y no va a reintentar: sin esto, nadie se entera.
-                turno.derivada = await self._falla.ejecutar(entrada.conversacion_id, error)
+                await self._derivar_por_falla(turno, entrada.conversacion_id, error)
                 return "error"

@@ -4,8 +4,9 @@ Pruebas unitarias para scripts/deploy-server.sh y .github/workflows/deploy.yml.
 Verifica:
 1. Sintaxis de bash válida en scripts/deploy-server.sh.
 2. Definición explícita de DEPLOY_HEALTH_URL en deploy.yml (parseando el YAML, no el texto).
-3. Presencia de la comprobación previa de importación (src.infrastructure.fastapi.app) antes de systemctl restart.
-4. Lógica de verificación de salud local (código HTTP y x-commit-sha) y detección de mismatch.
+3. Corrida completa del script con un servidor falso: reintentos, rollback y comprobaciones antes de reiniciar.
+
+Las comprobaciones en sí se prueban en tests/unit/test_comprobar_despliegue.py.
 
 Decisión: decisions/2026-10-27_cd-health-check-robusto.md
 Issue: datamaq-automation/datamaq#82
@@ -15,6 +16,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, cast
 
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -179,48 +181,106 @@ def test_guard_comentado_no_cuenta() -> None:
     assert not _guard_main_activo(comentado)
 
 
-def test_deploy_server_script_contains_pre_restart_import_check() -> None:
-    """Verifica que el script corte la ejecución si falla la importación antes del restart."""
-    script_path = REPO_ROOT / "scripts" / "deploy-server.sh"
-    content = script_path.read_text(encoding="utf-8")
-
-    assert "import src.infrastructure.fastapi.app" in content
-    assert "systemctl restart" in content
-    # Asegurar que la importación ocurra antes del reinicio del servicio
-    import_idx = content.find("import src.infrastructure.fastapi.app")
-    restart_idx = content.find('sudo systemctl restart "$DEPLOY_SERVICE_NAME"')
-    assert import_idx != -1
-    assert restart_idx != -1
-    assert import_idx < restart_idx, "La comprobación de importación debe preceder al reinicio"
+COMMIT_NUEVO = "b" * 40
+COMMIT_ANTERIOR = "a" * 40
 
 
-def test_deploy_server_script_checks_x_commit_sha_and_removes_masked_000() -> None:
-    """Verifica que se valide x-commit-sha y no exista el enmascaramiento '|| echo 000'."""
-    script_path = REPO_ROOT / "scripts" / "deploy-server.sh"
-    content = script_path.read_text(encoding="utf-8")
+def _desplegar(tmp_path: Path, **falla: str) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+    """Corre el script entero con ssh, git, systemctl y Python falsos. Devuelve el proceso y lo que se llamó.
 
-    assert '|| echo "000"' not in content
-    assert "|| echo 000" not in content
-    assert "x-commit-sha" in content
-    assert "check_local_health" in content
+    `falla` puede llevar `importar`, `sitio` (cualquier valor) y `salud_nuevo` o `salud_anterior`: cuántos
+    intentos seguidos fallan con ese commit.
+    """
+    repo, bin_dir = tmp_path / "repo", tmp_path / "bin"
+    venv = repo / ".venv" / "bin"
+    for carpeta in (repo / ".git", repo / "src/infrastructure/cli", venv, bin_dir):
+        carpeta.mkdir(parents=True)
+    (repo / "src/infrastructure/cli/comprobar_despliegue.py").touch()
+    (repo / "commit").write_text(COMMIT_ANTERIOR, encoding="utf-8")
+    registro = tmp_path / "registro"
+    anotar = f'echo "$(basename "$0") $*" >> "{registro}"\n'
+    python = f"""{anotar}
+[ "$1" = "-m" ] && {{ mkdir -p "$PUBLIC_DIR"; exit 0; }}
+case "$2" in
+    importar) [ -z "{falla.get("importar", "")}" ] ;;
+    sitio) [ -z "{falla.get("sitio", "")}" ] ;;
+    salud)
+        case "$4" in b*) tope={falla.get("salud_nuevo", "0")} ;; *) tope={falla.get("salud_anterior", "0")} ;; esac
+        n=$(cat "{tmp_path}/n-$4" 2>/dev/null || echo 0); echo $((n + 1)) > "{tmp_path}/n-$4"
+        [ "$n" -ge "$tope" ] ;;
+esac
+"""
+    git = f"""{anotar}
+case "$1" in
+    rev-parse) cat commit ;;
+    pull) printf {COMMIT_NUEVO} > commit ;;
+    reset) printf '%s' "$3" > commit; rm -f src/infrastructure/cli/comprobar_despliegue.py ;;
+esac
+"""
+    ejecutables = {
+        bin_dir / "ssh": 'while [ "${1#DEPLOY_}" = "$1" ]; do shift; done\nexec env "$@"\n',
+        bin_dir / "git": git,
+        bin_dir / "sudo": anotar,
+        bin_dir / "systemctl": anotar,
+        bin_dir / "sleep": "exit 0\n",
+        bin_dir / "python3": anotar,
+        venv / "pip": anotar,
+        venv / "alembic": anotar,
+        venv / "python3": python,
+    }
+    for ruta, cuerpo in ejecutables.items():
+        ruta.write_text(f"#!/bin/bash\n{cuerpo}", encoding="utf-8")
+        ruta.chmod(0o755)
+    entorno = {
+        "PATH": f"{bin_dir}:/usr/bin:/bin",
+        "DEPLOY_SSH_HOST": "servidor.example.test",
+        "DEPLOY_SSH_PORT": "22",
+        "DEPLOY_SSH_USER": "despliegue",
+        "DEPLOY_REMOTE_DIR": str(repo),
+        "DEPLOY_SERVICE_NAME": "sitio-de-prueba",
+    }
+    script = REPO_ROOT / "scripts" / "deploy-server.sh"
+    res = subprocess.run(["bash", str(script)], capture_output=True, text=True, env=entorno, cwd=tmp_path, check=False)
+    return res, registro.read_text(encoding="utf-8").splitlines()
 
 
-def test_deploy_server_script_handles_verified_rollback() -> None:
-    """Verifica que el rollback sea comprobado y reporte error explícito si falla."""
-    script_path = REPO_ROOT / "scripts" / "deploy-server.sh"
-    content = script_path.read_text(encoding="utf-8")
-
-    assert "CRITICAL ERROR: El rollback" in content
-    assert "ROLLBACK_OK" in content
+REINICIO = "sudo systemctl restart sitio-de-prueba"
+ROLLBACK = f"git reset --hard {COMMIT_ANTERIOR}"
+PURGA = "python3 scripts/purge_cloudflare.py"
 
 
-def test_deploy_server_script_contains_browser_ua_smoke_test() -> None:
-    """Verifica que la prueba de humo pública use User-Agent de navegador y compruebe x-robots-tag."""
-    script_path = REPO_ROOT / "scripts" / "deploy-server.sh"
-    content = script_path.read_text(encoding="utf-8")
+def test_despliegue_espera_a_que_el_servicio_arranque(tmp_path: Path) -> None:
+    """Un primer intento fallido no termina el despliegue: reintenta."""
+    res, llamadas = _desplegar(tmp_path, salud_nuevo="3")
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "en el intento 4" in res.stdout
+    assert llamadas.count(REINICIO) == 1
+    assert ROLLBACK not in llamadas
+    assert llamadas[-1] == PURGA
 
-    assert "Mozilla/5.0" in content
-    assert "x-robots-tag" in content
+
+def test_despliegue_que_no_responde_vuelve_al_commit_anterior(tmp_path: Path) -> None:
+    """El rollback se comprueba aunque el commit anterior no tenga el comprobador."""
+    res, llamadas = _desplegar(tmp_path, salud_nuevo="99", salud_anterior="1")
+    assert res.returncode == 1
+    assert "ejecutado y verificado exitosamente" in res.stdout
+    assert llamadas.count(REINICIO) == 2
+    assert ROLLBACK in llamadas
+    assert PURGA not in llamadas
+
+
+def test_rollback_que_tampoco_responde_se_avisa(tmp_path: Path) -> None:
+    res, _ = _desplegar(tmp_path, salud_nuevo="99", salud_anterior="99")
+    assert res.returncode == 1
+    assert "CRITICAL ERROR: El rollback" in res.stdout
+
+
+@pytest.mark.parametrize("falla", ["importar", "sitio"])
+def test_no_se_reinicia_si_falla_una_comprobacion_previa(tmp_path: Path, falla: str) -> None:
+    res, llamadas = _desplegar(tmp_path, **{falla: "sí"})
+    assert res.returncode == 1
+    assert ROLLBACK in llamadas
+    assert REINICIO not in llamadas
 
 
 def test_deploy_yml_defines_health_url_explicitly() -> None:

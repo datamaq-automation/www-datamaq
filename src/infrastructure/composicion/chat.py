@@ -26,6 +26,7 @@ from src.infrastructure.composicion.leads import (
     get_lead_repository,
     get_notification_gateway,
 )
+from src.infrastructure.composicion.segundo_plano import segundo_plano
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
@@ -52,7 +53,7 @@ def obtener_controlador_chat() -> ChatwootWebhookController | None:
     atender = AtenderMensaje(
         responder=crear_responder(),
         conversaciones=conversaciones,
-        submit_lead=crear_submit_lead(get_lead_repository(), get_notification_gateway()),
+        submit_lead=crear_submit_lead(get_lead_repository(), get_notification_gateway(), segundo_plano.lanzar),
         ahora=lambda: datetime.now(UTC),
     )
     falla = AtenderFalla(conversaciones, AvisoPorCorreo(crear_correo()), ahora=lambda: datetime.now(UTC))

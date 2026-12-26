@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any, cast
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -22,6 +23,8 @@ class ConversacionDTO(_Base):
     id: int
     status: str | None = None
     custom_attributes: dict[str, Any] = Field(default_factory=dict[str, Any])
+    updated_at: Any = None
+    """Segundos. Sin tipo a propósito: otro formato no puede volver ilegible el mensaje."""
 
 
 class EventoChatwootDTO(_Base):
@@ -48,6 +51,15 @@ class EntradaChat:
     atributos: dict[str, Any]
     desde_seleccion: bool
     con_adjunto: bool = False
+    modificada: datetime | None = None
+    """Cuándo cambió por última vez la conversación: dice de cuándo es el estado que trae el aviso."""
+
+
+def _fecha(segundos: Any) -> datetime | None:
+    try:
+        return datetime.fromtimestamp(segundos, UTC)
+    except (TypeError, ValueError, OverflowError, OSError):
+        return None
 
 
 def _valor_elegido(content_attributes: dict[str, Any]) -> str:
@@ -70,7 +82,15 @@ def _de_mensaje(evento: EventoChatwootDTO, conversacion: ConversacionDTO, remite
     con_adjunto = bool(evento.attachments)
     if not texto and not con_adjunto:
         return "sin_texto"
-    return EntradaChat(conversacion.id, str(evento.id), texto, conversacion.custom_attributes, False, con_adjunto)
+    return EntradaChat(
+        conversacion.id,
+        str(evento.id),
+        texto,
+        conversacion.custom_attributes,
+        False,
+        con_adjunto,
+        _fecha(conversacion.updated_at),
+    )
 
 
 def _de_seleccion(evento: EventoChatwootDTO, conversacion: ConversacionDTO) -> EntradaChat | str:
@@ -79,7 +99,14 @@ def _de_seleccion(evento: EventoChatwootDTO, conversacion: ConversacionDTO) -> E
     elegido = _valor_elegido(evento.content_attributes)
     if not elegido:
         return "sin_seleccion"
-    return EntradaChat(conversacion.id, f"u{evento.id}", elegido, conversacion.custom_attributes, True)
+    return EntradaChat(
+        conversacion.id,
+        f"u{evento.id}",
+        elegido,
+        conversacion.custom_attributes,
+        True,
+        modificada=_fecha(conversacion.updated_at),
+    )
 
 
 def interpretar(evento: EventoChatwootDTO) -> EntradaChat | str:
