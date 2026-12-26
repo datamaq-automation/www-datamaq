@@ -37,9 +37,17 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
     const abierto = () => !panel.hidden;
     const irAlFinal = () => { ui.mensajes.scrollTop = ui.mensajes.scrollHeight; };
 
-    /** @param {boolean} falla */
+    /**
+     * Al recuperarse borra solo su propio aviso: el de un archivo no admitido sigue hasta la próxima acción.
+     * @param {boolean} falla
+     */
     const mostrarFalla = (falla) => {
-        ui.error.textContent = falla ? textos.errorConexion ?? '' : '';
+        const aviso = textos.errorConexion ?? '';
+        if (falla) {
+            ui.error.textContent = aviso;
+        } else if (ui.error.textContent === aviso) {
+            ui.error.textContent = '';
+        }
         ui.whatsapp.hidden = !falla;
     };
 
@@ -110,6 +118,7 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
             archivos: archivo ? [{ nombre: archivo, url: '' }] : [],
             marca: '',
         };
+        ui.error.textContent = '';
         const burbuja = crearBurbuja(provisorio, 'enviando');
         ui.mensajes.append(burbuja);
         pintarOpciones(ui.opciones, [], mandarTexto);
