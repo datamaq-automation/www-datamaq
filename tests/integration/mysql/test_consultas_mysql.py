@@ -217,7 +217,8 @@ async def test_el_modelo_y_las_migraciones_tienen_los_mismos_largos(consultar: C
         ("llamame al 11 5555-1234 9 a 17 hs", None),
         ("El CUIT de la empresa es 20-12345678-3", None),
         ("+54  (9)  (011)  5555 - 12 34   ", "+54901155551234"),
-        ("0054 / 9 / 11 / 5555 - 1234      ", "005491155551234"),
+        ("0054  (9)  (11)  5555 - 1234      ", "005491155551234"),
+        ("4255 - 1234   /   35              ", None),
     ],
 )
 async def test_un_contacto_largo_no_se_convierte_en_un_numero_falso(
