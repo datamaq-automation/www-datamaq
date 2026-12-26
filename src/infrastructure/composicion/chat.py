@@ -26,7 +26,7 @@ from src.infrastructure.composicion.leads import (
     get_lead_repository,
     get_notification_gateway,
 )
-from src.infrastructure.segundo_plano import segundo_plano
+from src.infrastructure.composicion.segundo_plano import segundo_plano
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
