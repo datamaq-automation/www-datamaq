@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any, cast
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -36,6 +37,8 @@ class EventoChatwootDTO(_Base):
     private: bool | None = False
     sender: RemitenteDTO | None = None
     conversation: ConversacionDTO | None = None
+    created_at: Any = None
+    """Sin tipo a propósito: una fecha con otro formato no puede volver ilegible el mensaje."""
 
 
 @dataclass(frozen=True)
@@ -48,6 +51,18 @@ class EntradaChat:
     atributos: dict[str, Any]
     desde_seleccion: bool
     con_adjunto: bool = False
+    creado: datetime | None = None
+
+
+def _fecha(valor: Any) -> datetime | None:
+    """Chatwoot manda ISO 8601 o segundos, según el evento."""
+    try:
+        if isinstance(valor, int | float):
+            return datetime.fromtimestamp(valor, UTC)
+        fecha = datetime.fromisoformat(str(valor))
+    except (ValueError, OverflowError, OSError):
+        return None
+    return fecha if fecha.tzinfo else fecha.replace(tzinfo=UTC)
 
 
 def _valor_elegido(content_attributes: dict[str, Any]) -> str:
@@ -70,7 +85,15 @@ def _de_mensaje(evento: EventoChatwootDTO, conversacion: ConversacionDTO, remite
     con_adjunto = bool(evento.attachments)
     if not texto and not con_adjunto:
         return "sin_texto"
-    return EntradaChat(conversacion.id, str(evento.id), texto, conversacion.custom_attributes, False, con_adjunto)
+    return EntradaChat(
+        conversacion.id,
+        str(evento.id),
+        texto,
+        conversacion.custom_attributes,
+        False,
+        con_adjunto,
+        _fecha(evento.created_at),
+    )
 
 
 def _de_seleccion(evento: EventoChatwootDTO, conversacion: ConversacionDTO) -> EntradaChat | str:
