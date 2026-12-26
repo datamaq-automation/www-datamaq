@@ -243,6 +243,26 @@ async def test_un_aviso_atrasado_no_se_contesta_y_lo_que_llega_despues_si(evento
     assert not (await robot.procesar(_aviso(57, despues))).startswith("ignorado")
 
 
+async def test_si_la_devuelven_mientras_sale_el_correo_el_robot_vuelve_a_contestar() -> None:
+    reloj, pasarela = [AHORA], Servidor(200, 500).pasarela()
+    avisos = AsyncMock()
+    devuelta = _mensaje("Hola", numero=56, modificada=(AHORA + timedelta(seconds=5)).timestamp())
+    en_espera: list[asyncio.Task[str]] = []
+
+    async def _correo_lento(*_: Any, **__: Any) -> None:
+        en_espera.append(asyncio.create_task(robot.procesar(devuelta)))
+        await asyncio.sleep(0)
+        reloj[0] += timedelta(seconds=20)
+
+    avisos.avisar_falla.side_effect = _correo_lento
+    atender = AtenderMensaje(ResponderPorReglas(), pasarela, AsyncMock(), lambda: reloj[0])
+    falla = AtenderFalla(pasarela, avisos, lambda: reloj[0])
+    robot = ChatwootWebhookController("secreto", atender, falla, logging.getLogger("prueba.chat"), lambda: reloj[0])
+    assert await robot.procesar(_mensaje()) == "error"
+    assert not (await en_espera[0]).startswith("ignorado")
+    assert not (await robot.procesar(devuelta)).startswith("ignorado")
+
+
 async def test_una_fecha_con_otro_formato_no_impide_atender() -> None:
     assert await _robot(Servidor(), Correo()).procesar(_mensaje(modificada="ayer")) == "saludado"
 
@@ -314,7 +334,7 @@ async def test_el_ultimo_estado_conocido_decide_si_se_avisa_de_nuevo() -> None:
     conversaciones, avisos = AsyncMock(), AvisosEnMemoria()
     conversaciones.derivar.side_effect = [httpx.ConnectError("x"), None, httpx.ConnectError("x")]
     falla = AtenderFalla(conversaciones, avisos, lambda: AHORA)
-    assert [await falla.ejecutar(12, "HTTP 500") for _ in range(3)] == [False, True, False]
+    assert [await falla.ejecutar(12, "HTTP 500") for _ in range(3)] == [None, AHORA, None]
     assert avisos.avisadas == [12, 12]
 
 

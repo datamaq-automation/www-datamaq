@@ -39,7 +39,7 @@ content: |
   * **Cantidad y duración de cada parada**, incluidas las de tres minutos que nunca llegan a la planilla.
   * **Distribución horaria de las paradas**, que es lo que revela patrones: paradas concentradas en el cambio de turno, después del almuerzo, o siempre en el mismo momento del ciclo.
 
-  Esto no requiere ninguna señal del control de la máquina. Se instala el analizador o el gateway sobre el tablero y listo.
+  Esto no requiere ninguna señal del control de la máquina. El analizador o el gateway lo instala en el tablero personal electricista habilitado.
 
   El límite es la **causa** de la parada. La medición te dice que la máquina estuvo doce minutos detenida a las 14:20; no te dice si fue cambio de formato, falta de material o rotura. Para eso hace falta una señal de estado o una carga manual, pero acotada: en lugar de reconstruir el turno entero de memoria, el operario clasifica paradas que el sistema ya detectó y ya midió.
 
@@ -83,7 +83,7 @@ content: |
 
   El error habitual es intentar el OEE completo desde el día uno, atarlo a una carga manual pesada y abandonarlo en dos meses. La secuencia que funciona es incremental:
 
-  1. **Instrumentar el tablero y medir disponibilidad.** Sin tocar la máquina, sin pedirle nada a nadie. En una semana ya tenés el mapa real de paradas y microparadas.
+  1. **Instrumentar el tablero y medir disponibilidad.** Sin tocar la máquina. El montaje en el tablero lo hace personal electricista habilitado. En una semana ya tenés el mapa real de paradas y microparadas.
   2. **Mostrar ese dato en planta.** Antes de agregar complejidad, que el número se use.
   3. **Sumar el conteo** por la vía menos invasiva que exista en ese equipo.
   4. **Recién entonces incorporar la calidad**, con la carga más liviana posible.

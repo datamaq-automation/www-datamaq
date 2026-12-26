@@ -82,7 +82,7 @@ content: |
   El cambio se pide por escrito a la distribuidora y cada valor contratado rige por ciclos de 12 meses. Antes de pedirlo conviene:
 
   1. **Juntar 12 meses de facturas:** potencia contratada y adquirida de cada mes.
-  2. **Medir en el tablero** si la demanda varía mucho o si hay cambios de máquinas o turnos.
+  2. **Pedir una medición de la demanda** si varía mucho o si hay cambios de máquinas o turnos. La instalación del equipo la hace solo personal electricista habilitado.
   3. **Comunicar por escrito a la distribuidora** el nuevo valor.
 
   Si además del sobredimensionamiento hay picos que conviene acotar, el **Powermeter Automate** permite contratar una potencia más ajustada con respaldo: monitorea la demanda dentro de la ventana de 15 minutos y desconecta cargas no críticas antes de que el intervalo se cierre por encima del umbral.
