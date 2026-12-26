@@ -64,7 +64,7 @@ El webhook es `/integraciones/chatwoot/webhook`. Responde 202 y atiende en segun
 
 **Recorrido:** contacto → línea de servicio → localidad → nombre → empresa → descripción → una persona. Omite lo que ya sabe: la línea y la localidad si las trae la página, y la descripción si el primer mensaje ya contaba la consulta. Las líneas están en `src/domain/chat/entities.py`. Si alguien pide una persona, deriva enseguida.
 
-**Registro en dos tiempos:** con el teléfono o el email ya se guarda la consulta y sale el aviso interno. Al derivar se completan los demás datos en la misma consulta, sin un segundo aviso.
+**Registro en dos tiempos:** con el teléfono o el email ya se guarda la consulta y sale el aviso interno, sin que la respuesta lo espere. Si el proceso se reinicia antes de mandarlo, lo manda el reintento de avisos pendientes. Al derivar se completan los demás datos en la misma consulta, sin un segundo aviso.
 
 **Al derivar**, la conversación pasa a «abierta», con la etiqueta de la línea y una prioridad: alta si habla de una parada, un corte o una multa; baja si está fuera de alcance; media en el resto. El cierre promete una respuesta dentro de un día hábil, a cualquier hora.
 

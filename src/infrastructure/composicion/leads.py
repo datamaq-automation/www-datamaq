@@ -16,7 +16,7 @@ from src.adapters.leads.gateways.telegram_notification_gateway import (
 )
 from src.application.leads.use_cases.anonimizar_leads import AnonimizarLeadsUseCase
 from src.application.leads.use_cases.outbox_processor import OutboxNotificationProcessor
-from src.application.leads.use_cases.submit_lead import SubmitLeadUseCase
+from src.application.leads.use_cases.submit_lead import Diferir, SubmitLeadUseCase
 from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.infrastructure.persistence.repositories.lead_repository_mysql import LeadRepositorySQL, cerrar_engine
 from src.infrastructure.settings import config
@@ -98,9 +98,11 @@ def get_notification_gateway() -> NotificationGateway:
     return CompositeNotificationGateway(active_gateways, logger=logger)
 
 
-def crear_submit_lead(repository: LeadRepository, notification_gateway: NotificationGateway) -> SubmitLeadUseCase:
-    """Recibe los puertos ya armados, para que cada entrada decida cómo obtenerlos."""
-    return SubmitLeadUseCase(repository=repository, notification_gateway=notification_gateway)
+def crear_submit_lead(
+    repository: LeadRepository, notification_gateway: NotificationGateway, diferir: Diferir | None = None
+) -> SubmitLeadUseCase:
+    """Recibe los puertos ya armados, para que cada entrada decida cómo obtenerlos y si espera los avisos."""
+    return SubmitLeadUseCase(repository=repository, notification_gateway=notification_gateway, diferir=diferir)
 
 
 def get_outbox_processor() -> OutboxNotificationProcessor:

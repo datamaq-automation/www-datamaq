@@ -3,6 +3,7 @@
 
 import logging
 import re
+from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -12,6 +13,8 @@ from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.domain.leads.value_objects import ContactInfo, DuplicateSubmissionError, LeadSubmissionResult
 
 logger = logging.getLogger(__name__)
+
+Diferir = Callable[[Coroutine[Any, Any, object]], None]
 
 # Respaldo de deduplicación para clientes sin submissionKey (decisión 2026-11-23).
 VENTANA_DEDUPE_RESPALDO = timedelta(minutes=10)
@@ -161,9 +164,12 @@ class SubmitLeadUseCase:
         self,
         repository: LeadRepository,
         notification_gateway: NotificationGateway,
+        diferir: Diferir | None = None,
     ) -> None:
+        """Con `diferir`, los avisos salen después de devolver el resultado (el chat no los espera)."""
         self._repository = repository
         self._notification_gateway = notification_gateway
+        self._diferir = diferir
 
     async def _verificar_duplicado_respaldo(self, input_data: SubmitLeadInput) -> LeadSubmissionResult | None:
         """Comprueba duplicados recientes cuando el cliente no envió submissionKey."""
@@ -291,6 +297,11 @@ class SubmitLeadUseCase:
         outbox_id, persisted, respuesta_duplicado = await self._persistir_con_outbox(lead, payload, input)
         if respuesta_duplicado is not None:
             return respuesta_duplicado
+
+        # Solo si quedó en el outbox: ante un reinicio, el worker lo manda. Si no, este aviso es el único registro.
+        if self._diferir is not None and outbox_id is not None:
+            self._diferir(self._notificar_y_actualizar_outbox(payload, outbox_id))
+            return LeadSubmissionResult(status="success", lead_id=f"lead_{lead.id}", notifications=[], errors=[])
 
         errors: list[str] = [] if persisted else ["persistencia_fallida"]
         notifications, notif_errors = await self._notificar_y_actualizar_outbox(payload, outbox_id)
