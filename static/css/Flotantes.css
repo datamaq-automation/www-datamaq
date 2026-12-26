@@ -36,7 +36,8 @@ body.has-consent-banner .app-shell .c-flotantes {
 }
 
 @media (max-width: 767.98px) {
-    body.has-consent-banner.accion-principal-a-la-vista .c-flotantes {
+    body.has-consent-banner.accion-principal-a-la-vista .c-flotantes,
+    body.flotante-cede:not(.has-consent-banner) .c-flotantes { /* static/js/navegacion/flotantes.js */
         visibility: hidden;
     }
 }
