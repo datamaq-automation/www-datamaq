@@ -14,6 +14,7 @@ from starlette.exceptions import HTTPException
 
 from src.application.leads.use_cases.outbox_processor import MARGEN_ENVIO_EN_CURSO_S
 from src.infrastructure.composicion.chat import comprobar_chat
+from src.infrastructure.composicion.segundo_plano import segundo_plano
 from src.infrastructure.fastapi.dependencies import CachedStaticFiles, data_service
 from src.infrastructure.fastapi.metrics import metrics_middleware
 from src.infrastructure.fastapi.middleware import (
@@ -88,6 +89,7 @@ async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
     try:
         yield
     finally:
+        await segundo_plano.esperar()
         for tarea in (worker_task, purge_task, chat_task):
             if tarea and not tarea.done():
                 tarea.cancel()

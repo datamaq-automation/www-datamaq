@@ -50,6 +50,18 @@ def test_no_se_descarga_nada_del_chat_antes_del_clic(chatwoot: ChatwootFalso, ab
     assert "chatwoot-token" not in pagina.content()
 
 
+@pytest.mark.parametrize("modulo", ["app.js", "chat/arranque.js"])
+def test_sin_el_javascript_del_sitio_el_boton_lleva_a_whatsapp(
+    chatwoot: ChatwootFalso, abrir: AbrirPagina, modulo: str
+) -> None:
+    pagina = abrir("/", 390, variante="chat_propio")
+    pagina.route("https://wa.me/**", lambda r: r.fulfill(body="WhatsApp"))
+    pagina.route(f"**/static/js/{modulo}*", lambda r: r.abort())
+    pagina.reload(wait_until="load")
+    pagina.locator(".c-chat-fab").click()
+    pagina.wait_for_url("https://wa.me/*")
+
+
 def test_conversar_con_opciones_y_retomar_al_volver(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:
     chatwoot.respuestas = [
         {"texto": "¿Sobre qué servicio es?", "content_attributes": OPCIONES},
@@ -189,6 +201,20 @@ def test_con_el_teclado_abierto_se_sigue_viendo_la_conversacion(chatwoot: Chatwo
     caja = pagina.locator("[data-chat-mensajes]").bounding_box()
     assert caja is not None
     assert caja["height"] >= 80
+
+
+def test_con_el_teclado_abierto_el_saludo_se_lee_entero(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:
+    pagina = _abrir_chat(abrir, 390)
+    expect(pagina.locator(".c-chat__opcion")).to_have_count(len(LINEAS))
+    pagina.set_viewport_size({"width": 360, "height": 440})
+    pagina.locator("[data-chat-mensajes]").evaluate("e => { e.scrollTop = e.scrollHeight; }")
+    lista = pagina.locator("[data-chat-mensajes]").bounding_box()
+    saludo = pagina.locator("[data-chat-saludo]").bounding_box()
+    assert lista is not None
+    assert saludo is not None
+    assert lista["y"] <= saludo["y"]
+    assert saludo["y"] + saludo["height"] <= lista["y"] + lista["height"]
+    pagina.set_viewport_size({"width": 390, "height": 844})
 
 
 def test_el_bot_habla_primero_sin_crear_una_conversacion(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:
