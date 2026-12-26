@@ -74,10 +74,15 @@ def contacto_en(texto: str) -> str:
     return ""
 
 
+_FECHA_O_DNI = re.compile(r"\d{1,2}([-./ ])\d{1,2}\1\d{2,4}|\d{4}([-./ ])\d{1,2}\2\d{1,2}|\d{1,3}(\.\d{3})+")
+
+
 def contacto_sin_robot(texto: str) -> str:
     """Con el CRM caído no se puede repreguntar: también vale un número suelto sin característica."""
     limpio = texto.strip()
-    suelto = re.fullmatch(r"[\d\s()+.-]+", limpio) and not _CUIT.fullmatch(limpio)
+    suelto = (
+        re.fullmatch(r"[\d\s()+.-]+", limpio) and not _CUIT.fullmatch(limpio) and not _FECHA_O_DNI.fullmatch(limpio)
+    )
     return contacto_en(texto) or (limpio if suelto and 8 <= len(re.sub(r"\D", "", limpio)) <= 13 else "")
 
 

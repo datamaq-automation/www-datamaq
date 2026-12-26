@@ -14,7 +14,7 @@
  *   marca: string
  * }} MensajeChat
  * @typedef {{ conversacion: number | null, mensajes: MensajeChat[] }} Lectura
- * @typedef {{ conversacion: number | null, mensaje: MensajeChat | null, registrada?: boolean }} Envio
+ * @typedef {{ conversacion: number | null, mensaje: MensajeChat | null, registrada?: boolean, contacto?: string }} Envio
  *   `registrada`: el CRM no respondió, pero la consulta quedó guardada porque la persona dejó un contacto.
  */
 

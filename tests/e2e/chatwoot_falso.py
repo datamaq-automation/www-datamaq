@@ -44,6 +44,9 @@ class ChatwootFalso:
         self.falla: httpx.Response | None = None
         """Lo que contesta el proxy en lugar del CRM: un 502, una página de mantenimiento."""
         self.demora = 0.0
+        self.falla_al_enviar = False
+        self.guarda_igual = False
+        """Con `falla_al_enviar`: el CRM recibió el mensaje, pero la confirmación no llegó."""
         self.plazo = 6.0
         self.consultas = ConsultasFalsas()
         self._id = 100
@@ -95,6 +98,10 @@ class ChatwootFalso:
         if pedido.method == "GET":
             antes = int(pedido.url.params.get("before") or 2**31)
             return httpx.Response(200, json=[m for m in self.conversaciones[clave] if m["id"] < antes][-20:])
+        if self.falla_al_enviar:
+            if self.guarda_igual:
+                self._recibir(clave, pedido)
+            raise httpx.ReadTimeout("tarde")
         return httpx.Response(200, json=self._recibir(clave, pedido))
 
     def controlador(self) -> ChatWebController:

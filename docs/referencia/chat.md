@@ -113,7 +113,7 @@ Que la cuenta exista, el secreto del webhook y el robot asignado al canal se com
 
 El sitio corta cada operación a los 6 segundos (12 si es un archivo). La persona ve su mensaje con un botón para reintentar y un enlace a WhatsApp que queda a la vista mientras haya algo sin enviar. Un reintento fallido no gasta el cupo de conversaciones.
 
-Si lo que escribió trae un teléfono o un email, la consulta se guarda en la base de la web, con los mensajes anteriores que no llegaron, y sale el aviso habitual. El comentario aclara que no está en la bandeja. Hasta 5 por hora y por IP. Pasa lo mismo si el CRM se cae cuando el bot atiende el mensaje con el contacto.
+Si lo que escribió trae un teléfono o un email, la consulta se guarda en la base de la web, con los mensajes anteriores que no llegaron, y sale el aviso habitual. El comentario aclara que no está en la bandeja. Lo que escriba después, sin salir de la página, también se guarda, como otra consulta con el mismo contacto. Hasta 5 por hora y por IP. Pasa lo mismo si el CRM se cae cuando el bot atiende el mensaje con el contacto.
 
 Límites: un archivo no se guarda; lo que no se envió se pierde si la persona cambia de página; si el CRM estaba lento y no caído, la consulta puede quedar en los dos lados; y estas consultas no se cuentan en `chat_lead_registrado`.
 

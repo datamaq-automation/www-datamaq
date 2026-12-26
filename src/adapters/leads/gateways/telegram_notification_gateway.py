@@ -20,6 +20,13 @@ from src.adapters.leads.gateways.telegram_formato import (
 )
 from src.domain.leads.ports import NotificationGateway
 
+CONSULTA_MAXIMA = 3000
+"""Telegram rechaza mensajes de más de 4096 caracteres. La consulta completa queda en la base."""
+
+
+def _recortar(consulta: str) -> str:
+    return consulta if len(consulta) <= CONSULTA_MAXIMA else f"{consulta[:CONSULTA_MAXIMA]}… (sigue en la base)"
+
 
 class TelegramNotificationGateway(NotificationGateway):
     """Envía notificaciones de nuevos leads y clics de WhatsApp mediante el Bot API de Telegram."""
@@ -131,7 +138,7 @@ class TelegramNotificationGateway(NotificationGateway):
         if page_location and str(page_location).strip() and str(page_location) not in {"No especificada"}:
             message_lines.append(f"🌐 <b>Página:</b> {html.escape(str(page_location).strip())}")
         if comment and str(comment).strip():
-            message_lines.append(f"\n💬 <b>Consulta:</b>\n<i>{html.escape(str(comment).strip())}</i>\n")
+            message_lines.append(f"\n💬 <b>Consulta:</b>\n<i>{html.escape(_recortar(str(comment).strip()))}</i>\n")
         if wa_link:
             message_lines.append(f'📲 <b>Contacto rápido:</b> <a href="{wa_link}">Abrir Chat WhatsApp</a>')
 

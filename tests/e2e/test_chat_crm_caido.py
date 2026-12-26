@@ -8,13 +8,16 @@ from typing import Any
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import String
 
 from src.adapters.chat.gateways.responder_por_reglas import contacto_sin_robot
+from src.application.chat.use_cases.registrar_sin_chat import AVISO, RegistrarSinChat
 from src.infrastructure.composicion.chat import crear_chat_web
 from src.infrastructure.fastapi import middleware
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.routers.chat_routes import CONVERSACIONES_POR_HORA, REGISTROS_SIN_CRM_POR_HORA
-from tests.e2e.chatwoot_falso import ChatwootFalso
+from src.infrastructure.persistence.models.leads import Base
+from tests.e2e.chatwoot_falso import ChatwootFalso, ConsultasFalsas
 
 MENSAJES = "/api/chat/mensajes"
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 50
@@ -75,11 +78,11 @@ def test_sin_contacto_avisa_que_no_llego_y_no_registra_nada(
 def test_con_contacto_la_consulta_queda_registrada(crm: ChatwootFalso, cliente: TestClient, falla: Falla) -> None:
     falla(crm)
     respuesta = _mandar(cliente, "Mi número es 11 5555-1234", pendientes=["No enfría el aire"])
-    assert respuesta.json() == {"conversacion": None, "mensaje": None, "registrada": True}
+    assert respuesta.json() == {"conversacion": None, "mensaje": None, "registrada": True, "contacto": "11 5555-1234"}
     assert "set-cookie" not in respuesta.headers
     [consulta] = crm.consultas.recibidas
     assert (consulta.phone, consulta.email, consulta.lead_source) == ("11 5555-1234", None, "chat")
-    assert consulta.comment.startswith("No enfría el aire\nMi número es 11 5555-1234\n")
+    assert consulta.comment == f"{AVISO}\nNo enfría el aire\nMi número es 11 5555-1234"
     assert consulta.page_location == "/contact"
 
 
@@ -122,6 +125,48 @@ def test_los_registros_sin_crm_tienen_tope(crm: ChatwootFalso, cliente: TestClie
     assert estados == [200] * REGISTROS_SIN_CRM_POR_HORA + [502]
 
 
+def test_un_registro_que_no_se_guardo_no_gasta_el_tope(crm: ChatwootFalso, cliente: TestClient) -> None:
+    crm.caido = True
+    crm.consultas.estado = "retry_required"
+    for _ in range(REGISTROS_SIN_CRM_POR_HORA + 1):
+        assert _mandar(cliente, "ana@example.com").status_code == 502
+    crm.consultas.estado = "success"
+    assert _mandar(cliente, "ana@example.com").status_code == 200
+
+
+def test_si_la_conversacion_llego_a_crearse_el_reintento_la_usa(crm: ChatwootFalso, cliente: TestClient) -> None:
+    crm.falla_al_enviar = True
+    for _ in range(3):
+        respuesta = _mandar(cliente, "Hola")
+        assert respuesta.status_code == 502
+    crm.falla_al_enviar = False
+    assert _mandar(cliente, "Hola").status_code == 200
+    assert len(crm.conversaciones) == 1
+
+
+def test_un_historial_largo_y_lento_muestra_lo_que_alcanzo_a_leer(crm: ChatwootFalso, cliente: TestClient) -> None:
+    assert _mandar(cliente, "Hola").status_code == 200
+    for n in range(60):
+        crm.contestar(f"Mensaje {n}")
+    crm.demora, crm.plazo = 0.2, 0.5
+    respuesta = cliente.get(MENSAJES, params={"completo": "true"})
+    assert respuesta.status_code == 200
+    assert respuesta.json()["mensajes"][-1]["texto"] == "Mensaje 59"
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_la_consulta_entra_en_las_columnas_de_la_base() -> None:
+    """SQLite no controla el largo; MySQL rechaza el registro entero."""
+    consultas = ConsultasFalsas()
+    assert await RegistrarSinChat(contacto_sin_robot, consultas).ejecutar(["ana@example.com"], {}, lambda: True)
+    clave = consultas.recibidas[0].submission_key
+    columna = Base.metadata.tables["lead_submissions"].c.submission_key.type
+    assert isinstance(columna, String)
+    assert clave is not None
+    assert columna.length is not None
+    assert len(clave) <= columna.length
+
+
 def test_con_el_crm_andando_los_pendientes_no_se_registran(crm: ChatwootFalso, cliente: TestClient) -> None:
     assert _mandar(cliente, "ana@example.com", pendientes=["Hola"]).status_code == 200
     assert not crm.consultas.recibidas
@@ -136,6 +181,10 @@ def test_con_el_crm_andando_los_pendientes_no_se_registran(crm: ChatwootFalso, c
         ("20-12345678-3", ""),
         ("tengo 3 equipos de 45 kW", ""),
         ("2026", ""),
+        ("12-05-2026", ""),
+        ("2026-12-05", ""),
+        ("12.345.678", ""),
+        ("11.5555.1234", "11.5555.1234"),
     ],
 )
 def test_que_se_toma_como_contacto(texto: str, contacto: str) -> None:

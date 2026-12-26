@@ -20,16 +20,16 @@ class RegistrarSinChat:
         self._buscar_contacto = buscar_contacto
         self._submit_lead = submit_lead
 
-    async def ejecutar(self, textos: Sequence[str], origen: dict[str, str], permitido: Callable[[], bool]) -> bool:
-        """`textos`: lo que no llegó al CRM, del más viejo al más nuevo. True solo si quedó guardado."""
+    async def ejecutar(self, textos: Sequence[str], origen: dict[str, str], permitido: Callable[[], bool]) -> str:
+        """`textos`: lo que no llegó al CRM, del más viejo al más nuevo. Devuelve el contacto, o vacío si no quedó guardado."""
         contacto = next((c for c in map(self._buscar_contacto, reversed(textos)) if c), "")
         if not contacto or not permitido():
-            return False
+            return ""
         es_email = "@" in contacto
         resultado = await self._submit_lead.execute(
             SubmitLeadInput(
                 name="Visitante del chat",
-                comment="\n".join([*textos, AVISO]),
+                comment="\n".join([AVISO, *textos]),
                 email=contacto if es_email else None,
                 phone=None if es_email else contacto,
                 preferred_contact_channel="email" if es_email else "whatsapp",
@@ -39,8 +39,9 @@ class RegistrarSinChat:
                 utm_campaign=origen.get("utm_campaign"),
                 lead_source="chat",
                 # Clave propia: con el respaldo por contacto, una segunda consulta se descartaría por repetida.
-                submission_key=f"sin-chat-{uuid.uuid4()}",
+                # Sin prefijo: la columna admite 36 caracteres.
+                submission_key=str(uuid.uuid4()),
             )
         )
         logger.info("[Chat] Consulta registrada sin el CRM: estado=%s", resultado.status)
-        return resultado.status in {"success", "partial_success"}
+        return contacto if resultado.status in {"success", "partial_success"} else ""

@@ -169,7 +169,36 @@ def test_con_el_crm_caido_el_contacto_queda_registrado_y_no_se_pierde_el_texto(
     expect(pagina.locator(".c-chat__reintentar")).to_have_count(0)
     expect(aviso).to_be_empty()
     [consulta] = chatwoot.consultas.recibidas
-    assert consulta.comment.startswith("No enfría el aire\n11 5555-1234\n")
+    assert consulta.comment.endswith("\nNo enfría el aire\n11 5555-1234")
+    # Lo que agregue después también se guarda, sin pedirle el contacto de nuevo.
+    _escribir(pagina, "Es en Garín")
+    expect(pagina.locator(BURBUJAS).filter(has_text="recibimos tu consulta")).to_have_count(2)
+    assert chatwoot.consultas.recibidas[1].comment.endswith("\n11 5555-1234\nEs en Garín")
+
+
+def test_dos_mensajes_seguidos_con_el_crm_lento_se_registran_juntos(
+    chatwoot: ChatwootFalso, abrir: AbrirPagina
+) -> None:
+    pagina = _abrir_chat(abrir, 390)
+    chatwoot.demora, chatwoot.plazo = 5, 1
+    _escribir(pagina, "No enfría el aire")
+    _escribir(pagina, "11 5555-1234")
+    expect(pagina.locator(BURBUJAS).last).to_contain_text("recibimos tu consulta")
+    [consulta] = chatwoot.consultas.recibidas
+    assert consulta.comment.endswith("\nNo enfría el aire\n11 5555-1234")
+    expect(pagina.locator(".c-chat__reintentar")).to_have_count(0)
+
+
+def test_un_mensaje_que_llego_tarde_no_se_ofrece_reintentar(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:
+    pagina = _abrir_chat(abrir, 390)
+    _escribir(pagina, "Hola")
+    expect(pagina.locator(BURBUJAS)).to_contain_text("✓")
+    chatwoot.falla_al_enviar = chatwoot.guarda_igual = True
+    _escribir(pagina, "Garín")
+    expect(pagina.locator(BURBUJAS)).to_have_count(2)
+    expect(pagina.locator(BURBUJAS).last).to_contain_text("✓")
+    expect(pagina.locator(".c-chat__reintentar")).to_have_count(0)
+    expect(pagina.locator("[data-chat-whatsapp]")).to_be_hidden()
 
 
 def test_si_el_crm_se_cae_a_mitad_de_la_conversacion(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:
