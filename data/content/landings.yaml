@@ -664,7 +664,7 @@ instalacion_powermeter:
       text: "Verificamos que los datos lleguen bien, te mostramos cómo verlos y firmamos el acta de entrega."
   form:
     title: "Pedí tu cotización"
-    subtitle: "Contanos qué querés medir. La instalación se cotiza según tu tablero."
+    subtitle: "Contanos qué querés medir. La instalación se cotiza según tu tablero. No realizamos trabajos residenciales."
     cta_button: "Enviar consulta"
     empresa_placeholder: "Nombre de tu empresa"
     maquinas_label: "Equipo Powermeter"
