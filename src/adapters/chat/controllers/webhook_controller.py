@@ -6,6 +6,8 @@ import hashlib
 import hmac
 import json
 import logging
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from typing import Any, cast
 
 import httpx
@@ -39,10 +41,13 @@ def _conversacion_sin_leer(datos: Any) -> int | None:
     return numero if datos_conversacion.get("status") == "pending" and isinstance(numero, int) else None
 
 
-class _Candado(asyncio.Lock):
+class _Turno:
     """`derivada`: el robot falló y la conversación pasó a una persona mientras otros mensajes esperaban."""
 
-    derivada = False
+    def __init__(self) -> None:
+        self.candado = asyncio.Lock()
+        self.usos = 0
+        self.derivada = False
 
 
 class ChatwootWebhookController:
@@ -53,7 +58,7 @@ class ChatwootWebhookController:
         self._atender = atender
         self._falla = falla
         self._logger = logger
-        self._candados: dict[int, _Candado] = {}
+        self._turnos: dict[int, _Turno] = {}
 
     def firma_valida(self, cuerpo: bytes, marca_de_tiempo: str | None, firma: str | None, ahora: float) -> bool:
         """Chatwoot firma `"<timestamp>.<cuerpo>"` con HMAC-SHA256 y manda `sha256=<hex>`; no impone ventana de tiempo."""
@@ -66,6 +71,19 @@ class ChatwootWebhookController:
         )
         return hmac.compare_digest(esperado, firma)
 
+    @asynccontextmanager
+    async def _turno(self, conversacion_id: int) -> AsyncGenerator[_Turno]:
+        """De a un mensaje por conversación: dos seguidos no pisan el estado del otro. Dura mientras alguien lo use."""
+        turno = self._turnos.setdefault(conversacion_id, _Turno())
+        turno.usos += 1
+        try:
+            async with turno.candado:
+                yield turno
+        finally:
+            turno.usos -= 1
+            if not turno.usos:
+                self._turnos.pop(conversacion_id, None)
+
     async def procesar(self, cuerpo: bytes) -> str:
         datos: Any = None
         try:
@@ -75,25 +93,21 @@ class ChatwootWebhookController:
             self._logger.warning("[Chat] Payload de webhook ilegible")
             numero = _conversacion_sin_leer(datos)
             if numero is not None:
-                await self._falla.ejecutar(numero, "mensaje ilegible")
+                async with self._turno(numero) as turno:
+                    if not turno.derivada:
+                        turno.derivada = await self._falla.ejecutar(numero, "mensaje ilegible")
             return "payload_invalido"
         entrada = interpretar(evento)
         if not isinstance(entrada, EntradaChat):
             return f"ignorado:{entrada}"
-        # Un candado por conversación: dos mensajes seguidos no pisan el estado del otro.
-        candado = self._candados.setdefault(entrada.conversacion_id, _Candado())
-        try:
-            async with candado:
-                if candado.derivada:
-                    return "ignorado:conversacion_derivada"
-                try:
-                    return await self._atender.ejecutar(entrada)
-                except Exception as exc:  # noqa: BLE001
-                    error = _tipo_de_error(exc)
-                    self._logger.error("[Chat] Fallo atendiendo conversación %s: %s", entrada.conversacion_id, error)  # noqa: TRY400
-                    # Chatwoot ya recibió el 202 y no va a reintentar: sin esto, nadie se entera.
-                    candado.derivada = await self._falla.ejecutar(entrada.conversacion_id, error)
-                    return "error"
-        finally:
-            if not candado.locked():
-                self._candados.pop(entrada.conversacion_id, None)
+        async with self._turno(entrada.conversacion_id) as turno:
+            if turno.derivada:
+                return "ignorado:conversacion_derivada"
+            try:
+                return await self._atender.ejecutar(entrada)
+            except Exception as exc:  # noqa: BLE001
+                error = _tipo_de_error(exc)
+                self._logger.error("[Chat] Fallo atendiendo conversación %s: %s", entrada.conversacion_id, error)  # noqa: TRY400
+                # Chatwoot ya recibió el 202 y no va a reintentar: sin esto, nadie se entera.
+                turno.derivada = await self._falla.ejecutar(entrada.conversacion_id, error)
+                return "error"

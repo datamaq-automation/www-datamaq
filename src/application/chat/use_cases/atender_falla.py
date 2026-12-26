@@ -32,13 +32,14 @@ class AtenderFalla:
         self._avisadas = {c: aviso for c, aviso in self._avisadas.items() if ahora - aviso[0] < ENTRE_AVISOS}
         previo = self._avisadas.get(conversacion_id)
         if previo is not None and (abierta or not previo[1]):
+            self._avisadas[conversacion_id] = (previo[0], abierta)
             return abierta
         self._avisadas[conversacion_id] = (ahora, abierta)
         try:
             await self._avisos.avisar_falla(conversacion_id, error, abierta=abierta)
         except Exception as exc:  # noqa: BLE001
             # Sin aviso entregado no cuenta como avisada: el próximo mensaje lo vuelve a intentar.
-            del self._avisadas[conversacion_id]
+            self._avisadas.pop(conversacion_id, None)
             logger.error("[Chat] NADIE FUE AVISADO de la conversación %s: %s", conversacion_id, type(exc).__name__)  # noqa: TRY400
         return abierta
 
