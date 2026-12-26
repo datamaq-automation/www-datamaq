@@ -88,7 +88,7 @@ def test_dice_quienes_acceden_al_sistema_de_consultas() -> None:
 
 
 def test_cookies_declara_lo_que_guarda_el_chat() -> None:
-    """Sección 7: nombre, duración y finalidad de lo que el chat crea, y que es recién al abrirlo (#261)."""
+    """Sección 7: nombre, duración y finalidad de lo que el chat crea, y que es recién con el primer mensaje (#261)."""
     datos = yaml.safe_load((REPO_ROOT / "data/content/legal.yaml").read_text(encoding="utf-8"))
     cookies = next(s for s in datos["privacy"]["sections"] if s["title"].startswith("7."))
     texto = " ".join(cookies["paragraphs"])
@@ -96,12 +96,15 @@ def test_cookies_declara_lo_que_guarda_el_chat() -> None:
         "cw_conversation",
         "365 días",
         "retomar tu conversación",
-        "chatwoot_",
-        "24 horas",
-        "botón Chatear",
+        "abrir el chat no crea ninguna cookie",
+        "primer mensaje",
+        "marca con el número de la conversación",
         "aunque hayas rechazado",
     ):
         assert fragmento in texto, fragmento
+    # Eran del widget de Chatwoot, que el panel propio reemplazó.
+    for fragmento in ("chatwoot_", "24 horas", "widget"):
+        assert fragmento not in texto, fragmento
 
 
 def test_los_plazos_de_conservacion_son_los_que_ejecuta_el_codigo() -> None:
