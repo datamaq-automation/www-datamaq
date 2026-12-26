@@ -655,7 +655,7 @@ instalacion_powermeter:
   pasos_titulo: "Cómo es la instalación"
   pasos:
     - title: "Vemos tu tablero"
-      text: "Nos contás qué querés medir y nos mandás fotos del tablero y los datos de los interruptores."
+      text: "Nos contás qué querés medir. Si querés, mandanos una foto del tablero cerrado, sin abrirlo. Los datos de adentro los relevamos nosotros."
     - title: "Elegimos el equipo y cotizamos"
       text: "Te decimos qué modelo y qué sensores de corriente van, y te pasamos el precio de la instalación."
     - title: "Montamos y conectamos"
