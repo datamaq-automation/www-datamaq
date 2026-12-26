@@ -188,7 +188,7 @@ def test_un_historial_largo_y_lento_muestra_lo_que_alcanzo_a_leer(crm: ChatwootF
 
 @pytest.mark.asyncio  # type: ignore
 async def test_la_consulta_entra_en_las_columnas_de_la_base() -> None:
-    """SQLite no controla el largo; MySQL rechaza el registro entero."""
+    """SQLite no controla el largo; MySQL recorta la clave o rechaza el registro, según su modo."""
     consultas = ConsultasFalsas()
     assert await RegistrarSinChat(contacto_sin_robot, consultas).ejecutar(["ana@example.com"], {}, lambda: True)
     clave = consultas.recibidas[0].submission_key

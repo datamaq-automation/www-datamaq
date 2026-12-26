@@ -22,6 +22,17 @@ jobs:
     # Corre en runners estándar de GitHub Actions; los PRs de forks requieren aprobación previa
     # del mantenedor mediante fork-pr-contributor-approval (all_external_contributors).
     runs-on: [ubuntu-latest]
+    # La versión de producción. La clave es de prueba y la base vive lo que dura el trabajo (tests/integration/mysql).
+    services:
+      mysql:
+        image: mysql:8.0.46@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+        env:
+          MYSQL_ROOT_PASSWORD: prueba
+        ports: ["3306:3306"]
+        options: >-
+          --tmpfs /var/lib/mysql
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -pprueba"
+          --health-interval 3s --health-timeout 5s --health-retries 40
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,6 +66,8 @@ jobs:
         run: npm ci
 
       - name: Ejecutar quality gate (CI)
+        env:
+          MYSQL_DE_PRUEBA_URL: mysql+aiomysql://root:prueba@127.0.0.1:3306
         run: ./scripts/quality_gate.sh
 
   arranque:
