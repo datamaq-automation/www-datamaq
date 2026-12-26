@@ -71,15 +71,15 @@ def url_mysql() -> Generator[str, None, None]:
             f"CREATE DATABASE {base} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
         )
     )
-    anterior = config.DATABASE_URL
-    config.DATABASE_URL = url
+    alembic = Config()
+    alembic.set_main_option("script_location", str(Path(__file__).resolve().parents[3] / "alembic"))
     try:
-        alembic = Config()
-        alembic.set_main_option("script_location", str(Path(__file__).resolve().parents[3] / "alembic"))
-        command.upgrade(alembic, "head")
+        # Solo mientras migra: la fixture dura toda la sesión, y las demás pruebas se conectarían a esta base.
+        with pytest.MonkeyPatch.context() as parche:
+            parche.setattr(config, "DATABASE_URL", url)
+            command.upgrade(alembic, "head")
         yield url
     finally:
-        config.DATABASE_URL = anterior
         asyncio.run(_ejecutar(administracion, f"DROP DATABASE IF EXISTS {base}"))
 
 
