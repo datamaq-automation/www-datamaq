@@ -123,9 +123,17 @@ def test_adjuntar_un_pdf(chatwoot: ChatwootFalso, abrir: AbrirPagina) -> None:
     pagina = _abrir_chat(abrir, 390)
     entrada = pagina.locator("[data-chat-archivo]")
     entrada.set_input_files({"name": "nota.txt", "mimeType": "text/plain", "buffer": b"hola"})
-    expect(pagina.locator("[data-chat-error]")).to_contain_text("PDF")
+    aviso = pagina.locator("[data-chat-error]")
+    expect(aviso).to_contain_text("PDF")
+    # Las lecturas que siguen no lo borran.
+    for _ in range(2):
+        with pagina.expect_response("**/api/chat/mensajes*") as lectura:
+            pass
+        lectura.value.finished()
+    expect(aviso).to_contain_text("PDF")
     entrada.set_input_files({"name": "factura.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4"})
     expect(pagina.locator(".c-chat__burbuja a")).to_contain_text("factura.pdf")
+    expect(aviso).to_be_empty()
 
 
 @pytest.mark.parametrize("ancho", [320, 390, 1366])
