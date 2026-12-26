@@ -26,6 +26,7 @@ from src.infrastructure.fastapi.middleware import (
 )
 from src.infrastructure.plantillas.motor import leer_pagina_publica
 from src.infrastructure.plantillas.urls_seo import destino_redireccion
+from src.infrastructure.segundo_plano import segundo_plano
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
@@ -88,6 +89,7 @@ async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
     try:
         yield
     finally:
+        await segundo_plano.esperar()
         for tarea in (worker_task, purge_task, chat_task):
             if tarea and not tarea.done():
                 tarea.cancel()
