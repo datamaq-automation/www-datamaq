@@ -153,3 +153,16 @@ def test_el_panel_del_asistente_entra_entero_en_la_pantalla(abrir: AbrirPagina) 
     assert caja["x"] >= 0
     assert caja["y"] >= 0
     assert caja["x"] + caja["width"] <= 390
+
+
+def test_con_el_asistente_abierto_no_cede_el_lugar(abrir: AbrirPagina) -> None:
+    """El panel vive junto al botón: si cediera, desaparecería mientras la persona escribe."""
+    pagina = abrir("/", 390, "asistente")
+    pagina.locator(".c-asistente-fab").click()
+    cedio = False
+    for y in range(0, 4000, 150):
+        pagina.evaluate("y => window.scrollTo({ top: y, behavior: 'instant' })", y)
+        pagina.wait_for_timeout(60)
+        cedio = cedio or pagina.evaluate("document.body.classList.contains('flotante-cede')")
+        assert pagina.locator("#dm-asistente-panel").is_visible(), y
+    assert cedio, "el recorrido no pasó por ningún control"

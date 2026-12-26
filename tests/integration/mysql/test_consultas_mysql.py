@@ -209,3 +209,22 @@ async def test_el_modelo_y_las_migraciones_tienen_los_mismos_largos(consultar: C
             largo = getattr(columna.type, "length", None)
             if largo is not None:
                 assert en_la_base[(nombre, columna.name)] == largo, f"{nombre}.{columna.name}"
+
+
+@pytest.mark.parametrize(
+    ("escrito", "guardado"),
+    [
+        ("llamame al 11 5555-1234 de 9 a 17 hs", "1155551234"),
+        ("+54 9 11 5555-1234 (preguntar por Ana, interno 12)", "+5491155551234"),
+        ("11 5555-1234 o si no 11 4444-1234", None),
+    ],
+)
+async def test_un_contacto_largo_no_se_convierte_en_un_numero_falso(
+    consultar: Consultar, escrito: str, guardado: str | None
+) -> None:
+    """El robot guarda la respuesta tal cual, y esa respuesta no está en el comentario."""
+    consulta = Lead.create(contact=ContactInfo(name="Ana", phone=escrito), comment="No enfría")
+    await LeadRepositorySQL().save_with_outbox(consulta, {})
+    [fila] = await consultar(TODO)
+    assert fila["phone"] == guardado
+    assert fila["comment"] == f"Contacto que escribió: {escrito}\nNo enfría"

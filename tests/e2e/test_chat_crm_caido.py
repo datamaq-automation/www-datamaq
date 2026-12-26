@@ -113,13 +113,14 @@ def test_si_la_base_tampoco_responde_no_dice_que_quedo_registrada(crm: ChatwootF
     assert _mandar(cliente, "ana@example.com").status_code == 502
 
 
+@pytest.mark.parametrize("falla", [f for f in FALLAS if f is not _lento])
 def test_reintentar_con_el_crm_caido_no_gasta_el_cupo_de_conversaciones(
-    crm: ChatwootFalso, cliente: TestClient
+    crm: ChatwootFalso, cliente: TestClient, falla: Falla
 ) -> None:
-    crm.caido = True
+    falla(crm)
     for _ in range(CONVERSACIONES_POR_HORA + 1):
         assert _mandar(cliente, "Hola").status_code == 502
-    crm.caido = False
+    crm.caido, crm.falla = False, None
     assert _mandar(cliente, "Hola").status_code == 200
 
 
@@ -161,7 +162,7 @@ def test_con_el_crm_colgado_el_tope_sigue_y_un_contacto_no_se_pierde(crm: Chatwo
 
 def test_un_504_no_devuelve_el_cupo(crm: ChatwootFalso, cliente: TestClient) -> None:
     """El proxy se cansó de esperar, pero el CRM pudo crear la conversación."""
-    crm.falla = httpx.Response(504)
+    crm.falla_al_crear = httpx.Response(504)
     estados = [_mandar(cliente, "Hola").status_code for _ in range(CONVERSACIONES_POR_HORA + 1)]
     assert estados == [502] * CONVERSACIONES_POR_HORA + [429]
 
@@ -219,7 +220,15 @@ def test_con_el_crm_andando_los_pendientes_no_se_registran(crm: ChatwootFalso, c
         ("llamame al 4255 1234 a la tarde", "4255 1234"),
         ("Llámenme al 42551234", "42551234"),
         ("mi celular: 4255 1234", "4255 1234"),
+        ("Llamen al 42551234", "42551234"),
+        ("nuestros celulares: 4255 1234", "4255 1234"),
+        ("whats 42551234", "42551234"),
+        ("telef. 42551234", "42551234"),
+        ("Llamame el 12-05-2026 al 42551234", "42551234"),
+        ("Tel: 42.551.234", "42.551.234"),
+        ("tel 4255 12 34", "4255 12 34"),
         ("llamame el 12-05-2026", ""),
+        ("la celda 12345678", ""),
         ("telemedición del medidor 12345678", ""),
         ("llamen, el CUIT es 20-12345678-3", ""),
         ("consumos 2024-2025", ""),

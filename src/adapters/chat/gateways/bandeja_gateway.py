@@ -108,9 +108,14 @@ class BandejaGateway:
     def _mensajes(self, sesion: SesionChat) -> str:
         return f"/{sesion.contacto}/conversations/{sesion.conversacion}/messages"
 
-    async def iniciar(self, atributos: dict[str, str]) -> SesionChat:
-        contacto = str(uuid.uuid4())
-        await self._pedir("crear contacto", "POST", "", json={"source_id": contacto, "name": NOMBRE_INICIAL})
+    async def crear_contacto(self) -> str:
+        datos = await self._pedir(
+            "crear contacto", "POST", "", json={"source_id": str(uuid.uuid4()), "name": NOMBRE_INICIAL}
+        )
+        with _formato_esperado():
+            return str(datos["source_id"])
+
+    async def crear_conversacion(self, contacto: str, atributos: dict[str, str]) -> SesionChat:
         conversacion = await self._pedir(
             "crear conversación", "POST", f"/{contacto}/conversations", json={"custom_attributes": atributos}
         )
