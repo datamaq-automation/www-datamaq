@@ -108,7 +108,7 @@ def _mensaje(
     numero: int = 55,
     estado: str = "pending",
     privado: bool = False,
-    creado: Any = None,
+    modificada: Any = None,
 ) -> bytes:
     return json.dumps(
         {
@@ -118,9 +118,8 @@ def _mensaje(
             "content": texto,
             "content_type": "text",
             "private": privado,
-            "created_at": creado,
             "sender": {"id": 3, "type": "contact"},
-            "conversation": {"id": 12, "status": estado, "custom_attributes": {}},
+            "conversation": {"id": 12, "status": estado, "updated_at": modificada, "custom_attributes": {}},
         }
     ).encode()
 
@@ -225,25 +224,27 @@ async def test_si_la_paso_a_una_persona_el_robot_no_contesta_lo_que_esperaba() -
     assert not (await robot.procesar(_mensaje("Hola", numero=57))).startswith("ignorado")
 
 
-@pytest.mark.parametrize(
-    ("antes", "despues"),
-    [
-        ("2026-12-23T09:59:59.500Z", "2026-12-23T10:00:01.500Z"),
-        ("2026-12-23T06:59:59-03:00", "2026-12-23T07:00:01-03:00"),
-        (AHORA.timestamp() - 1, AHORA.timestamp() + 1),
-    ],
-)
-async def test_un_aviso_atrasado_no_se_contesta_y_lo_escrito_despues_si(antes: Any, despues: Any) -> None:
+@pytest.mark.parametrize("evento", ["message_created", "message_updated"])
+async def test_un_aviso_atrasado_no_se_contesta_y_lo_que_llega_despues_si(evento: str) -> None:
     robot = _robot(Servidor(200, 500), Correo())
     assert await robot.procesar(_mensaje()) == "error"
+    antes, despues = AHORA.timestamp() - 1, AHORA.timestamp() + 1
+
+    def _aviso(numero: int, modificada: float) -> bytes:
+        datos = json.loads(_mensaje("Hola", numero=numero, modificada=modificada))
+        opcion = {"submitted_values": [{"title": "Otro tema", "value": "otro"}]}
+        return json.dumps(
+            datos | {"event": evento, "content_type": "input_select", "content_attributes": opcion}
+        ).encode()
+
     # Llega con el estado viejo cuando ya nadie espera turno.
-    assert await robot.procesar(_mensaje("Hola", numero=56, creado=antes)) == "ignorado:conversacion_derivada"
+    assert await robot.procesar(_aviso(56, antes)) == "ignorado:conversacion_derivada"
     # Una persona se la devolvió al robot.
-    assert not (await robot.procesar(_mensaje("Hola", numero=57, creado=despues))).startswith("ignorado")
+    assert not (await robot.procesar(_aviso(57, despues))).startswith("ignorado")
 
 
 async def test_una_fecha_con_otro_formato_no_impide_atender() -> None:
-    assert await _robot(Servidor(), Correo()).procesar(_mensaje(creado="ayer")) == "saludado"
+    assert await _robot(Servidor(), Correo()).procesar(_mensaje(modificada="ayer")) == "saludado"
 
 
 async def test_la_medicion_cuenta_las_derivadas_por_una_falla(caplog: pytest.LogCaptureFixture) -> None:
