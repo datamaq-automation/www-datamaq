@@ -22,7 +22,7 @@ def _responder(ruta: Route) -> None:
 
 def _panel_con_contacto(abrir: AbrirPagina, ancho: int) -> tuple[Page, Locator, Locator]:
     """Abre el panel con Enter; la API simulada pide los datos de contacto en el primer turno."""
-    pagina = abrir("/contact", ancho, "asistente")
+    pagina = abrir("/", ancho, "asistente")
     pagina.evaluate("window.__permitirEnvios = true")
     pagina.route("**/api/asistente/**", _responder)
     boton = pagina.locator(".c-asistente-fab")
