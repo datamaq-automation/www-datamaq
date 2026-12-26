@@ -44,7 +44,7 @@ En estrella el par también cae a un tercio. Si la carga exige más par que ese,
 
 ### Micro-desafío práctico
 
-> Verificá si un motor de tu entorno admite arranque estrella-triángulo: mirá la chapa, la tensión de red y si los seis bornes están accesibles. Si no lo admite, indicá qué alternativa usarías y por qué.
+> Con los datos de la chapa y la tensión de red, verificá si un motor admite arranque estrella-triángulo. No abras la caja de bornes: eso lo hace solo personal electricista habilitado. Si no lo admite, indicá qué alternativa usarías y por qué.
 
 ### Resumen
 
