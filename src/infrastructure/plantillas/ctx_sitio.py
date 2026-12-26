@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import Any
 
 from src.adapters.content.presenters.presentador import present_contenido
 from src.adapters.seo.presenters.presentador import resolver_titulo_y_descripcion
@@ -93,29 +93,13 @@ def contexto_terminos(contenido: ContenidoModel) -> tuple[str, dict[str, Any]]:
     }
 
 
-def _con_reemplazos(valor: Any, reemplazos: list[dict[str, str]]) -> Any:
-    """Copia de la página legal con los textos propios del modo chat."""
-    if isinstance(valor, str):
-        for cambio in reemplazos:
-            valor = valor.replace(cambio["buscar"], cambio["reemplazar"])
-        return valor
-    if isinstance(valor, list):
-        return [_con_reemplazos(v, reemplazos) for v in cast(list[Any], valor)]
-    if isinstance(valor, dict):
-        return {k: _con_reemplazos(v, reemplazos) for k, v in cast(dict[str, Any], valor).items()}
-    return valor
-
-
 def contexto_privacidad(contenido: ContenidoModel) -> tuple[str, dict[str, Any]] | None:
     """Contexto de `/privacidad`."""
     presented = present_contenido(contenido)
     privacy = presented["legal_pages"].get("privacy")
     if not privacy:
         return None
-    if config.chat_reemplaza_whatsapp():
-        privacy = _con_reemplazos(
-            privacy, DataService(data_dir=str(config.DATA_DIR)).get_canal_contacto()["privacidad"]
-        )
+
     seo: dict[str, Any] = {
         **presented["seo"],
         "title": f"{privacy['title']} | {presented['brand']['brandName']}",

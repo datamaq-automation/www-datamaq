@@ -43,12 +43,11 @@ async def test_sin_modo_chat_efectivo_todo_sigue_en_whatsapp(
     assert "c-whatsapp-fab" in contacto
     assert 'data-component="chatwoot-launcher"' not in contacto  # nunca los dos botones (#275)
     assert "contacto whatsapp secundario" not in contacto
-    assert "Consultar por chat" not in (await _pedir("/privacidad")).text
     assert "Chat del sitio" not in (await _pedir("/llms.txt")).text
 
 
 @pytest.mark.asyncio  # type: ignore
-async def test_en_modo_chat_cambian_el_boton_flotante_contacto_privacidad_y_llms(
+async def test_en_modo_chat_cambian_el_boton_flotante_contacto_y_llms(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     _configurar(monkeypatch, tmp_path, False)
@@ -58,7 +57,6 @@ async def test_en_modo_chat_cambian_el_boton_flotante_contacto_privacidad_y_llms
     assert 'data-canal="whatsapp"' in contacto
     assert "¿Preferís WhatsApp? Escribinos" in contacto
     assert "sdk.js" not in contacto  # se sigue cargando solo al clic
-    assert "«Consultar por chat»" in (await _pedir("/privacidad")).text
     for ruta in ("/llms.txt", "/llms-full.txt"):
         texto = (await _pedir(ruta)).text
         assert "Chat del sitio" in texto
