@@ -116,6 +116,7 @@ class ChatWebController:
         plazo: float,
     ) -> Envio:
         nueva: SesionChat | None = None
+        contacto = ""
         try:
             async with asyncio.timeout(plazo):
                 if sesion is not None:
@@ -127,11 +128,13 @@ class ChatWebController:
                         return Envio(sesion, asdict(mensaje) if mensaje else None)
                 if not puede_iniciar():
                     raise DemasiadasConversacionesError
-                nueva = await self._bandeja.iniciar({**origen, ATRIBUTO_SALUDADO: "si"})
+                contacto = await self._bandeja.crear_contacto()
+                nueva = await self._bandeja.crear_conversacion(contacto, {**origen, ATRIBUTO_SALUDADO: "si"})
                 mensaje = await enviar(nueva)
         except FALLAS_DEL_CRM as exc:
             logger.warning("[ChatWeb] Envío fallido: %s", type(exc).__name__)
-            raise EnvioFallidoError(nueva, sin_crear=nueva is None and _no_lo_proceso(exc)) from None
+            sin_crear = nueva is None and (not contacto or _no_lo_proceso(exc))
+            raise EnvioFallidoError(nueva, sin_crear=sin_crear) from None
         return Envio(nueva, asdict(mensaje) if mensaje else None)
 
     async def enviar_texto(

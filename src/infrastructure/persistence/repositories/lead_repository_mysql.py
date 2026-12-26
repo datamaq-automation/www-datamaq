@@ -1,7 +1,6 @@
 """src/infrastructure/persistence/repositories/lead_repository_mysql.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import json
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -14,6 +13,8 @@ from src.domain.leads.entities import Lead
 from src.domain.leads.ports import LeadRepository
 from src.domain.leads.services.retencion import RegistroRetencion
 from src.domain.leads.value_objects import DuplicateSubmissionError
+from src.infrastructure.persistence.models.leads import Base
+from src.infrastructure.persistence.repositories.largos import ajustar_a_columnas, clave_que_entra, serializar_aviso
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
@@ -217,7 +218,10 @@ def _extract_lead_dict(lead: Lead) -> dict[str, Any]:
     data["quoted_at"] = getattr(lead, "quoted_at", None)
     data["closed_at"] = getattr(lead, "closed_at", None)
     data["rejection_reason"] = getattr(lead, "rejection_reason", None)
-    return data
+    ajustados, recortados = ajustar_a_columnas(data, Base.metadata.tables["leads"])
+    if recortados:
+        logger.warning("[LeadRepositorySQL] Lead %s: no entraban completos: %s", data["id"], ", ".join(recortados))
+    return ajustados
 
 
 def _outbox_params(lead_id: str, notification_payload: dict[str, Any], channel: str) -> dict[str, Any]:
@@ -225,7 +229,7 @@ def _outbox_params(lead_id: str, notification_payload: dict[str, Any], channel: 
     return {
         "lead_id": lead_id,
         "channel": channel,
-        "payload": json.dumps(notification_payload, default=str),
+        "payload": serializar_aviso(notification_payload),
     }
 
 
@@ -239,8 +243,6 @@ class LeadRepositorySQL(LeadRepository):
         data = _extract_lead_dict(lead)
         logger.debug("[LeadRepositorySQL] Guardando lead %s", data["id"])
         async with self._engine.begin() as conn:
-            from src.infrastructure.persistence.models.leads import Base
-
             await conn.run_sync(Base.metadata.create_all)
             await conn.execute(_INSERT_SQL, data)
         logger.info("[LeadRepositorySQL] Lead %s guardado", data["id"])
@@ -254,8 +256,6 @@ class LeadRepositorySQL(LeadRepository):
         """Registra la notificación en el outbox para entrega confiable."""
         outbox_data = _outbox_params(lead_id, notification_payload, channel)
         async with self._engine.begin() as conn:
-            from src.infrastructure.persistence.models.leads import Base
-
             await conn.run_sync(Base.metadata.create_all)
             result = await conn.execute(_INSERT_OUTBOX_SQL, outbox_data)
             outbox_id = result.lastrowid
@@ -276,13 +276,12 @@ class LeadRepositorySQL(LeadRepository):
         como nuevo.
         """
         data = _extract_lead_dict(lead)
+        submission_key = None if submission_key is None else clave_que_entra(submission_key)
         outbox_data = _outbox_params(str(lead.id), notification_payload, channel)
         logger.debug("[LeadRepositorySQL] Guardando lead y outbox atómicamente: lead=%s", data["id"])
         # create_all va en una transacción propia, antes de la atómica: en MySQL las sentencias DDL
         # hacen COMMIT implícito y romperían la atomicidad si corrieran dentro de ella.
         async with self._engine.begin() as conn:
-            from src.infrastructure.persistence.models.leads import Base
-
             await conn.run_sync(Base.metadata.create_all)
         try:
             async with self._engine.begin() as conn:
@@ -323,7 +322,9 @@ class LeadRepositorySQL(LeadRepository):
         columnas = ("name", "company", "comment", "geographic_location", "servicio_interes")
         parametros = {columna: data[columna] for columna in columnas}
         async with self._engine.begin() as conn:
-            resultado = await conn.execute(_COMPLETAR_SQL, {**parametros, "submission_key": submission_key})
+            resultado = await conn.execute(
+                _COMPLETAR_SQL, {**parametros, "submission_key": clave_que_entra(submission_key)}
+            )
             return int(resultado.rowcount or 0)
 
     async def purge_submission_keys(self, older_than: datetime) -> int:
