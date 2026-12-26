@@ -35,7 +35,7 @@ def _prefijo_mas_largo(texto: str, entra: Callable[[str], bool]) -> str:
 
 def _telefono_compacto(texto: str) -> str | None:
     """Solo si todo el texto es un número. Buscarlo entre palabras, horarios o fechas podría guardar uno falso."""
-    numero = re.sub(r"[\s().\-/]", "", texto)
+    numero = re.sub(r"[\s().-]", "", texto)
     return numero if re.fullmatch(r"\+?\d{8,15}", numero) else None
 
 

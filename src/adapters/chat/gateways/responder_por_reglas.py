@@ -76,10 +76,15 @@ def contacto_en(texto: str) -> str:
 
 _NOMBRA_UN_TELEFONO = re.compile(
     r"\b(?:tel(?:s|[eé]f\w*)?|cel(?:s|u|ular(?:es)?)?|whats\w*|wsp|wpp"
-    r"|ll[aá]m(?:en(?:me|nos)?|[aá](?:me|nos|da|r|rme|rnos)))\b",  # «me llamo» no pide un llamado.
+    r"|(?<!se )ll[aá]m(?!o\b|amos\b|ativ)\w*)\b",  # «me llamo» y «se llama» no piden un llamado.
     re.IGNORECASE,
 )
-_ES_OTRO_NUMERO = re.compile(r"\b(?:dni|cui[tl]|medidor|serie|factura|cliente|suministro|nis)\b", re.IGNORECASE)
+_ROTULA_OTRO_NUMERO = re.compile(
+    r"\b(?:dni|cui[tl]|medidor|serie|factura|suministro|nis|(?:n[uú]mero|nro\.?|n[°º]) de cliente)\b"
+    r"(?:\W|\b(?:es|el|n[oº]?|nro|n[uú]mero)\b)*$",
+    re.IGNORECASE,
+)
+"""«mi DNI es 12.345.678», pero no «por la factura al 42551234»."""
 _CERCA = 45
 """Hasta dónde se busca el número después de «llamame» o «tel»."""
 _NUMERO = re.compile(r"\d[\d\s.-]{6,}\d")
@@ -100,7 +105,7 @@ def _telefono_nombrado(texto: str) -> str:
     for palabra in _NOMBRA_UN_TELEFONO.finditer(texto):
         for numero in _NUMERO.finditer(texto, palabra.end()):
             entre = texto[palabra.end() : numero.start()]
-            if len(entre) <= _CERCA and not _ES_OTRO_NUMERO.search(entre) and _puede_ser_telefono(numero[0]):
+            if len(entre) <= _CERCA and not _ROTULA_OTRO_NUMERO.search(entre) and _puede_ser_telefono(numero[0]):
                 return numero[0]
     return ""
 
