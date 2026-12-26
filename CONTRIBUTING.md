@@ -132,6 +132,8 @@ Lo que DevOps crea **por entorno** (producción, staging y local; un agent bot p
 3. Las etiquetas `linea-electronica-industrial`, `linea-limpieza-condensadores-aa`, `linea-control-demanda`, `linea-factor-potencia`, `linea-instalacion-powermeter`, `linea-calidad-energia`, `linea-banco-capacitores`, `linea-otra` y `fuera-de-alcance`. El bot no las crea; si falta una, lo registra y deriva igual.
 4. Que Chatwoot llegue por red al servidor de www, y www a Chatwoot (`CHATWOOT_API_URL`).
 
+Si el bot falla después de recibir un mensaje, reintenta lo transitorio, pasa la conversación a «abierta» y manda un correo a `NOTIFICATION_EMAIL` con el número de conversación y el tipo de error. Al arrancar con el chat encendido comprueba token y canal: buscar `[Chat] CONFIGURACIÓN` en el registro. Que la cuenta exista, el secreto del webhook y el robot asignado al canal se comprueban con el primer mensaje.
+
 Prueba local con ngrok:
 ```bash
 uvicorn src.infrastructure.fastapi.app:app --port 8000

@@ -1,11 +1,13 @@
 """src/adapters/chat/gateways/chatwoot_gateway.py — Cliente de la API de Chatwoot (v4.21.0) con el token del Agent Bot."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import asyncio
 import logging
 from typing import Any
 
 import httpx
 
+from src.adapters.chat.gateways.reintentos import Esperar, pedir_con_reintentos
 from src.domain.chat.entities import MensajeBot, Prioridad
 from src.domain.chat.ports import ConversacionesGateway
 
@@ -14,18 +16,32 @@ class ChatwootGateway(ConversacionesGateway):
     """Un bot puede enviar mensajes, cambiar el estado, guardar atributos y etiquetar; no puede editar contactos."""
 
     def __init__(
-        self, api_url: str, account_id: str, bot_token: str, logger: logging.Logger, timeout: float = 10.0
+        self,
+        api_url: str,
+        account_id: str,
+        bot_token: str,
+        logger: logging.Logger,
+        timeout: float = 10.0,
+        *,
+        esperar: Esperar = asyncio.sleep,
+        transporte: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._base = f"{api_url.rstrip('/')}/api/v1/accounts/{account_id}/conversations"
         self._token = bot_token
         self._logger = logger
         self._timeout = timeout
+        self._esperar = esperar
+        self._transporte = transporte
 
     async def _post(self, conversacion_id: int, ruta: str, cuerpo: dict[str, Any]) -> None:
         url = f"{self._base}/{conversacion_id}/{ruta}"
         try:
-            async with httpx.AsyncClient(timeout=self._timeout) as cliente:
-                respuesta = await cliente.post(url, json=cuerpo, headers={"api_access_token": self._token})
+            async with httpx.AsyncClient(timeout=self._timeout, transport=self._transporte) as cliente:
+                respuesta = await pedir_con_reintentos(
+                    lambda: cliente.post(url, json=cuerpo, headers={"api_access_token": self._token}),
+                    repetible=ruta != "messages",
+                    esperar=self._esperar,
+                )
                 respuesta.raise_for_status()
         except httpx.HTTPStatusError as exc:
             # Sin la URL ni el cuerpo: pueden llevar datos de la persona.

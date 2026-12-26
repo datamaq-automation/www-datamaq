@@ -13,6 +13,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException
 
 from src.application.leads.use_cases.outbox_processor import MARGEN_ENVIO_EN_CURSO_S
+from src.infrastructure.composicion.chat import comprobar_chat
 from src.infrastructure.fastapi.dependencies import CachedStaticFiles, data_service
 from src.infrastructure.fastapi.metrics import metrics_middleware
 from src.infrastructure.fastapi.middleware import (
@@ -83,10 +84,11 @@ async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
     if config.OUTBOX_WORKER_ENABLED:
         worker_task = asyncio.create_task(_outbox_worker_loop(), name="outbox_worker_loop")
     purge_task = asyncio.create_task(_purge_loop_claves_envio(), name="submission_purge_loop")
+    chat_task = asyncio.create_task(comprobar_chat(), name="comprobar_chat")
     try:
         yield
     finally:
-        for tarea in (worker_task, purge_task):
+        for tarea in (worker_task, purge_task, chat_task):
             if tarea and not tarea.done():
                 tarea.cancel()
                 with contextlib.suppress(asyncio.CancelledError):
