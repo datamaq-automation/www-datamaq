@@ -33,7 +33,7 @@ Existe una variante, el **rotor bobinado** (o de anillos rozantes), donde el rot
 
 ### Micro-desafío práctico
 
-> Abrí (con el equipo desenergizado y bloqueado) la caja de bornes de un motor trifásico y fotografiá la posición de los puentes. Determiná si está en estrella o en triángulo, y comparalo con la tensión de la chapa y la tensión de la red. ¿Está bien conectado?
+> Con la tabla de conexiones de esta lección, determiná qué conexión le corresponde a un motor de chapa 380/660 V en una red de 380 V: estrella o triángulo. No abras la caja de bornes de un motor real: eso lo hace solo personal electricista habilitado.
 
 ### Resumen
 
