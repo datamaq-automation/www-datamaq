@@ -6,10 +6,14 @@
 
 import { enviarArchivo, enviarTexto, ErrorDeChat, leerMensajes } from './api.js';
 import { archivoAdmitido, esperaEntreLecturas } from './dominio.js';
-import { agrupar, ajustarAlto, crearBurbuja, elementosDelPanel, marcarFallida, marcarRecibida, pintarOpciones } from './panel.js';
+import { agrupar, ajustarAlto, crearBurbuja, elementosDelPanel, marcarFallida, marcarRecibida, permitirReintento, pintarOpciones } from './panel.js';
 
 /** @typedef {import('./api.js').MensajeChat} MensajeChat */
 /** @typedef {import('./api.js').Envio} Envio */
+/** @typedef {{ texto: string, desde: number }} Pendiente */
+
+/** Diferencia tolerada entre el reloj del celular y el del CRM. */
+const DESFASE_S = 120;
 
 /**
  * @param {HTMLElement} panel
@@ -26,8 +30,10 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
     const enCelular = window.matchMedia('(max-width: 767.98px)');
     /** @type {Set<number>} */
     const vistos = new Set();
-    /** Burbujas que no se enviaron, con su texto. Mientras quede alguna, el aviso y WhatsApp siguen a la vista. @type {Map<HTMLElement, string>} */
+    /** Burbujas que no se enviaron, con su texto y su hora. Mientras quede alguna, el aviso y WhatsApp siguen a la vista. @type {Map<HTMLElement, Pendiente>} */
     const fallidas = new Map();
+    /** Las que se guardaron sin el CRM. Pueden llegar igual, más tarde. @type {Map<HTMLElement, Pendiente>} */
+    const registradas = new Map();
     /** Contacto de una consulta que se guardó sin el CRM: lo que se escriba después también se puede guardar. */
     let contactoRegistrado = '';
     /** Los textos salen de a uno: si el primero falla, el que sigue lo lleva como pendiente. @type {Promise<unknown>} */
@@ -52,7 +58,7 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
         if (falla) {
             // Si ya se explicó por qué no salió un mensaje, eso dice más que «sin conexión».
             ui.error.textContent = (fallidas.size && ui.error.textContent) || aviso;
-        } else if (ui.error.textContent === aviso) {
+        } else if (ui.error.textContent === aviso || (!fallidas.size && ui.error.textContent === textos.errorCaido)) {
             ui.error.textContent = '';
         }
         ui.whatsapp.hidden = !falla && !fallidas.size;
@@ -65,6 +71,10 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
     const avisarRegistrada = (incluidas) => {
         incluidas.forEach((burbuja) => {
             marcarRecibida(burbuja);
+            const pendiente = fallidas.get(burbuja);
+            if (pendiente) {
+                registradas.set(burbuja, pendiente);
+            }
             fallidas.delete(burbuja);
         });
         ui.mensajes.append(crearBurbuja({
@@ -78,6 +88,24 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
         }, 'enviado'));
     };
 
+    /**
+     * El CRM recibió el mensaje, pero contestó tarde: reintentarlo lo mandaría dos veces, y ya se ve la copia que llegó.
+     * @param {MensajeChat} m
+     */
+    const quitarDemorada = (m) => {
+        if (m.autor !== 'visitante' || !m.texto) {
+            return;
+        }
+        for (const grupo of [fallidas, registradas]) {
+            const demorada = [...grupo].find(([, { texto, desde }]) => texto === m.texto && m.enviado > desde - DESFASE_S);
+            if (demorada) {
+                grupo.delete(demorada[0]);
+                demorada[0].remove();
+                return;
+            }
+        }
+    };
+
     /** @param {number | null} conversacion @param {MensajeChat[]} mensajes */
     const mostrar = (conversacion, mensajes) => {
         const nuevos = mensajes.filter((m) => !vistos.has(m.id));
@@ -86,13 +114,7 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
         }
         nuevos.forEach((m) => {
             vistos.add(m.id);
-            // El CRM lo recibió, pero contestó tarde: reintentarlo lo mandaría dos veces.
-            const demorada = historialLeido && m.autor === 'visitante' && m.texto
-                ? [...fallidas].find(([, texto]) => texto === m.texto) : undefined;
-            if (demorada) {
-                fallidas.delete(demorada[0]);
-                demorada[0].remove();
-            }
+            quitarDemorada(m);
             ui.mensajes.append(crearBurbuja(m, 'enviado'));
             // Lo que ya estaba en el historial se midió cuando pasó.
             if (historialLeido && m.marca === 'consulta_registrada' && conversacion) {
@@ -164,15 +186,17 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
             if (mensaje) {
                 vistos.add(mensaje.id);
             }
-            burbuja.replaceWith(crearBurbuja(mensaje ?? provisorio, 'enviado'));
+            const enviada = crearBurbuja(mensaje ?? provisorio, 'enviado');
+            burbuja.replaceWith(enviada);
             if (registrada) {
                 contactoRegistrado = contacto ?? '';
+                registradas.set(enviada, { texto, desde: provisorio.enviado });
                 avisarRegistrada(incluidas);
             }
             mostrarFalla(false);
         } catch (error) {
-            fallidas.set(burbuja, texto);
-            ui.error.textContent = (error instanceof ErrorDeChat && error.crmCaido && textos.errorCaido) || '';
+            fallidas.set(burbuja, { texto, desde: provisorio.enviado });
+            ui.error.textContent = (error instanceof ErrorDeChat && error.sinChat && textos.errorCaido) || '';
             marcarFallida(burbuja, textos.errorEnvio ?? '', () => {
                 fallidas.delete(burbuja);
                 burbuja.remove();
@@ -197,11 +221,16 @@ export const crearConversacion = (panel, { boton, origen, alRegistrar }) => {
     const mandarTexto = (texto) => {
         mandar({ texto }, () => {
             const envio = ultimoTexto.then(async () => {
-                const pendientes = [...fallidas].filter(([, anterior]) => anterior).slice(-5);
-                const textosPendientes = pendientes.map(([, anterior]) => anterior);
-                const respuesta = await enviarTexto(
-                    texto, origen(), contactoRegistrado ? [contactoRegistrado, ...textosPendientes] : textosPendientes);
-                return { ...respuesta, incluidas: pendientes.map(([burbuja]) => burbuja) };
+                const incluidas = [...fallidas].filter(([, { texto: anterior }]) => anterior).slice(-5);
+                const burbujas = incluidas.map(([burbuja]) => burbuja);
+                // Este envío ya las lleva: reintentarlas mientras tanto las registraría dos veces.
+                burbujas.forEach((burbuja) => permitirReintento(burbuja, false));
+                try {
+                    const pendientes = incluidas.map(([, { texto: anterior }]) => anterior);
+                    return { ...await enviarTexto(texto, origen(), pendientes, contactoRegistrado), incluidas: burbujas };
+                } finally {
+                    burbujas.forEach((burbuja) => permitirReintento(burbuja, true));
+                }
             });
             // Una vuelta más, para que el siguiente encuentre anotada la falla de este.
             ultimoTexto = envio.catch(() => undefined).then(() => new Promise((listo) => { setTimeout(listo); }));

@@ -134,6 +134,27 @@ def test_un_registro_que_no_se_guardo_no_gasta_el_tope(crm: ChatwootFalso, clien
     assert _mandar(cliente, "ana@example.com").status_code == 200
 
 
+def test_si_la_base_falla_pero_salio_el_aviso_cuenta_como_recibida(crm: ChatwootFalso, cliente: TestClient) -> None:
+    crm.caido = True
+    crm.consultas.estado, crm.consultas.avisos = "retry_required", ["telegram"]
+    assert _mandar(cliente, "ana@example.com").json()["registrada"] is True
+
+
+def test_un_numero_posterior_no_reemplaza_al_contacto(crm: ChatwootFalso, cliente: TestClient) -> None:
+    crm.caido = True
+    respuesta = _mandar(cliente, "El medidor es 1234567890", contacto="11 5555-1234")
+    assert respuesta.json()["contacto"] == "11 5555-1234"
+    assert crm.consultas.recibidas[0].phone == "11 5555-1234"
+
+
+def test_con_el_crm_colgado_el_tope_sigue_y_un_contacto_no_se_pierde(crm: ChatwootFalso, cliente: TestClient) -> None:
+    """Si venció el plazo, el CRM pudo crear la conversación: devolver el cupo dejaría crear sin límite."""
+    _lento(crm)
+    estados = [_mandar(cliente, "Hola").status_code for _ in range(CONVERSACIONES_POR_HORA + 1)]
+    assert estados == [502] * CONVERSACIONES_POR_HORA + [429]
+    assert _mandar(cliente, "ana@example.com").json()["registrada"] is True
+
+
 def test_si_la_conversacion_llego_a_crearse_el_reintento_la_usa(crm: ChatwootFalso, cliente: TestClient) -> None:
     crm.falla_al_enviar = True
     for _ in range(3):
@@ -181,6 +202,12 @@ def test_con_el_crm_andando_los_pendientes_no_se_registran(crm: ChatwootFalso, c
         ("20-12345678-3", ""),
         ("tengo 3 equipos de 45 kW", ""),
         ("2026", ""),
+        ("Mi teléfono es 4255-1234", "4255-1234"),
+        ("tel 42551234", "42551234"),
+        ("4255-1234, Juan", "4255-1234"),
+        ("llamame al 4255 1234 a la tarde", "4255 1234"),
+        ("consumos 2024-2025", ""),
+        ("el medidor es 12345678", ""),
         ("12-05-2026", ""),
         ("2026-12-05", ""),
         ("12.345.678", ""),

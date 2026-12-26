@@ -101,6 +101,18 @@ export const marcarFallida = (burbuja, texto, alReintentar) => {
 };
 
 /**
+ * @param {HTMLElement} burbuja
+ * @param {boolean} permitido
+ * @returns {void}
+ */
+export const permitirReintento = (burbuja, permitido) => {
+    const boton = burbuja.querySelector('button');
+    if (boton) {
+        boton.disabled = !permitido;
+    }
+};
+
+/**
  * La consulta quedó guardada por otro camino: el mensaje deja de pedir un reintento.
  * @param {HTMLElement} burbuja
  * @returns {void}

@@ -20,8 +20,8 @@
 
 const BASE = '/api/chat';
 
-/** Sin plazo, un envío colgado dejaría el mensaje «enviándose» para siempre. El servidor corta antes, a los 6 s. */
-const PLAZO_MS = 10000;
+/** Sin plazo, un envío colgado dejaría el mensaje «enviándose» para siempre. Con el CRM caído, el servidor corta antes, a los 6 s. */
+const PLAZO_MS = 20000;
 /** Incluye subir hasta 10 MB desde un celular. */
 const PLAZO_ARCHIVO_MS = 60000;
 
@@ -29,8 +29,8 @@ export class ErrorDeChat extends Error {
     /** @param {number} estado */
     constructor(estado) {
         super(`chat ${estado}`);
-        /** El sitio responde, pero el CRM no. */
-        this.crmCaido = estado === 502;
+        /** El sitio responde, pero el chat no recibe mensajes: el CRM no contesta o se llegó al tope de conversaciones. */
+        this.sinChat = estado === 502 || estado === 429;
     }
 }
 
@@ -59,13 +59,14 @@ export const leerMensajes = async (completo) =>
  * @param {string} texto
  * @param {Record<string, string>} origen
  * @param {string[]} pendientes Mensajes anteriores que no llegaron.
+ * @param {string} contacto El de una consulta que ya se registró sin el CRM.
  * @returns {Promise<Envio>}
  */
-export const enviarTexto = async (texto, origen, pendientes) =>
+export const enviarTexto = async (texto, origen, pendientes, contacto) =>
     /** @type {Envio} */ (await pedir('/mensajes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ texto, origen, pendientes }),
+        body: JSON.stringify({ texto, origen, pendientes, contacto }),
     }));
 
 /**

@@ -39,11 +39,13 @@ class DemasiadasConversacionesError(Exception):
 
 
 class EnvioFallidoError(Exception):
-    """El CRM no confirmó el envío. `sesion`: la conversación que sí llegó a crear, para que el reintento la use."""
+    """El CRM no confirmó el envío. `sesion`: la conversación que sí llegó a crear, para que el reintento la use.
+    `sin_crear`: es seguro que no quedó ninguna nueva. Si venció el plazo, el CRM pudo crearla igual."""
 
-    def __init__(self, sesion: SesionChat | None) -> None:
+    def __init__(self, sesion: SesionChat | None, *, sin_crear: bool) -> None:
         super().__init__()
         self.sesion = sesion
+        self.sin_crear = sin_crear
 
 
 @dataclass(frozen=True)
@@ -91,10 +93,12 @@ class ChatWebController:
         self._plazo_archivo = plazo_archivo
 
     async def registrar_sin_crm(
-        self, textos: Sequence[str], origen: dict[str, str], permitido: Callable[[], bool]
+        self, textos: Sequence[str], origen: dict[str, str], permitido: Callable[[], bool], contacto_previo: str
     ) -> str:
         """El CRM falló: si la persona dejó un contacto, la consulta queda en la base. Devuelve ese contacto."""
-        return await self._respaldo.ejecutar(textos, origen, permitido) if self._respaldo else ""
+        if self._respaldo is None:
+            return ""
+        return await self._respaldo.ejecutar(textos, origen, permitido, contacto_previo)
 
     async def _enviar(
         self,
@@ -120,7 +124,8 @@ class ChatWebController:
                 mensaje = await enviar(nueva)
         except FALLAS_DEL_CRM as exc:
             logger.warning("[ChatWeb] Envío fallido: %s", type(exc).__name__)
-            raise EnvioFallidoError(nueva) from None
+            vencido = isinstance(exc, (TimeoutError, httpx.TimeoutException))
+            raise EnvioFallidoError(nueva, sin_crear=nueva is None and not vencido) from None
         return Envio(nueva, asdict(mensaje) if mensaje else None)
 
     async def enviar_texto(

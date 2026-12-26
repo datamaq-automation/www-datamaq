@@ -77,13 +77,29 @@ def contacto_en(texto: str) -> str:
 _FECHA_O_DNI = re.compile(r"\d{1,2}([-./ ])\d{1,2}\1\d{2,4}|\d{4}([-./ ])\d{1,2}\2\d{1,2}|\d{1,3}(\.\d{3})+")
 
 
+_TELEFONO_NOMBRADO = re.compile(r"\b(?:tel|cel|llam|whats|wsp)[^\d\n]{0,25}(\d[\d\s.-]{6,}\d)", re.IGNORECASE)
+_TELEFONO_LOCAL = re.compile(r"(?<![\d-])(?!(?:19|20)\d\d-(?:19|20)\d\d)\d{4}-\d{4}(?![\d-])")
+
+
+def _digitos_de_telefono(numero: str) -> bool:
+    return 8 <= len(re.sub(r"\D", "", numero)) <= 13
+
+
 def contacto_sin_robot(texto: str) -> str:
-    """Con el CRM caído no se puede repreguntar: también vale un número suelto sin característica."""
+    """Con el CRM caído no se puede repreguntar: también vale un número sin característica, si parece un teléfono."""
+    con_caracteristica = contacto_en(texto)
+    if con_caracteristica:
+        return con_caracteristica
+    nombrado = _TELEFONO_NOMBRADO.search(texto)
+    if nombrado and _digitos_de_telefono(nombrado[1]):
+        return nombrado[1]
+    local = _TELEFONO_LOCAL.search(texto)
+    if local:
+        return local[0]
     limpio = texto.strip()
-    suelto = (
-        re.fullmatch(r"[\d\s()+.-]+", limpio) and not _CUIT.fullmatch(limpio) and not _FECHA_O_DNI.fullmatch(limpio)
-    )
-    return contacto_en(texto) or (limpio if suelto and 8 <= len(re.sub(r"\D", "", limpio)) <= 13 else "")
+    es_otra_cosa = _CUIT.fullmatch(limpio) or _FECHA_O_DNI.fullmatch(limpio)
+    suelto = re.fullmatch(r"[\d\s()+.-]+", limpio) and _digitos_de_telefono(limpio) and not es_otra_cosa
+    return limpio if suelto else ""
 
 
 def _sumar(descripcion: str, texto: str) -> str:
