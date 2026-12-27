@@ -120,3 +120,23 @@ def test_los_plazos_de_conservacion_son_los_que_ejecuta_el_codigo() -> None:
     assert "anonimizamos" in conservacion
     assert "sección 5" in chat
     assert f"{NO_CONVERTIDAS_MESES} meses" in chat
+
+
+def test_el_chat_de_la_aplicacion_tiene_su_propia_seccion() -> None:
+    """La sección 8 (electricistas, clientes que no se borran) no vale para el chat de la app (#325).
+
+    Decisión: decisions/2026-12-27_privacidad-chat-de-la-app.md (repo padre).
+    """
+    datos = yaml.safe_load((REPO_ROOT / "data/content/legal.yaml").read_text(encoding="utf-8"))
+    secciones = {s["title"]: " ".join(s["paragraphs"]) for s in datos["privacy"]["sections"]}
+    assert "8. Chat del sitio" in secciones
+    app = secciones["9. Chat de la aplicación"]
+    for fragmento in (
+        "La sección 8 no se aplica acá",
+        "con tu usuario de la aplicación, que puede ser tu correo",
+        "No lo ven los demás usuarios de tu planta ni los electricistas",
+        "24 meses desde el último mensaje",
+        "info@datamaq.com.ar",
+    ):
+        assert fragmento in app, fragmento
+    assert "del chat de la aplicación app.datamaq.com.ar" in datos["privacy"]["introduction"]
