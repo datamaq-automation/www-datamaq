@@ -82,6 +82,7 @@ def obtener_controlador_chat() -> ChatwootWebhookController | None:
         # En segundo plano: el correo puede demorar y el turno de la conversación no lo espera.
         avisar_sin_contacto=lambda numero: segundo_plano.lanzar(avisar.sin_contacto(numero)),
         avisar_reapertura=lambda numero: segundo_plano.lanzar(avisar.reapertura(numero)),
+        cuenta=config.CHATWOOT_ACCOUNT_ID,
     )
     falla = AtenderFalla(conversaciones, correo, ahora=_ahora)
     return ChatwootWebhookController(config.CHATWOOT_WEBHOOK_SECRET, atender, falla, logger, esperar=esperar)

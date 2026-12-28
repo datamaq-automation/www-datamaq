@@ -75,6 +75,7 @@ Reglas que no se ven en la pantalla:
 - **Firma:** el webhook exige la firma HMAC-SHA256 de Chatwoot, hecha con el secreto **del robot**, y una antigüedad máxima de 5 minutos. Sin firma válida responde 401.
 - **Bucles:** atiende solo mensajes de un visitante en una conversación pendiente. Ignora las notas privadas y lo que escriben el propio bot o una persona del equipo.
 - **Sin duplicados:** marca cada mensaje como atendido antes de responder.
+- **Una consulta por conversación:** la clave de envío lleva la cuenta, el número y la fecha de creación de la conversación, porque el número se repite en otra cuenta o si se reinstala Chatwoot. Queda en `bot_clave`. Las conversaciones que ya habían dejado el contacto sin esa marca siguen con la clave anterior, `chatwoot-<número>`.
 - **Privacidad:** el registro nunca lleva el texto de los mensajes ni credenciales.
 - **Contacto de Chatwoot:** el token de un bot no puede editarlo. Nombre, empresa y teléfono quedan en los atributos de la conversación y en la consulta.
 
