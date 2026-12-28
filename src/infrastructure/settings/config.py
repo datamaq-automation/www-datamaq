@@ -208,6 +208,8 @@ class Settings(BaseSettings):
     # Pase a una persona si el visitante no contesta. Sin el id numérico de la bandeja no arranca.
     CHAT_PASE_INACTIVIDAD_MIN: Annotated[int, _o("10")] = 10
     CHATWOOT_INBOX_ID: Annotated[int, BeforeValidator(_numero_o_cero)] = 0
+    # Bandeja de correo donde cada consulta del formulario abre una conversación. Vacía o 0: apagado.
+    CHATWOOT_FORMULARIO_INBOX_ID: Annotated[int, BeforeValidator(_numero_o_cero)] = 0
 
     # Persistencia de leads: MySQL en producción, SQLite en desarrollo (.env.example).
     DATABASE_URL: str = ""
@@ -308,6 +310,19 @@ class Settings(BaseSettings):
         """Con los botones en WhatsApp no hace nada, aunque el robot esté configurado."""
         configurado = self.CHAT_BOT_HABILITADO and self.CHAT_PASE_INACTIVIDAD_MIN > 0 and self.CHATWOOT_INBOX_ID > 0
         return not self.ES_WHATSAPP and configurado
+
+    def faltan_para_formulario_en_chatwoot(self) -> list[str]:
+        """Las variables que faltan para usar CHATWOOT_FORMULARIO_INBOX_ID. No depende de ES_WHATSAPP."""
+        valores: dict[str, str | bool] = {
+            "CHATWOOT_API_URL": self.CHATWOOT_API_URL.startswith(_ESQUEMAS_WEB),
+            "CHATWOOT_ACCOUNT_ID": self.CHATWOOT_ACCOUNT_ID,
+            "CHATWOOT_BOT_TOKEN": self.CHATWOOT_BOT_TOKEN,
+            "CHATWOOT_INBOX_IDENTIFIER": self.CHATWOOT_INBOX_IDENTIFIER,
+        }
+        return [nombre for nombre, valor in valores.items() if not valor]
+
+    def formulario_en_chatwoot_habilitado(self) -> bool:
+        return self.CHATWOOT_FORMULARIO_INBOX_ID > 0 and not self.faltan_para_formulario_en_chatwoot()
 
     def chat_reemplaza_whatsapp(self) -> bool:
         """Solo con ES_WHATSAPP en false y un chat configurado (propio o widget); si no, todo sigue yendo a WhatsApp."""

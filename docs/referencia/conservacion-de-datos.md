@@ -22,6 +22,34 @@ La tabla no guarda la dirección IP. Si alguien agrega una columna, `tests/integ
 
 La tabla `chat_esperas` no entra en estos plazos: guarda números de conversación y horas, sin datos de la persona ([chat](chat.md)).
 
+## Lo que el formulario creó en Chatwoot
+
+Cada consulta puede haber creado un contacto (nombre y correo) y una conversación. La anonimización no llega ahí, pero conserva sus números. Esta lectura da lo que hay que borrar a mano:
+
+```sql
+SELECT o.lead_id, o.payload, l.anonymized_at
+  FROM lead_notifications_outbox o JOIN leads l ON l.id = o.lead_id
+ WHERE o.channel = 'chatwoot' AND l.anonymized_at IS NOT NULL;
+```
+
+`payload` trae la cuenta, el contacto y la conversación.
+
+1. Si el contacto no tiene otras conversaciones, borrar el contacto: Chatwoot borra también la conversación.
+2. Si tiene otras, borrar solo la conversación.
+3. Si `conversacion` es `null`, no se creó o no se pudo confirmar: buscarla en ese contacto, por el atributo `consulta_id`.
+4. Si `payload` dice `{}`, no hay un contacto confirmado, y después de anonimizar ya no hay correo para buscarlo.
+
+Por eso, **antes** de cada corrida mensual hay que buscar en Chatwoot, por nombre y correo, las que están por vencer sin contacto confirmado, y borrar lo que aparezca:
+
+```sql
+SELECT l.id, l.name, l.email, o.status
+  FROM lead_notifications_outbox o JOIN leads l ON l.id = o.lead_id
+ WHERE o.channel = 'chatwoot' AND o.payload = '{}' AND l.anonymized_at IS NULL
+   AND l.created_at < NOW() - INTERVAL 22 MONTH;
+```
+
+Esta lectura muestra datos personales: no pegarla en ningún mensaje.
+
 ## Cómo se calcula
 
 - El último contacto es la fecha más reciente entre el alta, el contacto, el presupuesto, el cierre y la conversión. Los meses son de calendario.

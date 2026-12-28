@@ -135,6 +135,17 @@ Lo que DevOps crea **por entorno** (producción, staging y local):
 3. Las etiquetas `linea-electronica-industrial`, `linea-limpieza-condensadores-aa`, `linea-control-demanda`, `linea-factor-potencia`, `linea-instalacion-powermeter`, `linea-calidad-energia`, `linea-banco-capacitores`, `linea-otra` y `fuera-de-alcance`. El bot no las crea; si falta una, lo registra y deriva igual.
 4. Que Chatwoot llegue por red al servidor de www, y www a Chatwoot.
 
+## Consultas del formulario en Chatwoot
+
+Con `CHATWOOT_FORMULARIO_INBOX_ID`, cada consulta del formulario abre una conversación en esa bandeja de correo, con los datos en una nota privada. A la persona no le llega nada hasta que alguien contesta. Si dejó solo teléfono, la nota lo dice al principio, y hay que resolver la conversación a mano después de llamar.
+
+- **Se enciende con** el número de la bandeja, más `CHATWOOT_API_URL`, `CHATWOOT_ACCOUNT_ID`, `CHATWOOT_BOT_TOKEN` y `CHATWOOT_INBOX_IDENTIFIER`. No depende de `ES_WHATSAPP`. Si falta alguna, el registro dice `[CRM] CONFIGURACIÓN: …` y no se crea ninguna.
+- **La bandeja** necesita SMTP para contestar. No tiene que tener robot, respuestas automáticas ni reglas.
+- **Demora** hasta un minuto. El visitante no espera, y los avisos por correo y Telegram salen igual.
+- **Si Chatwoot no responde**, reintenta cada 5 minutos durante 24 horas. Si se corta justo al crearla, no repite, para no duplicarla.
+- **Lo que no se pudo confirmar** queda en el registro como error: `[CRM] Consulta <número> sin conversación confirmada`. No llega por Telegram.
+- **Vínculo:** la conversación tiene el atributo `consulta_id`, y la fila de la consulta en `lead_notifications_outbox` (canal `chatwoot`) guarda la cuenta, el contacto y la conversación, para [borrarlos](conservacion-de-datos.md).
+
 ## Si algo falla
 
 Si el bot no puede seguir una conversación, reintenta lo transitorio, la pasa a «abierta» y manda un correo a `NOTIFICATION_EMAIL` con el número de conversación y el tipo de error, sin datos del visitante. Un mensaje solo se reenvía si es seguro que Chatwoot no lo procesó. Si el correo tampoco sale, el registro dice `NADIE FUE AVISADO`.
@@ -183,4 +194,4 @@ En el agent bot del canal local, usar `https://<subdominio>.ngrok-free.app/integ
 
 ## Pruebas automáticas
 
-`tests/unit/test_chat_flujo.py`, `tests/unit/test_chat_preguntas.py`, `tests/unit/test_chat_pide_whatsapp.py`, `tests/unit/test_chat_whatsapp_tras_cierre.py`, `tests/unit/test_chat_falla_visible.py`, `tests/unit/test_chat_pase_inactividad.py`, `tests/unit/test_chat_vuelve_despues.py`, `tests/integration/mysql/test_esperas_mysql.py`, `tests/e2e/test_chatwoot_webhook.py`, `tests/e2e/test_chat_propio_api.py`, `tests/e2e/test_chat_crm_caido.py`, `tests/e2e/test_chatwoot_widget.py`, `tests/e2e/test_es_whatsapp.py` y `tests/e2e/navegador/test_chat_propio.py`.
+`tests/unit/test_chat_flujo.py`, `tests/unit/test_chat_preguntas.py`, `tests/unit/test_chat_pide_whatsapp.py`, `tests/unit/test_chat_whatsapp_tras_cierre.py`, `tests/unit/test_chat_falla_visible.py`, `tests/unit/test_chat_pase_inactividad.py`, `tests/unit/test_chat_vuelve_despues.py`, `tests/integration/mysql/test_esperas_mysql.py`, `tests/integration/test_formulario_en_chatwoot.py`, `tests/integration/mysql/test_consultas_crm_mysql.py`, `tests/e2e/test_chatwoot_webhook.py`, `tests/e2e/test_chat_propio_api.py`, `tests/e2e/test_chat_crm_caido.py`, `tests/e2e/test_chatwoot_widget.py`, `tests/e2e/test_es_whatsapp.py` y `tests/e2e/navegador/test_chat_propio.py`.

@@ -7,9 +7,12 @@ import pytest
 
 # Antes de importar la app: Settings acepta claves de ejemplo solo en development y test.
 os.environ["ENVIRONMENT"] = "test"
-# Los tests no escriben en la base de desarrollo ni en producción: usan un SQLite temporal propio.
-# setdefault no pisa una DATABASE_URL explícita del entorno.
-os.environ.setdefault("DATABASE_URL", f"sqlite+aiosqlite:///{tempfile.mkdtemp(prefix='datamaq_tests_')}/leads_test.db")
+# Los tests no escriben en la base de desarrollo ni en producción: usan un SQLite temporal propio, salvo que el entorno
+# traiga una DATABASE_URL. Uno por proceso: pytest-xdist les pasa a todos el entorno del principal, y dos que crean
+# las tablas del mismo archivo a la vez chocan («table leads already exists»).
+if os.environ.get("DATABASE_URL") == os.environ.get("DATABASE_URL_DE_PRUEBA"):
+    _base = f"sqlite+aiosqlite:///{tempfile.mkdtemp(prefix='datamaq_tests_')}/leads_test.db"
+    os.environ["DATABASE_URL"] = os.environ["DATABASE_URL_DE_PRUEBA"] = _base
 
 from collections.abc import Generator
 from pathlib import Path

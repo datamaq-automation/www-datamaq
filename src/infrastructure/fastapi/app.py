@@ -14,6 +14,7 @@ from starlette.exceptions import HTTPException
 
 from src.application.leads.use_cases.outbox_processor import MARGEN_ENVIO_EN_CURSO_S
 from src.infrastructure.composicion.chat import comprobar_chat, crear_pase_por_inactividad
+from src.infrastructure.composicion.leads import crear_abrir_conversaciones
 from src.infrastructure.composicion.segundo_plano import segundo_plano
 from src.infrastructure.fastapi.dependencies import CachedStaticFiles, data_service
 from src.infrastructure.fastapi.metrics import metrics_middleware
@@ -80,15 +81,16 @@ async def _purge_loop_claves_envio() -> None:
 
 
 PASE_CADA_S = 30
+CRM_CADA_S = 60
 PASE_AL_APAGAR_S = 30
 """Sumado a lo que esperan los avisos, menos que los 90 s que da systemd."""
 
 
-async def _terminar_antes_de_apagar(trabajo: Awaitable[None]) -> None:
+async def _terminar_antes_de_apagar[T](trabajo: Awaitable[T]) -> T:
     """Cortar un pase entre el correo y el borrado de la espera repetiría el correo al volver."""
     tarea = asyncio.ensure_future(trabajo)
     try:
-        await asyncio.shield(tarea)
+        return await asyncio.shield(tarea)
     except asyncio.CancelledError:
         await asyncio.wait({tarea}, timeout=PASE_AL_APAGAR_S)
         raise
@@ -109,6 +111,21 @@ async def _pase_loop_chat() -> None:
             logger.error("[Chat] Falló una pasada del pase por inactividad: %s", type(exc).__name__)  # noqa: TRY400
 
 
+async def _crm_loop_formulario() -> None:
+    """Abre en Chatwoot la conversación de cada consulta del formulario. Apagado, no hace nada."""
+    abrir = crear_abrir_conversaciones()
+    if abrir is None:
+        return
+    logger.info("[CRM] El formulario abre conversaciones en la bandeja %s", config.CHATWOOT_FORMULARIO_INBOX_ID)
+    while True:
+        await asyncio.sleep(CRM_CADA_S)
+        try:
+            await abrir.ejecutar(_terminar_antes_de_apagar)
+        except Exception as exc:  # noqa: BLE001
+            # Sin la traza: puede llevar datos de la persona.
+            logger.error("[CRM] Falló una pasada: %s", type(exc).__name__)  # noqa: TRY400
+
+
 @contextlib.asynccontextmanager
 async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
     """Gestiona el inicio y parada ordenada de tareas en segundo plano."""
@@ -120,15 +137,16 @@ async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
     purge_task = asyncio.create_task(_purge_loop_claves_envio(), name="submission_purge_loop")
     chat_task = asyncio.create_task(comprobar_chat(), name="comprobar_chat")
     pase_task = asyncio.create_task(_pase_loop_chat(), name="chat_pase_loop")
+    crm_task = asyncio.create_task(_crm_loop_formulario(), name="crm_formulario_loop")
     try:
         yield
     finally:
         await segundo_plano.esperar()
-        for tarea in (worker_task, purge_task, chat_task, pase_task):
-            if tarea and not tarea.done():
-                tarea.cancel()
-                with contextlib.suppress(asyncio.CancelledError):
-                    await tarea
+        # Todas a la vez: cada una puede demorar hasta PASE_AL_APAGAR_S, y de a una se pasarían del límite de systemd.
+        tareas = [t for t in (worker_task, purge_task, chat_task, pase_task, crm_task) if t and not t.done()]
+        for tarea in tareas:
+            tarea.cancel()
+        await asyncio.gather(*tareas, return_exceptions=True)
 
 
 # --- Inicialización de FastAPI ---

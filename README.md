@@ -72,6 +72,7 @@ Qué va en cada carpeta de `tests/` y las reglas para los PR están en [CONTRIBU
 |---|---|
 | Cómo contribuir, publicar y probar | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Chat de atención y botones de contacto | [docs/referencia/chat.md](docs/referencia/chat.md) |
+| Consultas del formulario en Chatwoot (en curso) | [docs/specs/formulario-en-chatwoot.md](docs/specs/formulario-en-chatwoot.md) |
 | Precios de venta | [docs/referencia/precios.md](docs/referencia/precios.md) |
 | Conservación de las consultas | [docs/referencia/conservacion-de-datos.md](docs/referencia/conservacion-de-datos.md) |
 | Marcas y contenidos | [docs/referencia/trademarks.md](docs/referencia/trademarks.md) |

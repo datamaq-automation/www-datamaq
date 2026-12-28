@@ -4,6 +4,7 @@
 import re
 from dataclasses import replace
 
+from src.adapters.chat.gateways.negativas import no_deja_datos
 from src.domain.chat.entities import (
     LINEAS,
     ContextoChat,
@@ -200,6 +201,11 @@ def _al_volver(estado: EstadoChat, texto: str, contexto: ContextoChat) -> Estado
     return _con_lo_conocido(con_dato, contexto)
 
 
+def _se_niega(estado: EstadoChat, texto: str, contexto: ContextoChat) -> bool:
+    """A dejar un contacto, cuando ya se lo habían pedido."""
+    return estado.paso is Paso.CONTACTO and contexto.vio_la_pregunta and no_deja_datos(texto)
+
+
 class ResponderPorReglas(ResponderGateway):
     """Adaptador de reglas del puerto `ResponderGateway`. Con `correo`, el cierre lo ofrece."""
 
@@ -238,7 +244,7 @@ class ResponderPorReglas(ResponderGateway):
             return self._con_contacto(estado, texto, contexto)
         if estado.paso is Paso.LINEA:
             return self._linea(estado, texto, contexto)
-        if PIDE_PERSONA.search(texto):
+        if PIDE_PERSONA.search(texto) or _se_niega(estado, texto, contexto):
             return self._derivar(estado, "Te paso con una persona del equipo.")
         if estado.paso is Paso.CONTACTO:
             return self._repreguntar(estado, MensajeBot(_CONTACTO_ILEGIBLE))

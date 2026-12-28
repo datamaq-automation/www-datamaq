@@ -130,6 +130,8 @@ class ContextoChat:
     """El mensaje trae un archivo."""
     ya_saludo: bool = False
     """El panel del sitio ya mostró el saludo: el primer mensaje es la consulta."""
+    vio_la_pregunta: bool = True
+    """Falso si escribió varios mensajes seguidos y este salió antes de que le llegara la pregunta de este paso."""
 
 
 @dataclass(frozen=True)
