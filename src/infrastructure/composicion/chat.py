@@ -15,11 +15,16 @@ from src.adapters.chat.gateways.chatwoot_gateway import ChatwootGateway
 from src.adapters.chat.gateways.comprobacion import POR_COMPROBAR, ComprobacionChatwoot
 from src.adapters.chat.gateways.conocimiento_faq import ConocimientoFaq
 from src.adapters.chat.gateways.responder_con_preguntas import ResponderConPreguntas
-from src.adapters.chat.gateways.responder_con_whatsapp import ResponderConWhatsapp
+from src.adapters.chat.gateways.responder_con_whatsapp import (
+    ResponderConWhatsapp,
+    mensaje_con_whatsapp,
+    pide_whatsapp,
+)
 from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas, contacto_sin_robot
 from src.application.chat.use_cases.atender_falla import AtenderFalla
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.chat.use_cases.avisar_pase import AvisarPase
+from src.application.chat.use_cases.dar_whatsapp_tras_cierre import DarWhatsappTrasCierre
 from src.application.chat.use_cases.esperar_respuesta import EsperarRespuesta
 from src.application.chat.use_cases.pasar_por_inactividad import PasarPorInactividad
 from src.application.chat.use_cases.registrar_sin_chat import RegistrarSinChat
@@ -88,7 +93,10 @@ def obtener_controlador_chat() -> ChatwootWebhookController | None:
         cuenta=config.CHATWOOT_ACCOUNT_ID,
     )
     falla = AtenderFalla(conversaciones, correo, ahora=_ahora)
-    return ChatwootWebhookController(config.CHATWOOT_WEBHOOK_SECRET, atender, falla, logger, esperar=esperar)
+    tras_cierre = DarWhatsappTrasCierre(conversaciones, pide_whatsapp, mensaje_con_whatsapp(config.WHATSAPP_PHONE))
+    return ChatwootWebhookController(
+        config.CHATWOOT_WEBHOOK_SECRET, atender, falla, logger, esperar=esperar, tras_cierre=tras_cierre
+    )
 
 
 def crear_pase_por_inactividad() -> Callable[[], Awaitable[None]] | None:
