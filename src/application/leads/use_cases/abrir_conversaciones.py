@@ -5,13 +5,8 @@ import logging
 from collections.abc import Awaitable, Callable
 
 from src.domain.leads.entities import ConsultaParaCrm, EstadoCrm
-from src.domain.leads.ports import (
-    ConsultasCrmRepository,
-    CrmGateway,
-    CrmInciertoError,
-    CrmNoDisponibleError,
-    CrmRechazoError,
-)
+from src.domain.leads.exceptions import CrmInciertoError, CrmNoDisponibleError, CrmRechazoError
+from src.domain.leads.ports import ConsultasCrmRepository, CrmGateway
 
 logger = logging.getLogger(__name__)
 

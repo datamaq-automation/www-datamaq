@@ -9,7 +9,8 @@ import httpx
 from src.adapters.chat.gateways.reintentos import SIN_CONEXION, Esperar, pedir_con_reintentos
 from src.adapters.leads.gateways.nota_crm import nota_de_consulta, sin_nulos
 from src.domain.leads.entities import ConsultaParaCrm, VinculoCrm
-from src.domain.leads.ports import CrmGateway, CrmInciertoError, CrmNoDisponibleError, CrmRechazoError
+from src.domain.leads.exceptions import CrmInciertoError, CrmNoDisponibleError, CrmRechazoError
+from src.domain.leads.ports import CrmGateway
 
 ASUNTO = "Tu consulta a DataMaq"
 """El del correo con el que se le contesta. Lo ve la persona."""

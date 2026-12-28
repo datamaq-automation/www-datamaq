@@ -7,7 +7,7 @@ from typing import Any
 
 from sqlalchemy import bindparam, inspect, text
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
 from src.domain.leads.entities import Lead
 from src.domain.leads.ports import LeadRepository
@@ -237,6 +237,12 @@ def _outbox_params(lead_id: str, notification_payload: dict[str, Any], channel: 
     }
 
 
+async def _rechazar_repetida(conn: AsyncConnection, submission_key: str) -> None:
+    previa = (await conn.execute(_SELECT_SUBMISSION_SQL, {"submission_key": submission_key})).first()
+    if previa is not None:
+        raise DuplicateSubmissionError(str(previa[0]))
+
+
 class LeadRepositorySQL(LeadRepository):
     """Implementación de LeadRepository con SQLAlchemy async y Outbox Pattern (ISO 9001 §8.2.3)."""
 
@@ -292,9 +298,7 @@ class LeadRepositorySQL(LeadRepository):
         try:
             async with self._engine.begin() as conn:
                 if submission_key is not None:
-                    previa = (await conn.execute(_SELECT_SUBMISSION_SQL, {"submission_key": submission_key})).first()
-                    if previa is not None:
-                        raise DuplicateSubmissionError(str(previa[0]))
+                    await _rechazar_repetida(conn, submission_key)
                 await conn.execute(_INSERT_SQL, data)
                 result = await conn.execute(_INSERT_OUTBOX_SQL, outbox_data)
                 outbox_id = result.lastrowid

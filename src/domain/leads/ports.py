@@ -131,18 +131,6 @@ class ConsultasCrmRepository(ABC):
         raise NotImplementedError
 
 
-class CrmNoDisponibleError(Exception):
-    """Es seguro que el CRM no procesó el pedido: se puede repetir. El mensaje no lleva datos de la persona."""
-
-
-class CrmRechazoError(Exception):
-    """El CRM no acepta esta consulta: repetirla daría lo mismo."""
-
-
-class CrmInciertoError(Exception):
-    """Se cortó a mitad de camino: pudo haberse procesado."""
-
-
 class CrmGateway(ABC):
     """El CRM donde se contestan las consultas del formulario."""
 
