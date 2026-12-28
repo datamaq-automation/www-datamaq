@@ -125,9 +125,11 @@ Con datos inventados, salvo la casilla de correo con la que se prueba.
 | 5 | Dueño | Entra con el agente de prueba y busca a la persona en contactos, en su ficha y en el buscador, por nombre, teléfono y una palabra del mensaje. La sesión de la web mira con él | Ve el nombre y el correo. **No** ve la nota, el teléfono ni el mensaje |
 | 6 | Dueño | Envía otro formulario, solo con teléfono, y contesta desde Chatwoot | La nota empieza con «Contestar por teléfono». El envío figura como fallido |
 | 7 | DevOps | Cambia `CHATWOOT_API_URL` de staging a una dirección local que no responda y reinicia. El dueño envía un formulario. DevOps repone la dirección y reinicia | El sitio confirma el envío igual. En unos minutos aparece una sola conversación |
-| 8 | DevOps | Cuenta los avisos de cada envío y lee las filas `channel = 'chatwoot'` | Un aviso por canal. Filas en `sent`, con el número de la conversación. Ni las filas ni el registro tienen datos personales |
+| 8 | DevOps | Lee las filas de `lead_notifications_outbox` de cada envío | Una sola conversación por consulta. Las filas `chatwoot` están en `sent`, con el número de la conversación. Ni ellas ni el registro tienen datos personales |
 
 En el paso 7 no se apaga Chatwoot: también atiende producción.
+
+En el paso 8, la fila `telegram` de cada consulta termina en `failed` (`gateway_not_sent`). Es lo esperado: staging no tiene canales de aviso configurados. Los avisos se comprueban en producción.
 
 **La sesión de la web** guía cada paso, anota hora y resultado, corrige lo que falle y repite los pasos afectados.
 
@@ -139,6 +141,7 @@ En el paso 7 no se apaga Chatwoot: también atiende producción.
 2. Integrar los textos en `develop` y llevarlos a `main` en un release.
 3. Comprobar que `/privacidad` los muestra en producción.
 4. Recién entonces, con el sí del dueño, DevOps enciende la variable en producción.
+5. Con la primera consulta real, DevOps comprueba que salió un aviso por canal, ni más ni menos, y que se abrió una sola conversación.
 
 Si después se apaga, hay que volver atrás también los textos.
 
