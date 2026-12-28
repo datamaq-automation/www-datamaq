@@ -112,6 +112,7 @@ async def _pase_loop_chat() -> None:
 @contextlib.asynccontextmanager
 async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
     """Gestiona el inicio y parada ordenada de tareas en segundo plano."""
+    logger.info("[Config] Entorno: %s", config.describir_entorno())
     config.require_public_dir()
     worker_task: asyncio.Task[None] | None = None
     if config.OUTBOX_WORKER_ENABLED:

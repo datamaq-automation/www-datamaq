@@ -108,3 +108,10 @@ def test_el_ejemplo_arranca_en_desarrollo(monkeypatch: pytest.MonkeyPatch) -> No
     ejemplo = (find_project_root() / ".env.example").read_text(encoding="utf-8")
     Path(".env").write_text(ejemplo, encoding="utf-8")
     assert Settings().ENVIRONMENT == "development"
+
+
+def test_el_registro_dice_si_el_entorno_se_asumio(monkeypatch: pytest.MonkeyPatch) -> None:
+    _definir(monkeypatch, **VALORES_REALES)
+    assert Settings().describir_entorno() == "production (asumido: falta ENVIRONMENT)"
+    monkeypatch.setenv("ENV", "staging")
+    assert Settings().describir_entorno() == "staging"

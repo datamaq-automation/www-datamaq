@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, ClassVar
 
-from pydantic import BeforeValidator, model_validator
+from pydantic import BeforeValidator, PrivateAttr, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 # Solo estos entornos aceptan claves ausentes o de ejemplo; cualquier otro valor se trata como producción.
@@ -128,7 +128,7 @@ class Settings(BaseSettings):
     STAGING: Interruptor = False
     NOINDEX_ALL: Interruptor = False
     IS_STAGING: Interruptor = False
-    """Calculada (_derivar_entorno)."""
+    """Calculada (derivar_entorno)."""
     GIT_COMMIT_SHA: str = ""
     GITHUB_SHA: str = ""
 
@@ -153,7 +153,7 @@ class Settings(BaseSettings):
     # (evita servir plantillas viejas cacheadas por CDN/proxy durante horas).
     HTML_CACHE_CONTROL: str = "no-cache, must-revalidate"
 
-    # Medición en el navegador y GA4 Measurement Protocol. En staging se suprimen (_derivar_medicion_y_telemetria).
+    # Medición en el navegador y GA4 Measurement Protocol. En staging se suprimen (derivar_medicion_y_telemetria).
     GOOGLE_ANALYTICS_ID: str | None = None
     GOOGLE_ADS_ID: str | None = None
     GOOGLE_ADS_CONVERSION_ID: str | None = None
@@ -177,7 +177,7 @@ class Settings(BaseSettings):
     BASE_URL: Annotated[str, _o(_SITIO)] = _SITIO
     # SPA de telemetría desacoplada (app.datamaq.com.ar)
     APP_DATAMAQ_URL: Annotated[str, _o(_APP)] = _APP
-    # Backend de Telemetría e IoT Industrial. Con DEBUG, el local (_derivar_medicion_y_telemetria).
+    # Backend de Telemetría e IoT Industrial. Con DEBUG, el local (derivar_medicion_y_telemetria).
     TELEMETRY_API_URL: str = "https://api.datamaq.com.ar"
     TELEMETRY_WS_URL: str = "wss://api.datamaq.com.ar/ws/live"
 
@@ -195,14 +195,14 @@ class Settings(BaseSettings):
     CHATWOOT_BASE_URL: UrlBase = ""
     CHATWOOT_WEBSITE_TOKEN: Texto = ""
     CHATWOOT_ENABLED: Interruptor = False
-    """Calculada (_derivar_chat)."""
+    """Calculada (derivar_chat)."""
     # Bot de atención (Agent Bot de Chatwoot). Apagado salvo que estén las cuatro: el webhook responde 404.
     CHATWOOT_API_URL: UrlBase = ""
     CHATWOOT_ACCOUNT_ID: Texto = ""
     CHATWOOT_BOT_TOKEN: Texto = ""
     CHATWOOT_WEBHOOK_SECRET: Texto = ""
     CHAT_BOT_HABILITADO: Interruptor = False
-    """Calculada (_derivar_chat)."""
+    """Calculada (derivar_chat)."""
     # Panel de chat propio: identificador de la bandeja de tipo API de Chatwoot. Solo lo usa el servidor.
     CHATWOOT_INBOX_IDENTIFIER: Texto = ""
     # Pase a una persona si el visitante no contesta. Sin el id numérico de la bandeja no arranca.
@@ -232,7 +232,7 @@ class Settings(BaseSettings):
     HSTS_HEADER: str = "max-age=31536000; includeSubDomains"
     # Cloudflare Turnstile Anti-bot (Issue #44)
     TURNSTILE_SITE_KEY: str = "1x00000000000000000000AA"
-    TURNSTILE_SECRET_KEY: str = "1x0000000000000000000000000000000AA"
+    TURNSTILE_SECRET_KEY: str = "1x0000000000000000000000000000000AA"  # noqa: S105  # clave pública de prueba
     TURNSTILE_ENABLED: Interruptor = False
 
     # Reintentos de avisos (ISO 9001 §8.2.3)
@@ -242,17 +242,20 @@ class Settings(BaseSettings):
     SUBMISSION_KEY_RETENTION_DAYS: int = 30
     SUBMISSION_PURGE_INTERVAL_S: int = 86400
 
+    _entorno_asumido: bool = PrivateAttr(default=False)
+
     @model_validator(mode="after")
-    def _derivar_entorno(self) -> Settings:
-        por_defecto = "development" if self.DEBUG else "production"
-        self.ENVIRONMENT = (self.ENVIRONMENT or self.APP_ENV or self.ENV or por_defecto).lower()
+    def derivar_entorno(self) -> Settings:
+        definido = self.ENVIRONMENT or self.APP_ENV or self.ENV
+        self._entorno_asumido = not definido
+        self.ENVIRONMENT = (definido or ("development" if self.DEBUG else "production")).lower()
         self.IS_STAGING = self.ENVIRONMENT in ("staging", "stage") or self.STAGING or self.NOINDEX_ALL
         self.NOINDEX_ALL = self.IS_STAGING
         self.GIT_COMMIT_SHA = _commit_actual(self.GIT_COMMIT_SHA or self.GITHUB_SHA)
         return self
 
     @model_validator(mode="after")
-    def _derivar_medicion_y_telemetria(self) -> Settings:
+    def derivar_medicion_y_telemetria(self) -> Settings:
         if self.IS_STAGING:
             self.GOOGLE_ANALYTICS_ID = self.GOOGLE_ADS_ID = self.CLARITY_ID = None
             self.GOOGLE_ADS_CONVERSION_ID = self.GOOGLE_ADS_WHATSAPP_CONVERSION_ID = None
@@ -266,7 +269,7 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
-    def _derivar_chat(self) -> Settings:
+    def derivar_chat(self) -> Settings:
         if self.CTA_CANAL is not None:
             leer_es_whatsapp({"CTA_CANAL": self.CTA_CANAL})
         self.CHATWOOT_ENABLED = chatwoot_habilitado(self.CHATWOOT_BASE_URL, self.CHATWOOT_WEBSITE_TOKEN)
@@ -275,7 +278,7 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
-    def _exigir_claves_reales(self) -> Settings:
+    def exigir_claves_reales(self) -> Settings:
         """Fuera de desarrollo y pruebas, no arranca con claves ausentes o de ejemplo."""
         if self.ENVIRONMENT in ENTORNOS_LOCALES:
             return self
@@ -291,6 +294,10 @@ class Settings(BaseSettings):
     def _tiene_valor_real(self, nombre: str) -> bool:
         valor = str(getattr(self, nombre)).strip()
         return bool(valor) and not any(marca in valor for marca in MARCAS_DE_EJEMPLO)
+
+    def describir_entorno(self) -> str:
+        """Para el registro de arranque."""
+        return f"{self.ENVIRONMENT} (asumido: falta ENVIRONMENT)" if self._entorno_asumido else self.ENVIRONMENT
 
     def chat_propio_habilitado(self) -> bool:
         """El panel propio reemplaza al widget: exige ES_WHATSAPP en false y la bandeja API configurada."""
