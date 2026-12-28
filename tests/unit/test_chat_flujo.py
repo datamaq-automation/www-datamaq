@@ -73,7 +73,9 @@ class LeadsSimulados(SubmitLeadUseCase):
 
 def _armar():
     chat, leads = ChatSimulado(), LeadsSimulados()
-    caso = AtenderMensaje(ResponderPorReglas(), chat, leads, lambda: datetime(2026, 12, 21, 10, 0, tzinfo=BA))
+    caso = AtenderMensaje(
+        ResponderPorReglas(), chat, leads, lambda: datetime(2026, 12, 21, 10, 0, tzinfo=BA), cuenta="1"
+    )
     return caso, chat, leads
 
 
@@ -107,11 +109,43 @@ async def test_flujo_completo_registra_el_lead_y_pasa_a_una_persona() -> None:
     assert lead.geographic_location == "Pilar"
     assert lead.servicio_interes == "Limpieza de condensadores de A/A"
     assert lead.utm_campaign == "aa-norte"
-    assert lead.submission_key == "chatwoot-7"
+    assert {e.submission_key for e in leads.recibidos} == {"chatwoot-1-7"}
     assert chat.derivaciones == [["linea-limpieza-condensadores-aa"]]
     assert chat.atributos["estado_consulta"] == "nuevo"
     assert chat.atributos["linea_servicio"] == "Limpieza de condensadores de A/A"
     assert "Un técnico de DataMaq te responde dentro de un día hábil." in chat.mensajes[-1].texto
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_el_mismo_numero_en_otra_cuenta_o_tras_reinstalar_no_choca() -> None:
+    claves: set[str | None] = set()
+    for cuenta, creada in (("1", 1), ("2", 1), ("1", 2)):
+        leads = LeadsSimulados()
+        caso = AtenderMensaje(ResponderPorReglas(), ChatSimulado(), leads, lambda: datetime.now(BA), cuenta=cuenta)
+        atributos = {"bot_paso": "contacto"}
+        fecha = datetime.fromtimestamp(1_766_900_000 + creada, BA)
+        await caso.ejecutar(EntradaChat(7, "1", "11 5555 1234", atributos, False, creada=fecha))
+        claves.add(leads.recibidos[0].submission_key)
+    assert claves == {"chatwoot-1-7-1766900001", "chatwoot-2-7-1766900001", "chatwoot-1-7-1766900002"}
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_una_conversacion_empezada_antes_del_cambio_de_clave_no_se_registra_dos_veces() -> None:
+    """Dejó el contacto con la versión anterior, que no anotaba la clave."""
+    caso, chat, leads = _armar()
+    chat.atributos = {"bot_paso": "localidad", "bot_contacto": "11 5555 1234", "bot_linea": "otra"}
+    await _decir(caso, chat, "quiero una persona", 9)
+    assert [e.submission_key for e in leads.recibidos] == ["chatwoot-7"]
+
+
+@pytest.mark.asyncio  # type: ignore
+async def test_la_clave_no_cambia_a_mitad_de_la_conversacion() -> None:
+    caso, chat, leads = _armar()
+    await _decir(caso, chat, "hola", 1)
+    await _decir(caso, chat, "11 5555 1234", 2)
+    despues = AtenderMensaje(ResponderPorReglas(), chat, leads, lambda: datetime.now(BA), cuenta="2")
+    await _decir(despues, chat, "quiero una persona", 3)
+    assert [e.submission_key for e in leads.recibidos] == ["chatwoot-1-7"] * 2
 
 
 @pytest.mark.asyncio  # type: ignore
@@ -217,6 +251,14 @@ def _evento(**cambios: Any) -> EventoChatwootDTO:
     return EventoChatwootDTO.model_validate(base)
 
 
+@pytest.mark.parametrize(("creada", "esperada"), [(1_766_900_000, 1_766_900_000), ("ayer", None), (None, None)])
+def test_la_fecha_de_la_conversacion_se_lee_o_se_ignora(creada: Any, esperada: int | None) -> None:
+    conversacion: dict[str, Any] = {"id": 12, "status": "pending", "custom_attributes": {}, "created_at": creada}
+    entrada = interpretar(_evento(conversation=conversacion))
+    assert isinstance(entrada, EntradaChat)
+    assert (entrada.creada and entrada.creada.timestamp()) == esperada
+
+
 def test_el_mensaje_de_un_visitante_se_atiende() -> None:
     entrada = interpretar(_evento())
     assert isinstance(entrada, EntradaChat)
@@ -263,7 +305,9 @@ class ResponderFijo(ResponderGateway):
 @pytest.mark.asyncio  # type: ignore
 async def test_el_puerto_permite_cambiar_el_respondedor_sin_tocar_el_resto() -> None:
     chat = ChatSimulado()
-    caso = AtenderMensaje(ResponderFijo(), chat, LeadsSimulados(), lambda: datetime(2026, 12, 21, 10, 0, tzinfo=BA))
+    caso = AtenderMensaje(
+        ResponderFijo(), chat, LeadsSimulados(), lambda: datetime(2026, 12, 21, 10, 0, tzinfo=BA), cuenta="1"
+    )
     await caso.ejecutar(EntradaChat(7, "1", "hola", {}, False))
     assert chat.mensajes[0].texto == "eco: hola"
 

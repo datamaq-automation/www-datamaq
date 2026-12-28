@@ -64,7 +64,7 @@ El webhook es `/integraciones/chatwoot/webhook`. Responde 202 y atiende en segun
 
 **Recorrido:** contacto → línea de servicio → localidad → nombre → empresa → descripción → una persona. Omite lo que ya sabe: la línea y la localidad si las trae la página, y la descripción si el primer mensaje ya contaba la consulta. Las líneas están en `src/domain/chat/entities.py`. Si alguien pide una persona, deriva enseguida. Si no entiende una respuesta, la vuelve a pedir una sola vez; a la segunda, deriva. Los mensajes que la persona mandó antes de ver esa repregunta no cuentan. De una frase guarda el email o el teléfono como contacto, y la frase en la consulta. Si el teléfono admite otra lectura (un horario, dos números, un DNI), la frase entera es el contacto y los avisos salen sin enlace a WhatsApp. Lo que cuente al contestar otra pregunta llega al equipo, pero igual le pregunta qué necesita.
 
-**Registro en dos tiempos:** con el teléfono o el email ya se guarda la consulta y sale el aviso interno, sin que la respuesta lo espere. Si el proceso se reinicia antes de mandarlo, lo manda el reintento de avisos pendientes. Al derivar se completan los demás datos en la misma consulta, sin un segundo aviso.
+**Registro en dos tiempos:** con el teléfono o el email ya se guarda la consulta y sale el aviso interno, sin que la respuesta lo espere. Si el proceso se reinicia antes de mandarlo, lo manda el reintento de avisos pendientes. Al derivar se completan los demás datos en la misma consulta, y sale un correo con todo (ver «Avisos al equipo»).
 
 **Al derivar**, la conversación pasa a «abierta», con la etiqueta de la línea y una prioridad: alta si habla de una parada, un corte o una multa; baja si está fuera de alcance; media en el resto. El cierre promete una respuesta dentro de un día hábil, a cualquier hora.
 
@@ -75,6 +75,7 @@ Reglas que no se ven en la pantalla:
 - **Firma:** el webhook exige la firma HMAC-SHA256 de Chatwoot, hecha con el secreto **del robot**, y una antigüedad máxima de 5 minutos. Sin firma válida responde 401.
 - **Bucles:** atiende solo mensajes de un visitante en una conversación pendiente. Ignora las notas privadas y lo que escriben el propio bot o una persona del equipo.
 - **Sin duplicados:** marca cada mensaje como atendido antes de responder.
+- **Una consulta por conversación:** la clave de envío lleva la cuenta, el número y la fecha de creación de la conversación, porque el número se repite en otra cuenta o si se reinstala Chatwoot. Queda en `bot_clave`. Las conversaciones que ya habían dejado el contacto sin esa marca siguen con la clave anterior, `chatwoot-<número>`.
 - **Privacidad:** el registro nunca lleva el texto de los mensajes ni credenciales.
 - **Contacto de Chatwoot:** el token de un bot no puede editarlo. Nombre, empresa y teléfono quedan en los atributos de la conversación y en la consulta.
 
@@ -86,20 +87,24 @@ A los 10 minutos de la última pregunta del bot sin respuesta, la conversación 
 - **Antes de pasarla** lee la conversación: si ya la tiene una persona o es de otra bandeja, no la toca; si hubo un mensaje hace menos del plazo, espera.
 - **La tabla `chat_esperas`** guarda solo el número de conversación, cuándo vence y hasta cuándo la tiene tomada un proceso. La fila se borra al resolverse. Lo vencido hace más de 24 horas se descarta sin pasar. Con el pase apagado nadie la limpia: lo que haya quedado se descarta al volver a encenderlo.
 - **Si Chatwoot no responde**, se reintenta cada 5 minutos. Un corte brusco del servidor justo entre el correo y el borrado de la fila puede repetir el correo.
+- **Si la base no responde** al anotar la espera, el bot contesta igual, la guarda en memoria y la reintenta en cada pasada con el vencimiento original. Guarda hasta 100 conversaciones; un reinicio en el medio las pierde.
 - Solo sigue a quien escribe después de encenderlo.
 
 Si alguien vuelve a escribir en una conversación ya resuelta, Chatwoot la devuelve al bot. Si el recorrido estaba terminado, el bot la pasa a una persona.
 
 ## Avisos al equipo
 
-Chatwoot no avisa fuera del CRM. Estos correos van a `NOTIFICATION_EMAIL`, solo con el número de conversación. El aviso de consulta nueva es aparte y sale con el contacto.
+Chatwoot no avisa fuera del CRM. Estos correos van a `NOTIFICATION_EMAIL`. El aviso de consulta nueva es aparte y sale apenas la persona deja el contacto; lo que contesta después llega en uno de estos.
 
 | Cuándo | Asunto |
 |---|---|
-| El visitante dejó de contestar | `[Chat] Conversación N: quedó a medias, contestá vos` |
-| Pasó a una persona sin haber dejado contacto | `[Chat] Conversación N: sin contacto, contestá vos` |
+| El visitante dejó de contestar. Lleva los datos | `[Chat] Conversación N: quedó a medias, contestá vos` |
+| Pasó a una persona sin haber dejado contacto. Lleva los datos | `[Chat] Conversación N: sin contacto, contestá vos` |
+| Pasó a una persona después de dejar el contacto. Lleva los datos | `[Chat] Conversación N: consulta completa, contestá vos` |
 | Volvió a escribir con el recorrido terminado (uno por reapertura, aunque haya dejado contacto) | `[Chat] Conversación N: volvió a escribir, contestá vos` |
 | Falló el bot | `[Chat] Conversación N: falló el robot, contestá vos` |
+
+Por cada pase sale uno solo. Si la persona deja el contacto y pide hablar con alguien en el mismo mensaje, alcanza el aviso de consulta nueva, si la consulta quedó registrada. Un reinicio justo al enviarlo puede perder el de consulta completa: los datos quedan en Chatwoot.
 
 Si el correo no sale, la conversación pasa igual y el registro dice `NADIE FUE AVISADO`.
 

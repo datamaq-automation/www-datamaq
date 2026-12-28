@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import ColumnElement, CursorResult, and_, delete, insert, or_, select, update
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from src.domain.chat.entities import Espera
@@ -13,6 +13,8 @@ from src.domain.chat.ports import EsperasRepository
 from src.infrastructure.persistence.models.chat import ChatEsperaModel as Fila
 
 CANDIDATAS = 20
+INTENTOS = 3
+_BLOQUEO_MUTUO = 1213
 
 
 def _sin_zona(momento: datetime) -> datetime:
@@ -30,6 +32,16 @@ class EsperasRepositorySQL(EsperasRepository):
         self._engine = engine
 
     async def _ejecutar(self, sentencia: Any) -> int:
+        """Una transacción por sentencia. Si MySQL la corta por un bloqueo mutuo ya la deshizo entera: se repite."""
+        for _ in range(INTENTOS - 1):
+            try:
+                return await self._intentar(sentencia)
+            except OperationalError as exc:
+                if getattr(exc.orig, "args", ())[:1] != (_BLOQUEO_MUTUO,):
+                    raise
+        return await self._intentar(sentencia)
+
+    async def _intentar(self, sentencia: Any) -> int:
         async with self._engine.begin() as conexion:
             resultado: CursorResult[Any] = await conexion.execute(sentencia)
             return resultado.rowcount

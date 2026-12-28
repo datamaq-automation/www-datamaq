@@ -72,18 +72,21 @@ def obtener_controlador_chat() -> ChatwootWebhookController | None:
     conversaciones = _crear_conversaciones()
     correo = AvisoPorCorreo(crear_correo())
     avisar = AvisarPase(correo)
+    esperar = _crear_esperar()
     atender = AtenderMensaje(
         responder=crear_responder(),
         conversaciones=conversaciones,
         submit_lead=crear_submit_lead(get_lead_repository(), get_notification_gateway(), segundo_plano.lanzar),
         ahora=_ahora,
-        esperar=_crear_esperar(),
+        esperar=esperar,
         # En segundo plano: el correo puede demorar y el turno de la conversación no lo espera.
-        avisar_sin_contacto=lambda numero: segundo_plano.lanzar(avisar.sin_contacto(numero)),
+        avisar_sin_contacto=lambda numero, datos: segundo_plano.lanzar(avisar.sin_contacto(numero, datos)),
         avisar_reapertura=lambda numero: segundo_plano.lanzar(avisar.reapertura(numero)),
+        avisar_completa=lambda numero, datos: segundo_plano.lanzar(avisar.completa(numero, datos)),
+        cuenta=config.CHATWOOT_ACCOUNT_ID,
     )
     falla = AtenderFalla(conversaciones, correo, ahora=_ahora)
-    return ChatwootWebhookController(config.CHATWOOT_WEBHOOK_SECRET, atender, falla, logger)
+    return ChatwootWebhookController(config.CHATWOOT_WEBHOOK_SECRET, atender, falla, logger, esperar=esperar)
 
 
 def crear_pase_por_inactividad() -> Callable[[], Awaitable[None]] | None:

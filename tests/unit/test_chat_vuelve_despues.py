@@ -42,7 +42,7 @@ def _mensaje(texto: str, numero: int, segundos: float, **atributos: str) -> byte
 
 def _robot() -> tuple[ChatwootWebhookController, AsyncMock]:
     chat = AsyncMock()
-    atender = AtenderMensaje(ResponderPorReglas(), chat, AsyncMock(), lambda: AHORA)
+    atender = AtenderMensaje(ResponderPorReglas(), chat, AsyncMock(), lambda: AHORA, cuenta="1")
     falla = AtenderFalla(chat, AsyncMock(), lambda: AHORA)
     return ChatwootWebhookController("x", atender, falla, logging.getLogger("prueba.chat"), lambda: AHORA), chat
 

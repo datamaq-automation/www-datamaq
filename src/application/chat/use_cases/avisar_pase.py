@@ -15,11 +15,14 @@ class AvisarPase:
     def __init__(self, avisos: AvisosGateway) -> None:
         self._avisos = avisos
 
-    async def inactividad(self, conversacion_id: int, minutos: int) -> None:
-        await self._avisar(conversacion_id, self._avisos.avisar_inactividad(conversacion_id, minutos))
+    async def inactividad(self, conversacion_id: int, minutos: int, datos: str) -> None:
+        await self._avisar(conversacion_id, self._avisos.avisar_inactividad(conversacion_id, minutos, datos))
 
-    async def sin_contacto(self, conversacion_id: int) -> None:
-        await self._avisar(conversacion_id, self._avisos.avisar_sin_contacto(conversacion_id))
+    async def completa(self, conversacion_id: int, datos: str) -> None:
+        await self._avisar(conversacion_id, self._avisos.avisar_completa(conversacion_id, datos))
+
+    async def sin_contacto(self, conversacion_id: int, datos: str) -> None:
+        await self._avisar(conversacion_id, self._avisos.avisar_sin_contacto(conversacion_id, datos))
 
     async def reapertura(self, conversacion_id: int) -> None:
         await self._avisar(conversacion_id, self._avisos.avisar_reapertura(conversacion_id))
