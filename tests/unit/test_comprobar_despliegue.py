@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from src.infrastructure.cli.comprobar_despliegue import META_NOINDEX, NAVEGADOR, OBLIGATORIOS, main
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 SHA = "e215c01361aa000a78f0821ea5ba8c5119273d18"
 Servir = Callable[..., tuple[str, list[str]]]

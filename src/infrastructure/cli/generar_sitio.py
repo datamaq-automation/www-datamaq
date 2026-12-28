@@ -6,7 +6,7 @@ from __future__ import annotations
 import sys
 
 from src.infrastructure.plantillas.generador import generar_sitio_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)

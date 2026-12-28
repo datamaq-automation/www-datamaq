@@ -30,6 +30,7 @@ def _entorno(temporal: Path) -> dict[str, str]:
     return {
         **os.environ,
         **dict.fromkeys((*vacias, "TURNSTILE_SECRET_KEY"), ""),
+        "ENVIRONMENT": "test",
         "CHATWOOT_ENABLED": "false",
         "OUTBOX_WORKER_ENABLED": "true",
         "PYTHONPATH": str(RAIZ),

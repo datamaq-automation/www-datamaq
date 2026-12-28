@@ -14,7 +14,7 @@ from src.infrastructure.fastapi.dependencies import get_contenido, get_lead_repo
 from src.infrastructure.plantillas.ctx_editorial import contexto_listado_casos
 from src.infrastructure.plantillas.ctx_sitio import contexto_contacto
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 # Mock data actualizado a la nueva estructura
@@ -484,7 +484,7 @@ async def test_track_whatsapp_click_dedup():
 
 @pytest.mark.asyncio  # type: ignore
 async def test_monitoreo_redirects_301():
-    from src.infrastructure.settings import config
+    from src.infrastructure.settings.config import config
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:

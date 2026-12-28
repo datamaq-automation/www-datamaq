@@ -17,7 +17,7 @@ from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.ctx_sitio import contexto_home
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 TPS_JS = REPO_ROOT / "static/js/medicion/arranque.js"

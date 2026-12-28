@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 
 from src.infrastructure.fastapi.metrics import registry
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 router = APIRouter()
 

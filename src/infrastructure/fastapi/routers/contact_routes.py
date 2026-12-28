@@ -27,7 +27,7 @@ from src.infrastructure.fastapi.dependencies import (
 )
 from src.infrastructure.fastapi.metrics import registry
 from src.infrastructure.fastapi.middleware import get_client_ip
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 router = APIRouter()

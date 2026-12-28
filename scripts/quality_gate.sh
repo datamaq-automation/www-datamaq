@@ -42,6 +42,8 @@ else
   PYTHON="python3"
 fi
 : "${PYTHONPATH:=.}"; export PYTHONPATH
+# Settings acepta claves de ejemplo solo en development y test.
+export ENVIRONMENT="${ENVIRONMENT:-test}"
 
 # 1️⃣ CSS crítico (solo en modo full)
 if ! $FAST; then

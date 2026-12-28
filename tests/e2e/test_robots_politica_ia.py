@@ -16,7 +16,7 @@ from pydantic import ValidationError
 
 from src.application.seo.dtos.seo_dto import RobotsModel
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 ENTRENAMIENTO = [
     "GPTBot",

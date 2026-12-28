@@ -12,7 +12,7 @@ from httpx import ASGITransport, AsyncClient
 from src.domain.leads.ports import LeadRepository
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_lead_repository
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 def test_require_public_dir_falla_si_falta_index(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

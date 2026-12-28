@@ -15,7 +15,7 @@ from src.infrastructure.fastapi.dependencies import (
     get_cursos_service,
     respuesta_publica,
 )
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 logger = logging.getLogger(config.LOGGER_NAME)
 

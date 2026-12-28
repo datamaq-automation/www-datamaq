@@ -21,7 +21,7 @@ from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitL
 from src.domain.leads.ports import NotificationGateway
 from src.infrastructure.persistence.repositories import lead_repository_mysql
 from src.infrastructure.persistence.repositories.lead_repository_mysql import LeadRepositorySQL
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from tests.unit.soporte.arbol_js import url_con_dobles
 
 _DOBLES_FORM = {

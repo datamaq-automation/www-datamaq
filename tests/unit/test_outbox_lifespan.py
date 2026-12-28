@@ -7,7 +7,7 @@ import pytest
 from fastapi import FastAPI
 
 from src.infrastructure.fastapi.app import _outbox_worker_loop, lifespan
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 @pytest.mark.asyncio

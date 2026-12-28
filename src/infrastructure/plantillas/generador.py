@@ -39,7 +39,7 @@ from src.infrastructure.plantillas.ctx_sitio import (
 )
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
 from src.infrastructure.plantillas.sitemap import contexto_sitemap
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 LANDINGS_PLANTILLAS: tuple[tuple[str, str], ...] = (
     ("calidad-energia", "landings/calidad_energia.html"),

@@ -17,7 +17,7 @@ from src.application.seo.dtos.landing_dto import FormularioModel
 from src.domain.chat.entities import LINEAS
 from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.plantillas.urls_seo import canonical_url, con_version, og_raster, url_absoluta
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
@@ -133,7 +133,6 @@ def crear_entorno(templates_dir: str | Path | None = None, data_dir: str | Path 
     env.globals["config"] = config
     env.globals["canal_contacto"] = data_service.get_canal_contacto()
     env.globals["chat_lineas"] = [linea.titulo for linea in LINEAS]
-    env.globals["settings"] = config
     env.globals["textos_formulario"] = textos_formulario
     env.globals["year"] = datetime.now().year
     env.globals["commit_sha"] = config.GIT_COMMIT_SHA

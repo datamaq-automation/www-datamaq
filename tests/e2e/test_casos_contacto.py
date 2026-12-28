@@ -17,7 +17,7 @@ from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_cursos_service
 from src.infrastructure.plantillas.generador import generar_sitio_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "casos"
 FIXTURE = FIXTURES / "reemplazo-de-prueba" / "caso.yaml"

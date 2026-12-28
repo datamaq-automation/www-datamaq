@@ -19,7 +19,7 @@ from src.application.leads.use_cases.outbox_processor import OutboxNotificationP
 from src.application.leads.use_cases.submit_lead import Diferir, SubmitLeadUseCase
 from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.infrastructure.persistence.repositories.lead_repository_mysql import LeadRepositorySQL, cerrar_engine
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)

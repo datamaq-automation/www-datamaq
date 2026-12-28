@@ -23,7 +23,7 @@ from src.application.chat.dtos.chat_web_dto import MensajeWebDTO, OrigenChatDTO
 from src.domain.chat.entities import ArchivoRecibido, SesionChat
 from src.infrastructure.composicion.chat import crear_chat_web
 from src.infrastructure.fastapi.middleware import devolver_cupo, excede_limite, get_client_ip
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 # Mismo nombre y duración que declara /privacidad (sección 7).
 COOKIE = "cw_conversation"

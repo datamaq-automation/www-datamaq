@@ -10,7 +10,7 @@ from src.adapters.seo.presenters.presentador import resolver_titulo_y_descripcio
 from src.application.content.dtos.content_dto import ContenidoModel
 from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.plantillas.urls_seo import canonical_url
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 def canonica_ruta(ruta: str) -> str:

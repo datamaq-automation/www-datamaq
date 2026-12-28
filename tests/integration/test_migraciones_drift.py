@@ -17,7 +17,7 @@ from alembic.config import Config
 
 from alembic import command
 from src.infrastructure.persistence.models.leads import Base
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 REVISION_04 = "8f6e2c1a3d5b"
