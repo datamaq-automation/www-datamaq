@@ -75,6 +75,7 @@ Reglas que no se ven en la pantalla:
 - **Firma:** el webhook exige la firma HMAC-SHA256 de Chatwoot, hecha con el secreto **del robot**, y una antigüedad máxima de 5 minutos. Sin firma válida responde 401.
 - **Bucles:** atiende solo mensajes de un visitante en una conversación pendiente. Ignora las notas privadas y lo que escriben el propio bot o una persona del equipo.
 - **Sin duplicados:** marca cada mensaje como atendido antes de responder.
+- **Una consulta por conversación:** la clave de envío lleva la cuenta, el número y la fecha de creación de la conversación, porque el número se repite en otra cuenta o si se reinstala Chatwoot. Queda en `bot_clave`. Las conversaciones que ya habían dejado el contacto sin esa marca siguen con la clave anterior, `chatwoot-<número>`.
 - **Privacidad:** el registro nunca lleva el texto de los mensajes ni credenciales.
 - **Contacto de Chatwoot:** el token de un bot no puede editarlo. Nombre, empresa y teléfono quedan en los atributos de la conversación y en la consulta.
 
@@ -103,7 +104,7 @@ Chatwoot no avisa fuera del CRM. Estos correos van a `NOTIFICATION_EMAIL`. El av
 | Volvió a escribir con el recorrido terminado (uno por reapertura, aunque haya dejado contacto) | `[Chat] Conversación N: volvió a escribir, contestá vos` |
 | Falló el bot | `[Chat] Conversación N: falló el robot, contestá vos` |
 
-Por cada pase sale uno solo. Si la persona deja el contacto y pide hablar con alguien en el mismo mensaje, alcanza el aviso de consulta nueva. Un reinicio justo al enviarlo puede perder el de consulta completa: los datos quedan en Chatwoot.
+Por cada pase sale uno solo. Si la persona deja el contacto y pide hablar con alguien en el mismo mensaje, alcanza el aviso de consulta nueva, si la consulta quedó registrada. Un reinicio justo al enviarlo puede perder el de consulta completa: los datos quedan en Chatwoot.
 
 Si el correo no sale, la conversación pasa igual y el registro dice `NADIE FUE AVISADO`.
 

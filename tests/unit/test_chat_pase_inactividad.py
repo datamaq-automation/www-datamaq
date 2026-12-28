@@ -29,6 +29,7 @@ from src.application.chat.use_cases.medir_contencion import medir_contencion
 from src.application.chat.use_cases.pasar_por_inactividad import MARCA_DE_PASE, PLAZO_DE_TOMA, PasarPorInactividad
 from src.domain.chat.entities import Espera
 from src.domain.chat.ports import EsperasRepository
+from src.domain.leads.value_objects import LeadSubmissionResult
 from src.infrastructure.composicion import chat as composicion
 from src.infrastructure.fastapi import app as modulo_app
 from src.infrastructure.persistence.models.chat import ChatEsperaModel
@@ -133,6 +134,10 @@ class Escena:
         self.crm = Chatwoot(self.reloj)
         self.correo = Correo()
         self.esperas = esperas
+        self.leads = AsyncMock()
+        self.registros = ["success"]
+        """Cómo termina cada registro; después, la clave ya está: repetido."""
+        self.leads.execute.side_effect = self._registrar
         self._numero = 100
         self.pedidos: list[asyncio.Task[None]] = []
         self.pasarela = ChatwootGateway(
@@ -145,6 +150,9 @@ class Escena:
         )
         self.robot, self.pase = self.proceso()
 
+    async def _registrar(self, _: object) -> LeadSubmissionResult:
+        return LeadSubmissionResult(self.registros.pop(0) if self.registros else "duplicate", "lead_1")
+
     def ahora(self) -> datetime:
         return self.reloj[0]
 
@@ -155,7 +163,7 @@ class Escena:
         atender = AtenderMensaje(
             ResponderPorReglas(),
             self.pasarela,
-            AsyncMock(),
+            self.leads,
             self.ahora,
             esperar,
             lambda numero, datos: self.pedidos.append(
@@ -163,6 +171,7 @@ class Escena:
             ),
             lambda numero: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).reapertura(numero))),
             lambda numero, datos: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).completa(numero, datos))),
+            cuenta="1",
         )
         falla = AtenderFalla(self.pasarela, avisos, self.ahora)
         robot = ChatwootWebhookController("x", atender, falla, logging.getLogger("prueba.chat"), self.ahora, esperar)
@@ -571,6 +580,25 @@ async def test_si_deja_el_contacto_y_pide_una_persona_junto_alcanza_el_aviso_de_
     await escena.escribe("hola")
     assert await escena.escribe("ana@example.com, quiero hablar con una persona") == "derivado"
     assert escena.pedidos == []
+
+
+@pytest.mark.parametrize("estado", ["retry_required", "duplicate"], ids=["base_caida", "tomada_por_repetida"])
+async def test_si_ese_registro_no_quedo_como_nuevo_sale_el_correo_con_los_datos(escena: Escena, estado: str) -> None:
+    escena.registros = [estado]
+    await escena.escribe("hola")
+    assert await escena.escribe("ana@example.com, quiero hablar con una persona") == "derivado"
+    await asyncio.gather(*escena.pedidos)
+    [(asunto, cuerpo)] = escena.correo.enviados
+    assert "consulta completa" in asunto
+    assert "- Contacto: ana@example.com" in cuerpo
+
+
+async def test_si_recien_se_registra_al_terminar_alcanza_el_aviso_de_consulta(escena: Escena) -> None:
+    """La base falló al dejar el contacto y volvió: el aviso de consulta nueva sale al final, con todo."""
+    escena.registros = ["retry_required", "success"]
+    for texto in (*RECORRIDO, "Nos cobran reactiva"):
+        await escena.escribe(texto)
+    assert (escena.crm.estado, escena.pedidos) == ("open", [])
 
 
 async def test_si_abandona_los_datos_van_en_el_correo_de_a_medias(escena: Escena) -> None:

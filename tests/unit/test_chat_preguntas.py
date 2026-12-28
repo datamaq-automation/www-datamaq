@@ -143,7 +143,7 @@ def test_la_derivacion_lleva_prioridad(descripcion: str, prioridad: Prioridad) -
 
 async def _conversar(numero: int, mensajes: list[str]) -> ChatSimulado:
     chat = ChatSimulado()
-    atender = AtenderMensaje(BOT, chat, LeadsSimulados(), datetime.now)
+    atender = AtenderMensaje(BOT, chat, LeadsSimulados(), datetime.now, cuenta="1")
     for i, texto in enumerate(mensajes):
         await atender.ejecutar(
             EntradaChat(

@@ -83,6 +83,7 @@ def obtener_controlador_chat() -> ChatwootWebhookController | None:
         avisar_sin_contacto=lambda numero, datos: segundo_plano.lanzar(avisar.sin_contacto(numero, datos)),
         avisar_reapertura=lambda numero: segundo_plano.lanzar(avisar.reapertura(numero)),
         avisar_completa=lambda numero, datos: segundo_plano.lanzar(avisar.completa(numero, datos)),
+        cuenta=config.CHATWOOT_ACCOUNT_ID,
     )
     falla = AtenderFalla(conversaciones, correo, ahora=_ahora)
     return ChatwootWebhookController(config.CHATWOOT_WEBHOOK_SECRET, atender, falla, logger, esperar=esperar)
