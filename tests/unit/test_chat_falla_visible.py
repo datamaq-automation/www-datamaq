@@ -90,10 +90,13 @@ class AvisosEnMemoria(AvisosGateway):
     async def avisar_falla(self, conversacion_id: int, error: str, *, abierta: bool) -> None:
         self.avisadas.append(conversacion_id)
 
-    async def avisar_inactividad(self, conversacion_id: int, minutos: int) -> None:
+    async def avisar_inactividad(self, conversacion_id: int, minutos: int, datos: str) -> None:
         raise AssertionError("no es una falla")
 
-    async def avisar_sin_contacto(self, conversacion_id: int) -> None:
+    async def avisar_completa(self, conversacion_id: int, datos: str) -> None:
+        raise AssertionError("no es una falla")
+
+    async def avisar_sin_contacto(self, conversacion_id: int, datos: str) -> None:
         raise AssertionError("no es una falla")
 
     async def avisar_reapertura(self, conversacion_id: int) -> None:
