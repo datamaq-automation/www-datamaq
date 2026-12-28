@@ -24,7 +24,7 @@ def enviar(monkeypatch: pytest.MonkeyPatch) -> Any:
             recibidos.append(entrada)
             return LeadSubmissionResult(status="success", lead_id="lead_1")
 
-    monkeypatch.setattr(contact_routes, "crear_submit_lead", lambda *_: _CasoDeUso())
+    monkeypatch.setattr(contact_routes, "crear_submit_lead", lambda *_, **__: _CasoDeUso())
     monkeypatch.setattr(contact_routes, "verificar_token", AsyncMock(return_value=True))
     cliente = TestClient(app, base_url="https://datamaq.com.ar")
 

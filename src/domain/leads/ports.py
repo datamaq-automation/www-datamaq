@@ -5,7 +5,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import Any
 
-from src.domain.leads.entities import ConsultaParaCrm, ConversacionCrm, EstadoCrm, Lead
+from src.domain.leads.entities import ConsultaParaCrm, EstadoCrm, Lead, VinculoCrm
 from src.domain.leads.services.retencion import RegistroRetencion
 
 
@@ -118,18 +118,16 @@ class ConsultasCrmRepository(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def pasar_a(self, consulta: ConsultaParaCrm, estado: EstadoCrm, motivo: str = "") -> bool:
-        """False si la fila ya no es de este intento. `motivo` nunca lleva datos de la persona."""
+    async def pasar_a(
+        self, consulta: ConsultaParaCrm, estado: EstadoCrm, motivo: str = "", vinculo: VinculoCrm | None = None
+    ) -> bool:
+        """False si la fila ya no es de este intento. `motivo` nunca lleva datos de la persona. Sin `vinculo`, queda
+        el que tenía."""
         raise NotImplementedError
 
     @abstractmethod
-    async def registrar_creada(self, consulta: ConsultaParaCrm, conversacion: ConversacionCrm) -> bool:
-        """Guarda qué conversación abrió la consulta, para poder borrarlas juntas. False como en `pasar_a`."""
-        raise NotImplementedError
-
-    @abstractmethod
-    async def cerrar_vencidas(self) -> list[tuple[str, EstadoCrm]]:
-        """Cierra las que quedaron a mitad de camino y las que agotaron el plazo. Devuelve su lead y su estado."""
+    async def cerrar_vencida(self) -> tuple[str, EstadoCrm] | None:
+        """Cierra una que quedó a mitad de camino o agotó el plazo. Devuelve su lead y su estado."""
         raise NotImplementedError
 
 
@@ -149,11 +147,11 @@ class CrmGateway(ABC):
     """El CRM donde se contestan las consultas del formulario."""
 
     @abstractmethod
-    async def crear_contacto(self, consulta: ConsultaParaCrm) -> int:
+    async def crear_contacto(self, consulta: ConsultaParaCrm) -> VinculoCrm:
         """Repetirlo devuelve el mismo contacto. Lanza CrmNoDisponibleError o CrmRechazoError."""
         raise NotImplementedError
 
     @abstractmethod
-    async def crear_conversacion(self, contacto_id: int, consulta: ConsultaParaCrm) -> ConversacionCrm:
+    async def crear_conversacion(self, vinculo: VinculoCrm, consulta: ConsultaParaCrm) -> VinculoCrm:
         """No le escribe a la persona. Repetirlo crea otra: con CrmInciertoError no hay que reintentar."""
         raise NotImplementedError

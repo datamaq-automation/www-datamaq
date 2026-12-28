@@ -2,18 +2,19 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import json
+from dataclasses import asdict
 from datetime import datetime, timedelta
 
 from sqlalchemy import ColumnElement, Insert, and_, func, insert, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
-from src.domain.leads.entities import ConsultaParaCrm, ConversacionCrm, EstadoCrm
+from src.domain.leads.entities import ConsultaParaCrm, EstadoCrm, VinculoCrm
 from src.domain.leads.ports import ConsultasCrmRepository
 from src.infrastructure.persistence.models.leads import LeadModel as Consulta
 from src.infrastructure.persistence.models.leads import LeadNotificationOutboxModel as Fila
 
 CANAL = "chatwoot"
-"""La anonimización no vacía estas filas: solo guardan el número de la conversación, que hay que borrar a mano."""
+"""La anonimización no vacía estas filas: solo guardan qué hay que borrar a mano en el CRM."""
 ENTRE_INTENTOS = timedelta(minutes=5)
 """Más que lo que tardan los pedidos a Chatwoot con sus reintentos."""
 PLAZO = timedelta(hours=24)
@@ -47,6 +48,7 @@ class ConsultasCrmRepositorySQL(ConsultasCrmRepository):
         self._engine = engine
 
     async def tomar(self) -> ConsultaParaCrm | None:
+        """Primero las que menos se intentaron: una que falla siempre no puede demorar a las demás."""
         async with self._engine.connect() as conexion:
             ahora = await _ahora(conexion)
             candidatas = (
@@ -62,7 +64,7 @@ class ConsultasCrmRepositorySQL(ConsultasCrmRepository):
                     or_(Fila.last_attempt_at.is_(None), Fila.last_attempt_at <= ahora - ENTRE_INTENTOS),
                     Consulta.anonymized_at.is_(None),
                 )
-                .order_by(Fila.created_at, Fila.id)
+                .order_by(Fila.attempts, Fila.created_at, Fila.id)
                 .limit(CANDIDATAS)
             )  # fmt: skip
             filas = (await conexion.execute(candidatas)).all()
@@ -73,43 +75,39 @@ class ConsultasCrmRepositorySQL(ConsultasCrmRepository):
                 return ConsultaParaCrm(fila_id, intentos + 1, *datos)
         return None
 
-    async def pasar_a(self, consulta: ConsultaParaCrm, estado: EstadoCrm, motivo: str = "") -> bool:
-        return await self._cerrar_intento(consulta, status=estado.value, error_message=motivo or None)
-
-    async def registrar_creada(self, consulta: ConsultaParaCrm, conversacion: ConversacionCrm) -> bool:
-        vinculo = json.dumps({"cuenta": conversacion.cuenta, "conversacion": conversacion.numero})
-        return await self._cerrar_intento(
-            consulta, status=EstadoCrm.CREADA.value, payload=vinculo, sent_at=func.now(), error_message=None
-        )
-
-    async def _cerrar_intento(self, consulta: ConsultaParaCrm, **valores: object) -> bool:
+    async def pasar_a(
+        self, consulta: ConsultaParaCrm, estado: EstadoCrm, motivo: str = "", vinculo: VinculoCrm | None = None
+    ) -> bool:
         de_este_intento = and_(
             Fila.id == consulta.pendiente_id,
             Fila.attempts == consulta.intento,
             or_(_en(EstadoCrm.PENDIENTE), _en(EstadoCrm.CREANDO)),
         )
+        valores: dict[str, object] = {"status": estado.value, "error_message": motivo or None}
+        if vinculo is not None:
+            valores["payload"] = json.dumps(asdict(vinculo))
+        if estado is EstadoCrm.CREADA:
+            valores["sent_at"] = func.now()
         return await self._cambiar(de_este_intento, **valores)
 
-    async def cerrar_vencidas(self) -> list[tuple[str, EstadoCrm]]:
+    async def cerrar_vencida(self) -> tuple[str, EstadoCrm] | None:
         async with self._engine.connect() as conexion:
             ahora = await _ahora(conexion)
         a_medias = and_(_en(EstadoCrm.CREANDO), Fila.last_attempt_at <= ahora - ENTRE_INTENTOS)
         sin_plazo = and_(_en(EstadoCrm.PENDIENTE), Fila.created_at <= ahora - PLAZO)
-        return [
-            *await self._cerrar(a_medias, EstadoCrm.INCIERTA, "se cortó al crearla"),
-            *await self._cerrar(sin_plazo, EstadoCrm.FALLIDA, "pasaron 24 horas"),
-        ]
+        return await self._cerrar(a_medias, EstadoCrm.INCIERTA, "se cortó al crearla") or await self._cerrar(
+            sin_plazo, EstadoCrm.FALLIDA, "pasaron 24 horas"
+        )
 
     async def _cerrar(
         self, vencida: ColumnElement[bool], estado: EstadoCrm, motivo: str
-    ) -> list[tuple[str, EstadoCrm]]:
+    ) -> tuple[str, EstadoCrm] | None:
         async with self._engine.connect() as conexion:
-            filas = (await conexion.execute(select(Fila.id, Fila.lead_id).where(vencida))).all()
-        return [
-            (lead_id, estado)
-            for fila_id, lead_id in filas
-            if await self._cambiar(and_(Fila.id == fila_id, vencida), status=estado.value, error_message=motivo)
-        ]
+            filas = (await conexion.execute(select(Fila.id, Fila.lead_id).where(vencida).limit(CANDIDATAS))).all()
+        for fila_id, lead_id in filas:
+            if await self._cambiar(and_(Fila.id == fila_id, vencida), status=estado.value, error_message=motivo):
+                return lead_id, estado
+        return None
 
     async def _cambiar(self, condicion: ColumnElement[bool], **valores: object) -> bool:
         async with self._engine.begin() as conexion:

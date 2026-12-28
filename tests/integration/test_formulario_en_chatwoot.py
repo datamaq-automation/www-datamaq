@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Repositorio real sobre SQLite y Chatwoot simulado. Las carreras se prueban en tests/integration/mysql.
 
+import asyncio
 import json
 import logging
 from collections.abc import AsyncGenerator, Callable
@@ -23,7 +24,10 @@ from src.application.leads.use_cases.submit_lead import SubmitLeadInput
 from src.domain.leads.ports import NotificationGateway
 from src.infrastructure.composicion.leads import crear_abrir_conversaciones, crear_submit_lead
 from src.infrastructure.fastapi import middleware
-from src.infrastructure.fastapi.app import app
+from src.infrastructure.fastapi.app import (
+    _terminar_antes_de_apagar,  # pyright: ignore[reportPrivateUsage]
+    app,
+)
 from src.infrastructure.fastapi.dependencies import get_notification_gateway
 from src.infrastructure.persistence.repositories.consultas_crm_repository import ConsultasCrmRepositorySQL
 from src.infrastructure.persistence.repositories.lead_repository_mysql import (
@@ -161,7 +165,7 @@ async def test_el_numero_de_conversacion_queda_en_la_base_y_no_se_repite(
     await abrir.ejecutar()
     [fila] = await _filas()
     assert (fila["lead_id"], fila["status"]) == (lead_id, "sent")
-    assert json.loads(fila["payload"]) == {"cuenta": "3", "conversacion": 31}
+    assert json.loads(fila["payload"]) == {"cuenta": "3", "contacto": 7, "conversacion": 31}
     assert len(chatwoot.cuerpos("/conversations")) == 1
 
 
@@ -288,6 +292,7 @@ async def test_la_fila_nunca_tiene_datos_de_la_persona_y_conserva_la_conversacio
     [registro] = await _sql("SELECT created_at FROM leads")
     assert await repositorio.anonimizar([lead_id], datetime.fromisoformat(registro["created_at"])) == 1
     assert (await _filas())[0]["payload"] == antes["payload"]
+    assert json.loads(antes["payload"])["contacto"] == 7, "El contacto existe aunque la conversación haya fallado"
     [aviso] = await _sql("SELECT payload FROM lead_notifications_outbox WHERE channel = 'telegram'")
     assert aviso["payload"] == "{}"
 
@@ -349,3 +354,60 @@ async def test_el_formulario_responde_igual_encendido_o_apagado(bandeja: int, mo
         )
     assert (respuesta.status_code, respuesta.json()["submitStatus"]) == (201, "success")
     assert len(await _filas()) == (1 if bandeja else 0)
+
+
+async def test_una_que_falla_siempre_no_demora_a_las_demas(chatwoot: Chatwoot, abrir: AbrirConversaciones) -> None:
+    await _enviar()
+    chatwoot.contacto = lambda c: (
+        httpx.Response(500) if c.get("email") else httpx.Response(200, json={"id": 8, "email": None})
+    )
+    await abrir.ejecutar()
+    await _envejecer("6 minutes")
+    await _enviar(SOLO_TELEFONO)
+    await abrir.ejecutar()
+    assert [f["status"] for f in await _filas()] == ["crm_pending", "sent"]
+
+
+async def test_los_caracteres_nulos_no_llegan_a_chatwoot(chatwoot: Chatwoot, abrir: AbrirConversaciones) -> None:
+    await _enviar(SubmitLeadInput(name="Be\x00to", comment="Lla\x00mame", phone="11 4444-0000"))
+    await abrir.ejecutar()
+    assert chatwoot.cuerpos("/contacts")[0]["name"] == "Beto"
+    assert "Llamame" in chatwoot.cuerpos("/conversations")[0]["message"]["content"]
+
+
+async def test_si_la_base_falla_al_cerrar_vencidas_las_ya_cerradas_quedan_registradas(
+    abrir: AbrirConversaciones, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    primera = await _enviar()
+    await _enviar(SOLO_TELEFONO)
+    await _envejecer("25 hours")
+    original, llamadas = ConsultasCrmRepositorySQL.cerrar_vencida, iter([True, False])
+
+    async def cerrar(self: ConsultasCrmRepositorySQL) -> object:
+        if next(llamadas):
+            return await original(self)
+        raise ConnectionError
+
+    monkeypatch.setattr(ConsultasCrmRepositorySQL, "cerrar_vencida", cerrar)
+    with caplog.at_level(logging.ERROR), pytest.raises(ConnectionError):
+        await abrir.ejecutar()
+    assert primera in caplog.text
+
+
+async def test_al_apagar_termina_la_consulta_en_curso_y_no_toma_otra(
+    chatwoot: Chatwoot, abrir: AbrirConversaciones
+) -> None:
+    await _enviar()
+    await _enviar(SOLO_TELEFONO)
+    pasada: asyncio.Task[None] | None = None
+
+    def conversacion() -> httpx.Response:
+        assert pasada is not None
+        pasada.cancel()
+        return httpx.Response(200, json={"id": 31})
+
+    chatwoot.conversacion = conversacion
+    pasada = asyncio.create_task(abrir.ejecutar(_terminar_antes_de_apagar))
+    with pytest.raises(asyncio.CancelledError):
+        await pasada
+    assert [f["status"] for f in await _filas()] == ["sent", "crm_pending"]

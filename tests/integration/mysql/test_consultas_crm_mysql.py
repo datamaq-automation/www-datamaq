@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from src.domain.leads.entities import ConversacionCrm, EstadoCrm, Lead
+from src.domain.leads.entities import EstadoCrm, Lead, VinculoCrm
 from src.domain.leads.value_objects import ContactInfo
 from src.infrastructure.persistence.repositories.consultas_crm_repository import ConsultasCrmRepositorySQL
 from src.infrastructure.persistence.repositories.lead_repository_mysql import LeadRepositorySQL, engine_compartido
@@ -29,11 +29,11 @@ async def test_la_toma_uno_solo_y_guarda_la_conversacion(consultar: Consultar) -
     assert [c.nombre for c in tomadas] == ["Ana"]
     assert await consultas.tomar() is None
     assert await consultas.pasar_a(tomadas[0], EstadoCrm.CREANDO)
-    assert await consultas.registrar_creada(tomadas[0], ConversacionCrm("3", 31))
+    assert await consultas.pasar_a(tomadas[0], EstadoCrm.CREADA, vinculo=VinculoCrm("3", 7, 31))
     [fila] = await consultar(FILAS)
     assert fila["status"] == "sent"
     assert fila["sent_at"] is not None
-    assert json.loads(fila["payload"]) == {"cuenta": "3", "conversacion": 31}
+    assert json.loads(fila["payload"]) == {"cuenta": "3", "contacto": 7, "conversacion": 31}
 
 
 async def test_un_intento_viejo_no_pisa_al_nuevo_y_lo_cortado_vence(consultar: Consultar) -> None:
@@ -46,8 +46,8 @@ async def test_un_intento_viejo_no_pisa_al_nuevo_y_lo_cortado_vence(consultar: C
     assert nueva is not None
     assert not await consultas.pasar_a(vieja, EstadoCrm.CREANDO)
     assert await consultas.pasar_a(nueva, EstadoCrm.CREANDO)
-    assert await consultas.cerrar_vencidas() == []
+    assert await consultas.cerrar_vencida() is None
     await consultar(hace_rato)
-    assert await consultas.cerrar_vencidas() == [(nueva.lead_id, EstadoCrm.INCIERTA)]
+    assert await consultas.cerrar_vencida() == (nueva.lead_id, EstadoCrm.INCIERTA)
     [fila] = await consultar(FILAS)
     assert fila["status"] == "crm_uncertain"

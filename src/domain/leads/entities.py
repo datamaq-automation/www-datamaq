@@ -76,11 +76,12 @@ class EstadoCrm(StrEnum):
 
 
 @dataclass(frozen=True)
-class ConversacionCrm:
-    """El número se repite entre cuentas: solo, no alcanza para encontrarla."""
+class VinculoCrm:
+    """Lo que la consulta creó en el CRM, para poder borrarlo con ella. Los números se repiten entre cuentas."""
 
     cuenta: str
-    numero: int
+    contacto: int
+    conversacion: int | None = None
 
 
 @dataclass(frozen=True)

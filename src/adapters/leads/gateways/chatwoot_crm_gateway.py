@@ -2,12 +2,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+from dataclasses import replace
 
 import httpx
 
 from src.adapters.chat.gateways.reintentos import SIN_CONEXION, Esperar, pedir_con_reintentos
-from src.adapters.leads.gateways.nota_crm import nota_de_consulta
-from src.domain.leads.entities import ConsultaParaCrm, ConversacionCrm
+from src.adapters.leads.gateways.nota_crm import nota_de_consulta, sin_nulos
+from src.domain.leads.entities import ConsultaParaCrm, VinculoCrm
 from src.domain.leads.ports import CrmGateway, CrmInciertoError, CrmNoDisponibleError, CrmRechazoError
 
 ASUNTO = "Tu consulta a DataMaq"
@@ -52,9 +53,9 @@ class ChatwootCrmGateway(CrmGateway):
         self._esperar = esperar
         self._transporte = transporte
 
-    async def crear_contacto(self, consulta: ConsultaParaCrm) -> int:
+    async def crear_contacto(self, consulta: ConsultaParaCrm) -> VinculoCrm:
         # Sin el teléfono: Chatwoot también busca por él y podría devolver un contacto con otro correo.
-        cuerpo: dict[str, object] = {"source_id": self._origen(consulta), "name": consulta.nombre}
+        cuerpo: dict[str, object] = {"source_id": self._origen(consulta), "name": sin_nulos(consulta.nombre)}
         if consulta.email:
             cuerpo["email"] = consulta.email
         try:
@@ -71,12 +72,12 @@ class ChatwootCrmGateway(CrmGateway):
             raise CrmNoDisponibleError("contacto: respuesta inesperada") from None
         if consulta.email and str(respuesta.json().get("email") or "").lower() != consulta.email.lower():
             raise CrmRechazoError("contacto: Chatwoot devolvió otro correo")
-        return contacto
+        return VinculoCrm(self._cuenta, contacto)
 
-    async def crear_conversacion(self, contacto_id: int, consulta: ConsultaParaCrm) -> ConversacionCrm:
+    async def crear_conversacion(self, vinculo: VinculoCrm, consulta: ConsultaParaCrm) -> VinculoCrm:
         cuerpo: dict[str, object] = {
             "inbox_id": self._bandeja_de_correo,
-            "contact_id": contacto_id,
+            "contact_id": vinculo.contacto,
             "status": "open",
             "additional_attributes": {"mail_subject": ASUNTO},
             "custom_attributes": {ATRIBUTO_CONSULTA: consulta.lead_id},
@@ -100,7 +101,7 @@ class ChatwootCrmGateway(CrmGateway):
         if not respuesta.is_success:
             raise CrmInciertoError(f"conversación: HTTP {codigo}")
         try:
-            return ConversacionCrm(self._cuenta, _entero(respuesta, "id"))
+            return replace(vinculo, conversacion=_entero(respuesta, "id"))
         except ValueError:
             raise CrmInciertoError("conversación: respuesta inesperada") from None
 

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging
+from collections.abc import Awaitable, Callable
 
 from src.domain.leads.entities import ConsultaParaCrm, EstadoCrm
 from src.domain.leads.ports import (
@@ -14,11 +15,17 @@ from src.domain.leads.ports import (
 
 logger = logging.getLogger(__name__)
 
+Proteger = Callable[[Awaitable[bool]], Awaitable[bool]]
+
 POR_PASADA = 20
 _QUE_PASO = {
     EstadoCrm.INCIERTA: "no se sabe si quedó en Chatwoot: buscala ahí antes de contestar",
     EstadoCrm.FALLIDA: "no está en Chatwoot: contestala desde el aviso",
 }
+
+
+async def _directo(trabajo: Awaitable[bool]) -> bool:
+    return await trabajo
 
 
 def _registrar(lead_id: str, estado: EstadoCrm, motivo: str) -> None:
@@ -32,26 +39,40 @@ class AbrirConversaciones:
         self._consultas = consultas
         self._crm = crm
 
-    async def ejecutar(self) -> None:
-        for lead_id, estado in await self._consultas.cerrar_vencidas():
-            _registrar(lead_id, estado, "venció")
+    async def ejecutar(self, proteger: Proteger = _directo) -> None:
+        """Una pasada. `proteger` envuelve cada consulta, para que un apagado termine la que está en curso y no tome otra."""
+        while await proteger(self._cerrar_vencida()):
+            pass
         for _ in range(POR_PASADA):
-            consulta = await self._consultas.tomar()
-            if consulta is None:
+            if not await proteger(self._siguiente()):
                 return
-            try:
-                await self._abrir(consulta)
-            except CrmNoDisponibleError as exc:
-                # Las demás darían lo mismo: siguen en la próxima pasada.
-                logger.warning("[CRM] Consulta %s: Chatwoot no disponible (%s), se reintenta", consulta.lead_id, exc)
-                return
+
+    async def _cerrar_vencida(self) -> bool:
+        # De a una, con su registro: es el único aviso, y una falla de la base no puede llevárselo.
+        vencida = await self._consultas.cerrar_vencida()
+        if vencida is not None:
+            _registrar(*vencida, "venció")
+        return vencida is not None
+
+    async def _siguiente(self) -> bool:
+        """False si no hay más o si Chatwoot no responde: las demás darían lo mismo y siguen en la próxima pasada."""
+        consulta = await self._consultas.tomar()
+        if consulta is None:
+            return False
+        try:
+            await self._abrir(consulta)
+        except CrmNoDisponibleError as exc:
+            logger.warning("[CRM] Consulta %s: Chatwoot no disponible (%s), se reintenta", consulta.lead_id, exc)
+            return False
+        return True
 
     async def _abrir(self, consulta: ConsultaParaCrm) -> None:
         try:
-            contacto = await self._crm.crear_contacto(consulta)
-            if not await self._consultas.pasar_a(consulta, EstadoCrm.CREANDO):
+            vinculo = await self._crm.crear_contacto(consulta)
+            # El contacto ya existe: se anota aunque después falle la conversación.
+            if not await self._consultas.pasar_a(consulta, EstadoCrm.CREANDO, vinculo=vinculo):
                 return
-            conversacion = await self._crm.crear_conversacion(contacto, consulta)
+            vinculo = await self._crm.crear_conversacion(vinculo, consulta)
         except CrmNoDisponibleError as exc:
             await self._consultas.pasar_a(consulta, EstadoCrm.PENDIENTE, str(exc))
             raise
@@ -64,10 +85,10 @@ class AbrirConversaciones:
             logger.info(
                 "[CRM] Consulta %s: conversación %s de la cuenta %s",
                 consulta.lead_id,
-                conversacion.numero,
-                conversacion.cuenta,
+                vinculo.conversacion,
+                vinculo.cuenta,
             )
-            await self._consultas.registrar_creada(consulta, conversacion)
+            await self._consultas.pasar_a(consulta, EstadoCrm.CREADA, vinculo=vinculo)
 
     async def _cerrar(self, consulta: ConsultaParaCrm, estado: EstadoCrm, motivo: str) -> None:
         # Primero el registro: si la base falla, al menos queda el error.

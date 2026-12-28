@@ -10,12 +10,17 @@ _LISTA = re.compile(r"^([-+=])", re.MULTILINE)
 _NUMERADA = re.compile(r"^(\d+)([.)])", re.MULTILINE)
 
 
+def sin_nulos(valor: str) -> str:
+    """PostgreSQL, la base de Chatwoot, los rechaza: esa consulta fallaría siempre."""
+    return valor.replace("\x00", "")
+
+
 def como_texto(valor: str) -> str:
     """Lo que escribió el visitante, sin que Chatwoot lo interprete.
 
     También en una nota privada ejecuta plantillas Liquid (`{{ }}`, `{% %}`) y avisa a quien se mencione con `mention://`.
     """
-    limpio = "\n".join(linea.strip() for linea in valor.splitlines())
+    limpio = "\n".join(linea.strip() for linea in sin_nulos(valor).splitlines())
     limpio = re.sub(r"\{(?=[{%])", "{ ", limpio)
     limpio = re.sub(r"(?i)mention:(?=/)", "mention: ", limpio)
     limpio = _MARKDOWN.sub(r"\\\1", limpio)

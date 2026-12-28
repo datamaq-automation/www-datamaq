@@ -86,11 +86,11 @@ PASE_AL_APAGAR_S = 30
 """Sumado a lo que esperan los avisos, menos que los 90 s que da systemd."""
 
 
-async def _terminar_antes_de_apagar(trabajo: Awaitable[None]) -> None:
+async def _terminar_antes_de_apagar[T](trabajo: Awaitable[T]) -> T:
     """Cortar un pase entre el correo y el borrado de la espera repetiría el correo al volver."""
     tarea = asyncio.ensure_future(trabajo)
     try:
-        await asyncio.shield(tarea)
+        return await asyncio.shield(tarea)
     except asyncio.CancelledError:
         await asyncio.wait({tarea}, timeout=PASE_AL_APAGAR_S)
         raise
@@ -120,7 +120,7 @@ async def _crm_loop_formulario() -> None:
     while True:
         await asyncio.sleep(CRM_CADA_S)
         try:
-            await _terminar_antes_de_apagar(abrir.ejecutar())
+            await abrir.ejecutar(_terminar_antes_de_apagar)
         except Exception as exc:  # noqa: BLE001
             # Sin la traza: puede llevar datos de la persona.
             logger.error("[CRM] Falló una pasada: %s", type(exc).__name__)  # noqa: TRY400
@@ -141,11 +141,11 @@ async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
         yield
     finally:
         await segundo_plano.esperar()
-        for tarea in (worker_task, purge_task, chat_task, pase_task, crm_task):
-            if tarea and not tarea.done():
-                tarea.cancel()
-                with contextlib.suppress(asyncio.CancelledError):
-                    await tarea
+        # Todas a la vez: cada una puede demorar hasta PASE_AL_APAGAR_S, y de a una se pasarían del límite de systemd.
+        tareas = [t for t in (worker_task, purge_task, chat_task, pase_task, crm_task) if t and not t.done()]
+        for tarea in tareas:
+            tarea.cancel()
+        await asyncio.gather(*tareas, return_exceptions=True)
 
 
 # --- Inicialización de FastAPI ---
