@@ -277,6 +277,7 @@ class SubmitLeadUseCase:
         """Despacha la alerta al gateway y actualiza el estado del outbox si existe."""
         notifications: list[str] = []
         errors: list[str] = []
+        tipo = ""
         try:
             result = await self._notification_gateway.notify_lead(payload)
             if result and result.get("status") in {"sent", "completed"}:
@@ -286,9 +287,12 @@ class SubmitLeadUseCase:
             elif outbox_id is not None:
                 await self._repository.mark_outbox_failed(outbox_id, "gateway_dispatch_incomplete")
         except Exception as exc:  # noqa: BLE001
-            errors.append(str(exc))
-            if outbox_id is not None:
-                await self._repository.mark_outbox_failed(outbox_id, str(exc))
+            # Solo el tipo: el mensaje de la excepción puede traer datos del pedido.
+            tipo = type(exc).__name__
+            errors.append(tipo)
+        # Fuera del except: si la base también falla, su traceback no arrastra la excepción del aviso.
+        if tipo and outbox_id is not None:
+            await self._repository.mark_outbox_failed(outbox_id, tipo)
         return notifications, errors
 
     async def completar(self, input: SubmitLeadInput) -> None:
