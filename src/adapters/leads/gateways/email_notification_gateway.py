@@ -137,7 +137,9 @@ class EmailNotificationGateway(NotificationGateway):
             self._logger.info("[EmailNotificationGateway] Notificación enviada a %s", self._to_email)
             return {"status": "sent", "to": self._to_email}
         except Exception as e:
-            self._logger.exception("[EmailNotificationGateway] Error al enviar email: %s", type(e).__name__)
+            self._logger.error(  # noqa: TRY400  # sin traceback: el mensaje del servidor puede traer direcciones
+                "[EmailNotificationGateway] Error al enviar email: %s", type(e).__name__
+            )
             raise
 
     async def enviar_texto(self, asunto: str, cuerpo: str) -> None:
@@ -167,7 +169,7 @@ class ConsoleNotificationGateway(NotificationGateway):
         self._logger = logger or logging.getLogger(__name__)
 
     async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
-        self._logger.info("[ConsoleNotificationGateway] Lead recibido en modo local: %s", lead_data.get("name"))
+        self._logger.info("[ConsoleNotificationGateway] Consulta recibida en modo local: %s", lead_data.get("lead_id"))
         return {"status": "simulated", "to": "console"}
 
     async def notify_whatsapp_click(self, click_data: dict[str, object]) -> dict[str, object]:

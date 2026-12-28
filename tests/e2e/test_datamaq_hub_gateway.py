@@ -58,7 +58,7 @@ async def test_datamaq_hub_gateway_network_error():
     with patch("httpx.AsyncClient.post", side_effect=Exception("Timeout connecting to hub")):
         result = await gateway.notify_lead(lead_data)
         assert result["status"] == "error"
-        assert "Timeout connecting to hub" in result["error"]
+        assert result["error"] == "Exception"
 
 
 @pytest.mark.asyncio
