@@ -139,7 +139,8 @@ class AtenderMensaje:
         reciente = self._reciente(entrada.conversacion_id)
         atributos = {**entrada.atributos, **reciente.atributos}
         estado = estado_desde_atributos(atributos)
-        if not _vio_la_repregunta(estado, estado_desde_atributos(entrada.atributos)):
+        al_escribir = estado_desde_atributos(entrada.atributos)
+        if not _vio_la_repregunta(estado, al_escribir):
             estado = estado.con(ilegible="")
         if entrada.mensaje_id in {estado.ultimo_mensaje, *reciente.atendidos}:
             return "duplicado"
@@ -152,6 +153,7 @@ class AtenderMensaje:
             linea_conocida=str(entrada.atributos.get("linea") or ""),
             con_adjunto=entrada.con_adjunto,
             ya_saludo=bool(entrada.atributos.get(ATRIBUTO_SALUDADO)),
+            vio_la_pregunta=al_escribir.paso is estado.paso,
         )
         respuesta = self._responder.responder(estado, entrada.texto, contexto)
         nuevo = respuesta.estado.con(
