@@ -33,7 +33,11 @@ SUFIJOS_CON_CITAS = frozenset(
     {".py", ".js", ".ts", ".css", ".html", ".sh", ".yml", ".yaml", ".md", ".toml", ".ejemplo"}
 )
 # Citan rutas inventadas a propósito, para probar estas mismas reglas.
-SIN_REVISAR_CITAS = ("tests/docs/", "tests/unit/test_documentacion_rules.py")
+SIN_REVISAR_CITAS = (
+    "tests/docs/",
+    "tests/unit/test_architecture_rules.py",
+    "tests/unit/test_documentacion_rules.py",
+)
 PREFIJOS_RUTA_MARCADOR = ("{", "*", "<")
 RUTA_DE_MAQUINA = re.compile(r"^/(?:home|Users|root|tmp|etc|var|opt|usr|srv|mnt|media|private)(?:/|$)")
 # Los copia init.sh: describen la plantilla con ejemplos, no el proyecto.
