@@ -82,11 +82,10 @@ def test_publicable_es_no_por_defecto() -> None:
         ([ENCABEZADO + ",costo", FILA + ",1"], "columnas"),
         ([ENCABEZADO, FILA + ",sobra"], "línea 2"),
         ([ENCABEZADO, FILA, FILA], "línea 3: el código está repetido"),
-        ([ENCABEZADO, FILA.replace("111.11", '"1.111,11"')], "separador"),
-        ([ENCABEZADO, FILA.replace("111.11", "1.111")], "dos decimales"),
+        ([ENCABEZADO, FILA.replace("111.11", '"1.111,11"')], "línea 2: el importe «1.111,11»"),
         ([ENCABEZADO, FILA.replace("111.11", "0")], "mayor que cero"),
-        ([ENCABEZADO, FILA.replace("111.11", "NaN")], "mayor que cero"),
-        ([ENCABEZADO, FILA.replace("111.11", "x")], "no es un número"),
+        ([ENCABEZADO, FILA.replace("111.11", "NaN")], "el importe «NaN»"),
+        ([ENCABEZADO, FILA.replace("111.11", "x")], "el importe «x»"),
         ([ENCABEZADO, FILA.replace("2030-01-01", "01/01/2030")], "AAAA-MM-DD"),
         ([ENCABEZADO, FILA.replace("2030-01-01,", "2030-01-01,2029-01-01")], "anterior"),
         ([ENCABEZADO, FILA + "quizás"], "publicable"),
@@ -96,6 +95,22 @@ def test_publicable_es_no_por_defecto() -> None:
 def test_una_lista_con_errores_no_se_lee(lineas: list[str], mensaje: str) -> None:
     with pytest.raises(PrecioInvalidoError, match=mensaje):
         leer_lista(lineas, "Prueba")
+
+
+@pytest.mark.parametrize(
+    "importe", ["15.000", "15,000", "1.500.000", "15,00", "15.", ".15", "-15", "1e3", "1_500", "$15", ""]
+)
+def test_un_importe_que_admite_dos_lecturas_se_rechaza(importe: str) -> None:
+    """«15.000» son quince mil en una planilla argentina y quince para Python: no se interpreta, se pide de nuevo."""
+    fila = FILA.replace("111.11", f'"{importe}"')
+    with pytest.raises(PrecioInvalidoError) as error:
+        leer_lista([ENCABEZADO, FILA.replace("item-prueba", "item-bueno"), fila], "Prueba")
+    assert str(error.value).startswith(f"línea 3: el importe «{importe}»")
+
+
+@pytest.mark.parametrize(("importe", "leido"), [("15000", "15000"), ("15.00", "15"), ("15.5", "15.5")])
+def test_importe_con_punto_decimal(importe: str, leido: str) -> None:
+    assert leer_lista([ENCABEZADO, FILA.replace("111.11", importe)], "Prueba")[0].importe == Decimal(leido)
 
 
 @pytest.mark.asyncio
