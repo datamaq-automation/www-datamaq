@@ -41,6 +41,7 @@ class OutboxNotificationProcessor:
             outbox_id: int = record["id"]
             lead_id: str = record.get("lead_id", "unknown")
             raw_payload: str = record.get("payload", "{}")
+            tipo = ""
 
             try:
                 payload: dict[str, object] = json.loads(raw_payload) if isinstance(raw_payload, str) else raw_payload
@@ -63,14 +64,17 @@ class OutboxNotificationProcessor:
                         reason,
                     )
             except Exception as exc:  # noqa: BLE001
-                error_msg = str(exc)
-                await self._repository.mark_outbox_failed(outbox_id, error_msg, max_attempts=max_attempts)
-                failed_count += 1
-                logger.exception(
-                    "[OutboxProcessor] Excepción al procesar outbox_id=%s lead_id=%s",
+                tipo = type(exc).__name__
+                logger.error(  # noqa: TRY400  # sin traceback: el mensaje puede traer datos del pedido
+                    "[OutboxProcessor] Excepción al procesar outbox_id=%s lead_id=%s: %s",
                     outbox_id,
                     lead_id,
+                    tipo,
                 )
+            # Fuera del except: si la base también falla, su traceback no arrastra la excepción del aviso.
+            if tipo:
+                failed_count += 1
+                await self._repository.mark_outbox_failed(outbox_id, tipo, max_attempts=max_attempts)
 
         return {
             "processed": len(pending_records),

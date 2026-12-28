@@ -137,7 +137,7 @@ async def test_save_y_notify_fallando_no_levanta_excepcion():
 
     assert resultado.status == "retry_required"
     assert "persistencia_fallida" in resultado.errors
-    assert "telegram caído" in resultado.errors
+    assert "ConnectionError" in resultado.errors
 
 
 @pytest.mark.asyncio

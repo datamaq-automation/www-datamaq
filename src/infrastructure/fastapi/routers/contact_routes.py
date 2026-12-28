@@ -293,7 +293,7 @@ async def _avisar_clic(
     try:
         await notificar(datos)
     except Exception as e:
-        logger.warning("[%s] Error no bloqueante al notificar: %s", evento, e)
+        logger.warning("[%s] Error no bloqueante al notificar: %s", evento, type(e).__name__)
 
 
 def _respuesta_de_clic(lead_id: str | None) -> dict[str, Any]:
