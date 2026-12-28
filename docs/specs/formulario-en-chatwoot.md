@@ -1,6 +1,6 @@
 # Spec: cada consulta del formulario abre una conversación en Chatwoot
 
-Estado: borrador, sin implementar. Apagado por defecto.
+Estado: implementada y apagada. Falta la prueba en staging y aprobar los textos.
 
 ## Objetivo
 
@@ -33,6 +33,8 @@ El token del robot que ya usa el chat. Puede crear conversaciones, pero no conta
 1. **Contacto.** `POST /public/api/v1/inboxes/<bandeja del chat>/contacts` con `source_id: lead-<id>`, el nombre y el correo. Repetirlo devuelve el mismo contacto. No se manda el teléfono: Chatwoot también busca por ese dato y podría devolver un contacto con otro correo, y la respuesta le llegaría a otra persona. Si el correo devuelto no coincide con el de la consulta, se corta ahí.
 2. **Conversación con nota.** `POST /api/v1/accounts/<cuenta>/conversations` con la bandeja de correo, el contacto, `status: open`, el asunto y la nota privada.
 
+La conversación lleva además el atributo `consulta_id`, con el número de la consulta en la base de la web.
+
 La nota lleva nombre, empresa, correo, teléfono, servicio, página, origen y mensaje. No lleva identificadores de clic.
 
 **Solo teléfono:** se crea en la misma bandeja, con un contacto sin correo y `source_id: lead-<id>`, porque sin correo Chatwoot exige ese dato. La nota empieza con «Contestar por teléfono». Si alguien contesta igual desde ahí, el envío debería figurar como fallido: se comprueba en staging.
@@ -44,6 +46,8 @@ La nota lleva nombre, empresa, correo, teléfono, servicio, página, origen y me
 La tabla `lead_notifications_outbox` ya tiene la columna `channel`. En la misma transacción que guarda la consulta se agrega una segunda fila, `channel = 'chatwoot'`, con estados propios. No hace falta una migración.
 
 - **Por qué estados propios:** el proceso de avisos toma toda fila `pending`, sin mirar el canal. Con ese estado, reenviaría el correo y el Telegram. Además, si se vuelve a una versión anterior, esa versión las ignora.
+- **Sin datos de la persona:** la fila guarda solo el número de la consulta, y el proceso lee lo demás de `leads`. No hay una copia que anonimizar.
+- **Vínculo:** al crearse la conversación, la fila guarda su cuenta y su número. La anonimización no toca estas filas, porque hacen falta justo entonces para borrar la conversación. Se borran solo si se borra la consulta (`ON DELETE CASCADE`).
 - **El visitante no espera:** la petición solo guarda la fila. Un proceso aparte la toma cada 60 segundos.
 
 | Estado | Significa | Sigue |
@@ -54,21 +58,23 @@ La tabla `lead_notifications_outbox` ya tiene la columna `channel`. En la misma 
 | `crm_uncertain` | Se cortó a mitad de camino y pudo haberse creado | No se reintenta. Queda un error en el registro, con el número de consulta y sin datos |
 | `failed` | Chatwoot la rechazó, o pasaron 24 horas | Igual que la anterior |
 
-**Límite:** Chatwoot no ofrece una clave contra duplicados ni deja que el robot busque conversaciones. Ante la duda se prefiere no duplicar: la consulta ya está en la base y el aviso ya salió. Se reintenta solo cuando es seguro que no se procesó (sin conexión, 429 o 503), con el criterio de `reintentos.py`.
+**Límite:** Chatwoot no ofrece una clave contra duplicados ni deja que el robot busque conversaciones. Ante la duda se prefiere no duplicar: la consulta ya está en la base y el aviso ya salió. Se reintenta solo cuando es seguro que no se procesó (sin conexión, 401, 403, 404, 429 o 503), con el criterio de `reintentos.py`.
 
 Si la base no responde, el aviso sale como hoy y no se crea la conversación.
 
 ### Un solo aviso por consulta
 
-El aviso es el del formulario. La conversación se crea por la API, así que no entra ningún correo a `info@`. Para que siga siendo uno solo hay que comprobar en el servidor:
+El aviso es el del formulario. La conversación se crea por la API, así que no entra ningún correo a `info@`. Para que siga siendo uno solo, en el servidor tiene que cumplirse (DevOps lo confirmó en producción el 2026-12-28):
 
 - que `NOTIFICATION_EMAIL` no sea `info@`: el aviso ya lleva `Reply-To` del visitante, y Chatwoot abriría otra conversación con él;
 - que el aviso de correo nuevo cuente solo mensajes entrantes;
-- que la bandeja no tenga robot, reglas de automatización ni el aviso por correo de conversación nueva.
+- que la bandeja no tenga robot ni reglas de automatización, y que Chatwoot no mande el correo de conversación nueva.
+
+El aviso de demora sí cuenta estas conversaciones, y sirve de recordatorio. Las de solo teléfono hay que resolverlas a mano en Chatwoot: si no, sigue avisando.
 
 ### Configuración
 
-`CHATWOOT_FORMULARIO_INBOX_ID`: número de la bandeja de correo. Vacía o en 0, apagado: no se guardan filas ni corre el proceso. Usa además `CHATWOOT_API_URL`, `CHATWOOT_ACCOUNT_ID`, `CHATWOOT_BOT_TOKEN` y `CHATWOOT_INBOX_IDENTIFIER`; si falta alguna, el sitio arranca con esto apagado y lo registra. Cambiar de cuenta es cambiar variables y reiniciar.
+`CHATWOOT_FORMULARIO_INBOX_ID`: número de la bandeja de correo. Vacía o en 0, apagado: no se guardan filas ni corre el proceso. Usa además `CHATWOOT_API_URL`, `CHATWOOT_ACCOUNT_ID`, `CHATWOOT_BOT_TOKEN` y `CHATWOOT_INBOX_IDENTIFIER`; si falta alguna, el sitio arranca con esto apagado y lo registra. Cambiar de cuenta es cambiar variables y reiniciar. `CHATWOOT_API_URL` puede ser una dirección interna, con `http://`.
 
 ## Alternativa descartada: mandar la consulta por correo a `info@`
 
@@ -79,7 +85,8 @@ Con `Reply-To` del visitante, Chatwoot la mostraría como mensaje suyo, sin toke
 `/privacidad` hoy no dice que el formulario llega al sistema del chat. El texto lo aprueba el dueño, y se publica antes de encender esto.
 
 - **Sección 4:** un punto nuevo que diga que cada formulario abre una conversación ahí, quién la lee y qué ven en la lista de contactos quienes atienden el chat (nombre y correo; ni el mensaje ni el teléfono).
-- **Sección 5:** sumar esas conversaciones al punto de los correos, con los mismos plazos y el borrado a mano.
+- **Sección 5:** que al anonimizar una consulta se borra a mano, el mismo día, la conversación que abrió.
+- **Sección 8:** aclarar que los electricistas acceden a las conversaciones del chat, no a las demás.
 
 El asunto que ve el cliente también lo aprueba el dueño.
 
@@ -95,7 +102,7 @@ Automáticas, con Chatwoot simulado:
 - El proceso de avisos no toma estas filas, y la falla de Chatwoot no cambia la respuesta al visitante.
 - Liquid, menciones y Markdown en cada campo llegan como texto.
 - Una consulta del chat, un duplicado y un descarte no crean la fila.
-- La anonimización vacía también esta fila, y el registro no lleva datos personales.
+- Ni la fila, en cualquier estado, ni el registro llevan datos personales. Al anonimizar se conserva el número de la conversación.
 
 En staging, con una bandeja de correo de prueba, antes de producción:
 

@@ -22,6 +22,18 @@ La tabla no guarda la dirección IP. Si alguien agrega una columna, `tests/integ
 
 La tabla `chat_esperas` no entra en estos plazos: guarda números de conversación y horas, sin datos de la persona ([chat](chat.md)).
 
+## La conversación que abrió el formulario
+
+La anonimización no llega a Chatwoot, pero conserva qué conversación abrió cada consulta. Esta lectura da las que hay que borrar a mano:
+
+```sql
+SELECT o.lead_id, o.payload, l.anonymized_at
+  FROM lead_notifications_outbox o JOIN leads l ON l.id = o.lead_id
+ WHERE o.channel = 'chatwoot' AND l.anonymized_at IS NOT NULL;
+```
+
+`payload` trae la cuenta y el número. Si dice `{}`, la conversación no se creó o no se pudo confirmar: buscarla en Chatwoot por el atributo `consulta_id`.
+
 ## Cómo se calcula
 
 - El último contacto es la fecha más reciente entre el alta, el contacto, el presupuesto, el cierre y la conversión. Los meses son de calendario.
