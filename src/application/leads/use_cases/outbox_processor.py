@@ -7,10 +7,9 @@ import logging
 from src.domain.leads.entities import AvisoPendiente
 from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.domain.leads.services.avisos import (
-    CANALES_LISTOS,
     ESPERAS_MIN,
+    con_avance,
     faltantes,
-    listos,
     motivo_de,
     texto_de_alarma,
     toca_alarma,
@@ -60,18 +59,20 @@ class OutboxNotificationProcessor:
         lead_id = record["lead_id"]
         faltan: dict[str, str] = {}
         guardado: dict[str, object] | None = None
+        entregado = False
         try:
             payload: dict[str, object] = json.loads(record["payload"])
             result = await self._notification_gateway.notify_lead(payload)
+            guardado = con_avance(payload, result)
             faltan = faltantes(result)
-            if not faltan and result.get("status") in {"sent", "completed"}:
+            entregado = not faltan and result.get("status") in {"sent", "completed"}
+            if entregado:
                 await self._repository.mark_outbox_sent(outbox_id)
                 logger.info(
                     "[OutboxProcessor] Notificación enviada con éxito: outbox_id=%s lead_id=%s", outbox_id, lead_id
                 )
                 return True
             motivo = motivo_de(faltan) if faltan else str(result.get("reason", "gateway_not_sent"))
-            guardado = {**payload, CANALES_LISTOS: listos(result)} if faltan else None
         except Exception as exc:  # noqa: BLE001
             # Solo el tipo y sin traceback: el mensaje puede traer datos del pedido.
             motivo = type(exc).__name__
@@ -79,7 +80,7 @@ class OutboxNotificationProcessor:
         # Fuera del except: si la base también falla, su traceback no arrastra la excepción del aviso.
         await self._repository.mark_outbox_failed(outbox_id, motivo, max_attempts=max_attempts, payload=guardado)
         intento = record["attempts"] + 1
-        if toca_alarma(intento, max_attempts):
+        if not entregado and toca_alarma(intento, max_attempts):
             await self._dar_la_alarma(lead_id, faltan, ultimo=intento >= max_attempts)
         return False
 

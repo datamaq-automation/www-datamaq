@@ -29,11 +29,14 @@ class Canal(NotificationGateway):
         self.nombre = nombre
         self.anda = anda
         self.es_alerta_al_equipo = alerta
+        self.error = "ConnectError"
         self.consultas = 0
         self.alarmas: list[str] = []
 
     async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
         self.consultas += 1
+        if not self.anda and not self.es_alerta_al_equipo:
+            return {"status": "error", "error": self.error}
         if not self.anda:
             raise ConnectionError("caído")
         return {"status": "sent"}
@@ -143,6 +146,51 @@ async def test_tras_un_corte_total_tambien_se_repite_la_medicion(escena: Escena)
         canal.anda = True
     await escena.reintentar()
     assert ((await escena.fila())["status"], escena.medicion.consultas) == ("sent", 2)
+
+
+@pytest.mark.asyncio
+async def test_no_se_repite_una_medicion_que_pudo_haber_llegado(escena: Escena) -> None:
+    escena.medicion.anda = False
+    escena.medicion.error = "ReadTimeout"
+    await escena.enviar()
+    for _ in range(3):
+        await escena.reintentar()
+    assert (escena.telegram.consultas, escena.medicion.consultas) == (4, 1)
+
+
+@pytest.mark.asyncio
+async def test_la_medicion_sola_no_cierra_el_aviso_aunque_cambie_la_configuracion(escena: Escena) -> None:
+    escena.correo.anda = False
+    await escena.enviar()
+    escena.canales = CompositeNotificationGateway([Canal("hub", alerta=False)])
+    await escena.reintentar()
+    assert (await escena.fila())["status"] == "pending"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("en_el_primer_envio", [True, False])
+async def test_si_falla_anotar_el_envio_no_se_repite(escena: Escena, en_el_primer_envio: bool) -> None:
+    escena.telegram.anda = en_el_primer_envio
+    if not en_el_primer_envio:
+        await escena.enviar()
+        escena.telegram.anda = True
+        await escena.sql("UPDATE lead_notifications_outbox SET attempts = :n", n=INTENTO_DE_ALARMA - 1)
+    with patch.object(escena.repo, "mark_outbox_sent", side_effect=ConnectionError):
+        await (escena.enviar() if en_el_primer_envio else escena.reintentar())
+    enviados = (escena.correo.consultas, escena.telegram.consultas, escena.medicion.consultas)
+    assert (await escena.fila())["status"] == "pending"
+    assert escena.correo.alarmas == []
+    await escena.reintentar()
+    assert (escena.correo.consultas, escena.telegram.consultas, escena.medicion.consultas) == enviados
+    assert (await escena.fila())["status"] == "sent"
+
+
+@pytest.mark.asyncio
+async def test_un_canal_caido_cuenta_como_falla_para_la_vigilancia(escena: Escena) -> None:
+    """`partial_success` suma en `smtp_send_failures_total`, que mira `scripts/watchdog_leads.py`."""
+    caso = SubmitLeadUseCase(escena.repo, CompositeNotificationGateway([escena.telegram]))
+    resultado = await caso.execute(SubmitLeadInput(name=NOMBRE, comment="Consulta", phone=TELEFONO))
+    assert (resultado.status, resultado.errors) == ("partial_success", ["falta: telegram (ConnectionError)"])
 
 
 @pytest.mark.parametrize(("minutos", "demorado"), [(1, False), (18 * 60, True)])

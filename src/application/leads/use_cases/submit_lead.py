@@ -10,7 +10,7 @@ from typing import Any
 
 from src.domain.leads.entities import Lead
 from src.domain.leads.ports import LeadRepository, NotificationGateway
-from src.domain.leads.services.avisos import CANALES_LISTOS, RECIBIDA_EN, faltantes, listos, motivo_de
+from src.domain.leads.services.avisos import RECIBIDA_EN, con_avance, faltantes, motivo_de
 from src.domain.leads.value_objects import ContactInfo, DuplicateSubmissionError, LeadSubmissionResult
 
 logger = logging.getLogger(__name__)
@@ -279,31 +279,29 @@ class SubmitLeadUseCase:
         """Despacha la alerta al gateway y actualiza el estado del outbox si existe."""
         notifications: list[str] = []
         errors: list[str] = []
-        tipo = ""
+        guardado: dict[str, object] | None = None
         try:
             result = await self._notification_gateway.notify_lead(payload)
-            if result and result.get("status") in {"sent", "completed"}:
+            guardado = con_avance(payload, result)
+            entregado = result.get("status") in {"sent", "completed"}
+            if entregado:
                 notifications.append(str(result.get("channel", "telegram")))
-            if outbox_id is not None:
-                await self._anotar_envio(outbox_id, payload, result)
+            motivo = "gateway_dispatch_incomplete"
+            if faltan := faltantes(result):
+                motivo = motivo_de(faltan)
+                errors.append(motivo)
+            elif entregado:
+                if outbox_id is not None:
+                    await self._repository.mark_outbox_sent(outbox_id)
+                return notifications, errors
         except Exception as exc:  # noqa: BLE001
             # Solo el tipo: el mensaje de la excepción puede traer datos del pedido.
-            tipo = type(exc).__name__
-            errors.append(tipo)
+            motivo = type(exc).__name__
+            errors.append(motivo)
         # Fuera del except: si la base también falla, su traceback no arrastra la excepción del aviso.
-        if tipo and outbox_id is not None:
-            await self._repository.mark_outbox_failed(outbox_id, tipo)
+        if outbox_id is not None:
+            await self._repository.mark_outbox_failed(outbox_id, motivo, payload=guardado)
         return notifications, errors
-
-    async def _anotar_envio(self, outbox_id: int, payload: dict[str, object], resultado: dict[str, object]) -> None:
-        """Lo que no salió queda pendiente, solo por los canales que faltan."""
-        if faltan := faltantes(resultado):
-            guardado: dict[str, object] = {**payload, CANALES_LISTOS: listos(resultado)}
-            await self._repository.mark_outbox_failed(outbox_id, motivo_de(faltan), payload=guardado)
-        elif resultado.get("status") in {"sent", "completed"}:
-            await self._repository.mark_outbox_sent(outbox_id)
-        else:
-            await self._repository.mark_outbox_failed(outbox_id, "gateway_dispatch_incomplete")
 
     async def completar(self, input: SubmitLeadInput) -> None:
         """Completa el lead ya registrado con la misma clave de envío (el chat junta datos de a poco)."""

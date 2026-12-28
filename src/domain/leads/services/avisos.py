@@ -15,6 +15,8 @@ DEMORADO = timedelta(minutes=10)
 """Pasado ese tiempo, el aviso dice cuándo llegó la consulta: si no, parecería recién enviada."""
 CANALES_LISTOS = "canales_listos"
 """Clave del aviso guardado: los canales que no hay que repetir. Sin ella van todos."""
+EQUIPO_AVISADO = "equipo_avisado"
+"""True si ya entregó algún canal de aviso, aunque hoy no esté configurado. La medición no cuenta."""
 RECIBIDA_EN = "recibida_en"
 
 
@@ -22,6 +24,15 @@ def listos(aviso: dict[str, object]) -> list[str]:
     """Sirve para el aviso guardado y para el resultado de un envío."""
     canales = aviso.get(CANALES_LISTOS)
     return cast(list[str], canales) if isinstance(canales, list) else []
+
+
+def con_avance(aviso: dict[str, object], resultado: dict[str, object]) -> dict[str, object]:
+    """El aviso para guardar, con lo que ya entregó cada canal."""
+    return {
+        **aviso,
+        CANALES_LISTOS: listos(resultado),
+        EQUIPO_AVISADO: bool(aviso.get(EQUIPO_AVISADO) or resultado.get(EQUIPO_AVISADO)),
+    }
 
 
 def faltantes(resultado: dict[str, object]) -> dict[str, str]:

@@ -5,11 +5,17 @@ import logging
 from collections.abc import Collection
 
 from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.services.avisos import CANALES_LISTOS, listos
+from src.domain.leads.services.avisos import CANALES_LISTOS, EQUIPO_AVISADO, listos
+
+SIN_CONEXION = frozenset({"ConnectError", "ConnectTimeout"})
+"""El pedido no llegó a salir: repetirlo no puede duplicar nada."""
 
 
 def _no_hay_que_repetirlo(gateway: NotificationGateway, estado: str) -> bool:
-    return estado == "sent" or (estado == "skipped" and not gateway.es_alerta_al_equipo)
+    """Un aviso repetido molesta menos que uno perdido; una medición repetida ensucia los datos."""
+    if not gateway.nombre:
+        return False
+    return estado == "sent" if gateway.es_alerta_al_equipo else estado not in SIN_CONEXION
 
 
 class CompositeNotificationGateway(NotificationGateway):
@@ -22,34 +28,39 @@ class CompositeNotificationGateway(NotificationGateway):
     async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
         results: list[dict[str, object]] = []
         ya = set(listos(lead_data))
-        medicion = {g.nombre for g in self._gateways if not g.es_alerta_al_equipo}
-        # Lo que entregó antes cuenta aunque ese canal ya no esté configurado.
-        entregas_de_alerta = [True for nombre in ya if nombre not in medicion]
+        avisado = bool(lead_data.get(EQUIPO_AVISADO))
+        entrego = False
         faltan: dict[str, str] = {}
         for gateway in self._gateways:
-            if gateway.nombre and gateway.nombre in ya:
+            if gateway.nombre in ya:
                 continue
             estado = await self._entregar(gateway, lead_data, results)
             if estado == "sent":
-                entregas_de_alerta.append(gateway.es_alerta_al_equipo)
+                entrego = True
+                avisado = avisado or gateway.es_alerta_al_equipo
             if _no_hay_que_repetirlo(gateway, estado):
                 ya.add(gateway.nombre)
             elif gateway.es_alerta_al_equipo:
                 faltan[gateway.nombre] = estado
         faltan.pop("", None)
-        ya.discard("")
-        resultado: dict[str, object] = {"results": results, "faltan": faltan, CANALES_LISTOS: sorted(ya)}
-        # "completed" solo si entregó algún canal que avisa al equipo: si no, el outbox debe reintentar.
-        # GA4 y Hub no cuentan, salvo que no haya ningún canal de aviso configurado.
-        hay_canal_de_alerta = any(gateway.es_alerta_al_equipo for gateway in self._gateways)
-        if any(entregas_de_alerta) or (entregas_de_alerta and not hay_canal_de_alerta):
+        resultado: dict[str, object] = {
+            "results": results,
+            "faltan": faltan,
+            CANALES_LISTOS: sorted(ya),
+            EQUIPO_AVISADO: avisado,
+        }
+        if avisado or (entrego and self._alcanza_con_medir(lead_data)):
             return {"status": "completed", **resultado}
         return {"status": "failed", "reason": "ningun_canal_de_alerta_entrego", **resultado}
+
+    def _alcanza_con_medir(self, lead_data: dict[str, object]) -> bool:
+        """Sin canales de aviso no hay nada que reintentar, salvo que falten desde un intento anterior."""
+        return EQUIPO_AVISADO not in lead_data and not any(g.es_alerta_al_equipo for g in self._gateways)
 
     async def _entregar(
         self, gateway: NotificationGateway, lead_data: dict[str, object], results: list[dict[str, object]]
     ) -> str:
-        """El estado que devolvió el canal, o el tipo de la excepción."""
+        """El estado que devolvió el canal, o el tipo de su error."""
         try:
             res = await gateway.notify_lead(lead_data)
         except Exception as e:
@@ -58,7 +69,7 @@ class CompositeNotificationGateway(NotificationGateway):
             )
             return type(e).__name__
         results.append(res)
-        return str(res.get("status"))
+        return str(res.get("error") or res.get("status"))
 
     async def avisar_al_equipo(self, asunto: str, cuerpo: str, salvo: Collection[str] = ()) -> bool:
         salio = False
