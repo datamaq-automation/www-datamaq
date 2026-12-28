@@ -153,7 +153,7 @@ class Settings(BaseSettings):
     # (evita servir plantillas viejas cacheadas por CDN/proxy durante horas).
     HTML_CACHE_CONTROL: str = "no-cache, must-revalidate"
 
-    # Medición en el navegador y GA4 Measurement Protocol. En staging se suprimen (_derivar_entorno).
+    # Medición en el navegador y GA4 Measurement Protocol. En staging se suprimen (_derivar_medicion_y_telemetria).
     GOOGLE_ANALYTICS_ID: str | None = None
     GOOGLE_ADS_ID: str | None = None
     GOOGLE_ADS_CONVERSION_ID: str | None = None
@@ -177,7 +177,7 @@ class Settings(BaseSettings):
     BASE_URL: Annotated[str, _o(_SITIO)] = _SITIO
     # SPA de telemetría desacoplada (app.datamaq.com.ar)
     APP_DATAMAQ_URL: Annotated[str, _o(_APP)] = _APP
-    # Backend de Telemetría e IoT Industrial. Con DEBUG, el local (_derivar_entorno).
+    # Backend de Telemetría e IoT Industrial. Con DEBUG, el local (_derivar_medicion_y_telemetria).
     TELEMETRY_API_URL: str = "https://api.datamaq.com.ar"
     TELEMETRY_WS_URL: str = "wss://api.datamaq.com.ar/ws/live"
 
@@ -248,6 +248,11 @@ class Settings(BaseSettings):
         self.ENVIRONMENT = (self.ENVIRONMENT or self.APP_ENV or self.ENV or por_defecto).lower()
         self.IS_STAGING = self.ENVIRONMENT in ("staging", "stage") or self.STAGING or self.NOINDEX_ALL
         self.NOINDEX_ALL = self.IS_STAGING
+        self.GIT_COMMIT_SHA = _commit_actual(self.GIT_COMMIT_SHA or self.GITHUB_SHA)
+        return self
+
+    @model_validator(mode="after")
+    def _derivar_medicion_y_telemetria(self) -> Settings:
         if self.IS_STAGING:
             self.GOOGLE_ANALYTICS_ID = self.GOOGLE_ADS_ID = self.CLARITY_ID = None
             self.GOOGLE_ADS_CONVERSION_ID = self.GOOGLE_ADS_WHATSAPP_CONVERSION_ID = None
@@ -258,7 +263,6 @@ class Settings(BaseSettings):
                 self.TELEMETRY_API_URL = "http://localhost:8000"
             if "TELEMETRY_WS_URL" not in definidas:
                 self.TELEMETRY_WS_URL = "ws://localhost:8000/ws/live"
-        self.GIT_COMMIT_SHA = _commit_actual(self.GIT_COMMIT_SHA or self.GITHUB_SHA)
         return self
 
     @model_validator(mode="after")
