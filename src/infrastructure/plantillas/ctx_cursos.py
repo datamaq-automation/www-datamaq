@@ -48,8 +48,6 @@ def contexto_listado_cursos(
         "og_image_width": 1200,
         "og_image_height": 630,
     }
-    if mostrar_todos:
-        seo["meta_robots"] = "noindex, nofollow"
     return "cursos/list.html", {
         "brand": brand_data,
         "content": content_data,
@@ -57,6 +55,7 @@ def contexto_listado_cursos(
         "cursos": cursos,
         "alumnos_por_anio": alumnos_por_anio,
         "mostrando_todos": mostrar_todos,
+        "page_robots": "noindex, nofollow" if mostrar_todos else "index,follow",
         "seo": seo,
         "footer": presented.get("footer"),
     }
@@ -119,13 +118,12 @@ def contexto_detalle_curso(
         "og_image_width": 1200,
         "og_image_height": 630,
     }
-    if curso.academic_only:
-        seo["meta_robots"] = "noindex, nofollow"
     return "cursos/detail.html", {
         "brand": brand_data,
         "content": content_data,
         "courses": content_data["courses"],
         "curso": presented_c,
+        "page_robots": "noindex, nofollow" if curso.academic_only else "index,follow",
         "seo": seo,
         "footer": presented.get("footer"),
     }
@@ -143,7 +141,7 @@ def contexto_leccion(
     brand_data = presented["brand"]
     content_data = presented["content"]
     presented_c = present_course(curso)
-    meta_robots = "noindex, nofollow" if curso.academic_only else "noindex, follow"
+    page_robots = "noindex, nofollow" if curso.academic_only else "noindex, follow"
     all_lessons: list[LessonModel | QuizModel] = [
         item for section in curso.sections for chapter in section.chapters for item in chapter.items
     ]
@@ -174,7 +172,7 @@ def contexto_leccion(
             "og_image": presented_c["og_image"] or presented["seo"]["og_image"],
             "og_image_width": 1200,
             "og_image_height": 630,
-            "meta_robots": meta_robots,
         },
+        "page_robots": page_robots,
         "footer": presented.get("footer"),
     }

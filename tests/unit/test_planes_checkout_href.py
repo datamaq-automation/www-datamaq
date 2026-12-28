@@ -17,6 +17,7 @@ def _render_planes(tiers: list[TelemetryPlanModel], phone: str | None = "5411000
         "title": "Planes",
         "subtitle": "Subtitulo",
         "plans": tiers,
+        "note": None,
     }
     modulo: Any = template.module
     return str(modulo.planes(data, phone, show_header=False))

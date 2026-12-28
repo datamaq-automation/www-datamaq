@@ -93,6 +93,7 @@ def test_planes_tienen_etiqueta_con_nombre_del_plan():
         "title": "Servicios de Ingeniería",
         "subtitle": "Subtítulo",
         "plans": planes,
+        "note": None,
     }
     modulo: Any = template.module
     html = str(modulo.planes(data, "541156297160", show_header=True))

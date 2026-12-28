@@ -11,8 +11,9 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from jinja2 import Environment, FileSystemLoader, select_autoescape
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
+from src.application.seo.dtos.landing_dto import FormularioModel
 from src.domain.chat.entities import LINEAS
 from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.plantillas.urls_seo import canonical_url, con_version, og_raster, url_absoluta
@@ -100,6 +101,11 @@ def mapa_de_modulos() -> dict[str, str]:
     return {ruta: con_version(ruta) for ruta in rutas}
 
 
+def textos_formulario(propios: dict[str, Any] | None) -> dict[str, Any]:
+    """Todos los campos del formulario de una pantalla: los que la página no define quedan vacíos."""
+    return {**FormularioModel().model_dump(), **(propios or {})}
+
+
 def crear_entorno(templates_dir: str | Path | None = None, data_dir: str | Path | None = None) -> Environment:
     """Construye el entorno Jinja2 único para renderizado de plantillas."""
     dir_plantillas = str(templates_dir or config.TEMPLATES_DIR)
@@ -108,6 +114,7 @@ def crear_entorno(templates_dir: str | Path | None = None, data_dir: str | Path 
         autoescape=select_autoescape(["html", "xml"]),
         trim_blocks=True,
         lstrip_blocks=True,
+        undefined=StrictUndefined,
     )
     data_service = crear_data_service(data_dir)
     tarjetas_og = data_service.get_tarjetas_og().tarjetas
@@ -127,6 +134,7 @@ def crear_entorno(templates_dir: str | Path | None = None, data_dir: str | Path 
     env.globals["canal_contacto"] = data_service.get_canal_contacto()
     env.globals["chat_lineas"] = [linea.titulo for linea in LINEAS]
     env.globals["settings"] = config
+    env.globals["textos_formulario"] = textos_formulario
     env.globals["year"] = datetime.now().year
     env.globals["commit_sha"] = config.GIT_COMMIT_SHA
     env.globals["url_para"] = url_para

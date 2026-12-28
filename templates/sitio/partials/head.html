@@ -50,7 +50,7 @@
 
 
     <meta name='description' content='{{ seo_data.description }}'>
-    <meta name='robots' content='{% if config.NOINDEX_ALL or config.IS_STAGING %}noindex, nofollow{% else %}{{ seo_data.meta_robots or robots }}{% endif %}'>
+    <meta name='robots' content='{% if config.NOINDEX_ALL or config.IS_STAGING %}noindex, nofollow{% else %}{{ robots }}{% endif %}'>
 
     <meta property='og:title' content='{{ seo_data.title }}'>
     <meta property='og:description' content='{{ seo_data.description }}'>
@@ -59,7 +59,7 @@
     {# og:image siempre raster de 1200×630 (static/og/, scripts/build_og_images.py): las redes no muestran SVG y el WebP es irregular. #}
     {% set tarjeta = seo_data.canonical_url | tarjeta_og %}
     {% set og_imagen = tarjeta.imagen if tarjeta else (seo_data.og_image | og_raster) %}
-    {% set og_alt = tarjeta.titulo if tarjeta else (seo_data.og_image_alt or seo_data.title) %}
+    {% set og_alt = tarjeta.titulo if tarjeta else seo_data.title %}
     <meta property='og:image' content='{{ og_imagen | con_version | absoluta }}'>
     <meta property='og:image:type' content='{{ "image/png" if og_imagen.endswith(".png") else "image/jpeg" }}'>
     <meta property='og:image:width' content='1200'>

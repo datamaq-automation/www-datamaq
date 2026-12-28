@@ -46,6 +46,7 @@ def test_planes_template_renders_tiers():
         "title": "Servicios de Ingeniería",
         "subtitle": "Subtítulo",
         "plans": planes,
+        "note": None,
     }
     modulo: Any = template.module
     html = str(modulo.planes(data, WHATSAPP_PHONE, show_header=True))

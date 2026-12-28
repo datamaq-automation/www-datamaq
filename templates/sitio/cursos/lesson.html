@@ -7,7 +7,7 @@
 {% import 'partials/components/whatsapp_fab.html' as whatsapp_macro %}
 
 {% block head %}
-{{ seo_macro.head_seo(request=request, seo_data=seo, brand=brand, page_type='article') }}
+{{ seo_macro.head_seo(request=request, seo_data=seo, brand=brand, page_type='article', robots=page_robots) }}
 <!-- Soporte de ecuaciones matemáticas LaTeX con KaTeX -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
