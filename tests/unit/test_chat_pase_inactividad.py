@@ -24,7 +24,7 @@ from src.adapters.leads.gateways.email_notification_gateway import EmailNotifica
 from src.application.chat.use_cases.atender_falla import AtenderFalla
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.chat.use_cases.avisar_pase import AvisarPase
-from src.application.chat.use_cases.esperar_respuesta import EsperarRespuesta
+from src.application.chat.use_cases.esperar_respuesta import TOPE_PENDIENTES, EsperarRespuesta
 from src.application.chat.use_cases.medir_contencion import medir_contencion
 from src.application.chat.use_cases.pasar_por_inactividad import MARCA_DE_PASE, PLAZO_DE_TOMA, PasarPorInactividad
 from src.domain.chat.entities import Espera
@@ -151,17 +151,18 @@ class Escena:
     def proceso(self) -> tuple[ChatwootWebhookController, PasarPorInactividad]:
         """Un proceso del servidor: la memoria es propia; la base y Chatwoot, compartidos."""
         avisos = AvisoPorCorreo(self.correo, esperar=AsyncMock())
+        esperar = EsperarRespuesta(self.esperas, self.ahora, MINUTOS)
         atender = AtenderMensaje(
             ResponderPorReglas(),
             self.pasarela,
             AsyncMock(),
             self.ahora,
-            EsperarRespuesta(self.esperas, self.ahora, MINUTOS),
+            esperar,
             lambda numero: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).sin_contacto(numero))),
             lambda numero: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).reapertura(numero))),
         )
         falla = AtenderFalla(self.pasarela, avisos, self.ahora)
-        robot = ChatwootWebhookController("x", atender, falla, logging.getLogger("prueba.chat"), self.ahora)
+        robot = ChatwootWebhookController("x", atender, falla, logging.getLogger("prueba.chat"), self.ahora, esperar)
         pase = PasarPorInactividad(
             self.pasarela,
             self.esperas,
@@ -422,8 +423,70 @@ async def test_con_la_base_caida_el_robot_contesta_igual(escena: Escena, caplog:
     escena.robot, _ = escena.proceso()
     assert await escena.escribe("hola") == "saludado"
     assert escena.crm.mensajes[-1]["message_type"] == 1
-    assert "queda sin seguimiento: OSError" in caplog.text
+    assert "La espera de la conversación 12 no se anotó, se reintenta: OSError" in caplog.text
     assert "clave de la base" not in caplog.text
+
+
+async def test_la_espera_que_no_se_pudo_anotar_se_recupera_con_su_vencimiento(
+    escena: Escena, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO)
+    with monkeypatch.context() as parche:
+        parche.setattr(escena.esperas, "anotar", AsyncMock(side_effect=OSError))
+        await escena.escribe("hola")
+    await escena.pasan(5)
+    assert "Espera recuperada: conversacion=12" in caplog.text
+    await escena.pasan(4.9)
+    assert escena.crm.estado == "pending"
+    await escena.pasan(0.2)
+    assert (escena.crm.estado, len(escena.correo.enviados)) == ("open", 1)
+
+
+async def test_la_espera_atrasada_no_pisa_una_mas_nueva(escena: Escena, monkeypatch: pytest.MonkeyPatch) -> None:
+    with monkeypatch.context() as parche:
+        parche.setattr(escena.esperas, "anotar", AsyncMock(side_effect=OSError))
+        await escena.escribe("hola")
+    escena.reloj[0] += timedelta(minutes=8)
+    await escena.escribe("11 5555 1234")
+    anotar = AsyncMock(wraps=escena.esperas.anotar)
+    monkeypatch.setattr(escena.esperas, "anotar", anotar)
+    await escena.pasan(9)
+    assert escena.crm.estado == "pending"
+    anotar.assert_not_awaited()
+
+
+async def test_una_espera_atrasada_de_una_conversacion_ya_derivada_no_la_pasa(
+    escena: Escena, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with monkeypatch.context() as parche:
+        parche.setattr(escena.esperas, "anotar", AsyncMock(side_effect=OSError))
+        await escena.escribe("hola")
+    await escena.escribe("quiero una persona")
+    await asyncio.gather(*escena.pedidos)
+    escena.correo.enviados.clear()
+    await escena.pasan(11)
+    assert (escena.crm.notas, escena.correo.enviados) == ([], [])
+    assert await escena.anotadas() == 0
+
+
+async def test_con_la_base_caida_se_corta_en_la_primera_y_la_memoria_tiene_tope(
+    escena: Escena, caplog: pytest.LogCaptureFixture
+) -> None:
+    caidas = EsperasCaidas()
+    esperar = EsperarRespuesta(caidas, escena.ahora, MINUTOS)
+    for numero in range(TOPE_PENDIENTES + 1):
+        await esperar.ejecutar(numero)
+    await esperar.ejecutar(0)
+    assert len(esperar.pendientes) == TOPE_PENDIENTES
+    assert f"La conversación {TOPE_PENDIENTES} queda sin seguimiento" in caplog.text
+
+    caidas.anotar = AsyncMock(side_effect=OSError)
+    robot = ChatwootWebhookController("x", AsyncMock(), AsyncMock(), logging.getLogger("prueba.chat"), esperar=esperar)
+    with pytest.raises(OSError):
+        await robot.pasar_inactivas(
+            PasarPorInactividad(escena.pasarela, caidas, AsyncMock(), escena.ahora, minutos=MINUTOS, bandeja_id=BANDEJA)
+        )
+    assert caidas.anotar.await_count == 1
 
 
 async def test_el_panel_no_muestra_una_nota_privada() -> None:

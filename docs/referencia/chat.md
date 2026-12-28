@@ -86,6 +86,7 @@ A los 10 minutos de la última pregunta del bot sin respuesta, la conversación 
 - **Antes de pasarla** lee la conversación: si ya la tiene una persona o es de otra bandeja, no la toca; si hubo un mensaje hace menos del plazo, espera.
 - **La tabla `chat_esperas`** guarda solo el número de conversación, cuándo vence y hasta cuándo la tiene tomada un proceso. La fila se borra al resolverse. Lo vencido hace más de 24 horas se descarta sin pasar. Con el pase apagado nadie la limpia: lo que haya quedado se descarta al volver a encenderlo.
 - **Si Chatwoot no responde**, se reintenta cada 5 minutos. Un corte brusco del servidor justo entre el correo y el borrado de la fila puede repetir el correo.
+- **Si la base no responde** al anotar la espera, el bot contesta igual, la guarda en memoria y la reintenta en cada pasada con el vencimiento original. Guarda hasta 100 conversaciones; un reinicio en el medio las pierde.
 - Solo sigue a quien escribe después de encenderlo.
 
 Si alguien vuelve a escribir en una conversación ya resuelta, Chatwoot la devuelve al bot. Si el recorrido estaba terminado, el bot la pasa a una persona.
