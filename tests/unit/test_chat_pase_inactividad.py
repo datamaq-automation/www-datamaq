@@ -113,6 +113,7 @@ class Escena:
         self.correo = Correo()
         self.esperas = esperas
         self._numero = 100
+        self.pedidos: list[asyncio.Task[None]] = []
         self.pasarela = ChatwootGateway(
             "https://chat.example.test",
             "1",
@@ -135,6 +136,7 @@ class Escena:
             AsyncMock(),
             self.ahora,
             EsperarRespuesta(self.esperas, self.ahora, MINUTOS),
+            lambda numero: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).pedido(numero))),
         )
         falla = AtenderFalla(self.pasarela, avisos, self.ahora)
         robot = ChatwootWebhookController("x", atender, falla, logging.getLogger("prueba.chat"), self.ahora)
@@ -392,6 +394,39 @@ async def test_el_panel_no_muestra_una_nota_privada() -> None:
     nota: dict[str, Any] = {"id": 1, "message_type": 1, "content": "Quedó a medias", "created_at": 1}
     assert leer_mensaje(nota) is not None
     assert leer_mensaje({**nota, "private": True}) is None
+
+
+# --- Pide una persona ---
+
+
+async def test_si_pide_una_persona_sin_dejar_contacto_sale_un_correo(escena: Escena) -> None:
+    await escena.escribe("hola")
+    assert await escena.escribe("quiero una persona") == "derivado"
+    await asyncio.gather(*escena.pedidos)
+    assert escena.crm.estado == "open"
+    assert escena.correo.enviados == [
+        (
+            "[Chat] Conversación 12: pide hablar con una persona",
+            "El visitante pidió hablar con una persona y no dejó contacto. "
+            "La conversación 12 quedó abierta en la bandeja.",
+        )
+    ]
+
+
+async def test_con_contacto_no_se_agrega_un_segundo_correo(escena: Escena) -> None:
+    for texto in ("hola", "11 5555 1234", "quiero una persona"):
+        await escena.escribe(texto)
+    assert escena.crm.estado == "open"
+    assert escena.pedidos == []
+
+
+async def test_si_ese_correo_falla_la_conversacion_pasa_igual(escena: Escena, caplog: pytest.LogCaptureFixture) -> None:
+    escena.correo.caido = True
+    await escena.escribe("hola")
+    assert await escena.escribe("quiero una persona") == "derivado"
+    await asyncio.gather(*escena.pedidos)
+    assert escena.crm.estado == "open"
+    assert "NADIE FUE AVISADO de la conversación 12" in caplog.text
 
 
 # --- Encendido ---
