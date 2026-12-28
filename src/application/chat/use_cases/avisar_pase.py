@@ -21,6 +21,9 @@ class AvisarPase:
     async def pedido(self, conversacion_id: int) -> None:
         await self._avisar(conversacion_id, self._avisos.avisar_pedido(conversacion_id))
 
+    async def reapertura(self, conversacion_id: int) -> None:
+        await self._avisar(conversacion_id, self._avisos.avisar_reapertura(conversacion_id))
+
     async def _avisar(self, conversacion_id: int, envio: Awaitable[None]) -> None:
         try:
             await envio

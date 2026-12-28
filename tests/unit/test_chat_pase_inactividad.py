@@ -158,6 +158,7 @@ class Escena:
             self.ahora,
             EsperarRespuesta(self.esperas, self.ahora, MINUTOS),
             lambda numero: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).pedido(numero))),
+            lambda numero: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).reapertura(numero))),
         )
         falla = AtenderFalla(self.pasarela, avisos, self.ahora)
         robot = ChatwootWebhookController("x", atender, falla, logging.getLogger("prueba.chat"), self.ahora)
@@ -454,6 +455,27 @@ async def test_con_contacto_no_se_agrega_un_segundo_correo(escena: Escena) -> No
         await escena.escribe(texto)
     assert escena.crm.estado == "open"
     assert escena.pedidos == []
+
+
+@pytest.mark.parametrize("contacto", ["11 5555 1234", ""])
+async def test_si_vuelve_a_escribir_despues_del_cierre_sale_un_correo_por_reapertura(
+    escena: Escena, contacto: str
+) -> None:
+    for texto in filter(None, ("hola", contacto, "quiero una persona")):
+        await escena.escribe(texto)
+    await asyncio.gather(*escena.pedidos)
+    escena.correo.enviados.clear()
+    reapertura = (
+        "[Chat] Conversación 12: volvió a escribir, contestá vos",
+        "El visitante volvió a escribir en una conversación terminada. La conversación 12 quedó abierta en la bandeja.",
+    )
+    for veces in (1, 2):
+        escena.crm.estado = "resolved"
+        escena.reloj[0] += timedelta(days=1)
+        assert await escena.escribe("Sigue sin enfriar") == "derivado"
+        assert (await escena.escribe("¿Me leen?")).startswith("ignorado"), "ya está abierta"
+        await asyncio.gather(*escena.pedidos)
+        assert escena.correo.enviados == [reapertura] * veces
 
 
 async def test_si_ese_correo_falla_la_conversacion_pasa_igual(escena: Escena, caplog: pytest.LogCaptureFixture) -> None:

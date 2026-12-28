@@ -97,6 +97,7 @@ class AtenderMensaje:
         ahora: Callable[[], datetime],
         esperar: EsperarRespuesta | None = None,
         avisar_pedido: Callable[[int], None] | None = None,
+        avisar_reapertura: Callable[[int], None] | None = None,
     ) -> None:
         self._responder = responder
         self._conversaciones = conversaciones
@@ -104,6 +105,7 @@ class AtenderMensaje:
         self._ahora = ahora
         self._esperar = esperar
         self._avisar_pedido = avisar_pedido
+        self._avisar_reapertura = avisar_reapertura
         self._recientes: dict[int, _Reciente] = {}
 
     async def ejecutar(self, entrada: EntradaChat) -> str:
@@ -128,6 +130,8 @@ class AtenderMensaje:
             eco=entrada.texto if entrada.desde_seleccion else "",
         )
         await self._publicar(entrada, respuesta, nuevo)
+        if respuesta.derivar:
+            self._avisar_derivacion(entrada, nuevo, terminada=estado.paso is Paso.LISTO)
         _anotar_vuelta(entrada, derivada=respuesta.derivar, faqs=nuevo.faqs)
         if respuesta.derivar:
             return "derivado"
@@ -168,17 +172,20 @@ class AtenderMensaje:
             await self._conversaciones.enviar(entrada.conversacion_id, mensaje)
         if respuesta.derivar:
             await self._conversaciones.derivar(entrada.conversacion_id, etiquetas_de(nuevo), respuesta.prioridad)
-            self._avisar_sin_contacto(entrada, nuevo)
 
     async def _anotar_espera(self, entrada: EntradaChat, respuesta: Respuesta) -> None:
         """Antes de preguntar: si el proceso se corta después de enviar, la espera ya está anotada."""
         if self._esperar is not None and not respuesta.derivar:
             await self._esperar.ejecutar(entrada.conversacion_id)
 
-    def _avisar_sin_contacto(self, entrada: EntradaChat, nuevo: EstadoChat) -> None:
-        """Con contacto ya salió el aviso de consulta nueva; sin él, nadie se entera fuera del CRM."""
-        if self._avisar_pedido is not None and not nuevo.contacto:
-            self._avisar_pedido(entrada.conversacion_id)
+    def _avisar_derivacion(self, entrada: EntradaChat, nuevo: EstadoChat, *, terminada: bool) -> None:
+        """Al terminar el recorrido con contacto ya salió el aviso de consulta nueva. Sin contacto, o si vuelve a
+        escribir después, nadie se entera fuera del CRM."""
+        avisar = self._avisar_pedido if not nuevo.contacto else None
+        if terminada:
+            avisar = self._avisar_reapertura
+        if avisar is not None:
+            avisar(entrada.conversacion_id)
 
     async def _registrar(self, solicitud: SolicitudLead, entrada: EntradaChat) -> bool:
         """Registra el lead, o completa el ya registrado. True solo si es un registro nuevo y quedó guardado."""

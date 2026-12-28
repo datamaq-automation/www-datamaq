@@ -98,6 +98,7 @@ Chatwoot no avisa fuera del CRM. Estos correos van a `NOTIFICATION_EMAIL`, solo 
 |---|---|
 | El visitante dejó de contestar | `[Chat] Conversación N: quedó a medias, contestá vos` |
 | Pide una persona y no dejó contacto | `[Chat] Conversación N: pide hablar con una persona` |
+| Volvió a escribir con el recorrido terminado (uno por reapertura, aunque haya dejado contacto) | `[Chat] Conversación N: volvió a escribir, contestá vos` |
 | Falló el bot | `[Chat] Conversación N: falló el robot, contestá vos` |
 
 Si el correo no sale, la conversación pasa igual y el registro dice `NADIE FUE AVISADO`.
