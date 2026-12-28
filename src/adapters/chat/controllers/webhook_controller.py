@@ -154,7 +154,7 @@ class ChatwootWebhookController:
             numero = espera.conversacion_id
             async with self._turno(numero) as turno:
                 try:
-                    abierta = await pase.ejecutar(espera)
+                    abierta = await pase.ejecutar(espera, lambda: turno.usos > 1)
                 except Exception as exc:  # noqa: BLE001
                     # Queda tomada: se reintenta sola más tarde.
                     self._logger.error("[Chat] No se pudo pasar la conversación %s: %s", numero, _tipo_de_error(exc))  # noqa: TRY400
