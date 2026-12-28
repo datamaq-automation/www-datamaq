@@ -27,7 +27,7 @@ En modo chat:
 
 - Cada enlace a `wa.me/<número de DataMaq>` abre el chat, y los que nombran WhatsApp cambian de rótulo. El botón flotante de WhatsApp no se muestra: queda el del chat.
 - **Salida a WhatsApp:** si no se puede cargar el panel propio, o el widget no está listo en 8 segundos, el botón sigue a WhatsApp en la misma pestaña. Si el panel abre pero un mensaje no sale, ofrece seguir por WhatsApp. Si no se carga el JavaScript del sitio, el botón flotante lleva a WhatsApp.
-- `/contact` conserva un enlace a WhatsApp (`data-canal="whatsapp"`) que nunca abre el chat.
+- Un enlace con `data-canal="whatsapp"` nunca abre el chat. Hoy ninguna página lo usa.
 - Los textos y la línea de servicio de cada página están en `data/config/canal_contacto.yaml`.
 
 ## Panel propio
@@ -66,7 +66,9 @@ El webhook es `/integraciones/chatwoot/webhook`. Responde 202 y atiende en segun
 
 **Registro en dos tiempos:** con el teléfono o el email ya se guarda la consulta y sale el aviso interno, sin que la respuesta lo espere. Si el proceso se reinicia antes de mandarlo, lo manda el reintento de avisos pendientes. Al derivar se completan los demás datos en la misma consulta, y sale un correo con todo (ver «Avisos al equipo»).
 
-**Al derivar**, la conversación pasa a «abierta», con la etiqueta de la línea, sin quitar las que haya puesto una persona, y una prioridad: alta si habla de una parada, un corte o una multa; baja si está fuera de alcance; media en el resto. El cierre promete una respuesta dentro de un día hábil, a cualquier hora.
+**Al derivar**, la conversación pasa a «abierta», con la etiqueta de la línea, sin quitar las que haya puesto una persona, y una prioridad: alta si habla de una parada, un corte o una multa; baja si está fuera de alcance; media en el resto. El cierre promete una respuesta dentro de un día hábil, a cualquier hora, y ofrece el correo público (`contactEmail` de `data/config/brand.yaml`).
+
+**WhatsApp, solo si lo piden:** en cualquier paso, el robot da el número y repite la pregunta pendiente, sin perder lo ya contestado. «Mi WhatsApp es 11…» es un contacto, y «alertas por WhatsApp», parte de la consulta. Después del cierre la conversación está abierta y el robot no contesta: lo responde una persona.
 
 **Preguntas frecuentes:** contesta con los textos de `data/asistente/` y repite la pregunta que había quedado pendiente. Si no sabe la respuesta mientras pide la localidad, el nombre o la empresa, deriva. A las consultas residenciales, de tarifa T1 o de lugares lejanos les avisa, pero nunca las descarta.
 
@@ -181,4 +183,4 @@ En el agent bot del canal local, usar `https://<subdominio>.ngrok-free.app/integ
 
 ## Pruebas automáticas
 
-`tests/unit/test_chat_flujo.py`, `tests/unit/test_chat_preguntas.py`, `tests/unit/test_chat_falla_visible.py`, `tests/unit/test_chat_pase_inactividad.py`, `tests/unit/test_chat_vuelve_despues.py`, `tests/integration/mysql/test_esperas_mysql.py`, `tests/e2e/test_chatwoot_webhook.py`, `tests/e2e/test_chat_propio_api.py`, `tests/e2e/test_chat_crm_caido.py`, `tests/e2e/test_chatwoot_widget.py`, `tests/e2e/test_es_whatsapp.py` y `tests/e2e/navegador/test_chat_propio.py`.
+`tests/unit/test_chat_flujo.py`, `tests/unit/test_chat_preguntas.py`, `tests/unit/test_chat_pide_whatsapp.py`, `tests/unit/test_chat_falla_visible.py`, `tests/unit/test_chat_pase_inactividad.py`, `tests/unit/test_chat_vuelve_despues.py`, `tests/integration/mysql/test_esperas_mysql.py`, `tests/e2e/test_chatwoot_webhook.py`, `tests/e2e/test_chat_propio_api.py`, `tests/e2e/test_chat_crm_caido.py`, `tests/e2e/test_chatwoot_widget.py`, `tests/e2e/test_es_whatsapp.py` y `tests/e2e/navegador/test_chat_propio.py`.

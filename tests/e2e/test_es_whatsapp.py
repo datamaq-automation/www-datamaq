@@ -54,8 +54,8 @@ async def test_en_modo_chat_cambian_el_boton_flotante_contacto_y_llms(
     contacto = (await _pedir("/contact")).text
     assert 'data-es-whatsapp="false"' in contacto
     assert 'class="c-whatsapp-fab' not in contacto
-    assert 'data-canal="whatsapp"' in contacto
-    assert "¿Preferís WhatsApp? Escribinos" in contacto
+    assert "contacto whatsapp secundario" not in contacto
+    assert "¿Preferís WhatsApp?" not in contacto
     assert "sdk.js" not in contacto  # se sigue cargando solo al clic
     for ruta in ("/llms.txt", "/llms-full.txt"):
         texto = (await _pedir(ruta)).text
