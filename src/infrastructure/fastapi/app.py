@@ -31,6 +31,8 @@ from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
+# Los casos de uso registran con el nombre de su módulo (`src.…`): sin esto, sus líneas INFO no salen.
+setup_logger("src", debug=config.DEBUG)
 
 # --- Ciclo de Vida Lifespan y Outbox Worker ---
 

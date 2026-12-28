@@ -8,7 +8,7 @@ El CSV se guarda fuera del repositorio, con estas columnas exactas:
 codigo,descripcion,unidad,importe,vigente_desde,vigente_hasta,publicable
 ```
 
-`importe` va sin separador de miles y con punto decimal. `vigente_hasta` puede quedar vacío. `publicable` vacío es «no».
+`importe` va sin separador de miles y con punto decimal, con dos decimales como máximo: «15000» o «15000.50». Cualquier otra forma, como «15.000», rechaza la lista completa e indica la línea y el valor. `vigente_hasta` puede quedar vacío. `publicable` vacío es «no».
 
 ```bash
 python3 -m src.infrastructure.cli.cargar_precios <lista.csv> --autor "<nombre>"            # simula

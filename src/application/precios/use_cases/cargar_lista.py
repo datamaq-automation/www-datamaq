@@ -2,15 +2,17 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import csv
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from src.domain.precios.entities import PrecioInvalidoError, PrecioVenta
 from src.domain.precios.ports import PreciosRepository
 
 COLUMNAS = ("codigo", "descripcion", "unidad", "importe", "vigente_desde", "vigente_hasta", "publicable")
+_IMPORTE = re.compile(r"[0-9]+(?:\.[0-9]{1,2})?")
 
 
 @dataclass(frozen=True)
@@ -27,12 +29,12 @@ class ResultadoCarga:
 
 
 def _importe(texto: str) -> Decimal:
-    if "," in texto:
-        raise PrecioInvalidoError("escribí el importe sin separador de miles y con punto decimal")
-    try:
-        return Decimal(texto)
-    except InvalidOperation:
-        raise PrecioInvalidoError("el importe no es un número") from None
+    """No interpreta: «15.000» puede ser quince mil o quince."""
+    if not _IMPORTE.fullmatch(texto):
+        raise PrecioInvalidoError(
+            f"el importe «{texto}» va sin separador de miles y con punto decimal, con dos decimales como máximo"
+        )
+    return Decimal(texto)
 
 
 def _fecha(texto: str, campo: str) -> date:
