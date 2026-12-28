@@ -17,6 +17,7 @@ from src.infrastructure.composicion.chat import comprobar_chat, crear_pase_por_i
 from src.infrastructure.composicion.leads import crear_abrir_conversaciones
 from src.infrastructure.composicion.segundo_plano import segundo_plano
 from src.infrastructure.fastapi.dependencies import CachedStaticFiles, data_service
+from src.infrastructure.fastapi.memoria_arranque import apartar_lo_cargado
 from src.infrastructure.fastapi.metrics import metrics_middleware
 from src.infrastructure.fastapi.middleware import (
     cache_control_middleware,
@@ -138,6 +139,7 @@ async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
     chat_task = asyncio.create_task(comprobar_chat(), name="comprobar_chat")
     pase_task = asyncio.create_task(_pase_loop_chat(), name="chat_pase_loop")
     crm_task = asyncio.create_task(_crm_loop_formulario(), name="crm_formulario_loop")
+    apartar_lo_cargado(logger)
     try:
         yield
     finally:
