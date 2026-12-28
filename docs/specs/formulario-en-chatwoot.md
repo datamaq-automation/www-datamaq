@@ -1,6 +1,6 @@
 # Spec: cada consulta del formulario abre una conversación en Chatwoot
 
-Estado: implementada y apagada. Falta la prueba en staging y aprobar los textos.
+Estado: implementada y apagada. El dueño aprobó los textos y el asunto el 2026-12-28, para publicarlos cuando la prueba en staging salga bien. Falta esa prueba.
 
 ## Objetivo
 
@@ -82,13 +82,13 @@ Con `Reply-To` del visitante, Chatwoot la mostraría como mensaje suyo, sin toke
 
 ## Privacidad
 
-`/privacidad` hoy no dice que el formulario llega al sistema del chat. El texto lo aprueba el dueño, y se publica antes de encender esto.
+Los textos aprobados se publican antes de encender esto. Dicen:
 
 - **Sección 4:** un punto nuevo que diga que cada formulario abre una conversación ahí, quién la lee y qué ven en la lista de contactos quienes atienden el chat (nombre y correo; ni el mensaje ni el teléfono).
 - **Sección 5:** que al anonimizar una consulta se borra a mano, el mismo día, lo que creó en Chatwoot: la conversación y, si no tiene otras, el contacto.
 - **Sección 8:** aclarar que los electricistas acceden a las conversaciones del chat, no a las demás.
 
-El asunto que ve el cliente también lo aprueba el dueño.
+El asunto que ve el cliente es «Tu consulta a DataMaq».
 
 ## Pruebas
 
@@ -104,14 +104,43 @@ Automáticas, con Chatwoot simulado:
 - Una consulta del chat, un duplicado y un descarte no crean la fila.
 - Ni la fila, en cualquier estado, ni el registro llevan datos personales. Al anonimizar se conservan los números del contacto y de la conversación.
 
-En staging, con una bandeja de correo de prueba, antes de producción:
+### En staging, antes de producción
 
-1. Enviar el formulario: aparece una conversación y al cliente no le llega nada.
-2. Contestar desde Chatwoot: llega el correo, con el asunto y sin la nota interna.
-3. Contestar ese correo: entra en la misma conversación.
-4. Enviar solo teléfono, y ver qué pasa si se contesta desde ahí.
-5. Apagar Chatwoot, enviar y encenderlo: aparece una sola conversación.
-6. Contar los avisos: uno por canal.
+Con datos inventados, salvo la casilla de correo con la que se prueba.
+
+**Preparación (DevOps)**
+
+- [ ] Una bandeja de correo de prueba en la cuenta de staging, que envíe y reciba, sin robot ni automatizaciones.
+- [ ] Un agente de prueba que atienda el chat y **no** esté en esa bandeja. Si hay que crear el usuario, lo confirma el dueño.
+- [ ] `CHATWOOT_FORMULARIO_INBOX_ID` en staging, con el sí del dueño, y reiniciar. El registro dice «[CRM] El formulario abre conversaciones en la bandeja …».
+
+**Prueba**
+
+| # | Quién | Hace | Tiene que pasar |
+|---|---|---|---|
+| 1 | Dueño | Envía el formulario de `www-dev` con su nombre de prueba, una casilla propia, un teléfono inventado y un mensaje | El sitio confirma el envío. A la casilla no le llega nada |
+| 2 | Dueño | Abre la conversación nueva en Chatwoot | Una sola, en la bandeja de prueba. Los datos y el mensaje están en una nota privada |
+| 3 | Dueño | Contesta desde ahí | Llega a la casilla, con el asunto «Tu consulta a DataMaq» y sin la nota |
+| 4 | Dueño | Contesta ese correo | Entra en la misma conversación |
+| 5 | Dueño | Entra con el agente de prueba y busca a la persona en contactos, en su ficha y en el buscador, por nombre, teléfono y una palabra del mensaje. La sesión de la web mira con él | Ve el nombre y el correo. **No** ve la nota, el teléfono ni el mensaje |
+| 6 | Dueño | Envía otro formulario, solo con teléfono, y contesta desde Chatwoot | La nota empieza con «Contestar por teléfono». El envío figura como fallido |
+| 7 | DevOps | Cambia `CHATWOOT_API_URL` de staging a una dirección local que no responda y reinicia. El dueño envía un formulario. DevOps repone la dirección y reinicia | El sitio confirma el envío igual. En unos minutos aparece una sola conversación |
+| 8 | DevOps | Cuenta los avisos de cada envío y lee las filas `channel = 'chatwoot'` | Un aviso por canal. Filas en `sent`, con el número de la conversación. Ni las filas ni el registro tienen datos personales |
+
+En el paso 7 no se apaga Chatwoot: también atiende producción.
+
+**La sesión de la web** guía cada paso, anota hora y resultado, corrige lo que falle y repite los pasos afectados.
+
+**Al terminar:** DevOps vacía la variable en staging y, con el sí del dueño, borra las conversaciones y los contactos de prueba.
+
+### Publicación, si la prueba sale bien
+
+1. Sesión de la web: poner en `last_updated` de `/privacidad` la fecha del día en que se publica.
+2. Integrar los textos en `develop` y llevarlos a `main` en un release.
+3. Comprobar que `/privacidad` los muestra en producción.
+4. Recién entonces, con el sí del dueño, DevOps enciende la variable en producción.
+
+Si después se apaga, hay que volver atrás también los textos.
 
 ## Commits previstos
 
@@ -119,4 +148,4 @@ En staging, con una bandeja de correo de prueba, antes de producción:
 2. `feat(leads)`: puerto, cliente de Chatwoot y armado de la nota.
 3. `feat(leads)`: caso de uso y proceso de fondo, con la variable apagada.
 4. `docs(chat)`: configuración y comprobaciones en `docs/referencia/chat.md`.
-5. `docs(legal)`: `/privacidad`, cuando el dueño apruebe el texto.
+5. `docs(legal)`: `/privacidad`. Va en un PR en borrador, que no se integra hasta que la prueba en staging salga bien.
