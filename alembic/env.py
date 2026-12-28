@@ -5,6 +5,7 @@ from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
+from src.infrastructure.persistence.models.chat import ChatEsperaModel
 from src.infrastructure.persistence.models.leads import Base
 from src.infrastructure.persistence.models.precios import PrecioVentaModel
 from src.infrastructure.settings import config as app_config
@@ -17,7 +18,7 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # Nombrar el modelo registra su tabla en Base.metadata.
-MODELOS = (PrecioVentaModel,)
+MODELOS = (PrecioVentaModel, ChatEsperaModel)
 target_metadata = Base.metadata
 
 
