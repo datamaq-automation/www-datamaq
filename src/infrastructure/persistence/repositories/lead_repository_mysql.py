@@ -24,14 +24,14 @@ logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
 _INSERT_SQL = text("""
     INSERT INTO leads (id, name, first_name, last_name, email, phone, company, comment,
                        preferred_contact_channel, page_location, traffic_source, user_agent,
-                       geographic_location, created_at, captcha_token,
+                       geographic_location, created_at,
                        gclid, gbraid, wbraid, fbclid, utm_source, utm_medium, utm_campaign, lead_source, raw_referrer,
                        landing_slug, cta_element, distribuidora, potencia_kw, servicio_interes,
                        utm_term, utm_content, status, contacted_at, quoted_at, closed_at,
                        rejection_reason)
     VALUES (:id, :name, :first_name, :last_name, :email, :phone, :company, :comment,
             :preferred_contact_channel, :page_location, :traffic_source, :user_agent,
-            :geographic_location, :created_at, :captcha_token,
+            :geographic_location, :created_at,
             :gclid, :gbraid, :wbraid, :fbclid, :utm_source, :utm_medium, :utm_campaign, :lead_source, :raw_referrer,
             :landing_slug, :cta_element, :distribuidora, :potencia_kw, :servicio_interes,
             :utm_term, :utm_content, :status, :contacted_at, :quoted_at, :closed_at,
@@ -200,7 +200,6 @@ def _extract_lead_dict(lead: Lead) -> dict[str, Any]:
     data["user_agent"] = lead.user_agent
     data["geographic_location"] = lead.geographic_location
     data["created_at"] = _utc_naive(lead.created_at)
-    data["captcha_token"] = lead.captcha_token
     data["gclid"] = lead.gclid
     data["gbraid"] = lead.gbraid
     data["wbraid"] = lead.wbraid
