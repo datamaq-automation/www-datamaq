@@ -17,6 +17,8 @@ _CAMPOS = (
     "eco",
     "faqs",
     "alcance",
+    "ilegible",
+    "aclaracion",
 )
 
 
@@ -44,6 +46,19 @@ def atributos_de_registro(estado: EstadoChat) -> dict[str, Any]:
         "estado_consulta": "nuevo",
         "derivada_a": "tecnico",
     }
+
+
+def datos_dichos(estado: EstadoChat) -> str:
+    """Un renglón por dato que dejó la persona, para el equipo. Vacío si no dejó ninguno."""
+    datos = (
+        ("Consulta", estado.consulta),
+        ("Contacto", estado.contacto),
+        ("Servicio", titulo_de_linea(estado.linea) if estado.linea else ""),
+        ("Localidad", estado.localidad),
+        ("Nombre", estado.nombre),
+        ("Empresa", estado.empresa),
+    )
+    return "\n".join(f"- {rotulo}: {valor}" for rotulo, valor in datos if valor)
 
 
 def etiquetas_de(estado: EstadoChat) -> list[str]:

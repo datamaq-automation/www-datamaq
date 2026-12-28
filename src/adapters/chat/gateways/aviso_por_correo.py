@@ -34,6 +34,10 @@ def _cuerpo(conversacion_id: int, error: str, *, abierta: bool) -> str:
     return "\n".join(lineas)
 
 
+def _con_datos(texto: str, datos: str) -> str:
+    return f"{texto}\n\nLo que dejó el visitante:\n{datos}" if datos else texto
+
+
 class AvisoPorCorreo(AvisosGateway):
     def __init__(self, correo: EmailNotificationGateway | None, *, esperar: Esperar = asyncio.sleep) -> None:
         self._correo = correo
@@ -43,18 +47,28 @@ class AvisoPorCorreo(AvisosGateway):
         asunto = f"[Chat] Conversación {conversacion_id}: falló el robot, contestá vos"
         await self._enviar(asunto, _cuerpo(conversacion_id, error, abierta=abierta))
 
-    async def avisar_inactividad(self, conversacion_id: int, minutos: int) -> None:
+    async def avisar_inactividad(self, conversacion_id: int, minutos: int, datos: str) -> None:
         await self._enviar(
             f"[Chat] Conversación {conversacion_id}: quedó a medias, contestá vos",
-            f"El visitante no contestó en {minutos} minutos. "
-            f"La conversación {conversacion_id} quedó abierta en la bandeja.",
+            _con_datos(
+                f"El visitante no contestó en {minutos} minutos. "
+                f"La conversación {conversacion_id} quedó abierta en la bandeja.",
+                datos,
+            ),
         )
 
-    async def avisar_pedido(self, conversacion_id: int) -> None:
+    async def avisar_completa(self, conversacion_id: int, datos: str) -> None:
         await self._enviar(
-            f"[Chat] Conversación {conversacion_id}: pide hablar con una persona",
-            "El visitante pidió hablar con una persona y no dejó contacto. "
-            f"La conversación {conversacion_id} quedó abierta en la bandeja.",
+            f"[Chat] Conversación {conversacion_id}: consulta completa, contestá vos",
+            _con_datos(f"El robot terminó. La conversación {conversacion_id} quedó abierta en la bandeja.", datos),
+        )
+
+    async def avisar_sin_contacto(self, conversacion_id: int, datos: str) -> None:
+        await self._enviar(
+            f"[Chat] Conversación {conversacion_id}: sin contacto, contestá vos",
+            _con_datos(
+                f"El visitante no dejó contacto. La conversación {conversacion_id} quedó abierta en la bandeja.", datos
+            ),
         )
 
     async def avisar_reapertura(self, conversacion_id: int) -> None:

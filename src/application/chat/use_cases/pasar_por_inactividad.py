@@ -5,9 +5,9 @@ import logging
 from collections.abc import Callable
 from datetime import datetime, timedelta
 
-from src.application.chat.mappers.chat_mapper import estado_desde_atributos
+from src.application.chat.mappers.chat_mapper import datos_dichos, estado_desde_atributos
 from src.application.chat.use_cases.avisar_pase import AvisarPase
-from src.domain.chat.entities import ConversacionLeida, Espera, EstadoChat, Paso, titulo_de_linea
+from src.domain.chat.entities import ConversacionLeida, Espera, EstadoChat, Paso
 from src.domain.chat.ports import ConversacionesGateway, EsperasRepository
 
 logger = logging.getLogger(__name__)
@@ -31,19 +31,11 @@ _FALTABA = {
 
 def nota_de_pase(estado: EstadoChat, minutos: int) -> str:
     """Nota privada: la ve el equipo, nunca el visitante."""
-    datos = (
-        ("Consulta", estado.descripcion),
-        ("Contacto", estado.contacto),
-        ("Servicio", titulo_de_linea(estado.linea) if estado.linea else ""),
-        ("Localidad", estado.localidad),
-        ("Nombre", estado.nombre),
-        ("Empresa", estado.empresa),
-    )
-    dichos = [f"- {rotulo}: {valor}" for rotulo, valor in datos if valor]
+    dichos = datos_dichos(estado)
     lineas = [f"Quedó a medias: el visitante no contestó en {minutos} minutos."]
     if estado.paso in _FALTABA:
         lineas.append(f"El robot esperaba: {_FALTABA[estado.paso]}.")
-    lineas += ["Lo que alcanzó a decir:", *dichos] if dichos else ["No alcanzó a dejar ningún dato."]
+    lineas += ["Lo que alcanzó a decir:", dichos] if dichos else ["No alcanzó a dejar ningún dato."]
     return "\n".join(lineas)
 
 
@@ -111,18 +103,19 @@ class PasarPorInactividad:
                 return await self._soltar(espera)
         if hay_mensaje():
             return await self._esperas.postergar(espera, self._ahora() + timedelta(minutes=self._minutos))
-        return await self._pasar(espera)
+        return await self._pasar(espera, leida)
 
     async def _ya_no_es_del_robot(self, espera: Espera, leida: ConversacionLeida) -> None:
         if leida.estado == "open" and _pase_empezado(leida):
             # Se cortó después de abrirla: faltaba el correo.
-            await self._avisar(espera)
+            await self._avisar(espera, leida)
         await self._soltar(espera)
         self._avisadas.discard(espera)
 
-    async def _avisar(self, espera: Espera) -> None:
+    async def _avisar(self, espera: Espera, leida: ConversacionLeida) -> None:
         if espera not in self._avisadas:
-            await self._avisos.inactividad(espera.conversacion_id, self._minutos)
+            datos = datos_dichos(estado_desde_atributos(leida.atributos))
+            await self._avisos.inactividad(espera.conversacion_id, self._minutos, datos)
             self._avisadas.add(espera)
 
     async def _soltar(self, espera: Espera) -> None:
@@ -151,13 +144,13 @@ class PasarPorInactividad:
             return False
         return not ahora.habla_el_visitante or ahora.ultimo_mensaje == antes.ultimo_mensaje
 
-    async def _pasar(self, espera: Espera) -> datetime:
+    async def _pasar(self, espera: Espera, leida: ConversacionLeida) -> datetime:
         await self._conversaciones.derivar(espera.conversacion_id, [])
         # La hora de antes del correo, que puede demorar: en el medio, una persona ya pudo devolvérsela al robot.
         cuando = self._ahora()
         # La misma línea que escribe AtenderMensaje: sin ella, medir_contencion la contaría como resuelta por el robot.
         logger.info("[Chat] Vuelta: conversacion=%s derivada=si faqs=-", espera.conversacion_id)
-        await self._avisar(espera)
+        await self._avisar(espera, leida)
         try:
             await self._soltar(espera)
             self._avisadas.discard(espera)

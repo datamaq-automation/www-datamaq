@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from src.application.chat.dtos.chatwoot_dto import EntradaChat, EventoChatwootDTO, interpretar
 from src.application.chat.use_cases.atender_falla import AtenderFalla
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
+from src.application.chat.use_cases.esperar_respuesta import EsperarRespuesta
 from src.application.chat.use_cases.pasar_por_inactividad import PasarPorInactividad
 
 VENTANA_FIRMA_SEGUNDOS = 300
@@ -64,6 +65,7 @@ class ChatwootWebhookController:
         falla: AtenderFalla,
         logger: logging.Logger,
         ahora: Callable[[], datetime] = lambda: datetime.now(UTC),
+        esperar: EsperarRespuesta | None = None,
     ) -> None:
         self._secreto = secreto.encode()
         self._atender = atender
@@ -71,6 +73,7 @@ class ChatwootWebhookController:
         self._logger = logger
         self._turnos: dict[int, _Turno] = {}
         self._ahora = ahora
+        self._esperar = esperar
         self._derivadas: dict[int, datetime] = {}
 
     def firma_valida(self, cuerpo: bytes, marca_de_tiempo: str | None, firma: str | None, ahora: float) -> bool:
@@ -147,8 +150,18 @@ class ChatwootWebhookController:
                 await self._derivar_por_falla(turno, entrada.conversacion_id, error)
                 return "error"
 
+    async def _anotar_atrasadas(self) -> None:
+        """Las esperas que no se pudieron guardar. En su turno: un mensaje que entra puede haberlas renovado."""
+        if self._esperar is None:
+            return
+        for numero in self._esperar.pendientes:
+            async with self._turno(numero):
+                if not await self._esperar.reintentar(numero):
+                    return
+
     async def pasar_inactivas(self, pase: PasarPorInactividad) -> None:
         """Las que esperan una respuesta hace demasiado, de a una y en su turno: no se cruza con un mensaje que entra."""
+        await self._anotar_atrasadas()
         await pase.descartar_viejas()
         while (espera := await pase.tomar()) is not None:
             numero = espera.conversacion_id

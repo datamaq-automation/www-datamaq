@@ -90,10 +90,13 @@ class AvisosEnMemoria(AvisosGateway):
     async def avisar_falla(self, conversacion_id: int, error: str, *, abierta: bool) -> None:
         self.avisadas.append(conversacion_id)
 
-    async def avisar_inactividad(self, conversacion_id: int, minutos: int) -> None:
+    async def avisar_inactividad(self, conversacion_id: int, minutos: int, datos: str) -> None:
         raise AssertionError("no es una falla")
 
-    async def avisar_pedido(self, conversacion_id: int) -> None:
+    async def avisar_completa(self, conversacion_id: int, datos: str) -> None:
+        raise AssertionError("no es una falla")
+
+    async def avisar_sin_contacto(self, conversacion_id: int, datos: str) -> None:
         raise AssertionError("no es una falla")
 
     async def avisar_reapertura(self, conversacion_id: int) -> None:
@@ -106,7 +109,7 @@ async def _sin_espera(_: float) -> None:
 
 def _robot(servidor: Servidor, correo: Correo | None) -> ChatwootWebhookController:
     pasarela, leads = servidor.pasarela(), AsyncMock()
-    atender = AtenderMensaje(ResponderPorReglas(), pasarela, leads, lambda: AHORA)
+    atender = AtenderMensaje(ResponderPorReglas(), pasarela, leads, lambda: AHORA, cuenta="1")
     falla = AtenderFalla(pasarela, AvisoPorCorreo(correo, esperar=_sin_espera), lambda: AHORA)
     return ChatwootWebhookController("secreto", atender, falla, logging.getLogger("prueba.chat"), lambda: AHORA)
 
@@ -264,7 +267,7 @@ async def test_si_la_devuelven_mientras_sale_el_correo_el_robot_vuelve_a_contest
         reloj[0] += timedelta(seconds=20)
 
     avisos.avisar_falla.side_effect = _correo_lento
-    atender = AtenderMensaje(ResponderPorReglas(), pasarela, AsyncMock(), lambda: reloj[0])
+    atender = AtenderMensaje(ResponderPorReglas(), pasarela, AsyncMock(), lambda: reloj[0], cuenta="1")
     falla = AtenderFalla(pasarela, avisos, lambda: reloj[0])
     robot = ChatwootWebhookController("secreto", atender, falla, logging.getLogger("prueba.chat"), lambda: reloj[0])
     assert await robot.procesar(_mensaje()) == "error"

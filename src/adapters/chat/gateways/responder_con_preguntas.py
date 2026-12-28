@@ -43,7 +43,7 @@ _LINEA_SIN_FILTRO = "limpieza_condensadores_aa"
 def _prioridad(estado: EstadoChat) -> Prioridad:
     if estado.alcance == FUERA_DE_ALCANCE:
         return Prioridad.BAJA
-    return Prioridad.ALTA if _URGENTE.search(estado.descripcion) else Prioridad.MEDIA
+    return Prioridad.ALTA if _URGENTE.search(estado.consulta) else Prioridad.MEDIA
 
 
 class ResponderConPreguntas(ResponderGateway):
@@ -92,7 +92,8 @@ class ResponderConPreguntas(ResponderGateway):
         if conocida is None:
             return None
         ids = [i for i in estado.faqs.split(",") if i]
-        nuevo = estado.con(faqs=",".join(dict.fromkeys([*ids, conocida.id])))
+        # Contestarla es entender el mensaje: no cuenta como intento fallido.
+        nuevo = estado.con(ilegible="", faqs=",".join(dict.fromkeys([*ids, conocida.id])))
         contestacion = MensajeBot(conocida.texto)
         if estado.paso is Paso.INICIO:
             saludo = self._guiado.responder(nuevo, texto, contexto)

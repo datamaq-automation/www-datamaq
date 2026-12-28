@@ -52,7 +52,7 @@ class ConversacionesGateway(ABC):
 
 
 class AvisosGateway(ABC):
-    """Aviso al equipo por un camino que no pasa por el chat. Solo con el número de conversación."""
+    """Aviso al equipo por un camino que no pasa por el chat. `datos` es lo que dejó la persona, un renglón por dato."""
 
     @abstractmethod
     async def avisar_falla(self, conversacion_id: int, error: str, *, abierta: bool) -> None:
@@ -60,12 +60,17 @@ class AvisosGateway(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def avisar_inactividad(self, conversacion_id: int, minutos: int) -> None:
+    async def avisar_inactividad(self, conversacion_id: int, minutos: int, datos: str) -> None:
         raise NotImplementedError
 
     @abstractmethod
-    async def avisar_pedido(self, conversacion_id: int) -> None:
-        """Pidió una persona sin dejar contacto: no hubo aviso de consulta nueva."""
+    async def avisar_completa(self, conversacion_id: int, datos: str) -> None:
+        """Pasó a una persona con lo que contestó después de dejar el contacto."""
+        raise NotImplementedError
+
+    @abstractmethod
+    async def avisar_sin_contacto(self, conversacion_id: int, datos: str) -> None:
+        """Pasó a una persona sin dejar contacto: no hubo aviso de consulta nueva."""
         raise NotImplementedError
 
     @abstractmethod

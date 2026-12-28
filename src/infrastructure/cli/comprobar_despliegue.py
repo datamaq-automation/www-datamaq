@@ -17,6 +17,8 @@ from pathlib import Path
 
 APP = "src.infrastructure.fastapi.app"
 OBLIGATORIOS = ("index.html", "404.html", "sitemap.xml", "landing/calidad-energia/index.html")
+LARGO_MINIMO = 7
+"""Letras del commit que alcanzan para reconocerlo: git puede abreviarlo con más."""
 META_NOINDEX = "<meta name='robots' content='noindex, nofollow'>"
 NAVEGADOR = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -64,7 +66,7 @@ def sitio(carpeta: str, staging: str) -> int:
 
 def salud(url: str, commit: str) -> int:
     """El servicio responde 200 y sirve el commit esperado."""
-    esperado = commit[:7].lower()
+    esperado = commit.lower()
     pedido = urllib.request.Request(url, headers={"User-Agent": "Datamaq-Deploy-HealthCheck/1.0"})  # noqa: S310  # URL del despliegue
     try:
         with urllib.request.urlopen(pedido, timeout=5) as respuesta:  # noqa: S310  # URL del despliegue
@@ -79,7 +81,7 @@ def salud(url: str, commit: str) -> int:
     if estado != 200:
         _decir(f"HTTP_STATUS: {estado}")
         return 1
-    if esperado and sha != esperado:
+    if esperado and not (len(sha) >= LARGO_MINIMO and esperado.startswith(sha)):
         _decir(f"MISMATCH: status=200 pero x-commit-sha={sha} (esperado={esperado})")
         return 2
     _decir(f"OK: status=200 x-commit-sha={sha}")
