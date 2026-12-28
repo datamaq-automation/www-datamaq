@@ -97,8 +97,10 @@ class GA4MeasurementGateway(NotificationGateway):
                         "status_code": response.status_code,
                     }
             except Exception as e:
-                self._logger.warning("[GA4MeasurementGateway] Error no bloqueante al enviar a GA4: %s", e)
-                return {"status": "error", "channel": "ga4_measurement_protocol", "error": str(e)}
+                self._logger.warning(
+                    "[GA4MeasurementGateway] Error no bloqueante al enviar a GA4: %s", type(e).__name__
+                )
+                return {"status": "error", "channel": "ga4_measurement_protocol", "error": type(e).__name__}
 
     async def notify_whatsapp_click(self, click_data: dict[str, object]) -> dict[str, object]:
         """Envía el evento whatsapp_click a GA4 del lado del servidor."""
@@ -135,5 +137,7 @@ class GA4MeasurementGateway(NotificationGateway):
                     "channel": "ga4_measurement_protocol",
                 }
             except Exception as e:
-                self._logger.warning("[GA4MeasurementGateway] Error no bloqueante en whatsapp_click: %s", e)
-                return {"status": "error", "channel": "ga4_measurement_protocol", "error": str(e)}
+                self._logger.warning(
+                    "[GA4MeasurementGateway] Error no bloqueante en whatsapp_click: %s", type(e).__name__
+                )
+                return {"status": "error", "channel": "ga4_measurement_protocol", "error": type(e).__name__}

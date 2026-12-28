@@ -63,13 +63,14 @@ class OutboxNotificationProcessor:
                         reason,
                     )
             except Exception as exc:  # noqa: BLE001
-                error_msg = str(exc)
-                await self._repository.mark_outbox_failed(outbox_id, error_msg, max_attempts=max_attempts)
+                tipo = type(exc).__name__
+                await self._repository.mark_outbox_failed(outbox_id, tipo, max_attempts=max_attempts)
                 failed_count += 1
-                logger.exception(
-                    "[OutboxProcessor] Excepción al procesar outbox_id=%s lead_id=%s",
+                logger.error(  # noqa: TRY400  # sin traceback: el mensaje puede traer datos del pedido
+                    "[OutboxProcessor] Excepción al procesar outbox_id=%s lead_id=%s: %s",
                     outbox_id,
                     lead_id,
+                    tipo,
                 )
 
         return {

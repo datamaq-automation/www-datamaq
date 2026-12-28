@@ -76,5 +76,7 @@ class DatamaqHubGateway(NotificationGateway):
                     )
                     return {"status": "failed", "channel": "datamaq_hub", "status_code": response.status_code}
             except Exception as e:
-                self._logger.warning("[DatamaqHubGateway] Error no bloqueante al comunicar con Datamaq Hub: %s", e)
-                return {"status": "error", "channel": "datamaq_hub", "error": str(e)}
+                self._logger.warning(
+                    "[DatamaqHubGateway] Error no bloqueante al comunicar con Datamaq Hub: %s", type(e).__name__
+                )
+                return {"status": "error", "channel": "datamaq_hub", "error": type(e).__name__}

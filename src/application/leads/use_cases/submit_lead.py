@@ -286,9 +286,11 @@ class SubmitLeadUseCase:
             elif outbox_id is not None:
                 await self._repository.mark_outbox_failed(outbox_id, "gateway_dispatch_incomplete")
         except Exception as exc:  # noqa: BLE001
-            errors.append(str(exc))
+            # Solo el tipo: el mensaje de la excepción puede traer datos del pedido.
+            tipo = type(exc).__name__
+            errors.append(tipo)
             if outbox_id is not None:
-                await self._repository.mark_outbox_failed(outbox_id, str(exc))
+                await self._repository.mark_outbox_failed(outbox_id, tipo)
         return notifications, errors
 
     async def completar(self, input: SubmitLeadInput) -> None:
