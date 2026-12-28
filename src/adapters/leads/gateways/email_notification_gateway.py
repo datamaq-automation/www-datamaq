@@ -8,7 +8,7 @@ from email.message import EmailMessage
 from typing import Any
 
 from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.telefono import para_whatsapp
+from src.domain.leads.value_objects import para_whatsapp
 
 _VALORES_NO_INFORMADOS = frozenset({"No proporcionado", "No proporcionada", "No especificado", "No especificada"})
 

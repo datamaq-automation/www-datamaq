@@ -8,7 +8,7 @@ import pytest
 
 from src.adapters.leads.gateways.email_notification_gateway import EmailNotificationGateway
 from src.adapters.leads.gateways.telegram_notification_gateway import TelegramNotificationGateway
-from src.domain.leads.telefono import para_whatsapp
+from src.domain.leads.value_objects import para_whatsapp
 
 
 @pytest.mark.parametrize(

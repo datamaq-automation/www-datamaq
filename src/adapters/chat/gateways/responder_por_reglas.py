@@ -16,7 +16,7 @@ from src.domain.chat.entities import (
     titulo_de_linea,
 )
 from src.domain.chat.ports import ResponderGateway
-from src.domain.leads.telefono import telefono_en
+from src.domain.leads.value_objects import telefono_en
 
 PIDE_PERSONA = re.compile(r"\b(humano|persona|agente|asesor|operador)\b", re.IGNORECASE)
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")

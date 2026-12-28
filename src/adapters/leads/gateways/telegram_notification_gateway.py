@@ -19,7 +19,7 @@ from src.adapters.leads.gateways.telegram_formato import (
     shorten_page,
 )
 from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.telefono import para_whatsapp
+from src.domain.leads.value_objects import para_whatsapp
 
 CONSULTA_MAXIMA = 3000
 """Telegram rechaza mensajes de más de 4096 caracteres. La consulta completa queda en la base."""
