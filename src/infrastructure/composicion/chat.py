@@ -1,6 +1,7 @@
 """src/infrastructure/composicion/chat.py — Arma el bot de atención por chat. Sin FastAPI."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
@@ -17,6 +18,9 @@ from src.adapters.chat.gateways.responder_con_preguntas import ResponderConPregu
 from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas, contacto_sin_robot
 from src.application.chat.use_cases.atender_falla import AtenderFalla
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
+from src.application.chat.use_cases.avisar_pase import AvisarPase
+from src.application.chat.use_cases.esperar_respuesta import EsperarRespuesta
+from src.application.chat.use_cases.pasar_por_inactividad import PasarPorInactividad
 from src.application.chat.use_cases.registrar_sin_chat import RegistrarSinChat
 from src.application.content.use_cases.data_service import DataService
 from src.domain.chat.ports import ResponderGateway
@@ -28,6 +32,8 @@ from src.infrastructure.composicion.leads import (
     get_notification_gateway,
 )
 from src.infrastructure.composicion.segundo_plano import segundo_plano
+from src.infrastructure.persistence.repositories.esperas_repository import EsperasRepositorySQL
+from src.infrastructure.persistence.repositories.lead_repository_mysql import engine_compartido
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
@@ -43,22 +49,54 @@ def crear_responder() -> ResponderGateway:
     return ResponderConPreguntas(ResponderPorReglas(config.WHATSAPP_PHONE), conocimiento, cobertura)
 
 
+def _ahora() -> datetime:
+    return datetime.now(UTC)
+
+
+def _crear_conversaciones() -> ChatwootGateway:
+    return ChatwootGateway(config.CHATWOOT_API_URL, config.CHATWOOT_ACCOUNT_ID, config.CHATWOOT_BOT_TOKEN, logger)
+
+
+def _crear_esperar() -> EsperarRespuesta | None:
+    """None con el pase apagado: el robot no toca la base."""
+    if not config.chat_pase_habilitado():
+        return None
+    return EsperarRespuesta(EsperasRepositorySQL(engine_compartido()), _ahora, config.CHAT_PASE_INACTIVIDAD_MIN)
+
+
 @lru_cache(maxsize=1)
 def obtener_controlador_chat() -> ChatwootWebhookController | None:
     """None si el bot está apagado: faltan variables de entorno de Chatwoot."""
     if not config.CHAT_BOT_HABILITADO:
         return None
-    conversaciones = ChatwootGateway(
-        config.CHATWOOT_API_URL, config.CHATWOOT_ACCOUNT_ID, config.CHATWOOT_BOT_TOKEN, logger
-    )
+    conversaciones = _crear_conversaciones()
     atender = AtenderMensaje(
         responder=crear_responder(),
         conversaciones=conversaciones,
         submit_lead=crear_submit_lead(get_lead_repository(), get_notification_gateway(), segundo_plano.lanzar),
-        ahora=lambda: datetime.now(UTC),
+        ahora=_ahora,
+        esperar=_crear_esperar(),
     )
-    falla = AtenderFalla(conversaciones, AvisoPorCorreo(crear_correo()), ahora=lambda: datetime.now(UTC))
+    falla = AtenderFalla(conversaciones, AvisoPorCorreo(crear_correo()), ahora=_ahora)
     return ChatwootWebhookController(config.CHATWOOT_WEBHOOK_SECRET, atender, falla, logger)
+
+
+def crear_pase_por_inactividad() -> Callable[[], Awaitable[None]] | None:
+    """Una pasada por las conversaciones sin respuesta. None si está apagado (`config.chat_pase_habilitado`)."""
+    controlador = obtener_controlador_chat() if config.chat_pase_habilitado() else None
+    if controlador is None:
+        return None
+    conversaciones = _crear_conversaciones()
+    pase = PasarPorInactividad(
+        conversaciones,
+        conversaciones,
+        EsperasRepositorySQL(engine_compartido()),
+        AvisarPase(AvisoPorCorreo(crear_correo())),
+        _ahora,
+        minutos=config.CHAT_PASE_INACTIVIDAD_MIN,
+        bandeja_id=config.CHATWOOT_INBOX_ID,
+    )
+    return lambda: controlador.pasar_inactivas(pase)
 
 
 def crear_chat_web() -> ChatWebController | None:
@@ -78,6 +116,8 @@ async def _problemas_del_chat() -> list[str]:
         faltan = [nombre for nombre in nombres if not getattr(config, nombre)]
         return [f"el panel se ve pero el robot está apagado: falta {', '.join(faltan)}"]
     problemas = [] if crear_correo() else ["no hay correo configurado: si el robot falla, nadie recibe el aviso"]
+    if config.CHAT_PASE_INACTIVIDAD_MIN > 0 and not config.CHATWOOT_INBOX_ID:
+        problemas.append("falta CHATWOOT_INBOX_ID: si el visitante deja de contestar, no pasa a una persona")
     comprobacion = ComprobacionChatwoot(
         config.CHATWOOT_API_URL,
         config.CHATWOOT_ACCOUNT_ID,

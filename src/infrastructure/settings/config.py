@@ -117,6 +117,17 @@ def chat_propio_habilitado() -> bool:
     return not ES_WHATSAPP and bool(CHATWOOT_INBOX_IDENTIFIER) and CHATWOOT_API_URL.startswith(("https://", "http://"))
 
 
+# Pase a una persona si el visitante no contesta. Sin el id numérico de la bandeja no arranca.
+CHAT_PASE_INACTIVIDAD_MIN: int = int(os.getenv("CHAT_PASE_INACTIVIDAD_MIN") or "10")
+_id_de_bandeja = (os.getenv("CHATWOOT_INBOX_ID") or "").strip()
+CHATWOOT_INBOX_ID: int = int(_id_de_bandeja) if _id_de_bandeja.isdecimal() else 0
+
+
+def chat_pase_habilitado() -> bool:
+    """Con los botones en WhatsApp no hace nada, aunque el robot esté configurado."""
+    return not ES_WHATSAPP and CHAT_BOT_HABILITADO and CHAT_PASE_INACTIVIDAD_MIN > 0 and CHATWOOT_INBOX_ID > 0
+
+
 def chat_reemplaza_whatsapp() -> bool:
     """Solo con ES_WHATSAPP en false y un chat configurado (propio o widget); si no, todo sigue yendo a WhatsApp."""
     return not ES_WHATSAPP and (CHATWOOT_ENABLED or chat_propio_habilitado())
