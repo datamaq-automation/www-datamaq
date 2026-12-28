@@ -78,7 +78,29 @@ Reglas que no se ven en la pantalla:
 - **Privacidad:** el registro nunca lleva el texto de los mensajes ni credenciales.
 - **Contacto de Chatwoot:** el token de un bot no puede editarlo. Nombre, empresa y teléfono quedan en los atributos de la conversación y en la consulta.
 
-Un archivo recibido antes de derivar queda en una conversación pendiente: si la persona abandona ahí, nadie lo ve.
+## Si el visitante deja de contestar
+
+A los 10 minutos de la última pregunta del bot sin respuesta, la conversación pasa a «abierta» con una nota privada: qué alcanzó a decir y qué dato faltaba. El visitante no la ve ni recibe un mensaje. Cada respuesta suya vuelve a empezar la cuenta.
+
+- **Se enciende con** el bot configurado, `ES_WHATSAPP=false` y `CHATWOOT_INBOX_ID`. Con `CHAT_PASE_INACTIVIDAD_MIN=0` se apaga. Con `ES_WHATSAPP=true` no hace nada.
+- **Antes de pasarla** lee la conversación: si ya la tiene una persona o es de otra bandeja, no la toca; si hubo un mensaje hace menos del plazo, espera.
+- **La tabla `chat_esperas`** guarda solo el número de conversación, cuándo vence y hasta cuándo la tiene tomada un proceso. La fila se borra al resolverse. Lo vencido hace más de 24 horas se descarta sin pasar. Con el pase apagado nadie la limpia: lo que haya quedado se descarta al volver a encenderlo.
+- **Si Chatwoot no responde**, se reintenta cada 5 minutos. Un corte brusco del servidor justo entre el correo y el borrado de la fila puede repetir el correo.
+- Solo sigue a quien escribe después de encenderlo.
+
+Si alguien vuelve a escribir en una conversación ya resuelta, Chatwoot la devuelve al bot. Si el recorrido estaba terminado, el bot la pasa a una persona.
+
+## Avisos al equipo
+
+Chatwoot no avisa fuera del CRM. Estos correos van a `NOTIFICATION_EMAIL`, solo con el número de conversación. El aviso de consulta nueva es aparte y sale con el contacto.
+
+| Cuándo | Asunto |
+|---|---|
+| El visitante dejó de contestar | `[Chat] Conversación N: quedó a medias, contestá vos` |
+| Pide una persona y no dejó contacto | `[Chat] Conversación N: pide hablar con una persona` |
+| Falló el bot | `[Chat] Conversación N: falló el robot, contestá vos` |
+
+Si el correo no sale, la conversación pasa igual y el registro dice `NADIE FUE AVISADO`.
 
 ## Configurar el bot
 
@@ -90,6 +112,13 @@ Las variables van en el `.env` de cada entorno, nunca en git. Si falta una de la
 | `CHATWOOT_ACCOUNT_ID` | id de la cuenta |
 | `CHATWOOT_BOT_TOKEN` | token de acceso del agent bot |
 | `CHATWOOT_WEBHOOK_SECRET` | secreto del agent bot, con el que Chatwoot firma el webhook |
+
+Opcionales, para el pase por inactividad:
+
+| Variable | Qué es |
+|---|---|
+| `CHATWOOT_INBOX_ID` | número de la bandeja (el que aparece en su dirección en Chatwoot; no es el identificador del panel). Sin él, el pase no arranca y el registro lo avisa |
+| `CHAT_PASE_INACTIVIDAD_MIN` | minutos sin respuesta. Por defecto 10; 0 lo apaga |
 
 Lo que DevOps crea **por entorno** (producción, staging y local):
 
@@ -146,4 +175,4 @@ En el agent bot del canal local, usar `https://<subdominio>.ngrok-free.app/integ
 
 ## Pruebas automáticas
 
-`tests/unit/test_chat_flujo.py`, `tests/unit/test_chat_preguntas.py`, `tests/unit/test_chat_falla_visible.py`, `tests/e2e/test_chatwoot_webhook.py`, `tests/e2e/test_chat_propio_api.py`, `tests/e2e/test_chat_crm_caido.py`, `tests/e2e/test_chatwoot_widget.py`, `tests/e2e/test_es_whatsapp.py` y `tests/e2e/navegador/test_chat_propio.py`.
+`tests/unit/test_chat_flujo.py`, `tests/unit/test_chat_preguntas.py`, `tests/unit/test_chat_falla_visible.py`, `tests/unit/test_chat_pase_inactividad.py`, `tests/unit/test_chat_vuelve_despues.py`, `tests/integration/mysql/test_esperas_mysql.py`, `tests/e2e/test_chatwoot_webhook.py`, `tests/e2e/test_chat_propio_api.py`, `tests/e2e/test_chat_crm_caido.py`, `tests/e2e/test_chatwoot_widget.py`, `tests/e2e/test_es_whatsapp.py` y `tests/e2e/navegador/test_chat_propio.py`.
