@@ -128,6 +128,26 @@ def chat_pase_habilitado() -> bool:
     return not ES_WHATSAPP and CHAT_BOT_HABILITADO and CHAT_PASE_INACTIVIDAD_MIN > 0 and CHATWOOT_INBOX_ID > 0
 
 
+# Bandeja de correo donde cada consulta del formulario abre una conversación. Vacía o 0: apagado.
+_id_bandeja_formulario = (os.getenv("CHATWOOT_FORMULARIO_INBOX_ID") or "").strip()
+CHATWOOT_FORMULARIO_INBOX_ID: int = int(_id_bandeja_formulario) if _id_bandeja_formulario.isdecimal() else 0
+
+
+def faltan_para_formulario_en_chatwoot() -> list[str]:
+    """Las variables que faltan para usar CHATWOOT_FORMULARIO_INBOX_ID. No depende de ES_WHATSAPP."""
+    valores: dict[str, str | bool] = {
+        "CHATWOOT_API_URL": CHATWOOT_API_URL.startswith(("https://", "http://")),
+        "CHATWOOT_ACCOUNT_ID": CHATWOOT_ACCOUNT_ID,
+        "CHATWOOT_BOT_TOKEN": CHATWOOT_BOT_TOKEN,
+        "CHATWOOT_INBOX_IDENTIFIER": CHATWOOT_INBOX_IDENTIFIER,
+    }
+    return [nombre for nombre, valor in valores.items() if not valor]
+
+
+def formulario_en_chatwoot_habilitado() -> bool:
+    return CHATWOOT_FORMULARIO_INBOX_ID > 0 and not faltan_para_formulario_en_chatwoot()
+
+
 def chat_reemplaza_whatsapp() -> bool:
     """Solo con ES_WHATSAPP en false y un chat configurado (propio o widget); si no, todo sigue yendo a WhatsApp."""
     return not ES_WHATSAPP and (CHATWOOT_ENABLED or chat_propio_habilitado())

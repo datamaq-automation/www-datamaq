@@ -152,7 +152,9 @@ async def _ejecutar_envio(
     repository: LeadRepository,
     notification_gateway: NotificationGateway,
 ) -> dict[str, Any] | JSONResponse:
-    use_case = crear_submit_lead(repository, notification_gateway)
+    use_case = crear_submit_lead(
+        repository, notification_gateway, abrir_conversacion=config.formulario_en_chatwoot_habilitado()
+    )
     result = await use_case.execute(_build_lead_input(payload, request_id))
     logger.info(
         "[submit_contact] Lead procesado: submission_id=%s, status=%s, request_id=%s",
