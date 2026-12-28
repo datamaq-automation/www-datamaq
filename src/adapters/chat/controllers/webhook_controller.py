@@ -45,7 +45,7 @@ def _conversacion_sin_leer(datos: Any) -> int | None:
 
 
 class _Turno:
-    """`derivada`: el robot falló y la conversación pasó a una persona mientras otros mensajes esperaban."""
+    """`derivada`: la conversación pasó a una persona mientras otros mensajes esperaban."""
 
     def __init__(self) -> None:
         self.candado = asyncio.Lock()
@@ -96,11 +96,14 @@ class ChatwootWebhookController:
             if not turno.usos:
                 self._turnos.pop(conversacion_id, None)
 
+    def _recordar_derivada(self, turno: _Turno, conversacion_id: int, cuando: datetime) -> None:
+        turno.derivada = True
+        self._derivadas[conversacion_id] = cuando
+
     async def _derivar_por_falla(self, turno: _Turno, conversacion_id: int, error: str) -> None:
         derivada = await self._falla.ejecutar(conversacion_id, error)
-        turno.derivada = derivada is not None
         if derivada is not None:
-            self._derivadas[conversacion_id] = derivada
+            self._recordar_derivada(turno, conversacion_id, derivada)
 
     def _es_anterior_a_la_derivacion(self, turno: _Turno, entrada: EntradaChat) -> bool:
         """Un aviso atrasado trae el estado viejo (`pending`). Si la conversación cambió después de derivarla y está
@@ -132,7 +135,10 @@ class ChatwootWebhookController:
             if self._es_anterior_a_la_derivacion(turno, entrada):
                 return "ignorado:conversacion_derivada"
             try:
-                return await self._atender.ejecutar(entrada)
+                resultado = await self._atender.ejecutar(entrada)
+                if resultado == "derivado":
+                    self._recordar_derivada(turno, entrada.conversacion_id, self._ahora())
+                return resultado
             except Exception as exc:  # noqa: BLE001
                 error = _tipo_de_error(exc)
                 self._logger.error("[Chat] Fallo atendiendo conversación %s: %s", entrada.conversacion_id, error)  # noqa: TRY400
