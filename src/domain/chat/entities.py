@@ -63,6 +63,14 @@ class EstadoChat:
     ilegible: str = ""
     """`si` cuando la última respuesta a este paso no se entendió. Vacío al avanzar."""
 
+    aclaracion: str = ""
+    """Lo que contó al contestar otra pregunta. Llega al equipo, pero igual se le pregunta qué necesita."""
+
+    @property
+    def consulta(self) -> str:
+        """Todo lo que la persona contó."""
+        return "\n".join(filter(None, (self.descripcion, self.aclaracion)))
+
     def con(self, **cambios: Any) -> "EstadoChat":
         return replace(self, **cambios)
 

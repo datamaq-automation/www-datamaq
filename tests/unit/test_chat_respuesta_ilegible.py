@@ -27,11 +27,12 @@ def _responder(estado: EstadoChat, texto: str) -> Respuesta:
         ("info@datamaq.com.ar", "info@datamaq.com.ar"),
         ("persona@example.com", "persona@example.com"),
         ("5555-1234", "5555-1234"),
-        # Con un teléfono va la frase entera: recortarla podría cambiar el número o perder el email.
+        # Con un teléfono solo va la frase entera: recortarla podría cambiar el número.
         ("11 5555 1234 8 a 17 hs", "11 5555 1234 8 a 17 hs"),
         ("Es por un medidor. 11 5555 1234", "Es por un medidor. 11 5555 1234"),
         ("soy la persona de mantenimiento, 11 5555 1234", "soy la persona de mantenimiento, 11 5555 1234"),
-        ("11 5555 1234 o ana@example.com", "11 5555 1234 o ana@example.com"),
+        ("11 5555 1234 o ana@example.com", "ana@example.com"),
+        ("mi mail es ana@example.com, DNI 30.123.456", "ana@example.com"),
     ],
 )
 def test_lee_el_contacto_dentro_de_una_frase(escrito: str, contacto: str) -> None:
@@ -84,27 +85,61 @@ def test_si_pide_una_persona_y_deja_el_email_se_pasa_con_lo_que_se_sabe() -> Non
     assert respuesta.estado.linea == LINEAS[0].valor
 
 
-def test_lo_que_cuenta_con_el_email_se_suma_a_la_consulta_sin_reemplazarla() -> None:
-    texto = "ana@example.com, llamen después de las 18"
-    assert _responder(EstadoChat(paso=Paso.CONTACTO), texto).estado.descripcion == ""
-    con_consulta = EstadoChat(paso=Paso.CONTACTO, descripcion="Medir un tablero")
-    assert _responder(con_consulta, texto).estado.descripcion == f"Medir un tablero\n{texto}"
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "11 5555 1234 o ana@example.com",
+        "ana@gmial.example.com, perdón, ana@gmail.example.com",
+        "¿Cuánto cuesta la visita? mi mail es ana@example.com",
+    ],
+)
+def test_lo_que_acompaña_al_email_llega_al_equipo_y_se_pregunta_igual(texto: str) -> None:
+    respuesta = _responder(EstadoChat(paso=Paso.CONTACTO), texto)
+    assert respuesta.lead is not None
+    assert respuesta.lead.descripcion == texto
+    assert _responder(respuesta.estado.con(paso=Paso.EMPRESA), "no").estado.paso is Paso.DESCRIPCION
 
 
 def test_si_en_vez_de_elegir_el_servicio_cuenta_el_problema_llega_al_equipo() -> None:
     estado = EstadoChat(paso=Paso.LINEA, contacto="ana@example.com")
     estado = _responder(estado, "se paró la impresora, es urgente").estado
+    assert _responder(estado.con(paso=Paso.EMPRESA), "no").estado.paso is Paso.DESCRIPCION
     segunda = _responder(estado, "no sé")
     assert segunda.derivar
     assert segunda.lead is not None
     assert segunda.lead.descripcion == "se paró la impresora, es urgente"
 
 
-@pytest.mark.parametrize("contacto", ["ana@example.com", "5555-1234"])
-def test_el_contacto_que_llega_al_reabrir_se_registra(contacto: str) -> None:
-    respuesta = _responder(EstadoChat(paso=Paso.LISTO), contacto)
-    assert respuesta.lead is not None
-    assert respuesta.lead.contacto == contacto
+@pytest.mark.parametrize("con_adjunto", [False, True])
+@pytest.mark.parametrize(
+    ("texto", "contacto", "descripcion"),
+    [
+        ("ana@example.com", "ana@example.com", "Consulta por chat"),
+        ("5555-1234", "5555-1234", "Consulta por chat"),
+        (
+            "se quemó el tablero, llamame al 11 5555 1234",
+            "11 5555 1234",
+            "se quemó el tablero, llamame al 11 5555 1234",
+        ),
+    ],
+)
+def test_el_contacto_que_llega_al_reabrir_se_registra(
+    texto: str, contacto: str, descripcion: str, con_adjunto: bool
+) -> None:
+    contexto = ContextoChat(ya_saludo=True, localidad_conocida="Pilar", con_adjunto=con_adjunto)
+    lead = ResponderPorReglas().responder(EstadoChat(paso=Paso.LISTO), texto, contexto).lead
+    assert lead is not None
+    assert (lead.contacto, lead.descripcion, lead.localidad) == (contacto, descripcion, "Pilar")
+
+
+def test_al_reabrir_un_numero_de_factura_no_es_un_contacto() -> None:
+    assert _responder(EstadoChat(paso=Paso.LISTO), "la factura 1234567890 vino con multa").lead is None
+
+
+def test_un_archivo_solo_no_cuenta_como_respuesta_fallida() -> None:
+    contexto = ContextoChat(ya_saludo=True, con_adjunto=True)
+    respuesta = ResponderPorReglas().responder(EstadoChat(paso=Paso.CONTACTO, ilegible="si"), "", contexto)
+    assert respuesta.estado.ilegible == ""
 
 
 @pytest.mark.parametrize(

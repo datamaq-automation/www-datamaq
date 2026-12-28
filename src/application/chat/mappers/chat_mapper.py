@@ -18,6 +18,7 @@ _CAMPOS = (
     "faqs",
     "alcance",
     "ilegible",
+    "aclaracion",
 )
 
 

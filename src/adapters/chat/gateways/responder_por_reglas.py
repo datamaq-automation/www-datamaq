@@ -171,7 +171,7 @@ def _solicitud(estado: EstadoChat) -> SolicitudLead:
         contacto=estado.contacto,
         linea=titulo_de_linea(estado.linea) if estado.linea else "",
         localidad=estado.localidad,
-        descripcion=estado.descripcion or "Consulta por chat",
+        descripcion=estado.consulta or "Consulta por chat",
     )
 
 
@@ -179,6 +179,17 @@ def _con_lo_conocido(estado: EstadoChat, contexto: ContextoChat) -> EstadoChat:
     """Suma el servicio y la localidad que trae la página."""
     conocida = contexto.linea_conocida if any(o.valor == contexto.linea_conocida for o in LINEAS) else ""
     return estado.con(linea=estado.linea or conocida, localidad=estado.localidad or contexto.localidad_conocida)
+
+
+def _al_volver(estado: EstadoChat, texto: str, contexto: ContextoChat) -> EstadoChat:
+    """Volvió a escribir sin haber dejado contacto: si ahora lo deja, se registra con lo que cuenta."""
+    contacto = "" if estado.contacto else contacto_sin_robot(texto)
+    if not contacto or _ROTULA_OTRO_NUMERO.search(texto[: texto.find(contacto)]):
+        return estado
+    con_dato = estado.con(contacto=contacto)
+    if texto != contacto:
+        con_dato = con_dato.con(aclaracion=_sumar(estado.aclaracion, texto))
+    return _con_lo_conocido(con_dato, contexto)
 
 
 class ResponderPorReglas(ResponderGateway):
@@ -200,13 +211,13 @@ class ResponderPorReglas(ResponderGateway):
         if estado.paso is Paso.DESCRIPCION and len(texto) < 5:
             respuesta = self._derivar(estado.con(descripcion=_SOLO_ARCHIVO), "¡Gracias! Ya tengo todo.")
         elif estado.paso is Paso.LISTO:
-            respuesta = self._derivar(estado, "Te paso con una persona del equipo.")
+            respuesta = self._derivar(_al_volver(estado, texto, contexto), "Te paso con una persona del equipo.")
         elif texto or estado.paso is Paso.INICIO:
             respuesta = self._por_texto(estado, texto, contexto)
         elif estado.paso is Paso.LINEA:
-            respuesta = Respuesta(estado, (_pregunta_linea(),))
+            respuesta = Respuesta(estado.con(ilegible=""), (_pregunta_linea(),))
         else:
-            respuesta = Respuesta(estado, (MensajeBot(_PREGUNTAS[estado.paso]),))
+            respuesta = Respuesta(estado.con(ilegible=""), (MensajeBot(_PREGUNTAS[estado.paso]),))
         # Al empezar, primero el saludo.
         mensajes = list(respuesta.mensajes)
         mensajes.insert(1 if saluda_ahora(estado, contexto) else 0, _ACUSE_ARCHIVO)
@@ -227,8 +238,7 @@ class ResponderPorReglas(ResponderGateway):
             return self._descripcion(estado, texto)
         if estado.paso is Paso.LISTO:
             # Volvió a escribir después del cierre: el robot no tiene más preguntas y callarse la dejaría sin atender.
-            contacto = estado.contacto or contacto_sin_robot(texto)
-            return self._derivar(estado.con(contacto=contacto), "Te paso con una persona del equipo.")
+            return self._derivar(_al_volver(estado, texto, contexto), "Te paso con una persona del equipo.")
         return self._ficha(estado, texto)
 
     def _inicio(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
@@ -271,13 +281,13 @@ class ResponderPorReglas(ResponderGateway):
         )
 
     def _con_contacto(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
-        """De una frase con un email se guarda solo el email. Con un teléfono va entera: recortarla podría cambiarlo."""
+        """De una frase con un email se guarda el email, y la frase va a la consulta. Un teléfono queda con su frase:
+        recortarla podría cambiarlo."""
         email = _email_en(texto)
-        resto = texto.replace(email, "", 1)
-        if not email or _con_telefono(resto):
-            return self._contacto(estado, texto, contexto)
-        if estado.descripcion and _consulta_en(resto):
-            estado = estado.con(descripcion=_sumar(estado.descripcion, texto))
+        resto = texto.replace(email, "", 1).strip(" .,;:")
+        if not email or not resto:
+            return self._contacto(estado, email or texto, contexto)
+        estado = estado.con(aclaracion=_sumar(estado.aclaracion, texto))
         if PIDE_PERSONA.search(resto):
             conocido = _con_lo_conocido(estado.con(contacto=email), contexto)
             return self._derivar(conocido, "Te paso con una persona del equipo.")
@@ -311,7 +321,7 @@ class ResponderPorReglas(ResponderGateway):
         if opcion is None:
             if _consulta_en(texto):
                 # En vez de elegir, contó el problema: es la consulta, y de ahí sale la prioridad.
-                estado = estado.con(descripcion=_sumar(estado.descripcion, texto))
+                estado = estado.con(aclaracion=_sumar(estado.aclaracion, texto))
             return self._repreguntar(estado, _pregunta_linea("No te entendí. "))
         localidad = estado.localidad or contexto.localidad_conocida
         return self._despues_de_linea(estado.con(linea=opcion.valor, localidad=localidad), "Perfecto.")
