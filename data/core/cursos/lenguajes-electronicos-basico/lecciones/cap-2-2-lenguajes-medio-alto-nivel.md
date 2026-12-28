@@ -34,21 +34,25 @@ En electrónica se usaron y se usan distintos lenguajes:
 - **Intérprete**: ejecuta el programa instrucción por instrucción, sin generar un archivo ejecutable. Python y MicroPython son lenguajes interpretados.
 - **Linkeador**: une los distintos módulos compilados y las bibliotecas en un único programa ejecutable.
 
-En este curso trabajaremos con **MicroPython**, un lenguaje interpretado que no necesita compilar ni linkear: escribimos el programa y lo ejecutamos directamente.
+En este curso trabajaremos con **C++17**, un lenguaje **compilado y linkeado** muy usado en sistemas embebidos como los basados en **ESP32**. Primero compilaremos y ejecutaremos programas en la PC (sin placa) para dominar el lenguaje antes de pasar al microcontrolador:
 
-```python
-# Esto se interpreta y ejecuta al instante
-print("Hola desde un lenguaje interpretado")
+```cpp
+#include <iostream>
+
+int main() {
+    std::cout << "Hola desde C++17 compilado\n";
+    return 0;
+}
 ```
 
 ### Micro-desafío práctico
 
-> Explicá con tus palabras la diferencia entre compilar y ejecutar un programa con un intérprete, y mencioná un ejemplo de lenguaje para cada caso.
+> Explicá con tus palabras la diferencia entre compilar, linkear y ejecutar un programa con un intérprete, y mencioná un ejemplo de lenguaje para cada caso.
 
 ### Resumen
 
-- Los lenguajes de medio nivel (como C) mezclan abstracción con control de bajo nivel.
+- Los lenguajes de medio nivel (como C) mezclan abstracción con control de bajo nivel; C++ extiende C con herramientas modernas sin perder rendimiento.
 - Los de alto nivel priorizan la facilidad de uso y el poder expresivo.
 - En electrónica conviven C/C++, Pascal/Delphi, Visual Basic y Python/MicroPython.
-- Un compilador traduce todo el programa; un intérprete lo ejecuta paso a paso.
-- MicroPython es interpretado: no requiere compilar ni linkear.
+- Un compilador traduce el código fuente a código objeto; un linkeador une módulos y bibliotecas para generar el ejecutable final.
+- En este curso usaremos **C++17 compilado**, primero en PC y luego sobre hardware real.

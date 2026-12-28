@@ -197,19 +197,19 @@ async def test_lenguajes_intermedio_detail_rendered():
 
     assert response.status_code == 200
     assert "Lenguajes Electrónicos: Nivel Intermedio" in response.text
-    assert "El Microcontrolador y Arduino Uno en C/C++" in response.text
-    assert "Periféricos y Comunicaciones" in response.text
+    assert "C++17 Modular, Interfaces y GoogleTest" in response.text
+    assert "Protocolos Binarios, JSON sin Heap y Transición a ESP32" in response.text
 
 
 @pytest.mark.asyncio
 async def test_lenguajes_intermedio_lesson_rendered():
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/cursos/lenguajes-electronicos-intermedio/arduino-ide-sintaxis-c")
+        response = await ac.get("/cursos/lenguajes-electronicos-intermedio/struct-composicion-electrica")
 
     assert response.status_code == 200
-    assert "Puesta en marcha con Arduino IDE, estructura setup() y loop()" in response.text
-    assert "setup()" in response.text
+    assert "Estructuras y composición eléctrica" in response.text
+    assert "MetricasFase" in response.text
 
 
 @pytest.mark.asyncio
@@ -220,18 +220,18 @@ async def test_lenguajes_avanzado_detail_rendered():
 
     assert response.status_code == 200
     assert "Lenguajes Electrónicos: Nivel Avanzado" in response.text
-    assert "Control de Procesos y Programación Concurrente" in response.text
-    assert "Comunicación Industrial RS485 y Telemetría VFD" in response.text
+    assert "Tiempo Real, Máquinas de Estado y Bus SPI" in response.text
+    assert "FreeRTOS, Watchdog y Telemetría MQTT sobre TLS" in response.text
 
 
 @pytest.mark.asyncio
 async def test_lenguajes_avanzado_lesson_rendered():
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/cursos/lenguajes-electronicos-avanzado/temporizacion-no-bloqueante-millis")
+        response = await ac.get("/cursos/lenguajes-electronicos-avanzado/millis-wraparound-heartbeat")
 
     assert response.status_code == 200
-    assert "Temporización no bloqueante en C/C++: millis() y tareas concurrentes" in response.text
+    assert "Temporización no bloqueante con millis(), wrap-around y heartbeat_vencido()" in response.text
     assert "millis()" in response.text
 
 
@@ -239,11 +239,11 @@ async def test_lenguajes_avanzado_lesson_rendered():
 async def test_lenguajes_ddd_lesson_rendered():
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        response = await ac.get("/cursos/lenguajes-electronicos-avanzado/adquisicion-variables-variador-vfd")
+        response = await ac.get("/cursos/lenguajes-electronicos-avanzado/sntp-dns-tls-wificlientsecure")
 
     assert response.status_code == 200
-    assert "Adquisición de variables operativas en el Variador de Velocidad (VFD)" in response.text
-    assert "Modbus" in response.text
+    assert "Sincronización SNTP, DNS no bloqueante y TLS con WiFiClientSecure" in response.text
+    assert "WiFiClientSecure" in response.text
 
 
 @pytest.mark.asyncio
