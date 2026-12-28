@@ -32,6 +32,7 @@ class DatamaqHubGateway(NotificationGateway):
     """Envía leads entrantes al endpoint de ingest de Datamaq Hub de forma asíncrona y fail-safe."""
 
     es_alerta_al_equipo = False
+    nombre = "hub"
 
     def __init__(
         self, hub_url: str, api_key: str | None = None, timeout: float = 5.0, logger: logging.Logger | None = None

@@ -4,6 +4,7 @@
 import html
 import logging
 from collections.abc import Collection
+from datetime import UTC, datetime
 
 import httpx
 
@@ -14,11 +15,13 @@ from src.adapters.leads.gateways.telegram_formato import (
     _tiene_dato,
     describe_origin,
     format_cookie_status,
+    format_local_datetime,
     format_local_time,
     parse_device_info,
     shorten_page,
 )
 from src.domain.leads.ports import NotificationGateway
+from src.domain.leads.services.avisos import recibida_si_demorado
 from src.domain.leads.value_objects import para_whatsapp
 
 CONSULTA_MAXIMA = 3000
@@ -126,7 +129,9 @@ class TelegramNotificationGateway(NotificationGateway):
             self._chat_id,
         )
 
-        lineas = [f"🔔 <b>NUEVO LEAD</b> (Formulario Web) · {format_local_time()}\n"]
+        recibida = recibida_si_demorado(lead_data, datetime.now(UTC))
+        cuando = f"recibido el {format_local_datetime(recibida)}, aviso demorado" if recibida else format_local_time()
+        lineas = [f"🔔 <b>NUEVO LEAD</b> (Formulario Web) · {cuando}\n"]
         for campo, rotulo, sin_dato in _DATOS_DEL_LEAD:
             lineas.extend(_linea(rotulo, lead_data.get(campo), sin_dato))
         lineas.append(f"📍 <b>Origen:</b> {html.escape(_origen(lead_data))}")

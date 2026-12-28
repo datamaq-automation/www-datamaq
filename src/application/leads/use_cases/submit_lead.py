@@ -10,7 +10,7 @@ from typing import Any
 
 from src.domain.leads.entities import Lead
 from src.domain.leads.ports import LeadRepository, NotificationGateway
-from src.domain.leads.services.avisos import con_pendientes, faltantes
+from src.domain.leads.services.avisos import CANALES_LISTOS, RECIBIDA_EN, faltantes, listos, motivo_de
 from src.domain.leads.value_objects import ContactInfo, DuplicateSubmissionError, LeadSubmissionResult
 
 logger = logging.getLogger(__name__)
@@ -131,6 +131,7 @@ def _construir_payload_notificacion(lead: Lead, cookie_consent: str | None) -> d
     """Serializa el payload que se guarda en outbox y se despacha al gateway de alertas."""
     return {
         "lead_id": str(lead.id),
+        RECIBIDA_EN: lead.created_at.isoformat(),
         "name": lead.contact.name,
         "email": lead.contact.email,
         "phone": lead.contact.phone,
@@ -297,8 +298,8 @@ class SubmitLeadUseCase:
     async def _anotar_envio(self, outbox_id: int, payload: dict[str, object], resultado: dict[str, object]) -> None:
         """Lo que no salió queda pendiente, solo por los canales que faltan."""
         if faltan := faltantes(resultado):
-            motivo = f"falta: {', '.join(faltan)}"
-            await self._repository.mark_outbox_failed(outbox_id, motivo, payload=con_pendientes(payload, faltan))
+            guardado: dict[str, object] = {**payload, CANALES_LISTOS: listos(resultado)}
+            await self._repository.mark_outbox_failed(outbox_id, motivo_de(faltan), payload=guardado)
         elif resultado.get("status") in {"sent", "completed"}:
             await self._repository.mark_outbox_sent(outbox_id)
         else:

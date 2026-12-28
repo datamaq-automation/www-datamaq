@@ -6,10 +6,11 @@ import logging
 
 from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.domain.leads.services.avisos import (
+    CANALES_LISTOS,
     ESPERAS_MIN,
-    con_pendientes,
     faltantes,
-    pendientes,
+    listos,
+    motivo_de,
     texto_de_alarma,
     toca_alarma,
 )
@@ -51,18 +52,20 @@ class OutboxNotificationProcessor:
             raw_payload: str = record.get("payload", "{}")
             tipo = ""
             intento = record["attempts"] + 1
-            faltan: list[str] = []
+            faltan: dict[str, str] = {}
 
             try:
                 payload: dict[str, object] = json.loads(raw_payload) if isinstance(raw_payload, str) else raw_payload
-                faltan = pendientes(payload) or []
                 result = await self._notification_gateway.notify_lead(payload)
                 faltan = faltantes(result)
 
                 if faltan:
-                    motivo = f"falta: {', '.join(faltan)}"
+                    motivo = motivo_de(faltan)
                     await self._repository.mark_outbox_failed(
-                        outbox_id, motivo, max_attempts=max_attempts, payload=con_pendientes(payload, faltan)
+                        outbox_id,
+                        motivo,
+                        max_attempts=max_attempts,
+                        payload={**payload, CANALES_LISTOS: listos(result)},
                     )
                     failed_count += 1
                     logger.warning(
@@ -106,7 +109,7 @@ class OutboxNotificationProcessor:
             "failed": failed_count,
         }
 
-    async def _dar_la_alarma(self, lead_id: str, faltan: list[str], *, ultimo: bool) -> None:
+    async def _dar_la_alarma(self, lead_id: str, faltan: dict[str, str], *, ultimo: bool) -> None:
         """Avisa por un canal que funcione. Sin ninguno, queda en el registro."""
         if faltan:
             asunto, cuerpo = texto_de_alarma(lead_id, faltan, ultimo=ultimo)

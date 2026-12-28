@@ -211,10 +211,10 @@ async def test_telegram_notification_gateway_whatsapp_click_instagram_does_not_o
 
 @pytest.mark.asyncio
 async def test_composite_notification_gateway() -> None:
-    mock_gw1 = AsyncMock()
+    mock_gw1 = AsyncMock(nombre="correo")
     mock_gw1.notify_lead.return_value = {"status": "sent", "channel": "email"}
     mock_gw1.notify_whatsapp_click.return_value = {"status": "skipped", "channel": "email"}
-    mock_gw2 = AsyncMock()
+    mock_gw2 = AsyncMock(nombre="telegram")
     mock_gw2.notify_lead.return_value = {"status": "sent", "channel": "telegram"}
     mock_gw2.notify_whatsapp_click.return_value = {"status": "sent", "channel": "telegram"}
 

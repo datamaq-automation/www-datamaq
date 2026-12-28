@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from collections.abc import Collection
+from datetime import datetime, timedelta
 from typing import cast
 
 ESPERAS_MIN = (1, 2, 5, 15, 30, 60)
@@ -10,24 +11,36 @@ MAX_INTENTOS = 29
 """Con esas esperas, el último sale a las 24 horas."""
 INTENTO_DE_ALARMA = 6
 """Sale a los 53 minutos. Si también falla, se avisa por el canal que funciona y se sigue intentando."""
-CANALES_PENDIENTES = "canales_pendientes"
-"""Clave del aviso guardado. Sin ella, no salió por ninguno: van todos, también los de medición."""
+DEMORADO = timedelta(minutes=10)
+"""Pasado ese tiempo, el aviso dice cuándo llegó la consulta: si no, parecería recién enviada."""
+CANALES_LISTOS = "canales_listos"
+"""Clave del aviso guardado: los canales que no hay que repetir. Sin ella van todos."""
+RECIBIDA_EN = "recibida_en"
 
 
-def con_pendientes(aviso: dict[str, object], faltan: Collection[str]) -> dict[str, object]:
-    return {**aviso, CANALES_PENDIENTES: sorted(faltan)}
+def listos(aviso: dict[str, object]) -> list[str]:
+    """Sirve para el aviso guardado y para el resultado de un envío."""
+    canales = aviso.get(CANALES_LISTOS)
+    return cast(list[str], canales) if isinstance(canales, list) else []
 
 
-def pendientes(aviso: dict[str, object]) -> list[str] | None:
-    """Los canales por los que falta salir; None si todavía no se intentó por ninguno."""
-    faltan = aviso.get(CANALES_PENDIENTES)
-    return cast(list[str], faltan) if isinstance(faltan, list) else None
-
-
-def faltantes(resultado: dict[str, object]) -> list[str]:
-    """Los canales que no entregaron en un envío."""
+def faltantes(resultado: dict[str, object]) -> dict[str, str]:
+    """Los canales por los que el equipo todavía no recibió el aviso, y por qué."""
     faltan = resultado.get("faltan")
-    return cast(list[str], faltan) if isinstance(faltan, list) else []
+    return cast(dict[str, str], faltan) if isinstance(faltan, dict) else {}
+
+
+def motivo_de(faltan: dict[str, str]) -> str:
+    return "falta: " + ", ".join(f"{canal} ({motivo})" for canal, motivo in sorted(faltan.items()))
+
+
+def recibida_si_demorado(aviso: dict[str, object], ahora: datetime) -> datetime | None:
+    """Cuándo llegó la consulta, si el aviso sale tarde."""
+    guardada = aviso.get(RECIBIDA_EN)
+    if not isinstance(guardada, str):
+        return None
+    recibida = datetime.fromisoformat(guardada)
+    return recibida if ahora - recibida > DEMORADO else None
 
 
 def toca_alarma(intento: int, max_intentos: int) -> bool:

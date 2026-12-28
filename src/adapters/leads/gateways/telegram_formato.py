@@ -97,6 +97,12 @@ def format_local_time(moment: datetime | None = None) -> str:
     return ahora.astimezone(ART).strftime("%H:%M")
 
 
+def format_local_datetime(moment: datetime) -> str:
+    """Fecha y hora de Argentina, para lo que no pasó recién: «28/12 a las 15:04»."""
+    local = moment if moment.tzinfo else moment.replace(tzinfo=UTC)
+    return local.astimezone(ART).strftime("%d/%m a las %H:%M")
+
+
 def referrer_host(raw_referrer: str | None) -> str | None:
     """Extrae el host del referrer crudo, sin `www.`. None si no hay referrer utilizable."""
     if not _tiene_dato(raw_referrer):

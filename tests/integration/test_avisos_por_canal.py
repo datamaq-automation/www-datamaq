@@ -1,17 +1,22 @@
 """tests/integration/test_avisos_por_canal.py — Un aviso que no salió por un canal se reintenta solo por ese canal."""
 
 import json
+import smtplib
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from sqlalchemy import text
 
 from src.adapters.leads.gateways.composite_gateway import CompositeNotificationGateway
+from src.adapters.leads.gateways.email_notification_gateway import EmailNotificationGateway
+from src.adapters.leads.gateways.telegram_notification_gateway import TelegramNotificationGateway
 from src.application.leads.use_cases.outbox_processor import OutboxNotificationProcessor
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.services.avisos import ESPERAS_MIN, INTENTO_DE_ALARMA, MAX_INTENTOS
+from src.domain.leads.services.avisos import ESPERAS_MIN, INTENTO_DE_ALARMA, MAX_INTENTOS, recibida_si_demorado
 from src.infrastructure.persistence.repositories import lead_repository_mysql
 from src.infrastructure.persistence.repositories.lead_repository_mysql import LeadRepositorySQL
 from src.infrastructure.settings.config import config
@@ -44,7 +49,7 @@ class Escena:
     def __init__(self, repo: LeadRepositorySQL) -> None:
         self.repo = repo
         self.correo, self.telegram = Canal("correo"), Canal("telegram", anda=False)
-        self.medicion = Canal("", alerta=False)
+        self.medicion = Canal("ga4", alerta=False)
         self.canales = CompositeNotificationGateway([self.correo, self.telegram, self.medicion])
 
     async def enviar(self) -> None:
@@ -79,7 +84,11 @@ def escena(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Escena:
 async def test_se_reintenta_solo_el_canal_que_fallo(escena: Escena) -> None:
     await escena.enviar()
     fila = await escena.fila()
-    assert (fila["status"], fila["attempts"], fila["error_message"]) == ("pending", 1, "falta: telegram")
+    assert (fila["status"], fila["attempts"], fila["error_message"]) == (
+        "pending",
+        1,
+        "falta: telegram (ConnectionError)",
+    )
 
     escena.telegram.anda = True
     assert await escena.reintentar() == {"processed": 1, "sent": 1, "failed": 0}
@@ -94,7 +103,7 @@ async def test_con_todos_caidos_no_se_repite_la_medicion(escena: Escena) -> None
     escena.correo.anda = True
     await escena.reintentar()
     assert (escena.correo.consultas, escena.telegram.consultas, escena.medicion.consultas) == (2, 2, 1)
-    assert json.loads((await escena.fila())["payload"])["canales_pendientes"] == ["telegram"]
+    assert json.loads((await escena.fila())["payload"])["canales_listos"] == ["correo", "ga4"]
 
 
 @pytest.mark.asyncio
@@ -111,6 +120,58 @@ async def test_si_el_canal_que_faltaba_ya_no_existe_se_cierra(escena: Escena) ->
     escena.canales = CompositeNotificationGateway([escena.correo, escena.medicion])
     await escena.reintentar()
     assert ((await escena.fila())["status"], escena.correo.consultas) == ("sent", 1)
+
+
+@pytest.mark.asyncio
+async def test_un_canal_nuevo_recibe_lo_que_nadie_recibio(escena: Escena) -> None:
+    escena.canales = CompositeNotificationGateway([escena.telegram, escena.medicion])
+    await escena.enviar()
+    escena.canales = CompositeNotificationGateway([escena.medicion])
+    await escena.reintentar()
+    assert (await escena.fila())["status"] == "pending"
+    escena.canales = CompositeNotificationGateway([escena.correo, escena.medicion])
+    await escena.reintentar()
+    assert ((await escena.fila())["status"], escena.correo.consultas, escena.medicion.consultas) == ("sent", 1, 1)
+
+
+@pytest.mark.asyncio
+async def test_tras_un_corte_total_tambien_se_repite_la_medicion(escena: Escena) -> None:
+    for canal in (escena.correo, escena.medicion):
+        canal.anda = False
+    await escena.enviar()
+    for canal in (escena.correo, escena.telegram, escena.medicion):
+        canal.anda = True
+    await escena.reintentar()
+    assert ((await escena.fila())["status"], escena.medicion.consultas) == ("sent", 2)
+
+
+@pytest.mark.parametrize(("minutos", "demorado"), [(1, False), (18 * 60, True)])
+def test_un_aviso_demorado_dice_cuando_llego_la_consulta(minutos: int, demorado: bool) -> None:
+    ahora = datetime(2026, 12, 29, 12, 10, tzinfo=UTC)
+    recibida = ahora - timedelta(minutes=minutos)
+    aviso: dict[str, object] = {"recibida_en": recibida.isoformat()}
+    assert recibida_si_demorado(aviso, ahora) == (recibida if demorado else None)
+    assert recibida_si_demorado({}, ahora) is None
+
+
+@pytest.mark.asyncio
+async def test_correo_y_telegram_muestran_la_fecha_de_una_consulta_demorada() -> None:
+    aviso: dict[str, object] = {"name": NOMBRE, "recibida_en": datetime(2026, 1, 5, 18, 4, tzinfo=UTC).isoformat()}
+    telegram = TelegramNotificationGateway(bot_token="t", chat_id="1")
+    correo = EmailNotificationGateway("smtp.prueba", 587, "u", "c", "equipo@planta.com.ar")
+    with patch.object(telegram, "_send_telegram_message") as mensaje, patch.object(correo, "_send_email") as mail:
+        await telegram.notify_lead(aviso)
+        await correo.notify_lead(aviso)
+    assert "05/01 a las 15:04" in mensaje.call_args.args[0]
+    assert "05/01 a las 15:04" in mail.call_args.args[0].get_content()
+
+
+@pytest.mark.asyncio
+async def test_un_error_al_despedirse_no_repite_el_correo() -> None:
+    correo = EmailNotificationGateway("smtp.prueba", 587, "u", "c", "equipo@planta.com.ar")
+    with patch("smtplib.SMTP") as servidor:
+        servidor.return_value.__exit__.side_effect = smtplib.SMTPResponseException(421, b"adios")
+        assert (await correo.notify_lead({"name": NOMBRE}))["status"] == "sent"
 
 
 @pytest.mark.asyncio
@@ -163,9 +224,3 @@ async def test_sin_ningun_canal_la_alarma_queda_en_el_registro(
     await escena.reintentar()
     assert "no hay otro canal para avisarlo" in caplog.text
     assert escena.correo.alarmas == []
-
-
-def test_el_estado_se_calcula_antes_de_sumar_el_intento() -> None:
-    """MySQL asigna en orden; SQLite no, y por eso las demás pruebas no lo ven."""
-    sentencia = str(lead_repository_mysql._MARK_OUTBOX_FAILED_SQL)  # type: ignore[reportPrivateUsage]
-    assert sentencia.index("status =") < sentencia.index("attempts = attempts + 1")

@@ -5,7 +5,7 @@ import logging
 from collections.abc import Collection
 
 from src.domain.leads.ports import NotificationGateway
-from src.domain.leads.services.avisos import pendientes
+from src.domain.leads.services.avisos import CANALES_LISTOS, listos
 
 
 # Argentina no aplica horario de verano: un offset fijo alcanza y evita depender
@@ -19,36 +19,38 @@ class CompositeNotificationGateway(NotificationGateway):
 
     async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
         results: list[dict[str, object]] = []
-        entregas_de_alerta: list[bool] = []  # una por canal que entregó: ¿ese canal avisa al equipo?
-        solo = pendientes(lead_data)
-        canales = self._gateways if solo is None else [g for g in self._gateways if g.nombre in solo]
-        if not canales:
-            return {"status": "completed", "results": results}  # el que faltaba ya no está configurado
-        faltan = {g.nombre for g in canales if g.es_alerta_al_equipo and g.nombre}
-        for gateway in canales:
+        ya = set(listos(lead_data))
+        medicion = {g.nombre for g in self._gateways if not g.es_alerta_al_equipo}
+        # Lo que entregó antes cuenta aunque ese canal ya no esté configurado.
+        entregas_de_alerta = [True for nombre in ya if nombre not in medicion]
+        faltan: dict[str, str] = {}
+        for gateway in self._gateways:
+            if gateway.nombre and gateway.nombre in ya:
+                continue
             try:
                 res = await gateway.notify_lead(lead_data)
                 results.append(res)
-                if res.get("status") == "sent":
-                    entregas_de_alerta.append(gateway.es_alerta_al_equipo)
-                    faltan.discard(gateway.nombre)
+                estado = str(res.get("status"))
             except Exception as e:
+                estado = type(e).__name__
                 self._logger.error(  # noqa: TRY400  # sin traceback: httpx incluye la URL con el token del bot
-                    "[CompositeNotificationGateway] Error en gateway %s: %s",
-                    type(gateway).__name__,
-                    type(e).__name__,
+                    "[CompositeNotificationGateway] Error en gateway %s: %s", type(gateway).__name__, estado
                 )
+            if estado == "sent":
+                entregas_de_alerta.append(gateway.es_alerta_al_equipo)
+            if not gateway.nombre:
+                continue
+            if estado == "sent" or (estado == "skipped" and not gateway.es_alerta_al_equipo):
+                ya.add(gateway.nombre)
+            elif gateway.es_alerta_al_equipo:
+                faltan[gateway.nombre] = estado
+        resultado: dict[str, object] = {"results": results, "faltan": faltan, CANALES_LISTOS: sorted(ya)}
         # "completed" solo si entregó algún canal que avisa al equipo: si no, el outbox debe reintentar.
         # GA4 y Hub no cuentan, salvo que no haya ningún canal de aviso configurado.
         hay_canal_de_alerta = any(gateway.es_alerta_al_equipo for gateway in self._gateways)
         if any(entregas_de_alerta) or (entregas_de_alerta and not hay_canal_de_alerta):
-            return {"status": "completed", "results": results, "faltan": sorted(faltan)}
-        return {
-            "status": "failed",
-            "reason": "ningun_canal_de_alerta_entrego",
-            "results": results,
-            "faltan": sorted(faltan),
-        }
+            return {"status": "completed", **resultado}
+        return {"status": "failed", "reason": "ningun_canal_de_alerta_entrego", **resultado}
 
     async def avisar_al_equipo(self, asunto: str, cuerpo: str, salvo: Collection[str] = ()) -> bool:
         salio = False

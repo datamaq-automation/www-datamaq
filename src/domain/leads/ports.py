@@ -15,7 +15,7 @@ class NotificationGateway(ABC):
     es_alerta_al_equipo: bool = True
     """False en canales de medición o integración: que entreguen no significa que el equipo se enteró."""
     nombre: str = ""
-    """Identifica al canal para reintentar solo ese. Vacío: no se reintenta por separado."""
+    """Identifica al canal para no repetirlo si ya entregó. Vacío: se repite en cada intento."""
 
     @abstractmethod
     async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
@@ -31,7 +31,7 @@ class NotificationGateway(ABC):
         return {"status": "skipped", "reason": "unsupported_channel"}
 
     async def avisar_al_equipo(self, asunto: str, cuerpo: str, salvo: Collection[str] = ()) -> bool:
-        """Manda un texto interno que no es una consulta, menos por los canales de `salvo`. False si no salió."""
+        """Manda un texto interno que no es una consulta, menos por los canales de `salvo`. False o una excepción si no salió."""
         return False
 
 
