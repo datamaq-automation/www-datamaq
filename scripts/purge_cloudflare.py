@@ -14,12 +14,16 @@ import os
 import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
 from typing import Any
 
 _PURGE_URL = "https://api.cloudflare.com/client/v4/zones/{zone_id}/purge_cache"
 
 
-def _load_env_file(path: str = ".env") -> None:
+_ARCHIVO_ENV = Path(__file__).resolve().parent.parent / ".env"
+
+
+def _load_env_file(path: str | Path = _ARCHIVO_ENV) -> None:
     """Carga variables CLAVE=valor de un archivo .env sin pisar el entorno real.
 
     Usa solo la librería estándar para que el script corra en el runner de CI

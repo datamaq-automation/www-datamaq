@@ -8,7 +8,7 @@ directiva, evitando la edición manual de un string monolítico.
 
 from urllib.parse import urlsplit
 
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 _ANALYTICS_CONNECT_SRC: list[str] = [
     "https://www.google-analytics.com",

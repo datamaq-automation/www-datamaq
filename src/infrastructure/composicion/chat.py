@@ -28,9 +28,9 @@ from src.application.chat.use_cases.dar_whatsapp_tras_cierre import DarWhatsappT
 from src.application.chat.use_cases.esperar_respuesta import EsperarRespuesta
 from src.application.chat.use_cases.pasar_por_inactividad import PasarPorInactividad
 from src.application.chat.use_cases.registrar_sin_chat import RegistrarSinChat
-from src.application.content.use_cases.data_service import DataService
 from src.domain.chat.ports import ResponderGateway
 from src.domain.chat.value_objects.cobertura import Cobertura
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.composicion.leads import (
     crear_correo,
     crear_submit_lead,
@@ -40,7 +40,7 @@ from src.infrastructure.composicion.leads import (
 from src.infrastructure.composicion.segundo_plano import segundo_plano
 from src.infrastructure.persistence.repositories.esperas_repository import EsperasRepositorySQL
 from src.infrastructure.persistence.repositories.lead_repository_mysql import engine_compartido
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
@@ -50,7 +50,7 @@ def crear_responder() -> ResponderGateway:
     """Flujo guiado, con las preguntas frecuentes de data/asistente/. Cierra con el correo; el WhatsApp, si lo piden."""
     carpeta = Path(config.DATA_DIR) / "asistente"
     conocimiento = ConocimientoFaq(cargar_faq(carpeta / "faq.yaml"), cargar_textos(carpeta / "texts.yaml"))
-    datos = DataService(data_dir=str(config.DATA_DIR))
+    datos = crear_data_service()
     cobertura = Cobertura(tuple(datos.get_lugares_atendidos()), tuple(datos.get_lugares_lejanos()))
     guiado = ResponderPorReglas(datos.get_contenido().brand.contactEmail)
     return ResponderConWhatsapp(ResponderConPreguntas(guiado, conocimiento, cobertura), config.WHATSAPP_PHONE)

@@ -15,7 +15,7 @@ import asyncio
 from datetime import UTC, datetime
 
 from src.infrastructure.composicion.leads import cerrar_persistencia, get_lead_repository
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)

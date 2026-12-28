@@ -8,18 +8,18 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.ctx_sitio import contexto_home
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 def test_variables_publicas_vacias_caen_al_valor_por_defecto() -> None:
     nombres = ("WHATSAPP_PHONE", "WHATSAPP_MESSAGE", "BASE_URL", "APP_DATAMAQ_URL")
-    codigo = "from src.infrastructure.settings import config as c;" + "".join(f"print(c.{n});" for n in nombres)
+    codigo = "from src.infrastructure.settings.config import config as c;" + "".join(f"print(c.{n});" for n in nombres)
     entorno = {**os.environ, **dict.fromkeys(nombres, ""), "PYTHONPATH": str(REPO_ROOT)}
 
     salida = subprocess.run(
@@ -33,7 +33,7 @@ def test_variables_publicas_vacias_caen_al_valor_por_defecto() -> None:
 @pytest.mark.asyncio  # type: ignore
 async def test_jsonld_nunca_publica_un_mas_suelto(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(config, "WHATSAPP_PHONE", "")
-    service = DataService(data_dir=config.DATA_DIR)
+    service = crear_data_service(data_dir=config.DATA_DIR)
     plantilla, ctx = contexto_home(service.get_contenido(), service)
     destino = ruta_archivo_publico("/", public_dir=tmp_path)
     destino.write_text(renderizar(plantilla, ctx), encoding="utf-8")

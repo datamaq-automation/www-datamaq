@@ -8,13 +8,13 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas import lastmod
 from src.infrastructure.plantillas.lastmod import parsear_git_log, ultima_fecha
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
 from src.infrastructure.plantillas.sitemap import contexto_sitemap
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from tests.unit.soporte.sitemap_datos import rutas_del_sitemap
 
 LOG = (
@@ -100,7 +100,7 @@ async def test_sin_historial_el_sitemap_omite_lastmod(monkeypatch: pytest.Monkey
     monkeypatch.setattr(lastmod, "fechas_por_archivo", _sin_historial)
     destino = ruta_archivo_publico("/sitemap.xml", public_dir=tmp_path)
     destino.write_text(
-        renderizar("sitemap.xml", contexto_sitemap(DataService(data_dir=config.DATA_DIR))), encoding="utf-8"
+        renderizar("sitemap.xml", contexto_sitemap(crear_data_service(data_dir=config.DATA_DIR))), encoding="utf-8"
     )
     monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
     entradas = await _sitemap()
@@ -136,8 +136,8 @@ def test_trailer_se_lee_del_historial_real() -> None:
 
 
 def test_lista_de_commits_ignorados_es_valida() -> None:
-    from src.application.content.use_cases.data_service import DataService
+    from src.infrastructure.composicion.content import crear_data_service
 
-    ignorados = DataService().get_commits_ignorados_lastmod()
+    ignorados = crear_data_service().get_commits_ignorados_lastmod()
     assert "2bedbb79503b189e6a6baa51f8afae4ded598405" in ignorados
     assert all(len(h) == 40 for h in ignorados)

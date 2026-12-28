@@ -68,7 +68,6 @@ class SubmitLeadInput:
     traffic_source: str | None = None
     user_agent: str | None = None
     geographic_location: str | None = None
-    captcha_token: str | None = None
     gclid: str | None = None
     gbraid: str | None = None
     wbraid: str | None = None
@@ -109,7 +108,6 @@ def _crear_entidad_lead(input_data: SubmitLeadInput) -> Lead:
         traffic_source=input_data.traffic_source,
         user_agent=input_data.user_agent,
         geographic_location=input_data.geographic_location,
-        captcha_token=input_data.captcha_token,
         gclid=input_data.gclid,
         gbraid=input_data.gbraid,
         wbraid=input_data.wbraid,
@@ -128,7 +126,7 @@ def _crear_entidad_lead(input_data: SubmitLeadInput) -> Lead:
     )
 
 
-def _construir_payload_notificacion(lead: Lead, cookie_consent: str | None) -> dict[str, Any]:
+def _construir_payload_notificacion(lead: Lead, cookie_consent: str | None) -> dict[str, object]:
     """Serializa el payload que se guarda en outbox y se despacha al gateway de alertas."""
     return {
         "lead_id": str(lead.id),
@@ -157,6 +155,26 @@ def _construir_payload_notificacion(lead: Lead, cookie_consent: str | None) -> d
     }
 
 
+def _descarte_por_senuelo(input_data: SubmitLeadInput) -> LeadSubmissionResult | None:
+    """Un robot completa el campo oculto: se le responde éxito y no se guarda nada."""
+    if not (input_data.honeypot or "").strip():
+        return None
+    return LeadSubmissionResult(
+        status="success", lead_id="lead_hp_ignored", notifications=["silent_discard"], errors=[]
+    )
+
+
+def _resultado_final(
+    lead: Lead, persistido: bool, notificaciones: list[str], errores_de_aviso: list[str]
+) -> LeadSubmissionResult:
+    lead_id = f"lead_{lead.id}"
+    if not persistido:
+        errores = ["persistencia_fallida", *errores_de_aviso]
+        return LeadSubmissionResult("retry_required", lead_id, notifications=notificaciones, errors=errores)
+    estado = "partial_success" if errores_de_aviso else "success"
+    return LeadSubmissionResult(estado, lead_id, notifications=notificaciones, errors=errores_de_aviso)
+
+
 class SubmitLeadUseCase:
     """Orquesta la persistencia y notificación de un lead."""
 
@@ -165,11 +183,17 @@ class SubmitLeadUseCase:
         repository: LeadRepository,
         notification_gateway: NotificationGateway,
         diferir: Diferir | None = None,
+        *,
+        abrir_conversacion: bool = False,
     ) -> None:
-        """Con `diferir`, los avisos salen después de devolver el resultado (el chat no los espera)."""
+        """Con `diferir`, los avisos salen después de devolver el resultado (el chat no los espera).
+
+        `abrir_conversacion`: cada consulta nueva queda además en espera de su conversación en el CRM.
+        """
         self._repository = repository
         self._notification_gateway = notification_gateway
         self._diferir = diferir
+        self._abrir_conversacion = abrir_conversacion
 
     async def _verificar_duplicado_respaldo(self, input_data: SubmitLeadInput) -> LeadSubmissionResult | None:
         """Comprueba duplicados recientes cuando el cliente no envió submissionKey."""
@@ -213,7 +237,7 @@ class SubmitLeadUseCase:
     async def _persistir_con_outbox(
         self,
         lead: Lead,
-        payload: dict[str, Any],
+        payload: dict[str, object],
         input_data: SubmitLeadInput,
     ) -> tuple[int | None, bool, LeadSubmissionResult | None]:
         """Persiste lead + outbox en una transacción (ISO 9001 §8.2.3); ante fallo, permite notificar igual."""
@@ -223,6 +247,7 @@ class SubmitLeadUseCase:
                 payload,
                 channel="telegram",
                 submission_key=input_data.submission_key,
+                abrir_conversacion=self._abrir_conversacion,
             )
             return outbox_id, True, None
         except DuplicateSubmissionError as duplicado:
@@ -246,7 +271,7 @@ class SubmitLeadUseCase:
 
     async def _notificar_y_actualizar_outbox(
         self,
-        payload: dict[str, Any],
+        payload: dict[str, object],
         outbox_id: int | None,
     ) -> tuple[list[str], list[str]]:
         """Despacha la alerta al gateway y actualiza el estado del outbox si existe."""
@@ -277,17 +302,9 @@ class SubmitLeadUseCase:
 
     async def execute(self, input: SubmitLeadInput) -> LeadSubmissionResult:
         """Ejecuta el envío completo: valida señuelo/duplicado, persiste y notifica."""
-        if input.honeypot and input.honeypot.strip():
-            return LeadSubmissionResult(
-                status="success",
-                lead_id="lead_hp_ignored",
-                notifications=["silent_discard"],
-                errors=[],
-            )
-
-        duplicado = await self._verificar_duplicado_respaldo(input)
-        if duplicado is not None:
-            return duplicado
+        rechazo = _descarte_por_senuelo(input) or await self._verificar_duplicado_respaldo(input)
+        if rechazo is not None:
+            return rechazo
 
         lead = _crear_entidad_lead(input)
         if input.qualification_status == "descartado":
@@ -303,14 +320,5 @@ class SubmitLeadUseCase:
             self._diferir(self._notificar_y_actualizar_outbox(payload, outbox_id))
             return LeadSubmissionResult(status="success", lead_id=f"lead_{lead.id}", notifications=[], errors=[])
 
-        errors: list[str] = [] if persisted else ["persistencia_fallida"]
-        notifications, notif_errors = await self._notificar_y_actualizar_outbox(payload, outbox_id)
-        errors.extend(notif_errors)
-
-        status = "retry_required" if not persisted else ("success" if not errors else "partial_success")
-        return LeadSubmissionResult(
-            status=status,
-            lead_id=f"lead_{lead.id}",
-            notifications=notifications,
-            errors=errors,
-        )
+        notifications, errores_de_aviso = await self._notificar_y_actualizar_outbox(payload, outbox_id)
+        return _resultado_final(lead, persisted, notifications, errores_de_aviso)

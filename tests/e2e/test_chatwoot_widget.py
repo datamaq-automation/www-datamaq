@@ -11,7 +11,7 @@ from httpx import ASGITransport, AsyncClient, Response
 
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.generador import generar_sitio_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 BASE_URL = "https://datamaq.com.ar"
 CHAT = "https://chat.example.test"

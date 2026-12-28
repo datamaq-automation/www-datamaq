@@ -1,4 +1,5 @@
 """tests/frontend/test_css.py — Validación de CSS plano, tokens, breakpoints y ausencia de inline styles."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -7,9 +8,9 @@ from pathlib import Path
 
 from tests.docs.test_documentacion import _del_repo
 from tests.test_architecture import (
+    _descartar_exentos,
     _expired_exception_errors,
     _load_exceptions,
-    _match_exception,
     find_project_root,
 )
 
@@ -52,8 +53,7 @@ def verify_css_reglas(root_dir: Path | None = None) -> list[str]:
     if css_dir.exists():
         for css_file in sorted(_del_repo(root, css_dir.rglob("*.css"))):
             rel = css_file.relative_to(root).as_posix()
-            if _match_exception(rel, exceptions, used):
-                continue
+            previos = len(errors)
 
             raw = css_file.read_text(encoding="utf-8")
             for issue in _balanced_css(raw):
@@ -81,6 +81,7 @@ def verify_css_reglas(root_dir: Path | None = None) -> list[str]:
                     errors.append(
                         f"[CSS BREAKPOINT] '{rel}' usa '{bp}' no declarado en /* breakpoints: ... */ de tokens.css."
                     )
+            _descartar_exentos(errors, previos, rel, exceptions, used)
 
     for folder in (root / "templates" / "sitio", root / "public"):
         if not folder.exists():
@@ -89,10 +90,10 @@ def verify_css_reglas(root_dir: Path | None = None) -> list[str]:
             if not html_file.is_file() or html_file.suffix not in (".html", ".j2"):
                 continue
             rel = html_file.relative_to(root).as_posix()
-            if _match_exception(rel, exceptions, used):
-                continue
+            previos = len(errors)
             if INLINE_STYLE.search(html_file.read_text(encoding="utf-8")):
                 errors.append(f"[CSS INLINE] '{rel}' usa style= o <style> (prohibido por CSP).")
+            _descartar_exentos(errors, previos, rel, exceptions, used)
 
     errors.extend(_expired_exception_errors(exceptions, used))
     return errors

@@ -63,7 +63,7 @@ class ChatwootHttpGateway(CanalChatwootGateway):
                     },
                 )
                 c_res.raise_for_status()
-                c_data: dict[str, Any] = c_res.json()
+                c_data: dict[str, Any] = c_res.json()  # any-justified: JSON de Chatwoot, el except cubre otra forma
                 payload_c = c_data.get("payload", c_data)
                 contact_id = payload_c.get("contact", payload_c).get("id")
                 source_id = str(payload_c.get("contact_inbox", {}).get("source_id") or sesion_id)
@@ -74,7 +74,7 @@ class ChatwootHttpGateway(CanalChatwootGateway):
                     json={"inbox_id": int(self._inbox_id), "contact_id": contact_id, "source_id": source_id},
                 )
                 conv_res.raise_for_status()
-                conv_data: dict[str, Any] = conv_res.json()
+                conv_data: dict[str, object] = conv_res.json()
                 remota_id = str(conv_data.get("id", ""))
                 if remota_id:
                     self._estado.vincular(sesion_id, remota_id, source_id)

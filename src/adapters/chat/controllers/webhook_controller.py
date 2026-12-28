@@ -9,7 +9,7 @@ import logging
 from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
-from typing import Any, cast
+from typing import cast
 
 import httpx
 from pydantic import ValidationError
@@ -31,17 +31,17 @@ def _tipo_de_error(exc: Exception) -> str:
     return f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError) else type(exc).__name__
 
 
-def _conversacion_sin_leer(datos: Any) -> int | None:
+def _conversacion_sin_leer(datos: object) -> int | None:
     """Número de conversación de un mensaje del visitante que no se pudo interpretar y le tocaba al robot."""
     if not isinstance(datos, dict):
         return None
-    evento = cast("dict[str, Any]", datos)
+    evento = cast("dict[str, object]", datos)
     if evento.get("event") != "message_created" or evento.get("message_type") != "incoming":
         return None
     conversacion = evento.get("conversation")
     if evento.get("private") or not isinstance(conversacion, dict):
         return None
-    datos_conversacion = cast("dict[str, Any]", conversacion)
+    datos_conversacion = cast("dict[str, object]", conversacion)
     numero = datos_conversacion.get("id")
     # Si no está pendiente ya la lleva una persona: no hay nada que derivar ni avisar.
     return numero if datos_conversacion.get("status") == "pending" and isinstance(numero, int) else None
@@ -136,7 +136,7 @@ class ChatwootWebhookController:
         return f"ignorado:{motivo}"
 
     async def procesar(self, cuerpo: bytes) -> str:
-        datos: Any = None
+        datos: object = None
         try:
             datos = json.loads(cuerpo)
             evento = EventoChatwootDTO.model_validate(datos)

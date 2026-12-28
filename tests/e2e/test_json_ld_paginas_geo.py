@@ -12,12 +12,12 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 ORG_ID = f"{config.BASE_URL.rstrip('/')}/#organization"
-GEO = DataService().get_geografia()
+GEO = crear_data_service().get_geografia()
 NOMBRES_MUN: dict[str, str] = GEO["nombres"]["municipios"]
 NOMBRES_PROV: dict[str, str] = GEO["nombres"]["provincias"]
 
@@ -32,7 +32,7 @@ def _paginas_geo() -> list[tuple[str, dict[str, str] | None]]:
             for loc, nombre in locs.items():
                 datos = {"localidad": nombre, "municipio": NOMBRES_MUN[mun], "provincia": NOMBRES_PROV[prov]}
                 paginas.append((f"/{prov}/{mun}/{loc}", datos))
-    for industria in DataService().get_industrias().industrias:
+    for industria in crear_data_service().get_industrias().industrias:
         paginas.append((f"/industria/{industria}", None))
     return paginas
 

@@ -8,7 +8,7 @@ from typing import Any
 
 from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.plantillas import lastmod as lastmod_util
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 _LANDINGS_SITEMAP: tuple[str, ...] = (
     "instalacion-powermeter",

@@ -6,7 +6,6 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
-from typing import Any
 
 from src.application.chat.dtos.chatwoot_dto import EntradaChat
 from src.application.chat.mappers.chat_mapper import (
@@ -43,7 +42,7 @@ def _o_none(valor: object) -> str | None:
     return str(valor or "") or None
 
 
-def _clave_de_envio(cuenta: str, entrada: EntradaChat, atributos: dict[str, Any], *, ya_registrada: bool) -> str:
+def _clave_de_envio(cuenta: str, entrada: EntradaChat, atributos: dict[str, object], *, ya_registrada: bool) -> str:
     """El número de conversación se repite en otra cuenta, o si se reinstala Chatwoot: ahí la distingue la fecha."""
     guardada = atributos.get(ATRIBUTO_CLAVE)
     if guardada:
@@ -103,7 +102,7 @@ class _Reciente:
     """Lo último que guardó el bot en una conversación, y los mensajes que ya atendió."""
 
     cuando: datetime
-    atributos: dict[str, Any] = field(default_factory=dict[str, Any])
+    atributos: dict[str, object] = field(default_factory=dict[str, object])
     atendidos: set[str] = field(default_factory=set[str])
 
 
@@ -140,7 +139,8 @@ class AtenderMensaje:
         reciente = self._reciente(entrada.conversacion_id)
         atributos = {**entrada.atributos, **reciente.atributos}
         estado = estado_desde_atributos(atributos)
-        if not _vio_la_repregunta(estado, estado_desde_atributos(entrada.atributos)):
+        al_escribir = estado_desde_atributos(entrada.atributos)
+        if not _vio_la_repregunta(estado, al_escribir):
             estado = estado.con(ilegible="")
         if entrada.mensaje_id in {estado.ultimo_mensaje, *reciente.atendidos}:
             return "duplicado"
@@ -153,6 +153,7 @@ class AtenderMensaje:
             linea_conocida=str(entrada.atributos.get("linea") or ""),
             con_adjunto=entrada.con_adjunto,
             ya_saludo=bool(entrada.atributos.get(ATRIBUTO_SALUDADO)),
+            vio_la_pregunta=al_escribir.paso is estado.paso,
         )
         respuesta = self._responder.responder(estado, entrada.texto, contexto)
         nuevo = respuesta.estado.con(
@@ -175,7 +176,7 @@ class AtenderMensaje:
         self._recientes = {c: r for c, r in self._recientes.items() if ahora - r.cuando < VIGENCIA_RECIENTE}
         return self._recientes.get(conversacion_id) or _Reciente(ahora)
 
-    async def _guardar(self, entrada: EntradaChat, atributos: dict[str, Any]) -> None:
+    async def _guardar(self, entrada: EntradaChat, atributos: dict[str, object]) -> None:
         await self._conversaciones.guardar_atributos(entrada.conversacion_id, atributos)
         reciente = self._reciente(entrada.conversacion_id)
         reciente.cuando = self._ahora()

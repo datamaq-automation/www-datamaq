@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging
-from typing import Any
 
 from src.domain.leads.ports import NotificationGateway
 
@@ -16,8 +15,8 @@ class CompositeNotificationGateway(NotificationGateway):
         self._logger = logger or logging.getLogger(__name__)
         self._gateways = gateways
 
-    async def notify_lead(self, lead_data: dict[str, Any]) -> dict[str, Any]:
-        results: list[dict[str, Any]] = []
+    async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
+        results: list[dict[str, object]] = []
         entregas_de_alerta: list[bool] = []  # una por canal que entregó: ¿ese canal avisa al equipo?
         for gateway in self._gateways:
             try:
@@ -38,8 +37,8 @@ class CompositeNotificationGateway(NotificationGateway):
             return {"status": "completed", "results": results}
         return {"status": "failed", "reason": "ningun_canal_de_alerta_entrego", "results": results}
 
-    async def notify_whatsapp_click(self, click_data: dict[str, Any]) -> dict[str, Any]:
-        results: list[dict[str, Any]] = []
+    async def notify_whatsapp_click(self, click_data: dict[str, object]) -> dict[str, object]:
+        results: list[dict[str, object]] = []
         for gateway in self._gateways:
             try:
                 res = await gateway.notify_whatsapp_click(click_data)
@@ -52,8 +51,8 @@ class CompositeNotificationGateway(NotificationGateway):
                 )
         return {"status": "completed", "results": results}
 
-    async def notify_direct_contact(self, contact_data: dict[str, Any]) -> dict[str, Any]:
-        results: list[dict[str, Any]] = []
+    async def notify_direct_contact(self, contact_data: dict[str, object]) -> dict[str, object]:
+        results: list[dict[str, object]] = []
         for gateway in self._gateways:
             try:
                 res = await gateway.notify_direct_contact(contact_data)

@@ -1,9 +1,9 @@
 """tests/e2e/test_tracking_entorno.py — Guard de desarrollo y orden de contacto directo.
 
-Cubre dos pendientes de docs/ga4-sin-eventos-lead-oct2026.md:
-- Pendiente 3: no se inyectan IDs de GA4, Ads ni Clarity en DEBUG, y los scripts de terceros
+Cubre dos pendientes de la investigación de GA4 de octubre de 2026:
+- No se inyectan IDs de GA4, Ads ni Clarity en DEBUG, y los scripts de terceros
   no se cargan en localhost / 127.0.0.1 (así el tráfico de desarrollo no contamina las propiedades).
-- Pendiente 4: los enlaces mailto: de EmailProtector existen antes de que se engancha el listener
+- Los enlaces mailto: de EmailProtector existen antes de que se engancha el listener
   de DirectContactTracker. Es un orden de inicialización, y estos tests lo fijan.
 """
 
@@ -13,11 +13,11 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.ctx_sitio import contexto_home
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 TPS_JS = REPO_ROOT / "static/js/medicion/arranque.js"
@@ -48,7 +48,7 @@ async def test_debug_no_inyecta_ids_de_terceros(monkeypatch: pytest.MonkeyPatch)
 async def test_produccion_inyecta_ids_de_terceros(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     monkeypatch.setattr(config, "DEBUG", False)
     monkeypatch.setattr(config, "GOOGLE_ANALYTICS_ID", GA_ID_PRUEBA)
-    service = DataService(data_dir=config.DATA_DIR)
+    service = crear_data_service(data_dir=config.DATA_DIR)
     plantilla, ctx = contexto_home(service.get_contenido(), service)
     destino = ruta_archivo_publico("/", public_dir=tmp_path)
     destino.write_text(renderizar(plantilla, ctx), encoding="utf-8")

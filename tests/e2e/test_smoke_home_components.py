@@ -136,9 +136,9 @@ async def test_casos_detail_renders_all_fields():
 @pytest.mark.asyncio
 async def test_all_casos_pages_render():
     """Verifica que todos los casos listados renderizan sin error."""
-    from src.application.content.use_cases.data_service import DataService
+    from src.infrastructure.composicion.content import crear_data_service
 
-    service = DataService()
+    service = crear_data_service()
     casos = service.get_casos()
 
     transport = ASGITransport(app=app)

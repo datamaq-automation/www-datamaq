@@ -6,7 +6,6 @@ import logging
 import re
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import asdict, dataclass
-from typing import Any
 
 import httpx
 
@@ -53,7 +52,7 @@ class Envio:
     """Resultado de un envío: la sesión puede ser nueva y hay que recordarla."""
 
     sesion: SesionChat
-    mensaje: dict[str, Any] | None
+    mensaje: dict[str, object] | None
 
 
 def _no_lo_proceso(exc: Exception) -> bool:
@@ -155,7 +154,7 @@ class ChatWebController:
             sesion, origen, puede_iniciar, lambda s: self._bandeja.enviar_archivo(s, archivo), self._plazo_archivo
         )
 
-    async def mensajes(self, sesion: SesionChat | None, *, completo: bool = False) -> list[dict[str, Any]]:
+    async def mensajes(self, sesion: SesionChat | None, *, completo: bool = False) -> list[dict[str, object]]:
         if sesion is None:
             return []
         try:

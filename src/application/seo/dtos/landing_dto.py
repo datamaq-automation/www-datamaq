@@ -45,10 +45,9 @@ class LandingWhatsappModel(BaseModel):
     evento_etiqueta: str
 
 
-class LandingFormModel(BaseModel):
-    title: str
-    subtitle: str
-    cta_button: str = "Solicitar Diagnóstico Express"
+class FormularioModel(BaseModel):
+    """Lo que una página puede cambiar del formulario de una pantalla. Vacío: se usa el texto general."""
+
     empresa_placeholder: str | None = None
     maquinas_label: str | None = None
     maquinas: list[str] = Field(default_factory=list[str])
@@ -64,6 +63,14 @@ class LandingFormModel(BaseModel):
     ocultos: dict[str, str] = Field(default_factory=dict[str, str])
     whatsapp: LandingWhatsappModel | None = None
     nota: str | None = None
+    distribuidoras: list[str] = Field(default_factory=list[str])
+    """Selectores de distribuidora y tarifa (GuiaFormularioModel)."""
+
+
+class LandingFormModel(FormularioModel):
+    title: str
+    subtitle: str
+    cta_button: str = "Solicitar Diagnóstico Express"
 
 
 class LandingProofItemModel(BaseModel):
@@ -76,6 +83,14 @@ class LandingPillModel(BaseModel):
 
     icon: str
     label: str
+
+
+class LandingAliadosModel(BaseModel):
+    """Bloque para quien contrata el trabajo para un cliente suyo (consultores, vendedores de equipos)."""
+
+    titulo: str
+    texto: str
+    boton: str
 
 
 class LandingCampaignModel(BaseModel):
@@ -105,6 +120,8 @@ class LandingCampaignModel(BaseModel):
     """Título de la sección de servicios. Si falta, la sección no se muestra."""
     beneficios_bajada: str | None = None
     """Bajada de la sección de servicios."""
+    aliados: LandingAliadosModel | None = None
+    """Si falta, el bloque no se muestra."""
     pasos_titulo: str | None = None
     """Título de la sección de pasos del trabajo. Si falta, la sección no se muestra."""
     pasos: list[LandingBenefitModel] = Field(default_factory=list[LandingBenefitModel])

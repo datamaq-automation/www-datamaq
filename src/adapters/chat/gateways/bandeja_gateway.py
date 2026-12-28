@@ -32,15 +32,17 @@ def _nombre_de(url: str) -> str:
     return httpx.URL(url).path.rsplit("/", 1)[-1] or "archivo"
 
 
-def leer_mensaje(datos: dict[str, Any]) -> MensajeVisible | None:
+def leer_mensaje(
+    datos: dict[str, Any],  # any-justified: JSON de Chatwoot, _formato_esperado() lo comprueba
+) -> MensajeVisible | None:
     """Solo los campos que se muestran: el resto (remitente, atributos internos) no sale del servidor."""
     autor = _VISIBLES.get(datos.get("message_type", -1))
     # Chatwoot ya no manda las notas privadas a la bandeja pública: que un cambio suyo no las muestre.
     if autor is None or datos.get("private"):
         return None
-    atributos = cast("dict[str, Any]", datos.get("content_attributes") or {})
-    items = cast("list[dict[str, Any]]", atributos.get("items") or [])
-    adjuntos = cast("list[dict[str, Any]]", datos.get("attachments") or [])
+    atributos = cast("dict[str, object]", datos.get("content_attributes") or {})
+    items = cast("list[dict[str, object]]", atributos.get("items") or [])
+    adjuntos = cast("list[dict[str, object]]", datos.get("attachments") or [])
     urls = [str(a["data_url"]) for a in adjuntos if str(a.get("data_url") or "").startswith("http")]
     return MensajeVisible(
         id=int(datos["id"]),
@@ -62,7 +64,9 @@ def _formato_esperado() -> Generator[None]:
         raise httpx.DecodingError("respuesta inesperada") from None
 
 
-def _confirmado(datos: Any) -> MensajeVisible | None:
+def _confirmado(
+    datos: Any,  # any-justified: JSON de Chatwoot, _formato_esperado() lo comprueba
+) -> MensajeVisible | None:
     """Sin número de mensaje no hay confirmación: decir «enviado» sería perderlo."""
     with _formato_esperado():
         int(datos["id"])
@@ -86,7 +90,13 @@ class BandejaGateway:
         self._timeout = timeout
         self._transporte = transporte
 
-    async def _pedir(self, operacion: str, metodo: str, ruta: str, **opciones: Any) -> Any:
+    async def _pedir(
+        self,
+        operacion: str,
+        metodo: str,
+        ruta: str,
+        **opciones: Any,  # any-justified: argumentos de httpx.request
+    ) -> Any:  # any-justified: JSON de Chatwoot
         try:
             async with httpx.AsyncClient(timeout=self._timeout, transport=self._transporte) as cliente:
                 respuesta = await cliente.request(metodo, f"{self._base}{ruta}", **opciones)
@@ -137,7 +147,7 @@ class BandejaGateway:
     ) -> list[MensajeVisible]:
         """Del más viejo al más nuevo: la última página o, con `completo`, hasta PAGINAS_MAXIMAS. Si `plazo` vence, lo que se alcanzó a leer."""
         limite = asyncio.get_running_loop().time() + plazo
-        crudos: list[dict[str, Any]] = []
+        crudos: list[dict[str, object]] = []
         for _ in range(PAGINAS_MAXIMAS if completo else 1):
             antes = {"before": crudos[0]["id"]} if crudos else {}
             try:
@@ -149,7 +159,7 @@ class BandejaGateway:
                 break
             if not isinstance(leido, list):
                 raise httpx.DecodingError("respuesta inesperada")
-            pagina = cast("list[dict[str, Any]]", leido)
+            pagina = cast("list[dict[str, object]]", leido)
             crudos = pagina + crudos
             if len(pagina) < POR_PAGINA:
                 break

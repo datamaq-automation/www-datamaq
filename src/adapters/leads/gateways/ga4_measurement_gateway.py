@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging
-from typing import Any
 
 import httpx
 
@@ -12,11 +11,17 @@ from src.domain.leads.ports import NotificationGateway
 CONSENTIMIENTO_ACEPTADO = "accepted"
 
 
-def _omitido_sin_consentimiento(data: dict[str, Any]) -> dict[str, Any] | None:
+def _omitido_sin_consentimiento(data: dict[str, object]) -> dict[str, object] | None:
     """Fail-closed: sin consentimiento explícito del visitante no se envía nada a Google."""
     if data.get("cookie_consent") == CONSENTIMIENTO_ACEPTADO:
         return None
     return {"status": "skipped", "channel": "ga4_measurement_protocol", "reason": "sin_consentimiento"}
+
+
+def _campania(data: dict[str, object]) -> dict[str, object]:
+    """Parámetros de campaña, solo los que llegaron con dato."""
+    parametros = {"campaign": data.get("utm_campaign"), "gclid": data.get("gclid")}
+    return {nombre: valor for nombre, valor in parametros.items() if valor}
 
 
 class GA4MeasurementGateway(NotificationGateway):
@@ -42,13 +47,13 @@ class GA4MeasurementGateway(NotificationGateway):
         self._timeout = timeout
         self._endpoint = f"https://www.google-analytics.com/mp/collect?measurement_id={self._measurement_id}&api_secret={self._api_secret}"
 
-    async def notify_lead(self, lead_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
         """Envía el evento generate_lead a GA4 del lado del servidor."""
         if omitido := _omitido_sin_consentimiento(lead_data):
             return omitido
         client_id = lead_data.get("client_id") or "555.datamaq_server"
 
-        event_params: dict[str, Any] = {
+        event_params: dict[str, object] = {
             "lead_source": lead_data.get("lead_source") or "formulario_contacto",
             "traffic_source": lead_data.get("traffic_source") or "direct",
             "page_location": lead_data.get("page_location") or self._base_url,
@@ -58,12 +63,9 @@ class GA4MeasurementGateway(NotificationGateway):
             # los reportes de GA4 no cuenten cada lead dos veces.
             "tracking_source": "server_side_backup",
         }
-        if lead_data.get("utm_campaign"):
-            event_params["campaign"] = lead_data.get("utm_campaign")
-        if lead_data.get("gclid"):
-            event_params["gclid"] = lead_data.get("gclid")
+        event_params.update(_campania(lead_data))
 
-        payload: dict[str, Any] = {
+        payload: dict[str, object] = {
             "client_id": client_id,
             "events": [
                 {
@@ -98,12 +100,12 @@ class GA4MeasurementGateway(NotificationGateway):
                 self._logger.warning("[GA4MeasurementGateway] Error no bloqueante al enviar a GA4: %s", e)
                 return {"status": "error", "channel": "ga4_measurement_protocol", "error": str(e)}
 
-    async def notify_whatsapp_click(self, click_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_whatsapp_click(self, click_data: dict[str, object]) -> dict[str, object]:
         """Envía el evento whatsapp_click a GA4 del lado del servidor."""
         if omitido := _omitido_sin_consentimiento(click_data):
             return omitido
         client_id = "555.datamaq_server"
-        event_params: dict[str, Any] = {
+        event_params: dict[str, object] = {
             "event_category": "engagement",
             "event_label": click_data.get("element") or "whatsapp_cta",
             "page_location": click_data.get("page_location") or self._base_url,
@@ -113,12 +115,9 @@ class GA4MeasurementGateway(NotificationGateway):
             # para no duplicar/contaminar el conteo real por fuente en GA4.
             "tracking_source": "server_side_backup",
         }
-        if click_data.get("utm_campaign"):
-            event_params["campaign"] = click_data.get("utm_campaign")
-        if click_data.get("gclid"):
-            event_params["gclid"] = click_data.get("gclid")
+        event_params.update(_campania(click_data))
 
-        payload: dict[str, Any] = {
+        payload: dict[str, object] = {
             "client_id": client_id,
             "events": [
                 {

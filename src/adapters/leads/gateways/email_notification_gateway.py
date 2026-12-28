@@ -5,7 +5,6 @@ import asyncio
 import logging
 import smtplib
 from email.message import EmailMessage
-from typing import Any
 
 from src.domain.leads.ports import NotificationGateway
 from src.domain.leads.value_objects import para_whatsapp
@@ -13,7 +12,7 @@ from src.domain.leads.value_objects import para_whatsapp
 _VALORES_NO_INFORMADOS = frozenset({"No proporcionado", "No proporcionada", "No especificado", "No especificada"})
 
 
-def _valor_informado(valor: Any, extras_ignorados: frozenset[str] = frozenset()) -> str | None:
+def _valor_informado(valor: object, extras_ignorados: frozenset[str] = frozenset()) -> str | None:
     """Devuelve el texto limpio si representa un dato real; None si está vacío o es placeholder."""
     if valor is None:
         return None
@@ -23,7 +22,7 @@ def _valor_informado(valor: Any, extras_ignorados: frozenset[str] = frozenset())
     return texto
 
 
-def _asunto_lead(lead_data: dict[str, Any]) -> tuple[str, str | None]:
+def _asunto_lead(lead_data: dict[str, object]) -> tuple[str, str | None]:
     """Construye el asunto del correo y el valor opcional del header X-Lead-ID."""
     lead_id = lead_data.get("lead_id")
     name = str(lead_data.get("name", "Sin nombre"))
@@ -36,14 +35,14 @@ def _asunto_lead(lead_data: dict[str, Any]) -> tuple[str, str | None]:
     return f"[Lead #{str(lead_id)[:8]}] {subject_entity}{subject_service}", str(lead_id)
 
 
-def _agregar_campos(lines: list[str], pares: tuple[tuple[str, Any, frozenset[str]], ...]) -> None:
+def _agregar_campos(lines: list[str], pares: tuple[tuple[str, object, frozenset[str]], ...]) -> None:
     for etiqueta, bruto, extras in pares:
         valor = _valor_informado(bruto, extras)
         if valor:
             lines.append(f"{etiqueta}: {valor}")
 
 
-def _cuerpo_lead(lead_data: dict[str, Any], base_url: str) -> str:
+def _cuerpo_lead(lead_data: dict[str, object], base_url: str) -> str:
     """Formatea el cuerpo de texto plano con los datos informados del lead."""
     origin_host = base_url.replace("https://", "").replace("http://", "").rstrip("/")
     lines: list[str] = [f"Nuevo lead B2B recibido desde {origin_host}", ""]
@@ -86,7 +85,7 @@ def _cuerpo_lead(lead_data: dict[str, Any], base_url: str) -> str:
 
 
 def _construir_mensaje_lead(
-    lead_data: dict[str, Any],
+    lead_data: dict[str, object],
     username: str,
     to_email: str,
     base_url: str,
@@ -129,7 +128,7 @@ class EmailNotificationGateway(NotificationGateway):
         self._password = password
         self._to_email = to_email
 
-    async def notify_lead(self, lead_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
         self._logger.info("[EmailNotificationGateway] Enviando notificación de lead a %s", self._to_email)
         msg = _construir_mensaje_lead(lead_data, self._username, self._to_email, self._base_url)
         loop = asyncio.get_running_loop()
@@ -150,7 +149,7 @@ class EmailNotificationGateway(NotificationGateway):
         msg.set_content(cuerpo)
         await asyncio.get_running_loop().run_in_executor(None, self._send_email, msg)
 
-    async def notify_whatsapp_click(self, click_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_whatsapp_click(self, click_data: dict[str, object]) -> dict[str, object]:
         """Los clics en WhatsApp no generan envío de correo electrónico."""
         return {"status": "skipped", "reason": "email_not_sent_for_clicks"}
 
@@ -167,11 +166,11 @@ class ConsoleNotificationGateway(NotificationGateway):
     def __init__(self, logger: logging.Logger | None = None) -> None:
         self._logger = logger or logging.getLogger(__name__)
 
-    async def notify_lead(self, lead_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
         self._logger.info("[ConsoleNotificationGateway] Lead recibido en modo local: %s", lead_data.get("name"))
         return {"status": "simulated", "to": "console"}
 
-    async def notify_whatsapp_click(self, click_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_whatsapp_click(self, click_data: dict[str, object]) -> dict[str, object]:
         self._logger.info(
             "[ConsoleNotificationGateway] Clic WhatsApp recibido en modo local: %s", click_data.get("element")
         )

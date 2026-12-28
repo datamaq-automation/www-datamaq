@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 def canonical_url(request_url: Any, force_https: bool = True, strip_query: bool = True) -> str:

@@ -18,9 +18,9 @@ from src.application.content.dtos.content_dto import (
     FooterModel,
     LegalPagesModel,
 )
-from src.application.content.use_cases.data_service import DataService
 from src.application.lms.dtos.course_dto import CourseModel
 from src.application.seo.dtos.seo_dto import LandingContentModel, SeoModel, TarjetasOgModel
+from src.infrastructure.composicion.content import crear_data_service
 
 
 def get_default_value_for_type(type_name: str) -> Any:
@@ -173,7 +173,7 @@ def run_validation(data_dir: str, fix_mode: bool) -> bool:
     for src in faltantes:
         print(f"❌ Foto de un caso que no existe: {src}")
     failures = len(faltantes)
-    service = DataService(data_dir=data_dir)
+    service = crear_data_service(data_dir=data_dir)
 
     for path, model_cls in targets:
         if not os.path.exists(path):

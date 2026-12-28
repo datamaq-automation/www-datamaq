@@ -13,9 +13,10 @@ from src.adapters.seo.presenters.presentador import (
     seo_de_plantilla,
 )
 from src.application.content.dtos.content_dto import ContenidoModel
+from src.application.content.dtos.datos_dto import Geografia
 from src.application.content.use_cases.data_service import DataService
 from src.application.seo.dtos.seo_dto import LandingContentModel, PlantillasGeoModel
-from src.infrastructure.plantillas.ctx_sitio import canonica_ruta
+from src.infrastructure.plantillas.ctx_sitio import PARTES_DE_INDEX, canonica_ruta
 
 CAMPANIA_FOCO = "electronica-industrial-grafica-papelera"
 
@@ -43,6 +44,7 @@ def contexto_industria(
         og_image=presented["seo"]["og_image"],
     )
     context: dict[str, Any] = {
+        **PARTES_DE_INDEX,
         "brand": brand_data,
         "content": content_data,
         "servicios": content_data["services"]["cards"],
@@ -68,7 +70,7 @@ def contexto_industria(
 def contexto_provincia(
     contenido: ContenidoModel,
     service: DataService,
-    geografia: dict[str, Any],
+    geografia: Geografia,
     plantillas_geo: PlantillasGeoModel,
     provincia: str,
 ) -> tuple[str, dict[str, Any]]:
@@ -97,6 +99,7 @@ def contexto_provincia(
         og_image=presented["seo"]["og_image"],
     )
     return "index.html", {
+        **PARTES_DE_INDEX,
         "brand": brand_data,
         "content": presented["content"],
         "seo": seo,
@@ -115,7 +118,7 @@ def contexto_provincia(
 def contexto_municipio(
     contenido: ContenidoModel,
     service: DataService,
-    geografia: dict[str, Any],
+    geografia: Geografia,
     plantillas_geo: PlantillasGeoModel,
     provincia: str,
     municipio: str,
@@ -145,6 +148,7 @@ def contexto_municipio(
         og_image=presented["seo"]["og_image"],
     )
     return "index.html", {
+        **PARTES_DE_INDEX,
         "brand": brand_data,
         "content": presented["content"],
         "seo": seo,
@@ -165,7 +169,7 @@ def contexto_municipio(
 def contexto_localidad(
     contenido: ContenidoModel,
     service: DataService,
-    geografia: dict[str, Any],
+    geografia: Geografia,
     plantillas_geo: PlantillasGeoModel,
     landing_content: LandingContentModel,
     provincia: str,

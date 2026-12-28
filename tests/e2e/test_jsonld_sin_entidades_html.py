@@ -15,7 +15,7 @@ import re
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 
 _ENTIDAD = re.compile(r"&(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);")
@@ -27,7 +27,7 @@ async def test_ningun_bloque_ld_json_tiene_entidades_html_y_todos_parsean() -> N
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
         locs: list[str] = re.findall(r"<loc>https://datamaq\.com\.ar(.*?)</loc>", (await ac.get("/sitemap.xml")).text)
         rutas = [loc or "/" for loc in locs]
-        rutas += [f"/cursos/{c.slug}" for c in DataService().get_cursos() if c.academic_only]
+        rutas += [f"/cursos/{c.slug}" for c in crear_data_service().get_cursos() if c.academic_only]
         rutas += ["/cursos/instructor/agustin-bustos"]
         for ruta in rutas:
             html = (await ac.get(ruta)).text

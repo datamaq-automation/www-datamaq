@@ -18,3 +18,9 @@ class ValidationError(DomainError):
     """Lanzada cuando fallan las invariantes de dominio."""
 
     pass
+
+
+class DatosIlegiblesError(DomainError, ValueError):
+    """Lanzada cuando un archivo de data/ no se puede interpretar."""
+
+    pass
