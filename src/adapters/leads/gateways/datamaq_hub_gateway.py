@@ -54,9 +54,9 @@ class DatamaqHubGateway(NotificationGateway):
         nombre = str(lead_data.get("name") or "").strip()
         if len(nombre) < 2:
             self._logger.warning(
-                "[DatamaqHubGateway] Lead sin nombre utilizable (%r): el hub exige al menos "
+                "[DatamaqHubGateway] Consulta %s sin nombre utilizable: el hub exige al menos "
                 "2 caracteres. Se omite la inyección.",
-                nombre,
+                lead_data.get("lead_id"),
             )
             return {"status": "skipped", "channel": "datamaq_hub", "reason": "nombre_invalido"}
 
@@ -70,11 +70,13 @@ class DatamaqHubGateway(NotificationGateway):
                     return {"status": "sent", "channel": "datamaq_hub", "status_code": response.status_code}
                 else:
                     self._logger.error(
-                        "[DatamaqHubGateway] Datamaq Hub rechazó el lead con status=%s: %s",
+                        # Sin el cuerpo: una respuesta de validación puede repetir los datos de la consulta.
+                        "[DatamaqHubGateway] Datamaq Hub rechazó el lead con status=%s",
                         response.status_code,
-                        response.text,
                     )
                     return {"status": "failed", "channel": "datamaq_hub", "status_code": response.status_code}
             except Exception as e:
-                self._logger.warning("[DatamaqHubGateway] Error no bloqueante al comunicar con Datamaq Hub: %s", e)
-                return {"status": "error", "channel": "datamaq_hub", "error": str(e)}
+                self._logger.warning(
+                    "[DatamaqHubGateway] Error no bloqueante al comunicar con Datamaq Hub: %s", type(e).__name__
+                )
+                return {"status": "error", "channel": "datamaq_hub", "error": type(e).__name__}

@@ -38,9 +38,19 @@ Staging: `.github/workflows/deploy-staging.yml` corre con cada push a `develop`.
 
 ## Qué necesita al dueño
 
-- PR y merge a `main`, y el despliegue, que sale del botón «CD Deploy» de GitHub. DevOps queda como respaldo.
-- Textos comerciales y legales, precios y gastos.
-- `.env`, credenciales, la VPS, borrar datos y force push. No ejecutes `scripts/deploy-server.sh`. En la VPS, git corre como `datamaq`, nunca como `root`.
+Permiso permanente del dueño (2026-12-28), hasta que lo retire por escrito. «Verificado» quiere decir que la sesión `0-datamaq-orquestador` revisó ese commit.
+
+- **Sin preguntar:** integrar en `develop` y desplegar en staging, con los controles en verde y el commit verificado. Si algo falla, volvé a la versión anterior y avisá.
+- **Sin preguntar:** abrir un PR a `main`.
+- **Sin preguntar, solo si el despliegue queda esperando la aprobación del dueño en GitHub:** integrar a `main`, etiquetar y lanzar «CD Deploy» de un release verificado. Antes, comprobá que el entorno `production` siga exigiendo esa aprobación; si no la exige, no lo lances.
+- **La aprobación en GitHub la da solo el dueño.** Ninguna sesión la da, aunque `gh` tenga permiso para hacerlo.
+
+Necesita la confirmación del dueño en la sesión que ejecuta:
+
+- Borrar, y cambiar claves o archivos `.env`.
+- Tocar datos o servicios de producción fuera de ese despliegue. DevOps queda como respaldo.
+- Gastar, y publicar textos comerciales o legales nuevos, incluidos los precios.
+- La VPS y force push. No ejecutes `scripts/deploy-server.sh`. En la VPS, git corre como `datamaq`, nunca como `root`.
 
 ## Consultas y privacidad
 

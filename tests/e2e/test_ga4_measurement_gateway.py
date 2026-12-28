@@ -59,7 +59,7 @@ async def test_ga4_measurement_gateway_network_error():
     with patch("httpx.AsyncClient.post", side_effect=Exception("Connection refused")):
         result = await gateway.notify_lead(lead_data)
         assert result["status"] == "error"
-        assert "Connection refused" in result["error"]
+        assert result["error"] == "Exception"
 
 
 @pytest.mark.asyncio

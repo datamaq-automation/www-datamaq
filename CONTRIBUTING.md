@@ -7,7 +7,7 @@ Este repo sigue **Git Flow simplificado** con tres ambientes:
 | Rama | Ambiente | Quién la despliega |
 |---|---|---|
 | `develop` | Staging `https://www-dev.datamaq.com.ar` (no público, sin analítica, `noindex`) | `deploy-staging.yml`, **automático** con cada push a `develop` (el merge de un PR incluido; PR #9) y también a mano (`workflow_dispatch`) |
-| `main` | Producción `https://datamaq.com.ar` | El dueño, con los botones de GitHub (`deploy.yml`, solo `workflow_dispatch`); DevOps como respaldo. Ver «Release a producción» |
+| `main` | Producción `https://datamaq.com.ar` | `deploy.yml`, solo `workflow_dispatch`, con la aprobación del dueño en GitHub; DevOps como respaldo. Ver «Release a producción» |
 
 Decisiones: `decisions/2026-10-21_www-develop-y-staging-www-dev.md` y `decisions/2026-10-27_ci-solo-en-pr-a-main.md` (repo padre).
 
@@ -25,7 +25,7 @@ Decisiones: `decisions/2026-10-21_www-develop-y-staging-www-dev.md` y `decisions
       git rev-parse --short develop
       ```
    Recién con el SHA verificado se pide la aprobación.
-5. **Release a `main`** lo autoriza el dueño. El PR a `main` **sale de una rama temporal `release/AAAA-MM-DD` creada desde `develop`, nunca desde `develop`**: el repo borra la rama de origen al mergear y así se llegó a borrar `develop`. Decisión: `decisions/2026-12-11_release-desde-rama-release.md` (repo padre).
+5. **Release a `main`**: qué puede hacer una sesión sin preguntar está en `AGENTS.md`, «Qué necesita al dueño». El PR a `main` **sale de una rama temporal `release/AAAA-MM-DD` creada desde `develop`, nunca desde `develop`**: el repo borra la rama de origen al mergear y así se llegó a borrar `develop`. Decisión: `decisions/2026-12-11_release-desde-rama-release.md` (repo padre).
 
    ```bash
    git fetch origin
@@ -34,7 +34,7 @@ Decisiones: `decisions/2026-10-21_www-develop-y-staging-www-dev.md` y `decisions
    gh pr create --base main --head release/AAAA-MM-DD
    ```
 
-   Si el release necesita un arreglo, va a `develop` por su PR y se vuelve a crear la rama. En el cuerpo del PR, la política CI-8 puede pedir `Tamaño justificado: <motivo>` y, si el release junta tooling y producto, `Capas justificadas: <motivo>`. El PR dispara CI (`ci-pr.yml`) y se mergea solo en verde. Ese merge **no** despliega: el deploy a producción lo lanza el dueño desde GitHub (ver «Release a producción»).
+   Si el release necesita un arreglo, va a `develop` por su PR y se vuelve a crear la rama. En el cuerpo del PR, la política CI-8 puede pedir `Tamaño justificado: <motivo>` y, si el release junta tooling y producto, `Capas justificadas: <motivo>`. El PR dispara CI (`ci-pr.yml`) y se mergea solo en verde. Ese merge **no** despliega: el deploy a producción espera la aprobación del dueño en GitHub (ver «Release a producción»).
 
 Reglas:
 - No hacer `force push` a `develop` ni a `main`.
@@ -43,7 +43,7 @@ Reglas:
 
 ## Release a producción
 
-Producción sale de **tres botones de GitHub, todos del dueño**. Decisión: `decisions/2026-12-14_release-www-desde-boton-de-github.md` (repo padre), que modifica `decisions/2026-11-21_deploys-manuales-por-devops.md` para este repo.
+Producción sale de **tres pasos en GitHub**. Los dos primeros los da el dueño, o una sesión con el permiso permanente de `AGENTS.md`; **el tercero, solo el dueño**. Decisión: `decisions/2026-12-14_release-www-desde-boton-de-github.md` (repo padre), que modifica `decisions/2026-11-21_deploys-manuales-por-devops.md` para este repo.
 
 1. **Merge** del PR `release/AAAA-MM-DD` → `main`, con el CI del PR en verde (`gh pr checks`). La rama de release la crea una sesión desde `develop` actualizado (ver el paso 5 del flujo).
 2. **Actions → «CD Deploy» → Run workflow**, eligiendo `main`. Desde otra rama, el job `deploy` corta antes de tocar el VPS.
