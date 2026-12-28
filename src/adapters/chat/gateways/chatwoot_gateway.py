@@ -35,6 +35,13 @@ def _leer(datos: Any) -> ConversacionLeida:
         raise httpx.DecodingError("respuesta inesperada") from None
 
 
+def _leer_etiquetas(respuesta: httpx.Response) -> list[str]:
+    try:
+        return [str(etiqueta) for etiqueta in cast("list[Any]", respuesta.json()["payload"])]
+    except (KeyError, TypeError, ValueError):
+        raise httpx.DecodingError("respuesta inesperada") from None
+
+
 class ChatwootGateway(ConversacionesGateway):
     """Un bot puede enviar mensajes, cambiar el estado, guardar atributos y etiquetar; no puede editar contactos."""
 
@@ -115,10 +122,19 @@ class ChatwootGateway(ConversacionesGateway):
         # `merge` conserva los atributos que puso el widget (pagina_origen, utm_campaign, localidad).
         await self._post(conversacion_id, "custom_attributes", {"custom_attributes": atributos, "merge": True})
 
+    async def _sumar_etiquetas(self, conversacion_id: int, nuevas: list[str]) -> None:
+        """Chatwoot reemplaza la lista entera. Si no se pudo leer no se guarda: borraría las que puso una persona."""
+        url = f"{self._base}/{conversacion_id}/labels"
+        respuesta = await self._pedir(conversacion_id, "labels", lambda cliente: cliente.get(url))
+        puestas = _leer_etiquetas(respuesta)
+        todas = list(dict.fromkeys([*puestas, *nuevas]))
+        if todas != puestas:
+            await self._post(conversacion_id, "labels", {"labels": todas})
+
     async def derivar(self, conversacion_id: int, etiquetas: list[str], prioridad: Prioridad | None = None) -> None:
         if etiquetas:
             try:
-                await self._post(conversacion_id, "labels", {"labels": etiquetas})
+                await self._sumar_etiquetas(conversacion_id, etiquetas)
             except httpx.HTTPError:
                 # La etiqueta la crea DevOps: si falta, igual se pasa a una persona (ya quedó registrado arriba).
                 self._logger.warning(
