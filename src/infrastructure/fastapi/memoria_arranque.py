@@ -1,9 +1,9 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 """src/infrastructure/fastapi/memoria_arranque.py — Aparta de la limpieza de memoria lo cargado al arrancar.
 
 Una limpieza completa recorre todos los objetos vivos, y casi todos son módulos, rutas y modelos que duran lo mismo que
 el proceso. Si parte de ellos está en swap, el recorrido los trae del disco con el sitio detenido.
 """
-# SPDX-License-Identifier: AGPL-3.0-or-later
 
 import gc
 import logging
