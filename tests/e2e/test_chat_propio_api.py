@@ -13,7 +13,7 @@ from src.adapters.chat.gateways.bandeja_gateway import BandejaGateway
 from src.infrastructure.composicion.chat import crear_chat_web
 from src.infrastructure.fastapi import middleware
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from tests.e2e.chatwoot_falso import ChatwootFalso
 
 MENSAJES = "/api/chat/mensajes"

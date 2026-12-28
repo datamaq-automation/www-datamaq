@@ -14,7 +14,7 @@ from httpx import ASGITransport, AsyncClient  # type: ignore
 
 from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 ORG_ID = f"{config.BASE_URL.rstrip('/')}/#organization"
 GEO = crear_data_service().get_geografia()

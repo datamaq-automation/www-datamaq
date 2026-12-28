@@ -6,7 +6,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import TypedDict
 
 _LOG_CERO = -1e18
 _VAR_MIN = 1e-6
@@ -166,7 +166,21 @@ class PrediccionHMM:
     confianza: float
 
 
-def _modelo_a_dict(modelo: ModeloHMM) -> dict[str, Any]:
+class EstadoGuardado(TypedDict):
+    nombre: str
+    medias: list[float]
+    varianzas: list[float]
+
+
+class ModeloGuardado(TypedDict):
+    """Un modelo entrenado, tal como se guarda en JSON."""
+
+    estados: list[EstadoGuardado]
+    inicial: dict[str, float]
+    transicion: dict[str, dict[str, float]]
+
+
+def _modelo_a_dict(modelo: ModeloHMM) -> ModeloGuardado:
     return {
         "estados": [
             {"nombre": e.nombre, "medias": list(e.medias), "varianzas": list(e.varianzas)} for e in modelo.estados
@@ -176,7 +190,7 @@ def _modelo_a_dict(modelo: ModeloHMM) -> dict[str, Any]:
     }
 
 
-def _modelo_desde_dict(datos: Mapping[str, Any]) -> ModeloHMM:
+def _modelo_desde_dict(datos: ModeloGuardado) -> ModeloHMM:
     estados = tuple(
         EstadoGaussiano(
             str(e["nombre"]),
@@ -213,9 +227,9 @@ class ClasificadorHMM:
         suma = sum(pesos.values())
         return PrediccionHMM(etiqueta=mejor, confianza=pesos[mejor] / suma if suma else 1.0)
 
-    def a_dict(self) -> dict[str, Any]:
+    def a_dict(self) -> dict[str, ModeloGuardado]:
         return {k: _modelo_a_dict(m) for k, m in self.modelos.items()}
 
     @classmethod
-    def desde_dict(cls, datos: Mapping[str, Any]) -> ClasificadorHMM:
+    def desde_dict(cls, datos: Mapping[str, ModeloGuardado]) -> ClasificadorHMM:
         return cls({str(k): _modelo_desde_dict(v) for k, v in datos.items()})

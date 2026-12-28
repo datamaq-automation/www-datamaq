@@ -6,7 +6,7 @@ from pathlib import Path
 from src.adapters.content.gateways.markdown_html import MarkdownHtmlGateway
 from src.adapters.content.gateways.yaml_datos import YamlDatosGateway
 from src.application.content.use_cases.data_service import DataService
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 def crear_data_service(data_dir: str | Path | None = None) -> DataService:

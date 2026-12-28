@@ -16,7 +16,7 @@ import argparse
 import asyncio
 
 from src.infrastructure.composicion.leads import cerrar_persistencia, crear_anonimizar_leads
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)

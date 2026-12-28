@@ -8,7 +8,7 @@ from alembic import context
 from src.infrastructure.persistence.models.chat import ChatEsperaModel
 from src.infrastructure.persistence.models.leads import Base
 from src.infrastructure.persistence.models.precios import PrecioVentaModel
-from src.infrastructure.settings import config as app_config
+from src.infrastructure.settings.config import config as app_config
 
 # Objeto de configuración de Alembic
 config = context.config

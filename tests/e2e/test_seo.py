@@ -336,7 +336,7 @@ async def test_json_ld_cursos_and_breadcrumbs():
         assert "Pasos para desarrollar un programa" in breadcrumbs_lesson["itemListElement"][2]["name"]
 
 
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 @pytest.mark.asyncio  # type: ignore
@@ -672,7 +672,7 @@ def _nodos_json_ld(bloques: list[Any]) -> list[dict[str, Any]]:
 @pytest.mark.parametrize("ruta", ["/", "/guias", "/buenos-aires/escobar/garin", "/industria/grafica"])
 async def test_organizacion_json_ld_con_id_y_url_del_sitio(ruta: str) -> None:
     """La organización tiene un @id estable y su url es el home, no el canonical de cada página."""
-    from src.infrastructure.settings import config
+    from src.infrastructure.settings.config import config
 
     raiz = config.BASE_URL.rstrip("/")
     transport = ASGITransport(app=app)
@@ -701,7 +701,7 @@ async def test_home_geo_y_entidad_de_negocio_consistentes() -> None:
 @pytest.mark.asyncio
 async def test_sin_preconnect_a_origenes_que_la_pagina_no_usa_al_cargar(monkeypatch: pytest.MonkeyPatch) -> None:
     """Core Web Vitals: no hay preconnect a Google Fonts (sin @font-face) ni a tags que esperan el consentimiento."""
-    from src.infrastructure.settings import config as cfg
+    from src.infrastructure.settings.config import config as cfg
 
     monkeypatch.setattr(cfg, "GOOGLE_ANALYTICS_ID", "G-TEST")
     monkeypatch.setattr(cfg, "GOOGLE_ADS_ID", "AW-TEST")

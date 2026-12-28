@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from src.infrastructure.cli import preparar_base_local
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 def _correr(monkeypatch: pytest.MonkeyPatch, url: str) -> int:

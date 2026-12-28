@@ -8,7 +8,7 @@ from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas import motor
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 def _reset_static_version_cache() -> None:

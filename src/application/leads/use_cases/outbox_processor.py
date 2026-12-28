@@ -3,7 +3,6 @@
 
 import json
 import logging
-from typing import Any
 
 from src.domain.leads.ports import LeadRepository, NotificationGateway
 
@@ -44,7 +43,7 @@ class OutboxNotificationProcessor:
             raw_payload: str = record.get("payload", "{}")
 
             try:
-                payload: dict[str, Any] = json.loads(raw_payload) if isinstance(raw_payload, str) else raw_payload
+                payload: dict[str, object] = json.loads(raw_payload) if isinstance(raw_payload, str) else raw_payload
                 result = await self._notification_gateway.notify_lead(payload)
 
                 if result and result.get("status") in {"sent", "completed"}:

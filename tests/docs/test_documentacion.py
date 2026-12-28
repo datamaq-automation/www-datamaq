@@ -1,4 +1,5 @@
 """tests/docs/test_documentacion.py — Validación determinística de documentación Markdown."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -9,6 +10,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from tests.test_architecture import (
+    _descartar_exentos,
     _expired_exception_errors,
     _load_exceptions,
     _match_exception,
@@ -31,8 +33,15 @@ SUFIJOS_CON_CITAS = frozenset(
     {".py", ".js", ".ts", ".css", ".html", ".sh", ".yml", ".yaml", ".md", ".toml", ".ejemplo"}
 )
 # Citan rutas inventadas a propósito, para probar estas mismas reglas.
-SIN_REVISAR_CITAS = ("tests/docs/", "tests/unit/test_documentacion_rules.py")
+SIN_REVISAR_CITAS = (
+    "tests/docs/",
+    "tests/unit/test_architecture_rules.py",
+    "tests/unit/test_documentacion_rules.py",
+)
 PREFIJOS_RUTA_MARCADOR = ("{", "*", "<")
+RUTA_DE_MAQUINA = re.compile(r"^/(?:home|Users|root|tmp|etc|var|opt|usr|srv|mnt|media|private)(?:/|$)")
+# Los copia init.sh: describen la plantilla con ejemplos, no el proyecto.
+DOCUMENTOS_DE_LA_PLANTILLA = frozenset({"docs/srs-spec-backend-fastapi.md", "docs/guia-andamiaje-proyectos.md"})
 MAX_LINEAS_DOC = 400
 MIN_LEN_TEXTO_DATA = 30
 
@@ -102,6 +111,8 @@ def verify_docs_ubicacion_y_nombres(root_dir: Path | None = None) -> list[str]:
 
     errors: list[str] = []
     for path in _del_repo(root, docs_dir.rglob("*.md")):
+        if path.relative_to(root).as_posix() in DOCUMENTOS_DE_LA_PLANTILLA:
+            continue
         rel = path.relative_to(docs_dir)
         parts = rel.parts
         if len(parts) == 1:
@@ -151,8 +162,7 @@ def verify_indice_de_documentos(root_dir: Path | None = None) -> list[str]:
 def verify_links_y_anclas(root_dir: Path | None = None) -> list[str]:
     """Verifica links relativos, ausencia de file:/// o #L, y validez de anclas #seccion."""
     root = root_dir or find_project_root()
-    exceptions, errors = _load_exceptions(root, "test_links_relativos_existen_sin_file_ni_anclas_de_linea")
-    used: set[tuple[str, str]] = set()
+    errors: list[str] = []
     md_files = [
         p
         for p in _del_repo(root, root.rglob("*.md"))
@@ -161,7 +171,7 @@ def verify_links_y_anclas(root_dir: Path | None = None) -> list[str]:
 
     for archivo in md_files:
         rel = archivo.relative_to(root).as_posix()
-        if _match_exception(rel, exceptions, used):
+        if rel in DOCUMENTOS_DE_LA_PLANTILLA:
             continue
         texto = archivo.read_text(encoding="utf-8")
         if "file:///" in texto:
@@ -174,6 +184,11 @@ def verify_links_y_anclas(root_dir: Path | None = None) -> list[str]:
             if not raw or raw.startswith(("http://", "https://", "mailto:")):
                 continue
             destino, _, anchor = raw.partition("#")
+            if destino.startswith("/"):
+                # `/contact` es una página del sitio: no se puede comprobar contra el repo
+                if RUTA_DE_MAQUINA.match(destino):
+                    errors.append(f"[DOCS LINK] Ruta absoluta de una máquina en '{rel}': '{raw}'.")
+                continue
             target = archivo if not destino else (archivo.parent / destino).resolve()
             if not _existe(root, target):
                 errors.append(f"[DOCS LINK] Enlace relativo roto en '{rel}': '{raw}'.")
@@ -183,7 +198,6 @@ def verify_links_y_anclas(root_dir: Path | None = None) -> list[str]:
                 if _slugify_heading(anchor) not in anchors:
                     errors.append(f"[DOCS ANCLA] Ancla '#{anchor}' no existe en '{destino or rel}' (desde '{rel}').")
 
-    errors.extend(_expired_exception_errors(exceptions, used))
     return errors
 
 
@@ -200,8 +214,9 @@ def verify_rutas_en_backticks(root_dir: Path | None = None) -> list[str]:
 
     for archivo in candidatos:
         rel = archivo.relative_to(root).as_posix()
-        if _match_exception(rel, exceptions, used):
+        if rel in DOCUMENTOS_DE_LA_PLANTILLA:
             continue
+        previos = len(errors)
         texto = archivo.read_text(encoding="utf-8")
         for match in BACKTICK_PATH.finditer(texto):
             ruta = match.group(1).rstrip("/")
@@ -209,6 +224,8 @@ def verify_rutas_en_backticks(root_dir: Path | None = None) -> list[str]:
                 continue
             if not _existe(root, root / ruta) and not _match_exception(ruta, exceptions, used):
                 errors.append(f"[DOCS RUTA] '{rel}' referencia `{match.group(1)}` que no existe en el repo.")
+
+        _descartar_exentos(errors, previos, rel, exceptions, used)
 
     errors.extend(_expired_exception_errors(exceptions, used))
     return errors
@@ -244,6 +261,8 @@ def verify_limite_400_lineas(root_dir: Path | None = None) -> list[str]:
             continue
         for archivo in _del_repo(root, base.rglob("*.md")):
             rel = archivo.relative_to(root).as_posix()
+            if rel in DOCUMENTOS_DE_LA_PLANTILLA:
+                continue
             texto = archivo.read_text(encoding="utf-8")
             if "<!-- GENERADO por " in texto:
                 continue

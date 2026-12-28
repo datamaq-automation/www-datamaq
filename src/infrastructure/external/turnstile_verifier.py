@@ -2,18 +2,17 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging
-from typing import Any
 
 import httpx
 
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 logger = logging.getLogger(config.LOGGER_NAME)
 
 CLOUDFLARE_SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 
 
-async def _call_cloudflare_api(payload: dict[str, Any]) -> bool:
+async def _call_cloudflare_api(payload: dict[str, object]) -> bool:
     """Envía la petición a Cloudflare siteverify y evalúa el resultado."""
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
@@ -25,7 +24,7 @@ async def _call_cloudflare_api(payload: dict[str, Any]) -> bool:
                 )
                 return False
 
-            data: dict[str, Any] = response.json()
+            data: dict[str, object] = response.json()
             is_success = bool(data.get("success", False))
             if not is_success:
                 logger.warning("[Turnstile] Rechazado por Cloudflare: %s", data.get("error-codes"))
@@ -52,7 +51,7 @@ async def verificar_token(token: str | None, remote_ip: str | None = None) -> bo
         logger.warning("[Turnstile] Token ausente o vacío con Turnstile habilitado.")
         return False
 
-    payload: dict[str, Any] = {
+    payload: dict[str, object] = {
         "secret": config.TURNSTILE_SECRET_KEY,
         "response": token.strip(),
     }

@@ -8,7 +8,7 @@ from src.application.content.dtos.content_dto import CasoModel, GuiaModel
 from src.application.lms.dtos.course_dto import CourseModel
 
 
-def present_course(course: CourseModel) -> dict[str, Any]:
+def present_course(course: CourseModel) -> dict[str, Any]:  # any-justified: contexto de Jinja, sale de model_dump()
     """Prepara un curso para su presentación, inyectando og_image y dimensiones por defecto si faltan."""
     data = course.model_dump()
     if not data.get("og_image"):
@@ -26,7 +26,7 @@ def present_course(course: CourseModel) -> dict[str, Any]:
     return data
 
 
-def present_caso(caso: CasoModel) -> dict[str, Any]:
+def present_caso(caso: CasoModel) -> dict[str, Any]:  # any-justified: contexto de Jinja, sale de model_dump()
     """Prepara un caso para su presentación, inyectando og_image por defecto si falta."""
     data = caso.model_dump()
     if not data.get("og_image"):
@@ -34,7 +34,7 @@ def present_caso(caso: CasoModel) -> dict[str, Any]:
     return data
 
 
-def present_guia(guia: GuiaModel) -> dict[str, Any]:
+def present_guia(guia: GuiaModel) -> dict[str, Any]:  # any-justified: contexto de Jinja, sale de model_dump()
     """Prepara una guía técnica para su presentación, inyectando og_image por defecto si falta."""
     data = guia.model_dump()
     if not data.get("og_image"):

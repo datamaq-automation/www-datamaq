@@ -12,7 +12,7 @@ import pytest
 from alembic.config import Config
 
 from alembic import command
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 

@@ -7,6 +7,7 @@ Create Date: 2026-08-14 23:50:00.000000
 Añade las columnas de tracking de campañas (gclid, fbclid, utm_*) a la tabla leads,
 alineando el esquema con LeadModel (SQLAlchemy) y el INSERT de LeadRepositorySQL.
 """
+
 from collections.abc import Sequence
 
 import sqlalchemy as sa

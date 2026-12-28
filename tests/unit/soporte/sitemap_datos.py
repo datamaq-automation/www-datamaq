@@ -5,7 +5,7 @@ from pathlib import Path
 import yaml
 
 from src.infrastructure.fastapi.dependencies import get_cursos_service, get_geografia, get_industrias
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 # Páginas fijas, sin una entrada propia en data/.
 PAGINAS_FIJAS: tuple[str, ...] = (

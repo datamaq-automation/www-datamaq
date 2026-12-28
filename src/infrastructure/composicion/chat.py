@@ -40,7 +40,7 @@ from src.infrastructure.composicion.leads import (
 from src.infrastructure.composicion.segundo_plano import segundo_plano
 from src.infrastructure.persistence.repositories.esperas_repository import EsperasRepositorySQL
 from src.infrastructure.persistence.repositories.lead_repository_mysql import engine_compartido
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)

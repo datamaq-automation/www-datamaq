@@ -17,10 +17,10 @@ _DEL_VISITANTE = 0
 """`message_type` de un mensaje entrante."""
 
 
-def _leer(datos: Any) -> ConversacionLeida:
+def _leer(datos: Any) -> ConversacionLeida:  # any-justified: JSON de Chatwoot, este bloque lo comprueba
     """`last_non_activity_message` es el último mensaje, notas privadas incluidas."""
     try:
-        ultimo = cast("dict[str, Any]", datos["last_non_activity_message"] or {})
+        ultimo = cast("dict[str, object]", datos["last_non_activity_message"] or {})
         cuando = ultimo.get("created_at")
         # 0 si nadie del equipo contestó; lo que manda el robot no cuenta.
         primera_respuesta = datos.get("first_reply_created_at")
@@ -29,7 +29,7 @@ def _leer(datos: Any) -> ConversacionLeida:
             bandeja_id=int(datos["inbox_id"]),
             estado=str(datos["status"]),
             atributos=dict(datos["custom_attributes"] or {}),
-            ultimo_mensaje=None if cuando is None else datetime.fromtimestamp(int(cuando), UTC),
+            ultimo_mensaje=None if cuando is None else datetime.fromtimestamp(int(cast(int, cuando)), UTC),
             habla_el_visitante=ultimo.get("message_type") == _DEL_VISITANTE,
             contesto_una_persona=primera_respuesta > 0 if isinstance(primera_respuesta, int) else None,
         )
@@ -40,7 +40,7 @@ def _leer(datos: Any) -> ConversacionLeida:
 
 def _leer_etiquetas(respuesta: httpx.Response) -> list[str]:
     try:
-        return [str(etiqueta) for etiqueta in cast("list[Any]", respuesta.json()["payload"])]
+        return [str(etiqueta) for etiqueta in cast("list[object]", respuesta.json()["payload"])]
     except (KeyError, TypeError, ValueError):
         raise httpx.DecodingError("respuesta inesperada") from None
 
@@ -91,7 +91,7 @@ class ChatwootGateway(ConversacionesGateway):
             self._logger.error("[Chatwoot] %s falló: %s (conversación %s)", ruta, type(exc).__name__, conversacion_id)  # noqa: TRY400
             raise
 
-    async def _post(self, conversacion_id: int, ruta: str, cuerpo: dict[str, Any]) -> None:
+    async def _post(self, conversacion_id: int, ruta: str, cuerpo: dict[str, object]) -> None:
         url = f"{self._base}/{conversacion_id}/{ruta}"
         await self._pedir(conversacion_id, ruta, lambda cliente: cliente.post(url, json=cuerpo))
 
@@ -112,16 +112,19 @@ class ChatwootGateway(ConversacionesGateway):
         await self._post(conversacion_id, "messages", {"content": texto, "message_type": "outgoing", "private": True})
 
     async def enviar(self, conversacion_id: int, mensaje: MensajeBot) -> None:
-        cuerpo: dict[str, Any] = {"content": mensaje.texto, "message_type": "outgoing", "private": False}
+        cuerpo: dict[str, object] = {"content": mensaje.texto, "message_type": "outgoing", "private": False}
+        atributos: dict[str, object] = {}
         if mensaje.opciones:
             cuerpo["content_type"] = "input_select"
-            cuerpo["content_attributes"] = {"items": [{"title": o.titulo, "value": o.valor} for o in mensaje.opciones]}
+            atributos["items"] = [{"title": o.titulo, "value": o.valor} for o in mensaje.opciones]
         if mensaje.marca:
             # El widget entrega content_attributes al sitio en `chatwoot:on-message`.
-            cuerpo.setdefault("content_attributes", {})["datamaq_evento"] = mensaje.marca
+            atributos["datamaq_evento"] = mensaje.marca
+        if atributos:
+            cuerpo["content_attributes"] = atributos
         await self._post(conversacion_id, "messages", cuerpo)
 
-    async def guardar_atributos(self, conversacion_id: int, atributos: dict[str, Any]) -> None:
+    async def guardar_atributos(self, conversacion_id: int, atributos: dict[str, object]) -> None:
         # `merge` conserva los atributos que puso el widget (pagina_origen, utm_campaign, localidad).
         await self._post(conversacion_id, "custom_attributes", {"custom_attributes": atributos, "merge": True})
 

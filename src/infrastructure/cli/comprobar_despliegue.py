@@ -42,7 +42,7 @@ def importar() -> int:
 def sitio(carpeta: str, staging: str) -> int:
     """El sitio generado está completo, usa la URL base y lleva `noindex` solo en staging."""
     # Se importa acá: las otras comprobaciones tienen que correr aunque la configuración esté rota.
-    from src.infrastructure.settings import config
+    from src.infrastructure.settings.config import config
 
     raiz = Path(carpeta)
     faltantes = [ruta for ruta in OBLIGATORIOS if not (raiz / ruta).is_file()]

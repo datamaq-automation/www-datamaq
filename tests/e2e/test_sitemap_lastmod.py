@@ -14,7 +14,7 @@ from src.infrastructure.plantillas import lastmod
 from src.infrastructure.plantillas.lastmod import parsear_git_log, ultima_fecha
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
 from src.infrastructure.plantillas.sitemap import contexto_sitemap
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from tests.unit.soporte.sitemap_datos import rutas_del_sitemap
 
 LOG = (

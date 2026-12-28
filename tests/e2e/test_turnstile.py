@@ -8,7 +8,7 @@ from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.external.turnstile_verifier import verificar_token
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 @pytest.mark.asyncio

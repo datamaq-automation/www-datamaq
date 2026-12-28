@@ -15,7 +15,7 @@ from src.infrastructure.cli import cargar_precios
 from src.infrastructure.composicion.leads import cerrar_persistencia
 from src.infrastructure.composicion.precios import crear_consultar_precio
 from src.infrastructure.persistence.models.precios import PrecioVentaModel
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 ANTERIOR = "c9f1a3d7e2b5"

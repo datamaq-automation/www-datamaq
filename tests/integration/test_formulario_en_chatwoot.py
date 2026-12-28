@@ -35,7 +35,7 @@ from src.infrastructure.persistence.repositories.lead_repository_mysql import (
     cerrar_engine,
     engine_compartido,
 )
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 pytestmark = pytest.mark.asyncio
 

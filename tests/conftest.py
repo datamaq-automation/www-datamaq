@@ -5,6 +5,8 @@ import tempfile
 
 import pytest
 
+# Antes de importar la app: Settings acepta claves de ejemplo solo en development y test.
+os.environ["ENVIRONMENT"] = "test"
 # Los tests no escriben en la base de desarrollo ni en producción: usan un SQLite temporal propio.
 # setdefault no pisa una DATABASE_URL explícita del entorno.
 os.environ.setdefault("DATABASE_URL", f"sqlite+aiosqlite:///{tempfile.mkdtemp(prefix='datamaq_tests_')}/leads_test.db")
@@ -15,7 +17,7 @@ from pathlib import Path
 from src.application.content.dtos.content_dto import ContenidoModel
 from src.infrastructure.fastapi.middleware import _rate_store
 from src.infrastructure.plantillas.generador import generar_sitio_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 @pytest.fixture(scope="session", autouse=True)

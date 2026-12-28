@@ -26,7 +26,7 @@ from src.application.chat.use_cases.medir_contencion import medir_contencion
 from src.domain.chat.entities import MensajeBot
 from src.domain.chat.ports import AvisosGateway
 from src.infrastructure.composicion import chat as composicion
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 pytestmark = pytest.mark.asyncio
 

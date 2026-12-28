@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Any, Protocol, cast
+from typing import Protocol, cast
 
 from src.adapters.asistente.controllers.estados_bot import EstadoBotController, EstadosBotMemoriaController
 from src.adapters.asistente.controllers.metricas import CONTADORES_AGENT_BOT, ContadoresController
@@ -48,7 +48,7 @@ def renderizar_respuesta(respuesta: Respuesta, textos: Mapping[str, str]) -> str
     return plantilla
 
 
-def _es_mensaje_visitante(evento: Mapping[str, Any]) -> tuple[str, str] | None:
+def _es_mensaje_visitante(evento: Mapping[str, object]) -> tuple[str, str] | None:
     if evento.get("event") != "message_created":
         return None
     if evento.get("message_type") != "incoming":
@@ -58,7 +58,7 @@ def _es_mensaje_visitante(evento: Mapping[str, Any]) -> tuple[str, str] | None:
     conv = evento.get("conversation")
     if not isinstance(conv, Mapping):
         return None
-    conv_map = cast(Mapping[str, Any], conv)
+    conv_map = cast(Mapping[str, object], conv)
     remota_id = str(conv_map.get("id", "")).strip()
     contenido = str(evento.get("content", "")).strip()
     if not remota_id or not contenido:
@@ -66,7 +66,7 @@ def _es_mensaje_visitante(evento: Mapping[str, Any]) -> tuple[str, str] | None:
     return (remota_id, contenido)
 
 
-def _es_saliente_humano(evento: Mapping[str, Any], estado: EstadoBotController | None) -> bool:
+def _es_saliente_humano(evento: Mapping[str, object], estado: EstadoBotController | None) -> bool:
     if evento.get("event") != "message_created":
         return False
     if evento.get("message_type") != "outgoing" or evento.get("private"):
@@ -81,7 +81,7 @@ def _es_saliente_humano(evento: Mapping[str, Any], estado: EstadoBotController |
 
 
 def _silenciar_si_humano(
-    evento: Mapping[str, Any],
+    evento: Mapping[str, object],
     remota_id: str,
     almacen: EstadosBotMemoriaController,
     chatwoot: CanalChatwootGateway | None,
@@ -143,7 +143,7 @@ def _publicar_respuesta(
 
 
 def procesar_evento(
-    evento: Mapping[str, Any],
+    evento: Mapping[str, object],
     conversar: ConversarUseCase,
     chatwoot: CanalChatwootGateway | None,
     responder: ResponderAgentBotGateway,
@@ -157,7 +157,7 @@ def procesar_evento(
     """Procesa un webhook de Chatwoot Agent Bot y devuelve True si respondió."""
     almacen = estados or EstadosBotMemoriaController()
     conv = evento.get("conversation")
-    remota_id_raw = str(cast(Mapping[str, Any], conv).get("id", "")).strip() if isinstance(conv, Mapping) else ""
+    remota_id_raw = str(cast(Mapping[str, object], conv).get("id", "")).strip() if isinstance(conv, Mapping) else ""
     if remota_id_raw and _silenciar_si_humano(evento, remota_id_raw, almacen, chatwoot, contadores):
         return False
 

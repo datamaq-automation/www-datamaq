@@ -22,7 +22,7 @@ from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_lead_repository, get_notification_gateway
 from src.infrastructure.persistence.repositories import lead_repository_mysql
 from src.infrastructure.persistence.repositories.lead_repository_mysql import LeadRepositorySQL
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 CLAVE_A = "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e"
 CLAVE_B = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"

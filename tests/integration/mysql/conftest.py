@@ -24,7 +24,7 @@ from src.infrastructure.composicion.leads import get_notification_gateway
 from src.infrastructure.fastapi import middleware
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.persistence.repositories.lead_repository_mysql import cerrar_engine
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 SERVIDOR = os.getenv("MYSQL_DE_PRUEBA_URL", "")
 """Con permiso para crear bases: `mysql+aiomysql://root:clave@127.0.0.1:3306`. Nunca el de producción."""

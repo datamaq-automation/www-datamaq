@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from src.infrastructure.persistence.models.chat import ChatEsperaModel
 from src.infrastructure.persistence.models.leads import Base
 from src.infrastructure.persistence.models.precios import PrecioVentaModel
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 # Solo para la máquina de quien desarrolla: en staging y producción el esquema lo maneja Alembic.

@@ -1,4 +1,5 @@
 """tests/frontend/test_js_html.py — Validación de módulos ES sin build, CSP y node --test."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -10,9 +11,9 @@ from pathlib import Path
 
 from tests.docs.test_documentacion import _del_repo
 from tests.test_architecture import (
+    _descartar_exentos,
     _expired_exception_errors,
     _load_exceptions,
-    _match_exception,
     find_project_root,
 )
 
@@ -38,8 +39,7 @@ def verify_js_html_reglas(root_dir: Path | None = None) -> list[str]:
             if not html_file.is_file() or html_file.suffix not in (".html", ".j2"):
                 continue
             rel = html_file.relative_to(root).as_posix()
-            if _match_exception(rel, exceptions, used):
-                continue
+            previos = len(errors)
 
             text = html_file.read_text(encoding="utf-8")
             if EVENT_ATTR.search(text):
@@ -76,6 +76,7 @@ def verify_js_html_reglas(root_dir: Path | None = None) -> list[str]:
 
             if config_count > 1:
                 errors.append(f"[HTML CONFIG] '{rel}' define {config_count} bloques id='config' (máximo 1).")
+            _descartar_exentos(errors, previos, rel, exceptions, used)
 
     mjs_tests = sorted((root / "tests" / "frontend" / "js").glob("*.test.mjs"))
     if mjs_tests:

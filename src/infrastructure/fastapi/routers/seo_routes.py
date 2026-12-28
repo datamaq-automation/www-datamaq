@@ -1,11 +1,10 @@
 """src/infrastructure/fastapi/routers/seo_routes.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from typing import Any
-
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 
+from src.application.content.dtos.datos_dto import Geografia
 from src.infrastructure.fastapi.dependencies import get_geografia, respuesta_publica
 
 router = APIRouter()
@@ -14,7 +13,7 @@ router = APIRouter()
 @router.api_route("/{provincia}", methods=["GET", "HEAD"])
 async def pagina_provincia(
     provincia: str,
-    geografia: dict[str, Any] = Depends(get_geografia),
+    geografia: Geografia = Depends(get_geografia),
 ) -> Response:
     """Página hub de provincia: lista los municipios y sus localidades."""
     if not geografia.get("localidades", {}).get(provincia):
@@ -26,7 +25,7 @@ async def pagina_provincia(
 async def pagina_municipio(
     provincia: str,
     municipio: str,
-    geografia: dict[str, Any] = Depends(get_geografia),
+    geografia: Geografia = Depends(get_geografia),
 ) -> Response:
     """Página hub de municipio: lista las localidades."""
     if not geografia.get("localidades", {}).get(provincia, {}).get(municipio):
@@ -39,7 +38,7 @@ async def pagina_localidad(
     provincia: str,
     municipio: str,
     localidad: str,
-    geografia: dict[str, Any] = Depends(get_geografia),
+    geografia: Geografia = Depends(get_geografia),
 ) -> Response:
     """Página de localidad específica."""
     if not geografia.get("localidades", {}).get(provincia, {}).get(municipio, {}).get(localidad):

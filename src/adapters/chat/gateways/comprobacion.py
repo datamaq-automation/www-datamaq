@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
-from typing import Any
 
 import httpx
 
@@ -41,9 +40,11 @@ class ComprobacionChatwoot:
             except httpx.HTTPError as exc:
                 return [f"Chatwoot no responde en CHATWOOT_API_URL ({type(exc).__name__})"]
 
-    async def _pedir(self, cliente: httpx.AsyncClient, metodo: str, ruta: str, **extra: Any) -> httpx.Response:
+    async def _pedir(
+        self, cliente: httpx.AsyncClient, metodo: str, ruta: str, headers: dict[str, str] | None = None
+    ) -> httpx.Response:
         return await pedir_con_reintentos(
-            lambda: cliente.request(metodo, ruta, **extra), repetible=True, esperar=self._esperar
+            lambda: cliente.request(metodo, ruta, headers=headers), repetible=True, esperar=self._esperar
         )
 
     async def _robot(self, cliente: httpx.AsyncClient) -> list[str]:

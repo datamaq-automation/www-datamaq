@@ -142,7 +142,7 @@
         {% endif %}
 
         <!-- Widget Cloudflare Turnstile Anti-bot (Issue #44) -->
-        <div class="cf-turnstile tw:mt-4" data-sitekey="{{ (settings.turnstile_site_key or config.TURNSTILE_SITE_KEY) or '1x00000000000000000000AA' }}" data-theme="dark"></div>
+        <div class="cf-turnstile tw:mt-4" data-sitekey="{{ config.TURNSTILE_SITE_KEY }}" data-theme="dark"></div>
 
         <div class="c-contact__actions c-contact__actions--apilado tw:mt-2">
             <button type="submit" class="tw:w-full tw:btn tw:btn-primary c-contact__btn--next tw:text-center tw:text-sm tw:font-bold tw:flex tw:items-center tw:justify-center tw:gap-2 tw:min-h-[48px] tw:touch-manipulation">
