@@ -165,11 +165,17 @@ class SubmitLeadUseCase:
         repository: LeadRepository,
         notification_gateway: NotificationGateway,
         diferir: Diferir | None = None,
+        *,
+        abrir_conversacion: bool = False,
     ) -> None:
-        """Con `diferir`, los avisos salen después de devolver el resultado (el chat no los espera)."""
+        """Con `diferir`, los avisos salen después de devolver el resultado (el chat no los espera).
+
+        `abrir_conversacion`: cada consulta nueva queda además en espera de su conversación en el CRM.
+        """
         self._repository = repository
         self._notification_gateway = notification_gateway
         self._diferir = diferir
+        self._abrir_conversacion = abrir_conversacion
 
     async def _verificar_duplicado_respaldo(self, input_data: SubmitLeadInput) -> LeadSubmissionResult | None:
         """Comprueba duplicados recientes cuando el cliente no envió submissionKey."""
@@ -223,6 +229,7 @@ class SubmitLeadUseCase:
                 payload,
                 channel="telegram",
                 submission_key=input_data.submission_key,
+                abrir_conversacion=self._abrir_conversacion,
             )
             return outbox_id, True, None
         except DuplicateSubmissionError as duplicado:

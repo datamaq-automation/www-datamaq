@@ -5,7 +5,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import Any
 
-from src.domain.leads.entities import Lead
+from src.domain.leads.entities import ConsultaParaCrm, ConversacionCrm, EstadoCrm, Lead
 from src.domain.leads.services.retencion import RegistroRetencion
 
 
@@ -52,8 +52,12 @@ class LeadRepository(ABC):
         notification_payload: dict[str, Any],
         channel: str = "telegram",
         submission_key: str | None = None,
+        *,
+        abrir_conversacion: bool = False,
     ) -> int | None:
         """Persiste el lead y su notificación pendiente en una única transacción atómica.
+
+        Con `abrir_conversacion` deja además pendiente su conversación en el CRM (ConsultasCrmRepository).
 
         Las implementaciones DEBEN ser atómicas: si la confirmación falla, no queda ni el lead
         ni la fila del outbox ni la clave de envío. Si `submission_key` ya existe, lanza
@@ -103,3 +107,53 @@ class LeadRepository(ABC):
     async def purge_submission_keys(self, older_than: datetime) -> int:
         """Borra las claves de envío anteriores a `older_than`. Devuelve la cantidad borrada."""
         return 0
+
+
+class ConsultasCrmRepository(ABC):
+    """Consultas del formulario que esperan su conversación en el CRM."""
+
+    @abstractmethod
+    async def tomar(self) -> ConsultaParaCrm | None:
+        """La más vieja que ya se puede intentar. Nadie más la recibe hasta que pase la espera entre intentos."""
+        raise NotImplementedError
+
+    @abstractmethod
+    async def pasar_a(self, consulta: ConsultaParaCrm, estado: EstadoCrm, motivo: str = "") -> bool:
+        """False si la fila ya no es de este intento. `motivo` nunca lleva datos de la persona."""
+        raise NotImplementedError
+
+    @abstractmethod
+    async def registrar_creada(self, consulta: ConsultaParaCrm, conversacion: ConversacionCrm) -> bool:
+        """Guarda qué conversación abrió la consulta, para poder borrarlas juntas. False como en `pasar_a`."""
+        raise NotImplementedError
+
+    @abstractmethod
+    async def cerrar_vencidas(self) -> list[tuple[str, EstadoCrm]]:
+        """Cierra las que quedaron a mitad de camino y las que agotaron el plazo. Devuelve su lead y su estado."""
+        raise NotImplementedError
+
+
+class CrmNoDisponibleError(Exception):
+    """Es seguro que el CRM no procesó el pedido: se puede repetir. El mensaje no lleva datos de la persona."""
+
+
+class CrmRechazoError(Exception):
+    """El CRM no acepta esta consulta: repetirla daría lo mismo."""
+
+
+class CrmInciertoError(Exception):
+    """Se cortó a mitad de camino: pudo haberse procesado."""
+
+
+class CrmGateway(ABC):
+    """El CRM donde se contestan las consultas del formulario."""
+
+    @abstractmethod
+    async def crear_contacto(self, consulta: ConsultaParaCrm) -> int:
+        """Repetirlo devuelve el mismo contacto. Lanza CrmNoDisponibleError o CrmRechazoError."""
+        raise NotImplementedError
+
+    @abstractmethod
+    async def crear_conversacion(self, contacto_id: int, consulta: ConsultaParaCrm) -> ConversacionCrm:
+        """No le escribe a la persona. Repetirlo crea otra: con CrmInciertoError no hay que reintentar."""
+        raise NotImplementedError

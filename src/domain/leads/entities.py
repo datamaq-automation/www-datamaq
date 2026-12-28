@@ -3,6 +3,7 @@
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -61,3 +62,39 @@ class Lead:
             preferred_contact_channel=preferred_contact_channel,
             **kwargs,
         )
+
+
+class EstadoCrm(StrEnum):
+    """Estados propios en la tabla de avisos: el proceso que los reenvía toma solo `pending` y no ve estas filas."""
+
+    PENDIENTE = "crm_pending"
+    CREANDO = "crm_sending"
+    CREADA = "sent"
+    INCIERTA = "crm_uncertain"
+    """Se cortó a mitad de camino: pudo haberse creado. No se reintenta, para no duplicarla."""
+    FALLIDA = "failed"
+
+
+@dataclass(frozen=True)
+class ConversacionCrm:
+    """El número se repite entre cuentas: solo, no alcanza para encontrarla."""
+
+    cuenta: str
+    numero: int
+
+
+@dataclass(frozen=True)
+class ConsultaParaCrm:
+    """Una consulta del formulario que todavía no tiene conversación en el CRM."""
+
+    pendiente_id: int
+    intento: int
+    lead_id: str
+    nombre: str
+    mensaje: str
+    email: str | None = None
+    telefono: str | None = None
+    empresa: str | None = None
+    servicio: str | None = None
+    pagina: str | None = None
+    origen: str | None = None

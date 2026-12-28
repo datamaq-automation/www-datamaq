@@ -32,6 +32,8 @@ class RepositorioRoto(LeadRepository):
         notification_payload: dict[str, Any],
         channel: str = "telegram",
         submission_key: str | None = None,
+        *,
+        abrir_conversacion: bool = False,
     ) -> int | None:
         raise RuntimeError(MENSAJE_SQL)
 
@@ -49,6 +51,8 @@ class RepositorioOk(LeadRepository):
         notification_payload: dict[str, Any],
         channel: str = "telegram",
         submission_key: str | None = None,
+        *,
+        abrir_conversacion: bool = False,
     ) -> int | None:
         self.guardados.append(lead)
         return None

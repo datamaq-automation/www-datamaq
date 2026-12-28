@@ -48,6 +48,8 @@ class RepositorioEnMemoria(LeadRepository):
         notification_payload: dict[str, Any],
         channel: str = "telegram",
         submission_key: str | None = None,
+        *,
+        abrir_conversacion: bool = False,
     ) -> int | None:
         if submission_key is not None and submission_key in self.claves:
             raise DuplicateSubmissionError(self.claves[submission_key][0])

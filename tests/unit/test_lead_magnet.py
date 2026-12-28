@@ -59,6 +59,8 @@ async def test_submit_lead_use_case_propagates_lead_source():
             notification_payload: dict[str, Any],
             channel: str = "telegram",
             submission_key: str | None = None,
+            *,
+            abrir_conversacion: bool = False,
         ) -> int | None:
             self.saved.append(lead)
             return None

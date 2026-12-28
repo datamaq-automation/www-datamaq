@@ -34,6 +34,8 @@ class _RepoStub:
         notification_payload: dict[str, Any],
         channel: str = "telegram",
         submission_key: str | None = None,
+        *,
+        abrir_conversacion: bool = False,
     ) -> int:
         self.outbox_leads.append(lead)
         return 1
