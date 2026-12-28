@@ -149,8 +149,21 @@ def test_describe_los_correos_que_llegan_a_la_casilla_publica() -> None:
     recibimos = next(p for p in secciones["2"] if p.startswith("Si nos escribís por correo"))
     assert "los archivos que adjuntes" in recibimos
     destino = next(p for p in secciones["4"] if p.startswith("Correos que nos mandás"))
-    for fragmento in ("nuestro servidor de correo", "mismo sistema propio que usamos para el chat", "cuenta aparte"):
+    for fragmento in (
+        "nuestro servidor de correo",
+        "mismo sistema propio que usamos para el chat",
+        "pero no los mensajes",
+    ):
         assert fragmento in destino, fragmento
     plazo = next(p for p in secciones["5"] if p.startswith("Los correos que nos mandás"))
     for fragmento in ("24 meses", "10 años", "los borramos a mano"):
         assert fragmento in plazo, fragmento
+
+
+def test_el_borrado_se_describe_como_se_hace() -> None:
+    """El proceso mensual solo avisa y borra una persona; y los correos ya no van a una cuenta aparte."""
+    texto = _texto_privacidad()
+    assert "Cada mes, un proceso en nuestro servidor nos avisa" in texto
+    assert texto.count("Los avisos que ya salieron por correo y Telegram") == 1
+    for frase in ("proceso programado", "cuenta aparte"):
+        assert frase not in texto.lower(), frase
