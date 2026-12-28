@@ -235,14 +235,15 @@ def _get_git_commit_sha() -> str:
         return "dev"
     try:
         res = subprocess.run(  # noqa: S603  # argumentos fijos de git, sin shell
-            [git_bin, "rev-parse", "--short", "HEAD"],
+            [git_bin, "rev-parse", "HEAD"],
             capture_output=True,
             text=True,
             timeout=2.0,
             check=False,
         )
         if res.returncode == 0 and res.stdout.strip():
-            return res.stdout.strip()
+            # `--short` alarga la abreviatura cuando crece el repositorio.
+            return res.stdout.strip()[:7]
     except (OSError, subprocess.SubprocessError) as exc:
         _logger.debug("No se pudo obtener el SHA de git: %s", exc)
     return "dev"
