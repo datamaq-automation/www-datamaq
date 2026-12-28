@@ -63,6 +63,12 @@ def _es_eco(entrada: EntradaChat, estado: EstadoChat) -> bool:
     return not entrada.desde_seleccion and bool(estado.eco) and entrada.texto.strip().lower() == estado.eco.lower()
 
 
+def _vio_la_repregunta(estado: EstadoChat, al_escribir: EstadoChat) -> bool:
+    """El aviso trae el estado de cuando la persona escribió. «dale», «te paso el celu» y el número, seguidos, no son
+    respuestas fallidas a una pregunta que todavía no le había llegado."""
+    return bool(al_escribir.ilegible) and al_escribir.paso is estado.paso
+
+
 def _acaba_de_saludar(estado: EstadoChat) -> bool:
     return estado.paso is Paso.CONTACTO and not estado.contacto
 
@@ -96,7 +102,7 @@ class AtenderMensaje:
         submit_lead: SubmitLeadUseCase,
         ahora: Callable[[], datetime],
         esperar: EsperarRespuesta | None = None,
-        avisar_pedido: Callable[[int], None] | None = None,
+        avisar_sin_contacto: Callable[[int], None] | None = None,
         avisar_reapertura: Callable[[int], None] | None = None,
     ) -> None:
         self._responder = responder
@@ -104,7 +110,7 @@ class AtenderMensaje:
         self._submit_lead = submit_lead
         self._ahora = ahora
         self._esperar = esperar
-        self._avisar_pedido = avisar_pedido
+        self._avisar_sin_contacto = avisar_sin_contacto
         self._avisar_reapertura = avisar_reapertura
         self._recientes: dict[int, _Reciente] = {}
 
@@ -112,6 +118,8 @@ class AtenderMensaje:
         """Devuelve qué pasó (`duplicado`, `eco`, `saludado`, `respondido`, `derivado`) para el registro y las pruebas."""
         reciente = self._reciente(entrada.conversacion_id)
         estado = estado_desde_atributos({**entrada.atributos, **reciente.atributos})
+        if not _vio_la_repregunta(estado, estado_desde_atributos(entrada.atributos)):
+            estado = estado.con(ilegible="")
         if entrada.mensaje_id in {estado.ultimo_mensaje, *reciente.atendidos}:
             return "duplicado"
         if _es_eco(entrada, estado):
@@ -181,7 +189,7 @@ class AtenderMensaje:
     def _avisar_derivacion(self, entrada: EntradaChat, nuevo: EstadoChat, *, terminada: bool) -> None:
         """Al terminar el recorrido con contacto ya salió el aviso de consulta nueva. Sin contacto, o si vuelve a
         escribir después, nadie se entera fuera del CRM."""
-        avisar = self._avisar_pedido if not nuevo.contacto else None
+        avisar = self._avisar_sin_contacto if not nuevo.contacto else None
         if terminada:
             avisar = self._avisar_reapertura
         if avisar is not None:
