@@ -204,6 +204,9 @@ class ResponderPorReglas(ResponderGateway):
             return Respuesta(estado, (MensajeBot(_CONTACTO_ILEGIBLE),))
         if estado.paso is Paso.DESCRIPCION:
             return self._descripcion(estado, texto)
+        if estado.paso is Paso.LISTO:
+            # Volvió a escribir después del cierre: el robot no tiene más preguntas y callarse la dejaría sin atender.
+            return self._derivar(estado, "Te paso con una persona del equipo.")
         return self._ficha(estado, texto)
 
     def _inicio(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
