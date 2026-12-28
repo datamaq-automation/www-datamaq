@@ -154,7 +154,8 @@ def _get_engine() -> AsyncEngine:
     global _engine
     if _engine is None:
         db_url = config.require_database_url()
-        engine_kwargs: dict[str, Any] = {"echo": config.DEBUG}
+        # Con DEBUG se registran las consultas SQL, nunca sus valores: son datos personales.
+        engine_kwargs: dict[str, Any] = {"echo": config.DEBUG, "hide_parameters": True}
         if "mysql" in db_url:
             engine_kwargs.update({"pool_size": 3, "max_overflow": 2, "pool_recycle": MYSQL_POOL_RECYCLE_S})
         _engine = create_async_engine(db_url, **engine_kwargs)

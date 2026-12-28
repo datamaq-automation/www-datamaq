@@ -59,6 +59,21 @@ def test_engine_sqlite_sin_kwargs_mysql() -> None:
     assert "pool_pre_ping" not in kwargs
 
 
+@pytest.mark.asyncio
+async def test_con_debug_el_registro_no_muestra_los_datos_guardados(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(lead_repository_mysql.config, "DEBUG", True)
+    monkeypatch.setattr(lead_repository_mysql.config, "DATABASE_URL", f"sqlite+aiosqlite:///{tmp_path / 'debug.db'}")
+    contacto = ContactInfo(name="Persona Inventada", email="inventada@example.com", phone="+541100000000", company=None)
+    lead = Lead.create(contact=contacto, comment="Consulta inventada")
+    await lead_repository_mysql.LeadRepositorySQL().save(lead)
+    await lead_repository_mysql.cerrar_engine()
+    assert "INSERT INTO leads" in caplog.text
+    for dato in ("Persona Inventada", "inventada@example.com", "+541100000000", "Consulta inventada"):
+        assert dato not in caplog.text
+
+
 def test_engine_sin_database_url_falla_sin_crear_engine() -> None:
     """Sin DATABASE_URL no hay fallback a SQLite: el engine no se crea y el error es claro."""
     mock_create = MagicMock()
