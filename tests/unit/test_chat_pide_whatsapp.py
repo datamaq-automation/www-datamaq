@@ -1,6 +1,8 @@
 """tests/unit/test_chat_pide_whatsapp.py — El robot da el WhatsApp solo a quien lo pide, y la conversación sigue."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import time
+
 import pytest
 
 from src.adapters.chat.gateways.responder_con_whatsapp import pide_whatsapp
@@ -35,6 +37,9 @@ def _decir(estado: EstadoChat, texto: str, contexto: ContextoChat = SALUDADO) ->
         "escribime por whatsapp",
         "¿WhatsApp tienen?",
         "Hola, quiero el WhatsApp",
+        "¿Me pasarías tu whatsapp?",
+        "¿les puedo mandar un wathsapp?",
+        "pasame tu whatsapp, 2 máquinas paradas",
     ],
 )
 def test_reconoce_el_pedido(texto: str) -> None:
@@ -48,6 +53,9 @@ def test_reconoce_el_pedido(texto: str) -> None:
         "te paso mi whatsapp: 1155551234",
         "11 5555 1234 (whatsapp)",
         "WhatsApp 11 5555 1234",
+        "escribime al whatsapp 11 5555-1234",
+        "contactame por WhatsApp al número 1155551234",
+        "ya les escribí por whatsapp y no contestan",
         "Necesito un sistema que mande alertas por WhatsApp si para la máquina",
         "¿Tienen avisos por WhatsApp cuando se corta la luz?",
         "Quiero que me lleguen los consumos por whatsapp",
@@ -58,6 +66,13 @@ def test_reconoce_el_pedido(texto: str) -> None:
 )
 def test_no_confunde_un_contacto_ni_un_servicio_con_el_pedido(texto: str) -> None:
     assert not pide_whatsapp(texto)
+
+
+@pytest.mark.parametrize("texto", ["pasame " * 3000, "hola " * 5000 + "x", "quiero un una el la " * 2000])
+def test_un_texto_largo_no_demora_al_robot(texto: str) -> None:
+    antes = time.process_time()
+    assert not pide_whatsapp(texto)
+    assert time.process_time() - antes < 1
 
 
 @pytest.mark.parametrize(

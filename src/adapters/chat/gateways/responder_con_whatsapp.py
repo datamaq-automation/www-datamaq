@@ -14,24 +14,26 @@ from src.adapters.chat.gateways.responder_por_reglas import (
 from src.domain.chat.entities import ContextoChat, EstadoChat, MensajeBot, Paso, Respuesta
 from src.domain.chat.ports import ResponderGateway
 
-_WHATSAPP = r"(?:whats?\s?app?|whats|w[au]t?s+ap+|[gw]u?as+ap+|wsp|wsap|wpp)"
+_WHATSAPP = r"(?:whats?\s?app?|whats|w[au]th?s+ap+|w[au]s+ap+|[gw]u?as+ap+|wsp|wsap|wpp)"
 # Entre el pedido y la palabra solo puede haber relleno: «¿tienen alertas por WhatsApp?» habla de un servicio.
 _RELLENO = (
     r"(?:(?:me|nos|a|al|por|de|en|con|el|la|un|una|alg[uú]n|tu|tus|su|sus|es|vos|ustedes|directo|directamente|mejor"
-    r"|n[uú]mero|nro|contacto|tel[eé]fono|celular|datamaq|empresa|alguien|t[eé]cnico)\W+)*"
+    r"|n[uú]mero|nro|contacto|tel[eé]fono|celular|datamaq|empresa|alguien|t[eé]cnico)\W+){0,8}"
 )
 _PEDIDO = (
-    r"(?:p[aá]s[aá](?:me|nos|s|n|r|rme|rnos)?|pued[eo]n?s?|pod[eé](?:s|mos)|podr[ií]a[ns]?|d[aá](?:me|nos|rme|s|n)|decime|dec[ií]s"
-    r"|mand[aá](?:me|s|rme)|env[ií][aá](?:me|s|rme)|compart[ií](?:me|s|rme)|ten[eé]s|tienen|tienes|usan|hay"
+    r"(?:p[aá]s[aá](?:me|nos|s|n|r|rme|rnos|r[ií]as?|r[ií]an)?|dej[aá]me|pued[eo]n?s?|pod[eé](?:s|mos)|podr[ií]a[ns]?|d[aá](?:me|nos|rme|s|n)|decime|dec[ií]s"
+    r"|mand(?:[aá](?:me|s|r|rme)|o)|env[ií][aá](?:me|s|rme)|compart[ií](?:me|s|rme)|ten[eé]s|tienen|tienes|usan|hay"
     r"|cu[aá]l|qu[eé]|(?<!no )quiero|(?<!no )prefiero|preferir[ií]a|necesito|quer[ií]a|quisiera|me gustar[ií]a"
     r"|habl(?:ar|amos|arte|emos|[aá]s)|chatear|segu(?:ir|imos)|sigamos|escrib(?:ir|irte|irles|o|ime|inos|anme|[ií]s)"
-    r"|consultar(?:te|les)?|contact(?:ar|arte|arlos|ame|enme)|comunic(?:arme|ate|arnos)|ll[aá]m(?:ame|enme))"
+    r"|consultar(?:te|les)?|contact(?:ar|arte|arlos|ame|enme|an|[aá]s)|comunic(?:arme|ate|arnos)|ll[aá]m(?:ame|enme))"
 )
 _CORTESIA = r"(?:hola|buenas|buen d[ií]a|por favor|porfa|gracias|dale|ok|s[ií]|y|o)"
+_SIN_SU_NUMERO = r"(?!(?:\W+(?:al?|el|es|n[uú]mero|nro)){0,3}\W*\d[\d\s().-]{5,}\d)"
+"""«escribime por WhatsApp al 11 5555-1234»: deja el suyo."""
 _PIDE_WHATSAPP = re.compile(
-    rf"\b(?:{_PEDIDO}\W+)+{_RELLENO}{_WHATSAPP}\b(?:\W+(?:tienen|ten[eé]s|usan))?"
+    rf"\b(?:{_PEDIDO}\W+){{1,4}}{_RELLENO}{_WHATSAPP}\b{_SIN_SU_NUMERO}(?:\W+(?:tienen|ten[eé]s|usan))?"
     rf"|\b{_WHATSAPP}\W+(?:tienen|ten[eé]s|usan|de (?:ustedes|datamaq|la empresa|contacto))\b"
-    rf"|^\W*(?:{_CORTESIA}\W+)*{_RELLENO}{_WHATSAPP}(?:\W+{_CORTESIA})*\W*$",
+    rf"|^\W*(?:{_CORTESIA}\W+){{0,5}}{_RELLENO}{_WHATSAPP}(?:\W+{_CORTESIA}){{0,5}}\W*$",
     re.IGNORECASE,
 )
 _SIN_CONTENIDO = re.compile(rf"\b{_CORTESIA}\b|\W+", re.IGNORECASE)
