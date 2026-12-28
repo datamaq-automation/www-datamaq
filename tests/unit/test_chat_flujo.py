@@ -14,7 +14,16 @@ from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
 from src.application.chat.dtos.chatwoot_dto import EntradaChat, EventoChatwootDTO, interpretar
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
-from src.domain.chat.entities import LINEAS, ContextoChat, EstadoChat, MensajeBot, Paso, Prioridad, Respuesta
+from src.domain.chat.entities import (
+    LINEAS,
+    ContextoChat,
+    ConversacionLeida,
+    EstadoChat,
+    MensajeBot,
+    Paso,
+    Prioridad,
+    Respuesta,
+)
 from src.domain.chat.ports import ConversacionesGateway, ResponderGateway
 from src.domain.leads.value_objects import LeadSubmissionResult
 
@@ -39,6 +48,12 @@ class ChatSimulado(ConversacionesGateway):
     async def derivar(self, conversacion_id: int, etiquetas: list[str], prioridad: Prioridad | None = None) -> None:
         self.derivaciones.append(etiquetas)
         self.prioridades.append(prioridad)
+
+    async def leer(self, conversacion_id: int) -> ConversacionLeida | None:
+        return ConversacionLeida(conversacion_id, 1, "pending", self.atributos)
+
+    async def anotar(self, conversacion_id: int, texto: str) -> None:
+        raise AssertionError("atender un mensaje no deja notas")
 
 
 class LeadsSimulados(SubmitLeadUseCase):

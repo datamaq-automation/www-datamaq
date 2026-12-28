@@ -90,10 +90,8 @@ def crear_pase_por_inactividad() -> Callable[[], Awaitable[None]] | None:
     controlador = obtener_controlador_chat() if config.chat_pase_habilitado() else None
     if controlador is None:
         return None
-    conversaciones = _crear_conversaciones()
     pase = PasarPorInactividad(
-        conversaciones,
-        conversaciones,
+        _crear_conversaciones(),
         EsperasRepositorySQL(engine_compartido()),
         AvisarPase(AvisoPorCorreo(crear_correo())),
         _ahora,
