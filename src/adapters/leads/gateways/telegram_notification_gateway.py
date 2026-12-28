@@ -29,6 +29,37 @@ def _recortar(consulta: str) -> str:
     return consulta if len(consulta) <= CONSULTA_MAXIMA else f"{consulta[:CONSULTA_MAXIMA]}… (sigue en la base)"
 
 
+# Campo del lead, rótulo y textos de relleno que no se muestran.
+_DATOS_DEL_LEAD: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    ("name", "👤 <b>Nombre:</b>", ("No proporcionado", "Sin nombre")),
+    ("company", "🏢 <b>Empresa:</b>", ("No proporcionada", "No especificada")),
+    ("role", "💼 <b>Cargo:</b>", ("No especificado",)),
+    ("email", "📧 <b>Email:</b>", ("No proporcionado",)),
+    ("phone", "📞 <b>Teléfono:</b>", ("No proporcionado",)),
+    ("service", "🛠️ <b>Servicio:</b>", ("No especificado",)),
+)
+
+
+def _linea(rotulo: str, valor: object, sin_dato: tuple[str, ...]) -> list[str]:
+    """La línea del dato, o ninguna si está vacío o trae un texto de relleno."""
+    texto = str(valor or "")
+    if not texto.strip() or texto in sin_dato:
+        return []
+    return [f"{rotulo} {html.escape(texto.strip())}"]
+
+
+def _origen(data: dict[str, Any]) -> str:
+    return describe_origin(
+        traffic_source=data.get("traffic_source"),
+        raw_referrer=data.get("raw_referrer"),
+        user_agent=data.get("user_agent"),
+        utm_source=data.get("utm_source"),
+        utm_medium=data.get("utm_medium"),
+        utm_campaign=data.get("utm_campaign"),
+        gclid=data.get("gclid"),
+    )
+
+
 class TelegramNotificationGateway(NotificationGateway):
     """Envía notificaciones de nuevos leads y clics de WhatsApp mediante el Bot API de Telegram."""
 
@@ -69,17 +100,8 @@ class TelegramNotificationGateway(NotificationGateway):
         y desde qué dispositivo. El consentimiento de cookies queda fuera del mensaje y se
         registra en el log.
         """
-        origen = describe_origin(
-            traffic_source=data.get("traffic_source"),
-            raw_referrer=data.get("raw_referrer"),
-            user_agent=data.get("user_agent"),
-            utm_source=data.get("utm_source"),
-            utm_medium=data.get("utm_medium"),
-            utm_campaign=data.get("utm_campaign"),
-            gclid=data.get("gclid"),
-        )
         lineas: list[str] = [
-            f"📍 {html.escape(origen)}",
+            f"📍 {html.escape(_origen(data))}",
             f"🌐 {html.escape(shorten_page(data.get('page_location')))}",
         ]
 
@@ -97,54 +119,18 @@ class TelegramNotificationGateway(NotificationGateway):
             self._chat_id,
         )
 
-        name = lead_data.get("name")
-        email = lead_data.get("email")
-        phone = lead_data.get("phone")
-        company = lead_data.get("company")
-        role = lead_data.get("role")
-        service = lead_data.get("service")
-        comment = lead_data.get("comment", "")
-        page_location = lead_data.get("page_location")
-
-        whatsapp = para_whatsapp(str(phone or ""))
-        wa_link = f"https://wa.me/{whatsapp}" if whatsapp else None
-
-        message_lines = [f"🔔 <b>NUEVO LEAD</b> (Formulario Web) · {format_local_time()}\n"]
-        if name and str(name).strip() and str(name) not in {"No proporcionado", "Sin nombre"}:
-            message_lines.append(f"👤 <b>Nombre:</b> {html.escape(str(name).strip())}")
-        if company and str(company).strip() and str(company) not in {"No proporcionada", "No especificada"}:
-            message_lines.append(f"🏢 <b>Empresa:</b> {html.escape(str(company).strip())}")
-        if role and str(role).strip() and str(role) not in {"No especificado"}:
-            message_lines.append(f"💼 <b>Cargo:</b> {html.escape(str(role).strip())}")
-        if email and str(email).strip() and str(email) not in {"No proporcionado"}:
-            message_lines.append(f"📧 <b>Email:</b> {html.escape(str(email).strip())}")
-        if phone and str(phone).strip() and str(phone) not in {"No proporcionado"}:
-            message_lines.append(f"📞 <b>Teléfono:</b> {html.escape(str(phone).strip())}")
-        if service and str(service).strip() and str(service) not in {"No especificado"}:
-            message_lines.append(f"🛠️ <b>Servicio:</b> {html.escape(str(service).strip())}")
-        message_lines.append(
-            "📍 <b>Origen:</b> "
-            + html.escape(
-                describe_origin(
-                    traffic_source=lead_data.get("traffic_source"),
-                    raw_referrer=lead_data.get("raw_referrer"),
-                    user_agent=lead_data.get("user_agent"),
-                    utm_source=lead_data.get("utm_source"),
-                    utm_medium=lead_data.get("utm_medium"),
-                    utm_campaign=lead_data.get("utm_campaign"),
-                    gclid=lead_data.get("gclid"),
-                )
-            )
-        )
-        if page_location and str(page_location).strip() and str(page_location) not in {"No especificada"}:
-            message_lines.append(f"🌐 <b>Página:</b> {html.escape(str(page_location).strip())}")
-        if comment and str(comment).strip():
-            message_lines.append(f"\n💬 <b>Consulta:</b>\n<i>{html.escape(_recortar(str(comment).strip()))}</i>\n")
-        if wa_link:
-            message_lines.append(f'📲 <b>Contacto rápido:</b> <a href="{wa_link}">Abrir Chat WhatsApp</a>')
-
-        message = "\n".join(message_lines)
-        return await self._send_telegram_message(message)
+        lineas = [f"🔔 <b>NUEVO LEAD</b> (Formulario Web) · {format_local_time()}\n"]
+        for campo, rotulo, sin_dato in _DATOS_DEL_LEAD:
+            lineas.extend(_linea(rotulo, lead_data.get(campo), sin_dato))
+        lineas.append(f"📍 <b>Origen:</b> {html.escape(_origen(lead_data))}")
+        lineas.extend(_linea("🌐 <b>Página:</b>", lead_data.get("page_location"), ("No especificada",)))
+        consulta = str(lead_data.get("comment") or "").strip()
+        if consulta:
+            lineas.append(f"\n💬 <b>Consulta:</b>\n<i>{html.escape(_recortar(consulta))}</i>\n")
+        whatsapp = para_whatsapp(str(lead_data.get("phone") or ""))
+        if whatsapp:
+            lineas.append(f'📲 <b>Contacto rápido:</b> <a href="https://wa.me/{whatsapp}">Abrir Chat WhatsApp</a>')
+        return await self._send_telegram_message("\n".join(lineas))
 
     async def notify_whatsapp_click(self, click_data: dict[str, Any]) -> dict[str, Any]:
         """Formatea y envía una alerta de clic en el CTA de WhatsApp con el origen real."""

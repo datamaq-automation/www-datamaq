@@ -19,6 +19,12 @@ def _omitido_sin_consentimiento(data: dict[str, Any]) -> dict[str, Any] | None:
     return {"status": "skipped", "channel": "ga4_measurement_protocol", "reason": "sin_consentimiento"}
 
 
+def _campania(data: dict[str, Any]) -> dict[str, Any]:
+    """Parámetros de campaña, solo los que llegaron con dato."""
+    parametros = {"campaign": data.get("utm_campaign"), "gclid": data.get("gclid")}
+    return {nombre: valor for nombre, valor in parametros.items() if valor}
+
+
 class GA4MeasurementGateway(NotificationGateway):
     """Envía eventos de conversión directamente a GA4 mediante Measurement Protocol.
 
@@ -58,10 +64,7 @@ class GA4MeasurementGateway(NotificationGateway):
             # los reportes de GA4 no cuenten cada lead dos veces.
             "tracking_source": "server_side_backup",
         }
-        if lead_data.get("utm_campaign"):
-            event_params["campaign"] = lead_data.get("utm_campaign")
-        if lead_data.get("gclid"):
-            event_params["gclid"] = lead_data.get("gclid")
+        event_params.update(_campania(lead_data))
 
         payload: dict[str, Any] = {
             "client_id": client_id,
@@ -113,10 +116,7 @@ class GA4MeasurementGateway(NotificationGateway):
             # para no duplicar/contaminar el conteo real por fuente en GA4.
             "tracking_source": "server_side_backup",
         }
-        if click_data.get("utm_campaign"):
-            event_params["campaign"] = click_data.get("utm_campaign")
-        if click_data.get("gclid"):
-            event_params["gclid"] = click_data.get("gclid")
+        event_params.update(_campania(click_data))
 
         payload: dict[str, Any] = {
             "client_id": client_id,
