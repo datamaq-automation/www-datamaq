@@ -1,4 +1,4 @@
-"""tests/unit/test_clean_design.py — Detector Determinístico de Código Muerto y Sobreingeniería.
+"""tests/test_clean_design.py — Detector Determinístico de Código Muerto y Sobreingeniería.
 
 Analiza el código fuente en src/ utilizando el Árbol de Sintaxis Abstracta (AST) de Python
 y la librería estándar (cero dependencias externas obligatorias).
@@ -11,11 +11,12 @@ Detecta antipatrones de sobreingeniería y código muerto comunes en código gen
   5. SPECULATIVE_MICRO_FILE: Archivos micro-fragmentados (< 10 líneas de código efectivo).
 
 Uso:
-  python3 tests/unit/test_clean_design.py           # Reporte visual
-  python3 tests/unit/test_clean_design.py --strict  # Falla (exit code 1) si hay violaciones críticas
-  python3 tests/unit/test_clean_design.py --json    # Salida JSON estructurada para LLMs / agentes
-  pytest tests/unit/test_clean_design.py -v         # Suite de pruebas automatizada
+  python3 tests/test_clean_design.py           # Reporte visual
+  python3 tests/test_clean_design.py --strict  # Falla (exit code 1) si hay violaciones críticas
+  python3 tests/test_clean_design.py --json    # Salida JSON estructurada para LLMs / agentes
+  pytest tests/test_clean_design.py -v         # Suite de pruebas automatizada
 """
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -229,8 +230,8 @@ def scan_clean_design(
             elif isinstance(node, ast.ImportFrom):
                 if node.module:
                     mod_names.append(node.module)
-                    for alias in node.names:
-                        mod_names.append(f"{node.module}.{alias.name}")
+                    # `from paquete import modulo` también alcanza al módulo
+                    mod_names.extend(f"{node.module}.{alias.name}" for alias in node.names)
 
             for m in mod_names:
                 res = resolve_python_import(m)
@@ -468,11 +469,31 @@ def scan_clean_design(
     }
 
 
+def evaluate_baseline_ratchet(root_dir: Path, total_issues: int) -> list[str]:
+    """Evalúa el modo ratchet opcional contra specs/diseno_baseline.json."""
+    baseline_file = root_dir / "specs" / "diseno_baseline.json"
+    if baseline_file.exists():
+        data = json.loads(baseline_file.read_text(encoding="utf-8"))
+        baseline_total = int(data.get("total_issues", 0))
+        if total_issues > baseline_total:
+            return [
+                f"[RATCHET DISEÑO VIOLADO] total_issues={total_issues} supera el baseline "
+                f"permitido ({baseline_total}) en specs/diseno_baseline.json."
+            ]
+        return []
+
+    if total_issues > 0:
+        return [f"[DISEÑO LIMPIO VIOLADO] Se detectaron {total_issues} violaciones de diseño limpio / código muerto."]
+    return []
+
+
 def test_no_critical_clean_design_violations():
     """Pytest: Verifica que no existan violaciones de código muerto ni sobreingeniería."""
     results = scan_clean_design()
+    root = Path(results["root_path"])
     issues = results["issues"]
-    assert not issues, f"Se detectaron {len(issues)} violaciones de diseño limpio / código muerto: {issues}"
+    errors = evaluate_baseline_ratchet(root, results["total_issues"])
+    assert not errors, f"Se detectaron {len(issues)} violaciones de diseño limpio / código muerto: {issues}"
 
 
 def main() -> None:

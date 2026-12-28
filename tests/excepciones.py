@@ -14,38 +14,9 @@ class Excepcion:
 
 ISSUE_270 = "https://github.com/datamaq-automation/0-datamaq-orquestador/issues/270"
 ISSUE_271 = "https://github.com/datamaq-automation/0-datamaq-orquestador/issues/271"
+ISSUE_358 = "https://github.com/datamaq-automation/0-datamaq-orquestador/issues/358"
 
 EXCEPCIONES: tuple[Excepcion, ...] = (
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/infrastructure/external/turnstile_verifier.py",
-        motivo="Pasarlo a gateway exige inyectarle la configuración.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/infrastructure/fastapi/csp.py",
-        motivo="Pieza web sin lugar en el árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/infrastructure/fastapi/metrics.py",
-        motivo="Pieza web sin lugar en el árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/infrastructure/fastapi/middleware.py",
-        motivo="Pieza web sin lugar en el árbol canónico.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_arbol_canonico",
-        ruta="src/infrastructure/fastapi/utils/red.py",
-        motivo="Pieza web sin lugar en el árbol canónico.",
-        issue=ISSUE_270,
-    ),
     Excepcion(
         regla="test_arbol_canonico",
         ruta="tests/fixtures/casos/reemplazo-de-prueba/caso.yaml",
@@ -186,18 +157,6 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
     ),
     Excepcion(
         regla="test_js_html_reglas",
-        ruta="templates/sitio/base.html",
-        motivo="El import map de los módulos solo puede ir en línea.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_js_html_reglas",
-        ruta="templates/sitio/preview.html",
-        motivo="El import map de los módulos solo puede ir en línea.",
-        issue=ISSUE_270,
-    ),
-    Excepcion(
-        regla="test_js_html_reglas",
         ruta="templates/sitio/partials/scripts.html",
         motivo="Configuración y arranque de medición en línea: moverlos cambia el orden de carga.",
         issue=ISSUE_270,
@@ -215,27 +174,111 @@ EXCEPCIONES: tuple[Excepcion, ...] = (
         issue=ISSUE_271,
     ),
     Excepcion(
-        regla="test_links_relativos_existen_sin_file_ni_anclas_de_linea",
-        ruta="data/core/cursos/entende-tu-factura-energia/lecciones/leccion-1-que-se-paga.md",
-        motivo="Falso positivo: son rutas del sitio, no archivos.",
-        issue=ISSUE_270,
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/composicion/segundo_plano.py",
+        motivo="Parámetros de Coroutine que no se usan.",
+        issue=ISSUE_358,
     ),
     Excepcion(
-        regla="test_links_relativos_existen_sin_file_ni_anclas_de_linea",
-        ruta="data/core/cursos/entende-tu-factura-energia/lecciones/leccion-2-potencia-contratada.md",
-        motivo="Falso positivo: son rutas del sitio, no archivos.",
-        issue=ISSUE_270,
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/fastapi/app.py",
+        motivo="Cuerpos JSON y respuestas de formas distintas.",
+        issue=ISSUE_358,
     ),
     Excepcion(
-        regla="test_links_relativos_existen_sin_file_ni_anclas_de_linea",
-        ruta="data/core/cursos/ia-mcp-skills-productividad/lecciones/leccion-3-configuracion-practica.md",
-        motivo="Falso positivo: son rutas del sitio, no archivos.",
-        issue=ISSUE_270,
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/fastapi/routers/asistente/api.py",
+        motivo="Cuerpos JSON y respuestas de formas distintas.",
+        issue=ISSUE_358,
     ),
     Excepcion(
-        regla="test_links_relativos_existen_sin_file_ni_anclas_de_linea",
-        ruta="data/core/cursos/opencode-profundizacion/lecciones/leccion-3-headless-ci-cd.md",
-        motivo="Falso positivo: son rutas del sitio, no archivos.",
-        issue=ISSUE_270,
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/fastapi/routers/chat_routes.py",
+        motivo="Cuerpos JSON y respuestas de formas distintas.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/fastapi/routers/contact_routes.py",
+        motivo="Cuerpos JSON y respuestas de formas distintas.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/fastapi/routers/main_routes.py",
+        motivo="Contexto de plantillas: diccionario heterogéneo que arma cada página.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/fastapi/utils/red.py",
+        motivo="Lee un YAML sin esquema.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/persistence/repositories/esperas_repository.py",
+        motivo="Filas y sentencias de SQLAlchemy sin tipo propio.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/persistence/repositories/largos.py",
+        motivo="Filas y sentencias de SQLAlchemy sin tipo propio.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/persistence/repositories/lead_repository_mysql.py",
+        motivo="Filas y sentencias de SQLAlchemy sin tipo propio.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/plantillas/ctx_cursos.py",
+        motivo="Contexto de plantillas: diccionario heterogéneo que arma cada página.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/plantillas/ctx_editorial.py",
+        motivo="Contexto de plantillas: diccionario heterogéneo que arma cada página.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/plantillas/ctx_seo.py",
+        motivo="Contexto de plantillas: diccionario heterogéneo que arma cada página.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/plantillas/ctx_sitio.py",
+        motivo="Contexto de plantillas: diccionario heterogéneo que arma cada página.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/plantillas/generador.py",
+        motivo="Contexto de plantillas: diccionario heterogéneo que arma cada página.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/plantillas/motor.py",
+        motivo="Contexto de plantillas: diccionario heterogéneo que arma cada página.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/plantillas/sitemap.py",
+        motivo="Contexto de plantillas: diccionario heterogéneo que arma cada página.",
+        issue=ISSUE_358,
+    ),
+    Excepcion(
+        regla="test_no_any_and_no_bare_collections",
+        ruta="src/infrastructure/plantillas/urls_seo.py",
+        motivo="Recibe la URL y los parámetros de Starlette sin depender de él.",
+        issue=ISSUE_358,
     ),
 )

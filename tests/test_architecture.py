@@ -6,25 +6,13 @@ Inspirado en la filosofía de Robert C. Martin ("Uncle Bob") sobre el desarrollo
 Este archivo ejecuta un análisis estático exhaustivo mediante el Árbol de Sintaxis Abstracta (AST)
 de Python y la librería estándar, sin dependencias externas obligatorias.
 
-Batería de Pruebas ("The Constraint Gauntlet"):
-  1. test_init_files_must_be_empty:
-     - El 100% de los archivos __init__.py en src/ y tests/ deben tener exactamente 0 bytes.
-  2. test_clean_architecture_compliance:
-     - Domain: No importa application, adapters, infrastructure, fastapi ni ORMs/drivers de persistencia.
-     - Application: No importa adapters, infrastructure, fastapi ni ORMs.
-     - Adapters: No importa infrastructure, fastapi/starlette, ORMs ni drivers de base de datos.
-     - Infrastructure (Routers): No importan ORMs directamente (controladores delgados).
-  3. test_no_relative_imports:
-     - Prohíbe terminantemente imports relativos ('from . import' / 'from .. import'). Solo 'from src...'.
-  4. test_all_functions_have_type_annotations:
-     - Exige que todas las funciones y métodos en domain y application especifiquen Type Hints en parámetros y retorno.
-  5. test_no_hardcoded_secrets:
-     - Detecta credenciales, passwords, tokens JWT o connection strings quemadas en código fuente.
+Las pruebas están descritas una por una en la sección 5.2 de srs-spec-backend-fastapi.md.
 
 Uso:
   - Con Pytest:  pytest tests/test_architecture.py -v
   - Como Script: python3 tests/test_architecture.py
 """
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -120,39 +108,49 @@ def verify_init_files_empty(root_dir: Path | None = None) -> list[str]:
 # ==============================================================================
 
 
+_METODOS_DE_ARCHIVO = frozenset({"read_text", "write_text", "read_bytes", "write_bytes"})
+
+
+def _accesos_a_archivos(tree: ast.AST) -> list[tuple[str, int]]:
+    """Llamadas que leen o escriben archivos: open() y los métodos de Path."""
+    accesos: list[tuple[str, int]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        if isinstance(node.func, ast.Name) and node.func.id == "open":
+            accesos.append(("open()", node.lineno))
+        elif isinstance(node.func, ast.Attribute) and node.func.attr in _METODOS_DE_ARCHIVO:
+            accesos.append((f"{node.func.attr}()", node.lineno))
+    return accesos
+
+
+def _is_domain_import_allowed(module_name: str, level: int, pkg_parts: tuple[str, ...]) -> bool:
+    """Valida si un import en src/domain pertenece a stdlib o a src.domain."""
+    if level > 0:
+        if level > len(pkg_parts):
+            return False
+        base_parts = pkg_parts[: len(pkg_parts) - level + 1]
+        resolved = ".".join((*base_parts, module_name)) if module_name else ".".join(base_parts)
+        return resolved == "src.domain" or resolved.startswith("src.domain.")
+
+    if not module_name:
+        return False
+    top_pkg = module_name.split(".")[0]
+    if top_pkg in sys.stdlib_module_names:
+        return True
+    return module_name == "src.domain" or module_name.startswith("src.domain.")
+
+
 def verify_domain_isolation(root_dir: Path | None = None) -> list[str]:
-    """Verifica que el Core de Dominio (src/domain) no importe frameworks o I/O externos."""
+    """Verifica que el Core de Dominio (src/domain) solo importe stdlib o src.domain."""
     root = root_dir or find_project_root()
     src_dir = root / "src"
     domain_dir = src_dir / "domain"
-    errors: list[str] = []
-
     if not domain_dir.exists():
         return []
 
-    domain_forbidden = (
-        "fastapi",
-        "starlette",
-        "sqlalchemy",
-        "sqlmodel",
-        "tortoise",
-        "httpx",
-        "requests",
-        "aiohttp",
-        "pymysql",
-        "psycopg",
-        "psycopg2",
-        "asyncpg",
-        "paho",
-        "aiokafka",
-        "kafka",
-        "redis",
-        "celery",
-        "src.application",
-        "src.adapters",
-        "src.infrastructure",
-        "src.main",
-    )
+    exceptions, errors = _load_exceptions(root, "test_domain_isolation")
+    used: set[tuple[str, str]] = set()
 
     for current_root, _, files in os.walk(domain_dir):
         for file in files:
@@ -161,15 +159,35 @@ def verify_domain_isolation(root_dir: Path | None = None) -> list[str]:
 
             full_path = Path(current_root) / file
             rel_path = full_path.relative_to(root).as_posix()
+            pkg_parts = full_path.relative_to(root).parent.parts
             tree = parse_ast_safely(full_path)
             if not tree:
                 continue
 
-            imports = extract_imports(tree)
-            for module_name, lineno, _ in imports:
-                if any(module_name.startswith(pkg) for pkg in domain_forbidden):
-                    errors.append(f"[DOMINIO VIOLADO] {rel_path}:{lineno} importa módulo prohibido '{module_name}'.")
+            previos = len(errors)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        if alias.name and not _is_domain_import_allowed(alias.name, 0, pkg_parts):
+                            errors.append(
+                                f"[DOMINIO VIOLADO] {rel_path}:{node.lineno} importa módulo prohibido '{alias.name}'."
+                            )
+                elif isinstance(node, ast.ImportFrom):
+                    level = node.level or 0
+                    module_name = node.module or ""
+                    if not _is_domain_import_allowed(module_name, level, pkg_parts):
+                        display_mod = ("." * level) + module_name
+                        errors.append(
+                            f"[DOMINIO VIOLADO] {rel_path}:{node.lineno} importa módulo prohibido '{display_mod}'."
+                        )
 
+            for acceso, lineno in _accesos_a_archivos(tree):
+                errors.append(
+                    f"[DOMINIO VIOLADO] {rel_path}:{lineno} usa {acceso}: los datos llegan ya cargados por un puerto."
+                )
+            _descartar_exentos(errors, previos, rel_path, exceptions, used)
+
+    errors.extend(_expired_exception_errors(exceptions, used))
     return errors
 
 
@@ -178,87 +196,103 @@ def verify_domain_isolation(root_dir: Path | None = None) -> list[str]:
 # ==============================================================================
 
 
+_ADAPTERS_PROHIBIDOS = (
+    "fastapi",
+    "starlette",
+    "sqlalchemy",
+    "sqlmodel",
+    "tortoise",
+    "pymysql",
+    "psycopg",
+    "psycopg2",
+    "asyncpg",
+    "src.infrastructure",
+    "src.main",
+)
+
+
+def _pertenece(module_name: str, paquetes: tuple[str, ...]) -> bool:
+    """True si el módulo es uno de los paquetes o está dentro de alguno."""
+    return any(module_name == pkg or module_name.startswith(f"{pkg}.") for pkg in paquetes)
+
+
+def _is_application_import_allowed(module_name: str) -> bool:
+    """application solo usa stdlib, pydantic, src.domain y src.application."""
+    return module_name.split(".")[0] in sys.stdlib_module_names or _pertenece(
+        module_name, ("pydantic", "src.domain", "src.application")
+    )
+
+
+def _imports_absolutos(tree: ast.AST) -> list[tuple[str, int]]:
+    """Módulos importados. `from src.x import y` cuenta como `src.x.y`: `y` puede ser un módulo.
+
+    Los imports relativos los rechaza test_no_relative_imports.
+    """
+    imports: list[tuple[str, int]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imports.extend((alias.name, node.lineno) for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            if node.module.split(".")[0] == "src":
+                imports.extend((f"{node.module}.{alias.name}", node.lineno) for alias in node.names)
+            else:
+                imports.append((node.module, node.lineno))
+    return imports
+
+
+def _errores_de_capa(rel_path: str, tree: ast.AST) -> list[str]:
+    """Violaciones de la regla de dependencia en un archivo de application, adapters o las entradas."""
+    errors: list[str] = []
+    imports = _imports_absolutos(tree)
+
+    if rel_path.startswith("src/application/"):
+        for module_name, lineno in imports:
+            if not _is_application_import_allowed(module_name):
+                errors.append(
+                    f"[APLICACIÓN VIOLADA] {rel_path}:{lineno} importa módulo prohibido '{module_name}' (solo stdlib, pydantic y src.domain)."
+                )
+        for acceso, lineno in _accesos_a_archivos(tree):
+            errors.append(
+                f"[APLICACIÓN VIOLADA] {rel_path}:{lineno} usa {acceso}: los archivos los lee un gateway de adapters/ a través de un puerto."
+            )
+    elif rel_path.startswith("src/adapters/"):
+        for module_name, lineno in imports:
+            if _pertenece(module_name, _ADAPTERS_PROHIBIDOS):
+                errors.append(f"[ADAPTADORES VIOLADO] {rel_path}:{lineno} importa módulo prohibido '{module_name}'.")
+    elif rel_path.startswith(("src/infrastructure/fastapi/rout", "src/infrastructure/cli/")):
+        is_router = rel_path.startswith("src/infrastructure/fastapi/")
+        for module_name, lineno in imports:
+            if is_router and _pertenece(module_name, ("sqlalchemy", "sqlmodel")):
+                errors.append(
+                    f"[THIN CONTROLLER VIOLADO] {rel_path}:{lineno} importa '{module_name}' directamente (debe delegar en use cases)."
+                )
+            if re.match(r"^src\.domain\.[^.]+\.services(\.|$)", module_name):
+                errors.append(
+                    f"[SALTO DE CAPA VIOLADO] {rel_path}:{lineno} importa '{module_name}' directamente (debe delegar en application/use_cases o adapters/controllers)."
+                )
+    return errors
+
+
 def verify_application_and_adapters_layers(root_dir: Path | None = None) -> list[str]:
     """Verifica dependencias en application, adapters y que controllers no importen ORM directo."""
     root = root_dir or find_project_root()
     src_dir = root / "src"
-    errors: list[str] = []
-
     if not src_dir.exists():
         return []
 
-    application_forbidden = (
-        "fastapi",
-        "starlette",
-        "sqlalchemy",
-        "sqlmodel",
-        "tortoise",
-        "pymysql",
-        "psycopg",
-        "psycopg2",
-        "asyncpg",
-        "paho",
-        "aiokafka",
-        "kafka",
-        "redis",
-        "src.adapters",
-        "src.infrastructure",
-        "src.main",
-    )
+    exceptions, errors = _load_exceptions(root, "test_application_and_adapters_layers")
+    used: set[tuple[str, str]] = set()
 
-    adapters_forbidden = (
-        "fastapi",
-        "starlette",
-        "sqlalchemy",
-        "sqlmodel",
-        "tortoise",
-        "pymysql",
-        "psycopg",
-        "psycopg2",
-        "asyncpg",
-        "src.infrastructure",
-        "src.main",
-    )
+    for full_path in sorted(src_dir.rglob("*.py")):
+        tree = parse_ast_safely(full_path)
+        if not tree:
+            continue
+        rel_path = full_path.relative_to(root).as_posix()
+        previos = len(errors)
+        errors.extend(_errores_de_capa(rel_path, tree))
+        _descartar_exentos(errors, previos, rel_path, exceptions, used)
 
-    for current_root, _, files in os.walk(src_dir):
-        for file in files:
-            if not file.endswith(".py") or file == "__init__.py":
-                continue
-
-            full_path = Path(current_root) / file
-            rel_path = full_path.relative_to(root).as_posix()
-            tree = parse_ast_safely(full_path)
-            if not tree:
-                continue
-
-            imports = extract_imports(tree)
-            for module_name, lineno, _ in imports:
-                if "src/application" in rel_path and any(module_name.startswith(pkg) for pkg in application_forbidden):
-                    errors.append(f"[APLICACIÓN VIOLADA] {rel_path}:{lineno} importa módulo prohibido '{module_name}'.")
-
-                elif "src/adapters" in rel_path and any(module_name.startswith(pkg) for pkg in adapters_forbidden):
-                    errors.append(
-                        f"[ADAPTADORES VIOLADO] {rel_path}:{lineno} importa módulo prohibido '{module_name}'."
-                    )
-
-                elif (
-                    "src/infrastructure/fastapi/routers" in rel_path
-                    or "src/infrastructure/fastapi/routes" in rel_path
-                    or "src/infrastructure/cli" in rel_path
-                ):
-                    is_router = (
-                        "src/infrastructure/fastapi/routers" in rel_path
-                        or "src/infrastructure/fastapi/routes" in rel_path
-                    )
-                    if is_router and any(module_name.startswith(pkg) for pkg in ("sqlalchemy", "sqlmodel")):
-                        errors.append(
-                            f"[THIN CONTROLLER VIOLADO] {rel_path}:{lineno} importa '{module_name}' directamente (debe delegar en use cases)."
-                        )
-                    if re.match(r"^src\.domain\.[^.]+\.services(\.|$)", module_name):
-                        errors.append(
-                            f"[SALTO DE CAPA VIOLADO] {rel_path}:{lineno} importa '{module_name}' directamente (debe delegar en application/use_cases o adapters/controllers)."
-                        )
-
+    errors.extend(_expired_exception_errors(exceptions, used))
     return errors
 
 
@@ -330,8 +364,12 @@ def verify_function_return_types(root_dir: Path | None = None) -> list[str]:
                 for node in ast.walk(tree):
                     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                         func_name = node.name
-                        # Ignorar métodos mágicos especiales excepto __init__
-                        if func_name.startswith("__") and func_name.endswith("__") and func_name != "__init__":
+                        # Ignorar métodos mágicos especiales excepto __init__ y __post_init__
+                        if (
+                            func_name.startswith("__")
+                            and func_name.endswith("__")
+                            and func_name not in ("__init__", "__post_init__")
+                        ):
                             continue
 
                         if func_name != "__init__" and node.returns is None:
@@ -379,7 +417,13 @@ def verify_function_arg_types(root_dir: Path | None = None) -> list[str]:
                         if func_name.startswith("__") and func_name.endswith("__") and func_name != "__init__":
                             continue
 
-                        for arg in node.args.args:
+                        opcionales = (node.args.vararg, node.args.kwarg)
+                        for arg in (
+                            *node.args.posonlyargs,
+                            *node.args.args,
+                            *node.args.kwonlyargs,
+                            *(arg for arg in opcionales if arg is not None),
+                        ):
                             if arg.arg in ("self", "cls"):
                                 continue
                             if arg.annotation is None:
@@ -492,104 +536,113 @@ def verify_no_hardcoded_secrets(root_dir: Path | None = None) -> list[str]:
 # ==============================================================================
 
 
+def _nombres_de_text(tree: ast.AST) -> set[str]:
+    """Formas de llamar a text() de SQLAlchemy en un archivo: 'text', un alias o 'sa.text'."""
+    nombres = {"text"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "sqlalchemy":
+            nombres.update(alias.asname or alias.name for alias in node.names if alias.name == "text")
+        elif isinstance(node, ast.Import):
+            nombres.update(
+                f"{alias.asname or alias.name}.text" for alias in node.names if alias.name.split(".")[0] == "sqlalchemy"
+            )
+    return nombres
+
+
+def _forma_de_armado(expr: ast.expr) -> str | None:
+    """Cómo se arma un texto con valores variables, o None si es un literal."""
+    if isinstance(expr, ast.JoinedStr):
+        return "f-string"
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Mod):
+        return "operador '%'"
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Add):
+        partes = [n for n in ast.walk(expr) if isinstance(n, ast.expr) and n is not expr]
+        if any(not isinstance(p, (ast.Constant, ast.BinOp)) for p in partes):
+            return "concatenación"
+    if isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute) and expr.func.attr == "format":
+        return ".format()"
+    return None
+
+
 def verify_no_raw_sql_formatting(root_dir: Path | None = None) -> list[str]:
-    """Detecta concatenación o formateo de strings en sentencias SQL crudas (text() o .execute())."""
+    """Detecta SQL armado con f-string, '%', '+' o .format() dentro de text()."""
     root = root_dir or find_project_root()
-    src_dir = root / "src"
     errors: list[str] = []
 
-    if not src_dir.exists():
-        return []
-
-    for current_root, _, files in os.walk(src_dir):
-        for file in files:
-            if not file.endswith(".py"):
+    for full_path in sorted((root / "src").rglob("*.py")):
+        tree = parse_ast_safely(full_path)
+        if not tree:
+            continue
+        rel_path = full_path.relative_to(root).as_posix()
+        nombres = _nombres_de_text(tree)
+        for node in ast.walk(tree):
+            if not (isinstance(node, ast.Call) and node.args):
                 continue
-
-            full_path = Path(current_root) / file
-            rel_path = full_path.relative_to(root).as_posix()
-            tree = parse_ast_safely(full_path)
-            if not tree:
+            if not isinstance(node.func, (ast.Name, ast.Attribute)):
                 continue
-
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Call):
-                    # Detectar text(f"...") o text("..." % var) o text("...".format(...))
-                    is_text_call = isinstance(node.func, ast.Name) and node.func.id == "text"
-                    if is_text_call and node.args:
-                        first_arg = node.args[0]
-                        if isinstance(first_arg, ast.JoinedStr):
-                            errors.append(
-                                f"[SEGURIDAD SQL] {rel_path}:{node.lineno}: Uso de f-string dentro de text(...). Riesgo de inyección SQL (OWASP). Utilice bind parameters estructurados (:param)."
-                            )
-                        elif isinstance(first_arg, ast.BinOp) and isinstance(first_arg.op, ast.Mod):
-                            errors.append(
-                                f"[SEGURIDAD SQL] {rel_path}:{node.lineno}: Uso de operador '%' dentro de text(...). Riesgo de inyección SQL (OWASP). Utilice bind parameters estructurados (:param)."
-                            )
-                        elif (
-                            isinstance(first_arg, ast.Call)
-                            and isinstance(first_arg.func, ast.Attribute)
-                            and first_arg.func.attr == "format"
-                        ):
-                            errors.append(
-                                f"[SEGURIDAD SQL] {rel_path}:{node.lineno}: Uso de .format() dentro de text(...). Riesgo de inyección SQL (OWASP). Utilice bind parameters estructurados (:param)."
-                            )
+            forma = _forma_de_armado(node.args[0])
+            if forma and ast.unparse(node.func) in nombres:
+                errors.append(
+                    f"[SEGURIDAD SQL] {rel_path}:{node.lineno}: Uso de {forma} dentro de text(...). Riesgo de inyección SQL (OWASP). Utilice bind parameters estructurados (:param)."
+                )
 
     return errors
 
 
 # ==============================================================================
-# 3. Verificación de Gobernanza de Entorno: Cero os.environ / os.getenv fuera de Settings
+# 3. Verificación de Gobernanza de Entorno: Cero os.environ / os.getenv en src/
 # ==============================================================================
 
 
+_LECTORES_DE_ENTORNO = frozenset({"environ", "environb", "getenv", "getenvb"})
+
+
+def _accesos_al_entorno(tree: ast.AST) -> list[tuple[str, int]]:
+    """Lecturas del entorno por os.*, con alias o con `from os import ...`."""
+    alias_de_os = {
+        alias.asname or alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+        if alias.name == "os"
+    }
+    accesos: list[tuple[str, int]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module == "os" and not node.level:
+            accesos.extend((alias.name, node.lineno) for alias in node.names if alias.name in _LECTORES_DE_ENTORNO)
+        elif (
+            isinstance(node, ast.Attribute)
+            and node.attr in _LECTORES_DE_ENTORNO
+            and isinstance(node.value, ast.Name)
+            and node.value.id in alias_de_os
+        ):
+            accesos.append((node.attr, node.lineno))
+    return accesos
+
+
 def verify_no_os_environ_direct_access(root_dir: Path | None = None) -> list[str]:
-    """Exige que las variables de entorno se consuman exclusivamente a través de Settings."""
+    """Exige que las variables de entorno entren solo por Settings(BaseSettings), que las valida."""
     root = root_dir or find_project_root()
     src_dir = root / "src"
-    errors: list[str] = []
-
     if not src_dir.exists():
         return []
 
-    for current_root, _, files in os.walk(src_dir):
-        for file in files:
-            if not file.endswith(".py"):
-                continue
+    exceptions, errors = _load_exceptions(root, "test_no_os_environ_direct_access")
+    used: set[tuple[str, str]] = set()
 
-            full_path = Path(current_root) / file
-            rel_path = full_path.relative_to(root).as_posix()
+    for full_path in sorted(src_dir.rglob("*.py")):
+        tree = parse_ast_safely(full_path)
+        if not tree:
+            continue
+        rel_path = full_path.relative_to(root).as_posix()
+        previos = len(errors)
+        for nombre, lineno in _accesos_al_entorno(tree):
+            errors.append(
+                f"[GOBERNANZA ENTORNO] {rel_path}:{lineno}: Acceso directo a 'os.{nombre}'. Declare un campo en Settings(BaseSettings), en src/infrastructure/settings/config.py."
+            )
+        _descartar_exentos(errors, previos, rel_path, exceptions, used)
 
-            # Permitir lectura directa de entorno únicamente en el módulo central de Settings
-            if "src/infrastructure/settings/" in rel_path:
-                continue
-
-            tree = parse_ast_safely(full_path)
-            if not tree:
-                continue
-
-            for node in ast.walk(tree):
-                # Detectar os.getenv(...)
-                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-                    if (
-                        isinstance(node.func.value, ast.Name)
-                        and node.func.value.id == "os"
-                        and node.func.attr == "getenv"
-                    ):
-                        errors.append(
-                            f"[GOBERNANZA ENTORNO] {rel_path}:{node.lineno}: Acceso directo a 'os.getenv()'. Centralice la configuración en Settings (src/infrastructure/settings/config.py)."
-                        )
-                # Detectar os.environ[...]
-                elif isinstance(node, ast.Subscript) and isinstance(node.value, ast.Attribute):
-                    if (
-                        isinstance(node.value.value, ast.Name)
-                        and node.value.value.id == "os"
-                        and node.value.attr == "environ"
-                    ):
-                        errors.append(
-                            f"[GOBERNANZA ENTORNO] {rel_path}:{node.lineno}: Acceso directo a 'os.environ'. Centralice la configuración en Settings (src/infrastructure/settings/config.py)."
-                        )
-
+    errors.extend(_expired_exception_errors(exceptions, used))
     return errors
 
 
@@ -619,23 +672,22 @@ def verify_relative_path_headers(root_dir: Path | None = None) -> list[str]:
 
                 try:
                     tree = parse_ast_safely(full_path)
-                    docstring = ast.get_docstring(tree) if tree else None
-                    first_line = ""
+                    docstring = ast.get_docstring(tree) if isinstance(tree, ast.Module) else None
                     with open(full_path, encoding="utf-8", errors="ignore") as f:
-                        for line in f:
-                            stripped = line.strip()
-                            if stripped:
-                                first_line = stripped
-                                break
+                        non_empty_lines = [line.strip() for line in f if line.strip()]
+                    first_line = non_empty_lines[0] if non_empty_lines else ""
+                    header_line = (
+                        non_empty_lines[1] if first_line.startswith("#!") and len(non_empty_lines) > 1 else first_line
+                    )
 
                     has_header = False
                     if (
                         docstring
                         and rel_path in docstring.strip().splitlines()[0]
-                        or first_line.startswith("#")
-                        and rel_path in first_line
-                        or first_line.startswith(('"""', "'''"))
-                        and rel_path in first_line
+                        or header_line.startswith("#")
+                        and rel_path in header_line
+                        or header_line.startswith(('"""', "'''"))
+                        and rel_path in header_line
                     ):
                         has_header = True
 
@@ -671,7 +723,7 @@ def test_no_raw_sql_formatting():
 
 
 def test_no_os_environ_direct_access():
-    """Restricción 3: Prohibido acceder a os.environ u os.getenv fuera de Settings."""
+    """Restricción 3: Prohibido acceder a os.environ u os.getenv en src/: el entorno entra por BaseSettings."""
     errors = verify_no_os_environ_direct_access()
     assert not errors, f"\n❌ Se detectaron {len(errors)} accesos no centralizados al entorno:\n\n" + "\n".join(
         f"  • {err}" for err in errors
@@ -772,11 +824,11 @@ _ARBOL_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
         r"^src/infrastructure/fastapi/dependencies/(__init__|[^/]+)\.py$",
         r"^src/infrastructure/fastapi/routers/(.+/)?[^/]+\.py$",
         r"^src/infrastructure/composicion/(__init__|[^/]+)\.py$",
-        r"^src/infrastructure/cli/(__init__|[^/]+)\.py$",
+        r"^src/infrastructure/cli/(.+/)?[^/]+\.py$",
         r"^src/infrastructure/plantillas/(__init__|[^/]+)\.py$",
         r"^src/infrastructure/settings/(__init__|config|logger)\.py$",
         r"^src/infrastructure/[^/]+/__init__\.py$",
-        r"^src/infrastructure/[^/]+/(models|repositories)/(.+/)?[^/]+\.py$",
+        r"^src/infrastructure/[^/]+/(.+/)?[^/]+\.py$",
         r"^tests/__init__\.py$",
         r"^tests/conftest\.py$",
         r"^tests/excepciones\.py$",
@@ -838,6 +890,21 @@ def _match_exception(
     return False
 
 
+def _descartar_exentos(
+    errors: list[str],
+    desde: int,
+    rel_path: str,
+    exceptions: list[dict[str, str]],
+    used: set[tuple[str, str]],
+) -> None:
+    """Quita los errores de un archivo exento, agregados a partir de `desde`.
+
+    La excepción cuenta como usada solo si había algo que eximir: así caduca cuando la ruta ya cumple.
+    """
+    if len(errors) > desde and _match_exception(rel_path, exceptions, used):
+        del errors[desde:]
+
+
 def _expired_exception_errors(
     exceptions: list[dict[str, str]],
     used: set[tuple[str, str]],
@@ -865,7 +932,7 @@ def _base_name(base: ast.expr) -> str:
 
 
 def verify_ports_hygiene(root_dir: Path | None = None) -> list[str]:
-    """Verifica que domain/*/ports.py solo declare Protocol/ABC con sufijo Repository o Gateway."""
+    """Verifica que domain/*/ports.py solo declare Protocol/ABC con sufijo Port, Repository o Gateway."""
     root = root_dir or find_project_root()
     domain_dir = root / "src" / "domain"
     if not domain_dir.exists():
@@ -882,8 +949,7 @@ def verify_ports_hygiene(root_dir: Path | None = None) -> list[str]:
             rel_path = full_path.relative_to(root).as_posix()
             if not (rel_path.endswith("/ports.py") or "/ports/" in rel_path):
                 continue
-            if _match_exception(rel_path, exceptions, used):
-                continue
+            previos = len(errors)
 
             tree = parse_ast_safely(full_path)
             if not tree:
@@ -898,13 +964,56 @@ def verify_ports_hygiene(root_dir: Path | None = None) -> list[str]:
                         f"[PORTS VIOLADO] {rel_path}:{node.lineno} clase '{node.name}' no hereda de Protocol/ABC "
                         "(los VOs/dataclasses van en value_objects.py)."
                     )
-                if not node.name.endswith(("Repository", "Gateway")):
+                if not node.name.endswith(("Port", "Repository", "Gateway")):
                     errors.append(
-                        f"[PORTS VIOLADO] {rel_path}:{node.lineno} puerto '{node.name}' debe terminar en 'Repository' o 'Gateway'."
+                        f"[PORTS VIOLADO] {rel_path}:{node.lineno} puerto '{node.name}' debe terminar en 'Port', 'Repository' o 'Gateway'."
                     )
+
+            _descartar_exentos(errors, previos, rel_path, exceptions, used)
 
     errors.extend(_expired_exception_errors(exceptions, used))
     return errors
+
+
+_CREADORES_JINJA2 = frozenset(
+    {
+        "Environment",
+        "NativeEnvironment",
+        "SandboxedEnvironment",
+        "ImmutableSandboxedEnvironment",
+        "Template",
+        "NativeTemplate",
+    }
+)
+
+
+def _jinja2_sin_strict_undefined(tree: ast.AST) -> list[tuple[str, int]]:
+    """Entornos o plantillas de Jinja2 creados sin `undefined=StrictUndefined`."""
+    modulos: set[str] = set()
+    nombres: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.split(".")[0] == "jinja2":
+                    modulos.add(alias.asname or "jinja2")
+        elif isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "jinja2":
+            for alias in node.names:
+                if alias.name in _CREADORES_JINJA2:
+                    nombres[alias.asname or alias.name] = alias.name
+
+    hallazgos: list[tuple[str, int]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        creador = nombres.get(node.func.id, "") if isinstance(node.func, ast.Name) else ""
+        if isinstance(node.func, ast.Attribute) and node.func.attr in _CREADORES_JINJA2:
+            if ast.unparse(node.func.value).split(".")[0] in modulos:
+                creador = node.func.attr
+        if creador and not any(
+            kw.arg == "undefined" and _base_name(kw.value) == "StrictUndefined" for kw in node.keywords
+        ):
+            hallazgos.append((creador, node.lineno))
+    return hallazgos
 
 
 def verify_jinja2_isolation(root_dir: Path | None = None) -> list[str]:
@@ -917,44 +1026,54 @@ def verify_jinja2_isolation(root_dir: Path | None = None) -> list[str]:
     exceptions, errors = _load_exceptions(root, "test_jinja2_isolation")
     used: set[tuple[str, str]] = set()
     html_pattern = re.compile(r"<!doctype|<html\b", re.IGNORECASE)
+    trees: list[tuple[str, ast.AST]] = []
 
     for current_root, _, files in os.walk(src_dir):
         for file in files:
             if not file.endswith(".py") or file == "__init__.py":
                 continue
             full_path = Path(current_root) / file
-            rel_path = full_path.relative_to(root).as_posix()
-            if _match_exception(rel_path, exceptions, used):
-                continue
-
             tree = parse_ast_safely(full_path)
-            if not tree:
-                continue
+            if tree:
+                trees.append((full_path.relative_to(root).as_posix(), tree))
 
-            in_plantillas = rel_path.startswith("src/infrastructure/plantillas/")
-            for module_name, lineno, _ in extract_imports(tree):
-                if not in_plantillas and (module_name == "jinja2" or module_name.startswith("jinja2.")):
+    uses_jinja_or_templating = any(
+        module_name.split(".")[0] == "jinja2" or module_name.startswith("fastapi.templating")
+        for _, tree in trees
+        for module_name, _, _ in extract_imports(tree)
+    )
+
+    for rel_path, tree in trees if uses_jinja_or_templating else ():
+        previos = len(errors)
+        in_plantillas = rel_path.startswith("src/infrastructure/plantillas/")
+        for module_name, lineno, _ in extract_imports(tree):
+            if module_name.split(".")[0] == "jinja2" and not in_plantillas:
+                errors.append(
+                    f"[JINJA2 VIOLADO] {rel_path}:{lineno} importa '{module_name}' fuera de src/infrastructure/plantillas/."
+                )
+            if module_name.startswith("fastapi.templating"):
+                errors.append(f"[JINJA2 VIOLADO] {rel_path}:{lineno} importa '{module_name}' (prohibido por regla 10).")
+
+        for creador, lineno in _jinja2_sin_strict_undefined(tree):
+            errors.append(
+                f"[JINJA2 VIOLADO] {rel_path}:{lineno} crea '{creador}' sin undefined=StrictUndefined: una variable faltante dejaría un hueco."
+            )
+
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Name, ast.Attribute)) and _base_name(node) in (
+                "Jinja2Templates",
+                "TemplateResponse",
+            ):
+                errors.append(
+                    f"[JINJA2 VIOLADO] {rel_path}:{node.lineno} usa '{_base_name(node)}' (prohibido por regla 10)."
+                )
+            elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                if html_pattern.search(node.value):
                     errors.append(
-                        f"[JINJA2 VIOLADO] {rel_path}:{lineno} importa '{module_name}' fuera de src/infrastructure/plantillas/."
-                    )
-                if module_name == "fastapi.templating" or module_name.startswith("fastapi.templating."):
-                    errors.append(
-                        f"[JINJA2 VIOLADO] {rel_path}:{lineno} importa '{module_name}' (prohibido por regla 10)."
+                        f"[HTML LITERAL VIOLADO] {rel_path}:{node.lineno} contiene '<!DOCTYPE' o '<html' en string literal."
                     )
 
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Name) and node.id in (
-                    "Jinja2Templates",
-                    "TemplateResponse",
-                ):
-                    errors.append(
-                        f"[JINJA2 VIOLADO] {rel_path}:{node.lineno} usa '{node.id}' (prohibido por regla 10)."
-                    )
-                elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-                    if html_pattern.search(node.value):
-                        errors.append(
-                            f"[HTML LITERAL VIOLADO] {rel_path}:{node.lineno} contiene '<!DOCTYPE' o '<html' en string literal."
-                        )
+        _descartar_exentos(errors, previos, rel_path, exceptions, used)
 
     errors.extend(_expired_exception_errors(exceptions, used))
     return errors
@@ -1093,6 +1212,146 @@ def verify_sin_carpetas_vacias(root_dir: Path | None = None) -> list[str]:
     return errors
 
 
+_BARE_COLLECTIONS = frozenset(
+    {"list", "dict", "set", "tuple", "frozenset", "List", "Dict", "Set", "Tuple", "FrozenSet"}
+)
+_EXTERNAL_ABS_PATH_RE = re.compile(r"(/home/|/Users/|(?<!\w)[A-Za-z]:\\)")
+
+
+def _check_annotation_node(
+    ann: ast.expr,
+    rel_path: str,
+    lines: list[str],
+    in_adapters: bool,
+    errors: list[str],
+) -> None:
+    if isinstance(ann, ast.Subscript):
+        _check_annotation_node(ann.slice, rel_path, lines, in_adapters, errors)
+        return
+    if isinstance(ann, ast.Tuple):
+        for elt in ann.elts:
+            _check_annotation_node(elt, rel_path, lines, in_adapters, errors)
+        return
+    if isinstance(ann, ast.BinOp):
+        _check_annotation_node(ann.left, rel_path, lines, in_adapters, errors)
+        _check_annotation_node(ann.right, rel_path, lines, in_adapters, errors)
+        return
+    if isinstance(ann, (ast.Name, ast.Attribute)):
+        symbol = ann.id if isinstance(ann, ast.Name) else ann.attr
+        if symbol == "Any":
+            line_text = lines[ann.lineno - 1] if 0 < ann.lineno <= len(lines) else ""
+            if in_adapters and "# any-justified:" in line_text:
+                return
+            errors.append(
+                f"[ANY PROHIBIDO] {rel_path}:{ann.lineno} usa 'Any' "
+                "(solo permitido en src/adapters/ con '# any-justified:')."
+            )
+        elif symbol in _BARE_COLLECTIONS:
+            errors.append(f"[COLECCIÓN SIN PARÁMETROS] {rel_path}:{ann.lineno} usa '{symbol}' sin tipo genérico.")
+
+
+def verify_no_any_and_no_bare_collections(root_dir: Path | None = None) -> list[str]:
+    """Prohíbe Any (salvo # any-justified: en src/adapters/) y colecciones sin tipo genérico en src/."""
+    root = root_dir or find_project_root()
+    src_dir = root / "src"
+    if not src_dir.exists():
+        return []
+
+    exceptions, errors = _load_exceptions(root, "test_no_any_and_no_bare_collections")
+    used: set[tuple[str, str]] = set()
+
+    for current_root, _, files in os.walk(src_dir):
+        for file in files:
+            if not file.endswith(".py") or file == "__init__.py":
+                continue
+            full_path = Path(current_root) / file
+            rel_path = full_path.relative_to(root).as_posix()
+            previos = len(errors)
+
+            tree = parse_ast_safely(full_path)
+            if not tree:
+                continue
+
+            lines = full_path.read_text(encoding="utf-8", errors="ignore").splitlines()
+            in_adapters = rel_path.startswith("src/adapters/")
+
+            for node in ast.walk(tree):
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    args = [
+                        *node.args.posonlyargs,
+                        *node.args.args,
+                        *node.args.kwonlyargs,
+                    ]
+                    if node.args.vararg:
+                        args.append(node.args.vararg)
+                    if node.args.kwarg:
+                        args.append(node.args.kwarg)
+                    for arg in args:
+                        if arg.annotation is not None:
+                            _check_annotation_node(arg.annotation, rel_path, lines, in_adapters, errors)
+                    if node.returns is not None:
+                        _check_annotation_node(node.returns, rel_path, lines, in_adapters, errors)
+                elif isinstance(node, ast.AnnAssign):
+                    _check_annotation_node(node.annotation, rel_path, lines, in_adapters, errors)
+
+            _descartar_exentos(errors, previos, rel_path, exceptions, used)
+
+    errors.extend(_expired_exception_errors(exceptions, used))
+    return errors
+
+
+def verify_no_absolute_external_paths_in_tests(root_dir: Path | None = None) -> list[str]:
+    """Prohíbe literales con rutas absolutas externas (/home/, /Users/, C:\\) en tests/."""
+    root = root_dir or find_project_root()
+    tests_dir = root / "tests"
+    if not tests_dir.exists():
+        return []
+
+    exceptions, errors = _load_exceptions(root, "test_no_absolute_external_paths_in_tests")
+    used: set[tuple[str, str]] = set()
+    self_exempt = {"tests/test_architecture.py", "tests/unit/test_template_conventions.py"}
+
+    for current_root, dirs, files in os.walk(tests_dir):
+        dirs[:] = [d for d in dirs if d not in ("__pycache__", ".pytest_cache")]
+        for file in files:
+            if not file.endswith(".py") or file == "__init__.py":
+                continue
+            full_path = Path(current_root) / file
+            rel_path = full_path.relative_to(root).as_posix()
+            if rel_path in self_exempt:
+                continue
+            previos = len(errors)
+
+            tree = parse_ast_safely(full_path)
+            if not tree:
+                continue
+
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                    if _EXTERNAL_ABS_PATH_RE.search(node.value):
+                        errors.append(
+                            f"[RUTA ABSOLUTA EXTERNA] {rel_path}:{node.lineno} contiene literal '{node.value}'."
+                        )
+
+            _descartar_exentos(errors, previos, rel_path, exceptions, used)
+
+    errors.extend(_expired_exception_errors(exceptions, used))
+    return errors
+
+
+def verify_no_unparseable_files(root_dir: Path | None = None) -> list[str]:
+    """Las demás reglas omiten lo que no se puede analizar: acá, un archivo así es un error."""
+    root = root_dir or find_project_root()
+    errors: list[str] = []
+    for base_name in ("src", "tests"):
+        for path in sorted((root / base_name).rglob("*.py")):
+            if parse_ast_safely(path) is None:
+                errors.append(
+                    f"[ARCHIVO ILEGIBLE] '{path.relative_to(root).as_posix()}' no es Python válido: ninguna regla lo revisó."
+                )
+    return errors
+
+
 def test_ports_hygiene():
     """Higiene de puertos: solo Protocol/ABC y sufijos Repository/Gateway."""
     errors = verify_ports_hygiene()
@@ -1133,6 +1392,30 @@ def test_sin_carpetas_vacias():
     )
 
 
+def test_no_any_and_no_bare_collections():
+    """Tipado estricto: prohíbe Any (salvo # any-justified: en src/adapters/) y colecciones sin tipo."""
+    errors = verify_no_any_and_no_bare_collections()
+    assert not errors, f"\n❌ Se detectaron {len(errors)} usos de Any o colecciones sin tipo:\n\n" + "\n".join(
+        f"  • {err}" for err in errors
+    )
+
+
+def test_no_unparseable_files():
+    """Todo .py de src/ y tests/ se puede analizar."""
+    errors = verify_no_unparseable_files()
+    assert not errors, f"\n❌ Se detectaron {len(errors)} archivos ilegibles:\n\n" + "\n".join(
+        f"  • {err}" for err in errors
+    )
+
+
+def test_no_absolute_external_paths_in_tests():
+    """Portabilidad: prohíbe literales con rutas absolutas externas en tests/."""
+    errors = verify_no_absolute_external_paths_in_tests()
+    assert not errors, f"\n❌ Se detectaron {len(errors)} rutas absolutas externas en tests/:\n\n" + "\n".join(
+        f"  • {err}" for err in errors
+    )
+
+
 # ==============================================================================
 # CLI Runner Independiente
 # ==============================================================================
@@ -1151,7 +1434,7 @@ def main() -> None:
             verify_no_raw_sql_formatting(),
         ),
         (
-            "3. Gobernanza de Entorno: Cero os.environ/getenv fuera de Settings",
+            "3. Gobernanza de Entorno: Cero os.environ/getenv en src/",
             verify_no_os_environ_direct_access(),
         ),
         ("4. Aislamiento de Dominio Puro (Core Agnóstico)", verify_domain_isolation()),
@@ -1179,6 +1462,15 @@ def main() -> None:
         ("14. Árbol Canónico (Regla 9)", verify_arbol_canonico()),
         ("15. Excepciones Válidas (Regla 9)", verify_excepciones_validas()),
         ("16. Sin Carpetas Vacías ni .gitkeep (Regla 9)", verify_sin_carpetas_vacias()),
+        (
+            "17. Tipado Estricto: Sin Any ni colecciones sin tipo",
+            verify_no_any_and_no_bare_collections(),
+        ),
+        (
+            "18. Portabilidad: Sin rutas absolutas externas en tests/",
+            verify_no_absolute_external_paths_in_tests(),
+        ),
+        ("19. Sin archivos que no se puedan analizar", verify_no_unparseable_files()),
     ]
 
     total_errors: list[str] = []
