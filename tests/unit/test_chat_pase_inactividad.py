@@ -269,27 +269,28 @@ async def test_se_mira_de_nuevo_justo_antes_de_abrirla(escena: Escena, cambio: s
     assert escena.correo.enviados == []
 
 
-async def test_un_mensaje_que_entra_durante_el_pase_espera_su_turno(escena: Escena) -> None:
+async def test_si_contesta_justo_cuando_empieza_el_pase_lo_atiende_el_robot(escena: Escena) -> None:
     await escena.escribe("hola")
     escena.reloj[0] += timedelta(minutes=11)
     pase = asyncio.create_task(escena.robot.pasar_inactivas(escena.pase))
     while not escena.crm.notas:  # noqa: ASYNC110 — cede el turno hasta que el pase esté en curso.
         await asyncio.sleep(0)
-    escena.crm.al_anotar = None
     datos: dict[str, Any] = {"id": CONVERSACION, "status": "pending", "custom_attributes": dict(escena.crm.atributos)}
     aviso: dict[str, Any] = {
         "event": "message_created",
         "id": 900,
         "message_type": "incoming",
-        "content": "sigo acá",
+        "content": "11 5555 1234",
         "sender": {"id": 3, "type": "contact"},
         "conversation": datos,
     }
     resultado = await escena.robot.procesar(json.dumps(aviso).encode())
     await pase
-    assert resultado == "ignorado:conversacion_derivada"
-    assert escena.crm.estado == "open"
-    assert len(escena.correo.enviados) == 1
+    assert resultado == "respondido"
+    assert (escena.crm.estado, escena.correo.enviados) == ("pending", [])
+    assert escena.crm.atributos["bot_contacto"] == "11 5555 1234"
+    await escena.pasan(11)
+    assert (escena.crm.estado, len(escena.correo.enviados)) == ("open", 1)
 
 
 async def test_dos_procesos_no_la_pasan_dos_veces(escena: Escena) -> None:
@@ -330,6 +331,23 @@ async def test_si_se_corto_despues_de_abrirla_sale_el_correo_que_faltaba(escena:
     await escena.pasan(11)
     assert len(escena.correo.enviados) == 1
     assert escena.crm.notas == []
+
+
+async def test_si_falla_la_base_al_final_no_repite_el_correo_y_el_robot_se_calla(
+    escena: Escena, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await escena.escribe("hola")
+    with monkeypatch.context() as parche:
+        parche.setattr(escena.esperas, "borrar", AsyncMock(side_effect=OSError))
+        await escena.pasan(11)
+    assert (escena.crm.estado, len(escena.correo.enviados)) == ("open", 1)
+    # Un aviso atrasado, todavía con el estado viejo.
+    escena.crm.estado = "pending"
+    assert await escena.escribe("¿hola?") == "ignorado:conversacion_derivada"
+    escena.crm.estado = "open"
+    await escena.pasan(6)
+    assert len(escena.correo.enviados) == 1
+    assert await escena.anotadas() == 0
 
 
 async def test_sin_correo_pasa_igual_y_queda_en_el_registro(escena: Escena, caplog: pytest.LogCaptureFixture) -> None:

@@ -74,6 +74,8 @@ class PasarPorInactividad:
         self._ahora = ahora
         self._minutos = minutos
         self._bandeja_id = bandeja_id
+        self._avisadas: set[Espera] = set()
+        """Con el correo enviado y la espera sin borrar, porque falló la base."""
 
     async def tomar(self) -> Espera | None:
         return await self._esperas.tomar_vencida(self._ahora(), PLAZO_DE_TOMA)
@@ -83,9 +85,11 @@ class PasarPorInactividad:
         if descartadas:
             logger.warning("[Chat] Esperas de más de 24 horas descartadas sin pasar: %s", descartadas)
 
-    async def ejecutar(self, espera: Espera) -> datetime | None:
+    async def ejecutar(self, espera: Espera, hay_mensaje: Callable[[], bool] = lambda: False) -> datetime | None:
         """Devuelve cuándo quedó abierta para una persona, o None si no hubo que pasarla. Si Chatwoot no responde lanza,
-        y la espera queda tomada: se reintenta al vencer el plazo."""
+        y la espera queda tomada: se reintenta al vencer el plazo.
+
+        `hay_mensaje`: entró uno que espera su turno. La nota puede taparlo en Chatwoot, que la cuenta como mensaje."""
         leida = await self._seguimiento.leer(espera.conversacion_id)
         if leida is None:
             return await self._soltar(espera)
@@ -107,13 +111,21 @@ class PasarPorInactividad:
             await self._anotar(espera.conversacion_id, estado_desde_atributos(leida.atributos))
             if not await self._sigue_igual(leida):
                 return await self._soltar(espera)
+        if hay_mensaje():
+            return await self._esperas.postergar(espera, self._ahora() + timedelta(minutes=self._minutos))
         return await self._pasar(espera)
 
     async def _ya_no_es_del_robot(self, espera: Espera, leida: ConversacionLeida) -> None:
         if leida.estado == "open" and _pase_empezado(leida):
             # Se cortó después de abrirla: faltaba el correo.
-            await self._avisos.inactividad(espera.conversacion_id, self._minutos)
+            await self._avisar(espera)
         await self._soltar(espera)
+        self._avisadas.discard(espera)
+
+    async def _avisar(self, espera: Espera) -> None:
+        if espera not in self._avisadas:
+            await self._avisos.inactividad(espera.conversacion_id, self._minutos)
+            self._avisadas.add(espera)
 
     async def _soltar(self, espera: Espera) -> None:
         await self._esperas.borrar(espera)
@@ -147,6 +159,11 @@ class PasarPorInactividad:
         cuando = self._ahora()
         # La misma línea que escribe AtenderMensaje: sin ella, medir_contencion la contaría como resuelta por el robot.
         logger.info("[Chat] Vuelta: conversacion=%s derivada=si faqs=-", espera.conversacion_id)
-        await self._avisos.inactividad(espera.conversacion_id, self._minutos)
-        await self._soltar(espera)
+        await self._avisar(espera)
+        try:
+            await self._soltar(espera)
+            self._avisadas.discard(espera)
+        except Exception as exc:  # noqa: BLE001
+            # Ya está abierta: quien llama tiene que saberlo. La espera se borra al retomarla.
+            logger.warning("[Chat] Espera sin borrar, conversación %s: %s", espera.conversacion_id, type(exc).__name__)
         return cuando
