@@ -8,6 +8,7 @@ from email.message import EmailMessage
 from typing import Any
 
 from src.domain.leads.ports import NotificationGateway
+from src.domain.leads.value_objects import para_whatsapp
 
 _VALORES_NO_INFORMADOS = frozenset({"No proporcionado", "No proporcionada", "No especificado", "No especificada"})
 
@@ -63,9 +64,9 @@ def _cuerpo_lead(lead_data: dict[str, Any], base_url: str) -> str:
     phone = _valor_informado(lead_data.get("phone"))
     if phone:
         lines.append(f"Teléfono: {phone}")
-        phone_clean = "".join(c for c in phone if c.isdigit())
-        if phone_clean:
-            lines.append(f"WhatsApp directo: https://wa.me/{phone_clean}")
+        whatsapp = para_whatsapp(phone)
+        if whatsapp:
+            lines.append(f"WhatsApp directo: https://wa.me/{whatsapp}")
 
     _agregar_campos(
         lines,

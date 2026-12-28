@@ -24,7 +24,7 @@ async def test_telegram_notification_gateway_lead_success() -> None:
     lead_data = {
         "name": "Juan Perez",
         "email": "juan@empresa.com",
-        "phone": "+5411223344",
+        "phone": "+541122334455",
         "company": "Empresa S.A.",
         "role": "Jefe de Planta",
         "service": "Mantenimiento MT",
@@ -51,11 +51,11 @@ async def test_telegram_notification_gateway_lead_success() -> None:
         assert "Empresa S.A." in text
         assert "Jefe de Planta" in text
         assert "juan@empresa.com" in text
-        assert "+5411223344" in text
+        assert "+541122334455" in text
         assert "Mantenimiento MT" in text
         assert "Google Ads (SEM)" in text
         assert "https://datamaq.com.ar/industria/energia" in text
-        assert "https://wa.me/5411223344" in text
+        assert "https://wa.me/541122334455" in text
 
 
 @pytest.mark.asyncio
