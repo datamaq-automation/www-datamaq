@@ -63,6 +63,12 @@ def _es_eco(entrada: EntradaChat, estado: EstadoChat) -> bool:
     return not entrada.desde_seleccion and bool(estado.eco) and entrada.texto.strip().lower() == estado.eco.lower()
 
 
+def _vio_la_repregunta(estado: EstadoChat, al_escribir: EstadoChat) -> bool:
+    """El aviso trae el estado de cuando la persona escribió. «dale», «te paso el celu» y el número, seguidos, no son
+    respuestas fallidas a una pregunta que todavía no le había llegado."""
+    return bool(al_escribir.ilegible) and al_escribir.paso is estado.paso
+
+
 def _acaba_de_saludar(estado: EstadoChat) -> bool:
     return estado.paso is Paso.CONTACTO and not estado.contacto
 
@@ -112,6 +118,8 @@ class AtenderMensaje:
         """Devuelve qué pasó (`duplicado`, `eco`, `saludado`, `respondido`, `derivado`) para el registro y las pruebas."""
         reciente = self._reciente(entrada.conversacion_id)
         estado = estado_desde_atributos({**entrada.atributos, **reciente.atributos})
+        if not _vio_la_repregunta(estado, estado_desde_atributos(entrada.atributos)):
+            estado = estado.con(ilegible="")
         if entrada.mensaje_id in {estado.ultimo_mensaje, *reciente.atendidos}:
             return "duplicado"
         if _es_eco(entrada, estado):
