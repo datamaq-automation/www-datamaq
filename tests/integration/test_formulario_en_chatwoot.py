@@ -3,6 +3,7 @@
 # Repositorio real sobre SQLite y Chatwoot simulado. Las carreras se prueban en tests/integration/mysql.
 
 import asyncio
+import inspect
 import json
 import logging
 from collections.abc import AsyncGenerator, Callable
@@ -21,10 +22,13 @@ from src.adapters.leads.gateways.nota_crm import como_texto
 from src.application.leads.use_cases.abrir_conversaciones import AbrirConversaciones
 from src.application.leads.use_cases.outbox_processor import OutboxNotificationProcessor
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput
+from src.domain.leads.entities import ConsultaParaCrm, VinculoCrm
+from src.domain.leads.exceptions import CrmInciertoError, CrmNoDisponibleError
 from src.domain.leads.ports import NotificationGateway
 from src.infrastructure.composicion.leads import crear_abrir_conversaciones, crear_submit_lead
 from src.infrastructure.fastapi import middleware
 from src.infrastructure.fastapi.app import (
+    PASE_AL_APAGAR_S,
     _terminar_antes_de_apagar,  # pyright: ignore[reportPrivateUsage]
     app,
 )
@@ -72,10 +76,6 @@ class Chatwoot:
         return [json.loads(p.content) for p in self.pedidos if p.url.path.endswith(parte)]
 
 
-async def _no_esperar(_segundos: float) -> None:
-    return None
-
-
 @pytest_asyncio.fixture(autouse=True)
 async def _base(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> AsyncGenerator[None]:
     monkeypatch.setattr(config, "DATABASE_URL", f"sqlite+aiosqlite:///{tmp_path / 'crm.db'}")
@@ -92,7 +92,7 @@ def chatwoot() -> Chatwoot:
 @pytest.fixture
 def abrir(chatwoot: Chatwoot) -> AbrirConversaciones:
     transporte = httpx.MockTransport(chatwoot)
-    crm = ChatwootCrmGateway(API, "3", "clave-del-robot", "bandeja", 12, esperar=_no_esperar, transporte=transporte)
+    crm = ChatwootCrmGateway(API, "3", "clave-del-robot", "bandeja", 12, transporte=transporte)
     return AbrirConversaciones(ConsultasCrmRepositorySQL(engine_compartido()), crm)
 
 
@@ -126,7 +126,10 @@ async def test_con_correo_abre_la_conversacion_con_una_nota_privada(
     await abrir.ejecutar()
 
     [contacto] = chatwoot.cuerpos("/contacts")
-    assert contacto == {"source_id": f"lead-{lead_id}", "name": "Ana Pérez", "email": CORREO}
+    secreto = contacto.pop("source_id")
+    assert len(secreto) == 64
+    assert lead_id not in secreto, "El visitante conoce el número de su consulta"
+    assert contacto == {"name": "Ana Pérez", "email": CORREO}
     [conversacion] = chatwoot.cuerpos("/conversations")
     nota = conversacion.pop("message")
     assert conversacion == {
@@ -147,11 +150,12 @@ async def test_con_correo_abre_la_conversacion_con_una_nota_privada(
 
 
 async def test_con_solo_telefono_la_nota_dice_como_contestar(chatwoot: Chatwoot, abrir: AbrirConversaciones) -> None:
-    lead_id = await _enviar(SOLO_TELEFONO)
+    await _enviar(SOLO_TELEFONO)
     await abrir.ejecutar()
-    assert "email" not in chatwoot.cuerpos("/contacts")[0]
+    [contacto] = chatwoot.cuerpos("/contacts")
+    assert "email" not in contacto
     [conversacion] = chatwoot.cuerpos("/conversations")
-    assert conversacion["source_id"] == f"lead-{lead_id}"
+    assert conversacion["source_id"] == contacto["source_id"]
     assert conversacion["message"]["content"].startswith("Contestar por teléfono")
     assert "11 4444-0000" in conversacion["message"]["content"]
 
@@ -411,3 +415,30 @@ async def test_al_apagar_termina_la_consulta_en_curso_y_no_toma_otra(
     with pytest.raises(asyncio.CancelledError):
         await pasada
     assert [f["status"] for f in await _filas()] == ["sent", "crm_pending"]
+
+
+async def test_el_secreto_del_contacto_es_el_mismo_en_cada_intento(
+    chatwoot: Chatwoot, abrir: AbrirConversaciones
+) -> None:
+    await _enviar()
+    chatwoot.conversacion = lambda: httpx.Response(503)
+    await abrir.ejecutar()
+    await _envejecer("6 minutes")
+    await abrir.ejecutar()
+    primero, segundo = chatwoot.cuerpos("/contacts")
+    assert primero["source_id"] == segundo["source_id"]
+
+
+async def test_un_chatwoot_que_no_termina_de_contestar_no_demora_el_apagado() -> None:
+    async def colgado(_pedido: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(30)
+        raise AssertionError
+
+    crm = ChatwootCrmGateway(API, "3", "clave", "bandeja", 12, plazo=0.05, transporte=httpx.MockTransport(colgado))
+    consulta = ConsultaParaCrm(pendiente_id=1, intento=1, lead_id="x", nombre="Ana", mensaje="Hola")
+    with pytest.raises(CrmNoDisponibleError):
+        await crm.crear_contacto(consulta)
+    with pytest.raises(CrmInciertoError):
+        await crm.crear_conversacion(VinculoCrm("3", 7), consulta)
+    plazo = inspect.signature(ChatwootCrmGateway).parameters["plazo"].default
+    assert 2 * plazo < PASE_AL_APAGAR_S

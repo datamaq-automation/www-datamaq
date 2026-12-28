@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
+import hmac
 from dataclasses import replace
+from hashlib import sha256
 
 import httpx
 
-from src.adapters.chat.gateways.reintentos import SIN_CONEXION, Esperar, pedir_con_reintentos
 from src.adapters.leads.gateways.nota_crm import nota_de_consulta, sin_nulos
 from src.domain.leads.entities import ConsultaParaCrm, VinculoCrm
 from src.domain.leads.exceptions import CrmInciertoError, CrmNoDisponibleError, CrmRechazoError
@@ -16,6 +17,7 @@ ASUNTO = "Tu consulta a DataMaq"
 """El del correo con el que se le contesta. Lo ve la persona."""
 ATRIBUTO_CONSULTA = "consulta_id"
 """Atributo de la conversación con el id de la consulta en la base de la web, para poder borrarlas juntas."""
+_SIN_CONEXION = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
 _NO_PROCESADO = frozenset({401, 403, 404, 429, 503})
 """Clave, cuenta o bandeja mal configuradas, o Chatwoot sin capacidad: no creó nada."""
 
@@ -40,18 +42,18 @@ class ChatwootCrmGateway(CrmGateway):
         bandeja_del_chat: str,
         bandeja_de_correo: int,
         *,
-        timeout: float = 10.0,
-        esperar: Esperar = asyncio.sleep,
+        plazo: float = 12.0,
         transporte: httpx.AsyncBaseTransport | None = None,
     ) -> None:
+        """`plazo`: segundos por pedido, y son dos por consulta. Juntos entran en lo que espera un apagado del sitio;
+        por eso acá no se reintenta: lo hace la pasada siguiente."""
         base = api_url.rstrip("/")
         self._url_contactos = f"{base}/public/api/v1/inboxes/{bandeja_del_chat}/contacts"
         self._url_conversaciones = f"{base}/api/v1/accounts/{cuenta}/conversations"
         self._cuenta = cuenta
         self._token = bot_token
         self._bandeja_de_correo = bandeja_de_correo
-        self._timeout = timeout
-        self._esperar = esperar
+        self._plazo = plazo
         self._transporte = transporte
 
     async def crear_contacto(self, consulta: ConsultaParaCrm) -> VinculoCrm:
@@ -60,8 +62,8 @@ class ChatwootCrmGateway(CrmGateway):
         if consulta.email:
             cuerpo["email"] = consulta.email
         try:
-            respuesta = await self._post(self._url_contactos, cuerpo, repetible=True)
-        except httpx.HTTPError as exc:
+            respuesta = await self._post(self._url_contactos, cuerpo)
+        except (httpx.HTTPError, TimeoutError) as exc:
             raise CrmNoDisponibleError(f"contacto: {type(exc).__name__}") from None
         if respuesta.status_code in {400, 422}:
             raise CrmRechazoError(f"contacto: HTTP {respuesta.status_code}")
@@ -89,10 +91,10 @@ class ChatwootCrmGateway(CrmGateway):
             # Con correo, Chatwoot usa el del contacto. Sin él, exige este dato.
             cuerpo["source_id"] = self._origen(consulta)
         try:
-            respuesta = await self._post(self._url_conversaciones, cuerpo, repetible=False)
-        except SIN_CONEXION as exc:
+            respuesta = await self._post(self._url_conversaciones, cuerpo)
+        except _SIN_CONEXION as exc:
             raise CrmNoDisponibleError(f"conversación: {type(exc).__name__}") from None
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError, TimeoutError) as exc:
             raise CrmInciertoError(f"conversación: {type(exc).__name__}") from None
         codigo = respuesta.status_code
         if codigo in _NO_PROCESADO or respuesta.is_redirect:
@@ -106,14 +108,16 @@ class ChatwootCrmGateway(CrmGateway):
         except ValueError:
             raise CrmInciertoError("conversación: respuesta inesperada") from None
 
-    @staticmethod
-    def _origen(consulta: ConsultaParaCrm) -> str:
-        return f"lead-{consulta.lead_id}"
+    def _origen(self, consulta: ConsultaParaCrm) -> str:
+        """El mismo en cada intento, y secreto: en la API pública alcanza para leer y cambiar el contacto, y el
+        visitante conoce el número de su consulta."""
+        return hmac.new(self._token.encode(), f"lead-{consulta.lead_id}".encode(), sha256).hexdigest()
 
-    async def _post(self, url: str, cuerpo: dict[str, object], *, repetible: bool) -> httpx.Response:
+    async def _post(self, url: str, cuerpo: dict[str, object]) -> httpx.Response:
         # El token va solo a la API de la cuenta: la pública no lo necesita.
         cabeceras = {"api_access_token": self._token} if url == self._url_conversaciones else {}
-        async with httpx.AsyncClient(timeout=self._timeout, transport=self._transporte, headers=cabeceras) as cliente:
-            return await pedir_con_reintentos(
-                lambda: cliente.post(url, json=cuerpo), repetible=repetible, esperar=self._esperar
-            )
+        async with (
+            asyncio.timeout(self._plazo),
+            httpx.AsyncClient(timeout=self._plazo / 2, transport=self._transporte, headers=cabeceras) as cliente,
+        ):
+            return await cliente.post(url, json=cuerpo)

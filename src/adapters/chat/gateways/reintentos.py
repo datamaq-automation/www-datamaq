@@ -11,7 +11,7 @@ Esperar = Callable[[float], Awaitable[None]]
 PAUSAS_S = (1.0, 4.0)
 _TRANSITORIOS = frozenset({408, 429, 500, 502, 503, 504})
 _NO_PROCESADO = frozenset({429, 503})
-SIN_CONEXION = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
+_SIN_CONEXION = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
 
 
 async def pedir_con_reintentos(
@@ -24,7 +24,7 @@ async def pedir_con_reintentos(
         try:
             respuesta = await pedir()
         except httpx.TransportError as exc:
-            if not repetible and not isinstance(exc, SIN_CONEXION):
+            if not repetible and not isinstance(exc, _SIN_CONEXION):
                 raise
         else:
             if respuesta.status_code not in codigos:

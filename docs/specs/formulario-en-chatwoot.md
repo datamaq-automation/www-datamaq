@@ -30,14 +30,14 @@ El token del robot que ya usa el chat. Puede crear conversaciones, pero no conta
 
 ### Pasos
 
-1. **Contacto.** `POST /public/api/v1/inboxes/<bandeja del chat>/contacts` con `source_id: lead-<id>`, el nombre y el correo. Repetirlo devuelve el mismo contacto. No se manda el teléfono: Chatwoot también busca por ese dato y podría devolver un contacto con otro correo, y la respuesta le llegaría a otra persona. Si el correo devuelto no coincide con el de la consulta, se corta ahí.
+1. **Contacto.** `POST /public/api/v1/inboxes/<bandeja del chat>/contacts` con un `source_id` estable que solo conoce el servidor, el nombre y el correo. Repetirlo devuelve el mismo contacto. No se manda el teléfono: Chatwoot también busca por ese dato y podría devolver un contacto con otro correo, y la respuesta le llegaría a otra persona. Si el correo devuelto no coincide con el de la consulta, se corta ahí.
 2. **Conversación con nota.** `POST /api/v1/accounts/<cuenta>/conversations` con la bandeja de correo, el contacto, `status: open`, el asunto y la nota privada.
 
 La conversación lleva además el atributo `consulta_id`, con el número de la consulta en la base de la web.
 
 La nota lleva nombre, empresa, correo, teléfono, servicio, página, origen y mensaje. No lleva identificadores de clic.
 
-**Solo teléfono:** se crea en la misma bandeja, con un contacto sin correo y `source_id: lead-<id>`, porque sin correo Chatwoot exige ese dato. La nota empieza con «Contestar por teléfono». Si alguien contesta igual desde ahí, el envío debería figurar como fallido: se comprueba en staging.
+**Solo teléfono:** se crea en la misma bandeja, con un contacto sin correo y un `source_id` estable que solo conoce el servidor, porque sin correo Chatwoot exige ese dato. La nota empieza con «Contestar por teléfono». Si alguien contesta igual desde ahí, el envío debería figurar como fallido: se comprueba en staging.
 
 **Texto del visitante:** Chatwoot procesa plantillas Liquid (`{{ }}`, `{% %}`) y menciones (`mention://`) también en las notas privadas. Se neutralizan antes de enviarlo, y el Markdown se muestra como texto.
 
