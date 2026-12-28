@@ -18,8 +18,8 @@ class AvisarPase:
     async def inactividad(self, conversacion_id: int, minutos: int) -> None:
         await self._avisar(conversacion_id, self._avisos.avisar_inactividad(conversacion_id, minutos))
 
-    async def pedido(self, conversacion_id: int) -> None:
-        await self._avisar(conversacion_id, self._avisos.avisar_pedido(conversacion_id))
+    async def sin_contacto(self, conversacion_id: int) -> None:
+        await self._avisar(conversacion_id, self._avisos.avisar_sin_contacto(conversacion_id))
 
     async def reapertura(self, conversacion_id: int) -> None:
         await self._avisar(conversacion_id, self._avisos.avisar_reapertura(conversacion_id))
