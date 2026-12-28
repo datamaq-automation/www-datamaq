@@ -82,12 +82,14 @@ def test_la_leccion_llega_convertida_y_con_los_titulos_desde_h2() -> None:
     assert _leccion(archivos) == "[2] Texto"
 
 
-def test_una_leccion_sin_archivo_lo_dice() -> None:
+def test_una_leccion_sin_archivo_no_esta_disponible() -> None:
     archivos: dict[str, dict[str, object] | str | Exception] = {
         "core/instructores.yaml": dict(INSTRUCTORES),
         "core/cursos/c/curso.yaml": _curso("falta.md"),
     }
-    assert "No se encontró el archivo de contenido" in _leccion(archivos)
+    encontrada = DataService(DatosEnMemoria(archivos), HtmlMarcado()).get_leccion("c", "uno")
+    assert encontrada is not None
+    assert not encontrada[1].disponible
 
 
 def test_un_caso_ilegible_se_saltea_y_el_registro_no_lleva_su_contenido(caplog: pytest.LogCaptureFixture) -> None:

@@ -57,9 +57,10 @@ class LmsLoader:
                         item["content"] = self._contenido_de_leccion(f"{carpeta}/lecciones/{item['content_file']}")
         return to_course_model(curso_data, self.get_instructores_dict())
 
-    def _contenido_de_leccion(self, ruta: str) -> str:
+    def _contenido_de_leccion(self, ruta: str) -> str | None:
+        """None si la lección se anunció en el temario pero todavía no se escribió."""
         if not self.datos.existe(ruta):
-            return f"<p class='error'>Error: No se encontró el archivo de contenido en data/{ruta}</p>"
+            return None
         return self.html.to_html(self.datos.leer_texto(ruta), titulos_desde=2)
 
     def get_instructores_dict(self) -> dict[str, InstructorModel]:

@@ -65,8 +65,12 @@ async def vista_leccion(
     leccion_slug: str,
     cursos_service: DataService = Depends(get_cursos_service),
 ) -> Response:
-    if not cursos_service.get_leccion(curso_slug, leccion_slug):
+    resultado = cursos_service.get_leccion(curso_slug, leccion_slug)
+    if not resultado:
         return _curso_retirado(request.url.path, cursos_service)
+    if not resultado[1].disponible:
+        # No es un 301: la lección va a existir, y el navegador guardaría la redirección.
+        raise HTTPException(status_code=404, detail="Lección sin publicar")
     return respuesta_publica(f"/cursos/{curso_slug}/{leccion_slug}")
 
 
