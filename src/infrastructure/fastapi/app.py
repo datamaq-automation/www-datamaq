@@ -13,6 +13,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException
 
 from src.application.leads.use_cases.outbox_processor import MARGEN_ENVIO_EN_CURSO_S
+from src.domain.leads.services.avisos import MAX_INTENTOS
 from src.infrastructure.composicion.chat import comprobar_chat, crear_pase_por_inactividad
 from src.infrastructure.composicion.leads import crear_abrir_conversaciones
 from src.infrastructure.composicion.segundo_plano import segundo_plano
@@ -47,7 +48,9 @@ async def _outbox_worker_loop() -> None:
         try:
             await asyncio.sleep(config.OUTBOX_WORKER_INTERVAL_S)
             processor = get_outbox_processor()
-            result = await processor.process_pending(limit=10, max_attempts=5, min_age_s=MARGEN_ENVIO_EN_CURSO_S)
+            result = await processor.process_pending(
+                limit=10, max_attempts=MAX_INTENTOS, min_age_s=MARGEN_ENVIO_EN_CURSO_S
+            )
             if result.get("processed", 0) > 0:
                 logger.info("[OutboxWorker] Reintentos procesados: %s", result)
         except asyncio.CancelledError:

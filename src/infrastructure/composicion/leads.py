@@ -93,8 +93,7 @@ def get_notification_gateway() -> NotificationGateway:
             "usando ConsoleNotificationGateway para desarrollo local."
         )
         return ConsoleNotificationGateway(logger=logger)
-    if len(activos) == 1:
-        return activos[0]
+    # También con uno solo: es el que recuerda qué canales ya entregaron.
     return CompositeNotificationGateway(activos, logger=logger)
 
 

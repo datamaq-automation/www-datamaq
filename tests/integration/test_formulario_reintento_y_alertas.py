@@ -93,6 +93,8 @@ async def test_con_todos_los_canales_caidos_la_alerta_queda_pendiente_y_se_reint
     assert await _enviar(repo, [Canal("excepcion"), Canal("excepcion")]) == "success"
     assert await _fila_outbox(repo) == ("pending", 1)
 
+    async with repo._engine.begin() as conn:  # type: ignore[reportPrivateUsage]
+        await conn.execute(text("UPDATE lead_notifications_outbox SET last_attempt_at = datetime('now', '-1 minutes')"))
     recuperado = CompositeNotificationGateway([Canal("sent"), Canal("excepcion")])
     resumen = await OutboxNotificationProcessor(repo, recuperado).process_pending(min_age_s=120)
 

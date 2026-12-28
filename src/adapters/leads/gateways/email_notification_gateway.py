@@ -4,9 +4,13 @@
 import asyncio
 import logging
 import smtplib
+from collections.abc import Collection
+from datetime import UTC, datetime
 from email.message import EmailMessage
 
+from src.adapters.leads.gateways.telegram_formato import format_local_datetime
 from src.domain.leads.ports import NotificationGateway
+from src.domain.leads.services.avisos import recibida_si_demorado
 from src.domain.leads.value_objects import para_whatsapp
 
 _VALORES_NO_INFORMADOS = frozenset({"No proporcionado", "No proporcionada", "No especificado", "No especificada"})
@@ -46,6 +50,8 @@ def _cuerpo_lead(lead_data: dict[str, object], base_url: str) -> str:
     """Formatea el cuerpo de texto plano con los datos informados del lead."""
     origin_host = base_url.replace("https://", "").replace("http://", "").rstrip("/")
     lines: list[str] = [f"Nuevo lead B2B recibido desde {origin_host}", ""]
+    if recibida := recibida_si_demorado(lead_data, datetime.now(UTC)):
+        lines += [f"Recibido el {format_local_datetime(recibida)}. Este aviso salió demorado.", ""]
 
     if lead_data.get("lead_id"):
         lines.append(f"Lead ID: {str(lead_data['lead_id'])}")
@@ -110,6 +116,8 @@ def _construir_mensaje_lead(
 class EmailNotificationGateway(NotificationGateway):
     """Envía notificaciones de nuevos leads por email usando SMTP."""
 
+    nombre = "correo"
+
     def __init__(
         self,
         host: str,
@@ -151,15 +159,25 @@ class EmailNotificationGateway(NotificationGateway):
         msg.set_content(cuerpo)
         await asyncio.get_running_loop().run_in_executor(None, self._send_email, msg)
 
+    async def avisar_al_equipo(self, asunto: str, cuerpo: str, salvo: Collection[str] = ()) -> bool:
+        await self.enviar_texto(asunto, cuerpo)
+        return True
+
     async def notify_whatsapp_click(self, click_data: dict[str, object]) -> dict[str, object]:
         """Los clics en WhatsApp no generan envío de correo electrónico."""
         return {"status": "skipped", "reason": "email_not_sent_for_clicks"}
 
     def _send_email(self, msg: EmailMessage) -> None:
-        with smtplib.SMTP(self._host, self._port, timeout=15) as server:
-            server.starttls()
-            server.login(self._username, self._password)
-            server.send_message(msg)
+        aceptado = False
+        try:
+            with smtplib.SMTP(self._host, self._port, timeout=15) as server:
+                server.starttls()
+                server.login(self._username, self._password)
+                server.send_message(msg)
+                aceptado = True
+        except smtplib.SMTPException:
+            if not aceptado:  # una falla al despedirse no deshace el envío, y reintentar lo duplicaría
+                raise
 
 
 class ConsoleNotificationGateway(NotificationGateway):

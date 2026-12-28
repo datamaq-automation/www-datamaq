@@ -25,6 +25,7 @@ from src.application.leads.use_cases.submit_lead import SubmitLeadInput
 from src.domain.leads.entities import ConsultaParaCrm, VinculoCrm
 from src.domain.leads.exceptions import CrmInciertoError, CrmNoDisponibleError
 from src.domain.leads.ports import NotificationGateway
+from src.domain.leads.services.avisos import MAX_INTENTOS
 from src.infrastructure.composicion.leads import crear_abrir_conversaciones, crear_submit_lead
 from src.infrastructure.fastapi import middleware
 from src.infrastructure.fastapi.app import (
@@ -205,6 +206,25 @@ async def test_los_avisos_no_toman_estas_filas() -> None:
     await _sql("UPDATE lead_notifications_outbox SET status = 'sent' WHERE channel <> 'chatwoot'")
     procesador = OutboxNotificationProcessor(LeadRepositorySQL(), ConsoleNotificationGateway())
     assert (await procesador.process_pending())["processed"] == 0
+
+
+async def test_sin_canales_de_aviso_se_abandona_sin_tocar_la_conversacion(
+    chatwoot: Chatwoot, abrir: AbrirConversaciones
+) -> None:
+    await _enviar()
+    await abrir.ejecutar()
+    pedidos = len(chatwoot.pedidos)
+    procesador = OutboxNotificationProcessor(LeadRepositorySQL(), ConsoleNotificationGateway())
+    await _sql("UPDATE lead_notifications_outbox SET status = 'pending', attempts = 1 WHERE channel <> 'chatwoot'")
+    for _ in range(MAX_INTENTOS - 1):
+        await _sql(
+            "UPDATE lead_notifications_outbox SET last_attempt_at = datetime('now', '-1 day') WHERE channel <> 'chatwoot'"
+        )
+        assert (await procesador.process_pending(max_attempts=MAX_INTENTOS))["failed"] == 1
+        await abrir.ejecutar()
+    assert (await procesador.process_pending(max_attempts=MAX_INTENTOS))["processed"] == 0
+    assert len(chatwoot.pedidos) == pedidos
+    assert (await _filas())[0]["status"] == "sent"
 
 
 def _cortar(error: type[httpx.TransportError]) -> httpx.Response:

@@ -105,6 +105,7 @@ class AvisoPendiente(TypedDict):
     id: int
     lead_id: str
     payload: str
+    attempts: int
 
 
 class EstadoCrm(StrEnum):

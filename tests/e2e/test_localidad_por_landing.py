@@ -92,7 +92,9 @@ class RepositorioEnMemoria(LeadRepository):
     async def mark_outbox_sent(self, outbox_id: int) -> None:
         return None
 
-    async def mark_outbox_failed(self, outbox_id: int, error_message: str, max_attempts: int = 5) -> None:
+    async def mark_outbox_failed(
+        self, outbox_id: int, error_message: str, max_attempts: int = 5, payload: dict[str, object] | None = None
+    ) -> None:
         return None
 
     async def find_recent_contacts(self, since: Any) -> list[tuple[str, str | None, str | None]]:

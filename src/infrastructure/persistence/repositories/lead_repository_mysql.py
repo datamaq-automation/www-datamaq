@@ -1,11 +1,12 @@
 """src/infrastructure/persistence/repositories/lead_repository_mysql.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+from collections.abc import Sequence
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
-from sqlalchemy import bindparam, inspect, text
+from sqlalchemy import ColumnElement, and_, bindparam, func, inspect, or_, select, text, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
@@ -14,6 +15,7 @@ from src.domain.leads.ports import LeadRepository
 from src.domain.leads.services.retencion import RegistroRetencion
 from src.domain.leads.value_objects import DuplicateSubmissionError
 from src.infrastructure.persistence.models.leads import Base
+from src.infrastructure.persistence.models.leads import LeadNotificationOutboxModel as Fila
 from src.infrastructure.persistence.repositories.consultas_crm_repository import encolar_consulta
 from src.infrastructure.persistence.repositories.largos import ajustar_a_columnas, clave_que_entra, serializar_aviso
 from src.infrastructure.settings.config import config
@@ -64,23 +66,29 @@ _MARK_OUTBOX_SENT_SQL = text("""
     WHERE id = :id
 """)
 
+# `status` va antes que `attempts`: MySQL asigna en orden y, al revés, contaría un intento de más.
 _MARK_OUTBOX_FAILED_SQL = text("""
     UPDATE lead_notifications_outbox
-    SET attempts = attempts + 1,
+    SET status = CASE WHEN attempts + 1 >= :max_attempts THEN 'failed' ELSE 'pending' END,
+        attempts = attempts + 1,
         last_attempt_at = CURRENT_TIMESTAMP,
         error_message = :error_message,
-        status = CASE WHEN attempts + 1 >= :max_attempts THEN 'failed' ELSE 'pending' END
+        payload = COALESCE(:payload, payload)
     WHERE id = :id
 """)
 
-_SELECT_PENDING_OUTBOX_SQL = text("""
-    SELECT id, lead_id, channel, payload, status, attempts, error_message, last_attempt_at, sent_at, created_at
-    FROM lead_notifications_outbox
-    WHERE status = 'pending' AND attempts < :max_attempts
-      AND (attempts > 0 OR :cutoff IS NULL OR created_at <= :cutoff)
-    ORDER BY created_at ASC
-    LIMIT :limit
-""")
+
+def _paso_la_espera(esperas_min: Sequence[int], ahora: datetime) -> ColumnElement[bool]:
+    """La fila con N intentos espera el valor N; pasado el último, ese se repite."""
+    if not esperas_min:
+        return true()
+    casos = [
+        and_(Fila.attempts == n, Fila.last_attempt_at <= ahora - timedelta(minutes=minutos))
+        for n, minutos in enumerate(esperas_min, start=1)
+    ]
+    ultima = and_(Fila.attempts > len(esperas_min), Fila.last_attempt_at <= ahora - timedelta(minutes=esperas_min[-1]))
+    return or_(Fila.attempts == 0, Fila.last_attempt_at.is_(None), ultima, *casos)
+
 
 # Debe quedar por debajo del wait_timeout de MySQL (300 s en producción).
 MYSQL_POOL_RECYCLE_S = 240
@@ -382,17 +390,28 @@ class LeadRepositorySQL(LeadRepository):
             await conn.execute(_MARK_OUTBOX_SENT_SQL, {"id": outbox_id})
         logger.debug("[LeadRepositorySQL] Outbox id=%s marcado como enviado", outbox_id)
 
-    async def mark_outbox_failed(self, outbox_id: int, error_message: str, max_attempts: int = 5) -> None:
+    async def mark_outbox_failed(
+        self,
+        outbox_id: int,
+        error_message: str,
+        max_attempts: int = 5,
+        payload: dict[str, object] | None = None,
+    ) -> None:
         """Registra un intento fallido en outbox."""
         async with self._engine.begin() as conn:
             await conn.execute(
                 _MARK_OUTBOX_FAILED_SQL,
-                {"id": outbox_id, "error_message": error_message[:1000], "max_attempts": max_attempts},
+                {
+                    "id": outbox_id,
+                    "error_message": error_message[:1000],
+                    "max_attempts": max_attempts,
+                    "payload": None if payload is None else serializar_aviso(payload),
+                },
             )
         logger.warning("[LeadRepositorySQL] Outbox id=%s falló: %s", outbox_id, error_message)
 
     async def get_pending_outbox(
-        self, limit: int = 10, max_attempts: int = 5, min_age_s: int = 0
+        self, limit: int = 10, max_attempts: int = 5, min_age_s: int = 0, esperas_min: Sequence[int] = ()
     ) -> list[AvisoPendiente]:
         """Recupera registros pendientes del outbox.
 
@@ -400,14 +419,21 @@ class LeadRepositorySQL(LeadRepository):
         estar despachándola el propio request que la creó y la alerta saldría duplicada.
         """
         async with self._engine.connect() as conn:
-            cutoff: str | None = None
-            if min_age_s > 0:
-                # La hora se toma de la base, que es la que escribe created_at (CURRENT_TIMESTAMP).
-                valor: Any = (await conn.execute(text("SELECT CURRENT_TIMESTAMP"))).scalar_one()
-                ahora: datetime = datetime.fromisoformat(valor) if isinstance(valor, str) else valor
-                cutoff = (ahora - timedelta(seconds=min_age_s)).strftime("%Y-%m-%d %H:%M:%S")
-            parametros: dict[str, Any] = {"limit": limit, "max_attempts": max_attempts, "cutoff": cutoff}
-            result = await conn.execute(_SELECT_PENDING_OUTBOX_SQL, parametros)
+            # La hora se toma de la base, que es la que escribe created_at (CURRENT_TIMESTAMP).
+            ahora: datetime = (await conn.execute(select(func.now()))).scalar_one()
+            con_edad = Fila.created_at <= ahora - timedelta(seconds=min_age_s) if min_age_s > 0 else true()
+            pendientes = (
+                select(*Fila.__table__.columns)
+                .where(
+                    Fila.status == "pending",
+                    Fila.attempts < max_attempts,
+                    or_(Fila.attempts > 0, con_edad),
+                    _paso_la_espera(esperas_min, ahora),
+                )
+                .order_by(Fila.attempts, Fila.created_at)
+                .limit(limit)
+            )
+            result = await conn.execute(pendientes)
             rows = result.mappings().all()
             return [cast(AvisoPendiente, dict(row)) for row in rows]
 

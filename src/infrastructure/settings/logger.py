@@ -26,6 +26,11 @@ class PlainFormatter(logging.Formatter):
     """Formatter sin ANSI para journald/logs en producción."""
 
 
+# A nivel INFO registran la dirección completa de cada pedido, y algunas llevan una clave.
+for _cliente_http in ("httpx", "httpcore"):
+    logging.getLogger(_cliente_http).setLevel(logging.WARNING)
+
+
 def setup_logger(name: str = "app", debug: bool = False) -> logging.Logger:
     l = logging.getLogger(name)
     l.setLevel(logging.DEBUG if debug else logging.INFO)

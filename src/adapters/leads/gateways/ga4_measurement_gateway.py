@@ -31,6 +31,7 @@ class GA4MeasurementGateway(NotificationGateway):
     """
 
     es_alerta_al_equipo = False
+    nombre = "ga4"
 
     def __init__(
         self,
