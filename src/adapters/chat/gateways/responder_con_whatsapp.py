@@ -16,14 +16,15 @@ from src.domain.chat.ports import ResponderGateway
 
 _WHATSAPP = r"(?:whats?\s?app?|whats|w[au]th?s+ap+|w[au]s+ap+|[gw]u?as+ap+|wsp|wsap|wpp)"
 # Entre el pedido y la palabra solo puede haber relleno: «¿tienen alertas por WhatsApp?» habla de un servicio.
-_RELLENO = (
-    r"(?:(?:me|nos|a|al|por|de|en|con|el|la|un|una|alg[uú]n|tu|tus|su|sus|es|vos|ustedes|directo|directamente|mejor"
-    r"|n[uú]mero|nro|contacto|tel[eé]fono|celular|datamaq|empresa|alguien|t[eé]cnico)\W+){0,8}"
+_PALABRA_DE_RELLENO = (
+    r"(?:me|nos|a|al|por|de|en|con|el|la|un|una|alg[uú]n|tu|tus|su|sus|es|vos|ustedes|directo|directamente|mejor"
+    r"|n[uú]mero|nro|contacto|tel[eé]fono|celular|datamaq|empresa|alguien|t[eé]cnico)"
 )
+_RELLENO = rf"(?:{_PALABRA_DE_RELLENO}\W+){{0,8}}"
 _PEDIDO = (
-    r"(?:p[aá]s[aá](?:me|nos|s|n|r|rme|rnos|r[ií]as?|r[ií]an)?|dej[aá]me|pued[eo]n?s?|pod[eé](?:s|mos)|podr[ií]a[ns]?|d[aá](?:me|nos|rme|s|n)|decime|dec[ií]s"
-    r"|mand(?:[aá](?:me|s|r|rme)|o)|env[ií][aá](?:me|s|rme)|compart[ií](?:me|s|rme)|ten[eé]s|tienen|tienes|usan|hay"
-    r"|cu[aá]l|qu[eé]|(?<!no )quiero|(?<!no )prefiero|preferir[ií]a|necesito|quer[ií]a|quisiera|me gustar[ií]a"
+    r"(?:p[aá]s[aá](?:me|nos|s|n|r|rme|rnos|r[ií]as?|r[ií]an)?|dej[aá]me|pued[eo]n?s?|pod[eé](?:s|mos)|podr[ií]a[ns]?|d[aá](?:me|nos|rme|s|n|r[ií]as?|r[ií]an)|decime|dec[ií]s"
+    r"|mand(?:[aá](?:me|s|r|rme|r[ií]as?|r[ií]an)|o)|env[ií][aá](?:me|s|rme)|compart[ií](?:me|s|rme)|ten[eé]s|tienen|tienes|usan|hay"
+    r"|cu[aá]l(?: ser[ií]a)?|qu[eé]|(?<!no )quiero|(?<!no )prefiero|preferir[ií]a|necesito|quer[ií]a|quisiera|me gustar[ií]a"
     r"|habl(?:ar|amos|arte|emos|[aá]s)|chatear|segu(?:ir|imos)|sigamos|escrib(?:ir|irte|irles|o|ime|inos|anme|[ií]s)"
     r"|consultar(?:te|les)?|contact(?:ar|arte|arlos|ame|enme|an|[aá]s)|comunic(?:arme|ate|arnos)|ll[aá]m(?:ame|enme))"
 )
@@ -36,9 +37,11 @@ _PIDE_WHATSAPP = re.compile(
     rf"|^\W*(?:{_CORTESIA}\W+){{0,5}}{_RELLENO}{_WHATSAPP}(?:\W+{_CORTESIA}){{0,5}}\W*$",
     re.IGNORECASE,
 )
-_SIN_CONTENIDO = re.compile(rf"\b{_CORTESIA}\b|\W+", re.IGNORECASE)
-_RESTO_MINIMO = 12
-"""Letras que quedan al sacar el pedido: desde ahí, el mensaje también cuenta algo."""
+_SIN_CONTENIDO = re.compile(rf"\b(?:{_CORTESIA}|{_PALABRA_DE_RELLENO})\b|\W+", re.IGNORECASE)
+_CONSULTA_MINIMA = 12
+_DESCRIPCION_MINIMA = 5
+_DATO_MINIMO = 3
+"""Letras que quedan al sacar el pedido, para tomarlas como la consulta, la descripción o un dato suelto."""
 
 
 def pide_whatsapp(texto: str) -> bool:
@@ -46,8 +49,15 @@ def pide_whatsapp(texto: str) -> bool:
     return bool(_PIDE_WHATSAPP.search(texto))
 
 
-def _cuenta_algo_mas(texto: str) -> bool:
-    return len(_SIN_CONTENIDO.sub("", _PIDE_WHATSAPP.sub(" ", texto))) >= _RESTO_MINIMO
+def _letras_de_mas(texto: str) -> int:
+    return len(_SIN_CONTENIDO.sub("", _PIDE_WHATSAPP.sub(" ", texto)))
+
+
+def _con_lo_que_conto(estado: EstadoChat, texto: str) -> EstadoChat:
+    """Lo que haya dicho junto con el pedido llega al equipo, aunque sea corto."""
+    if _letras_de_mas(texto) < _DATO_MINIMO:
+        return estado
+    return estado.con(aclaracion="\n".join(filter(None, (estado.aclaracion, texto.strip()))))
 
 
 class ResponderConWhatsapp(ResponderGateway):
@@ -66,9 +76,11 @@ class ResponderConWhatsapp(ResponderGateway):
             respuesta = self._siguiente.responder(estado, entrada, contexto)
         elif estado.paso is Paso.INICIO:
             # Solo pidió el número: para el flujo es un saludo, no la consulta.
-            respuesta = self._siguiente.responder(estado, "hola", contexto)
+            respuesta = self._siguiente.responder(_con_lo_que_conto(estado, entrada), "hola", contexto)
         else:
-            respuesta = self._repetir_pregunta(estado, entrada)
+            # La pregunta sigue pendiente, y pedir el número no cuenta como respuesta ilegible.
+            nuevo = _con_lo_que_conto(estado, entrada).con(ilegible="")
+            respuesta = Respuesta(nuevo, (pregunta_pendiente(estado.paso),))
         return replace(respuesta, mensajes=(self._aviso, *respuesta.mensajes))
 
     @staticmethod
@@ -79,13 +91,5 @@ class ResponderConWhatsapp(ResponderGateway):
         if estado.paso is Paso.CONTACTO:
             return es_contacto(texto)
         if estado.paso is Paso.INICIO:
-            return _cuenta_algo_mas(texto) or bool(contacto_sin_robot(texto))
-        return estado.paso is Paso.DESCRIPCION and _cuenta_algo_mas(texto)
-
-    @staticmethod
-    def _repetir_pregunta(estado: EstadoChat, texto: str) -> Respuesta:
-        """Lo que haya contado junto con el pedido llega al equipo; la pregunta sigue pendiente."""
-        nuevo = estado.con(ilegible="")
-        if _cuenta_algo_mas(texto):
-            nuevo = nuevo.con(aclaracion="\n".join(filter(None, (estado.aclaracion, texto.strip()))))
-        return Respuesta(nuevo, (pregunta_pendiente(estado.paso),))
+            return _letras_de_mas(texto) >= _CONSULTA_MINIMA or bool(contacto_sin_robot(texto))
+        return estado.paso is Paso.DESCRIPCION and _letras_de_mas(texto) >= _DESCRIPCION_MINIMA
