@@ -49,6 +49,10 @@ def pide_whatsapp(texto: str) -> bool:
     return bool(_PIDE_WHATSAPP.search(texto))
 
 
+def mensaje_con_whatsapp(numero: str) -> MensajeBot:
+    return MensajeBot(f"Podés escribirnos por WhatsApp al {telefono_legible(numero)}: https://wa.me/{numero}")
+
+
 def _letras_de_mas(texto: str) -> int:
     return len(_SIN_CONTENIDO.sub("", _PIDE_WHATSAPP.sub(" ", texto)))
 
@@ -65,9 +69,7 @@ class ResponderConWhatsapp(ResponderGateway):
 
     def __init__(self, siguiente: ResponderGateway, whatsapp: str) -> None:
         self._siguiente = siguiente
-        self._aviso = MensajeBot(
-            f"Podés escribirnos por WhatsApp al {telefono_legible(whatsapp)}: https://wa.me/{whatsapp}"
-        )
+        self._aviso = mensaje_con_whatsapp(whatsapp)
 
     def responder(self, estado: EstadoChat, entrada: str, contexto: ContextoChat) -> Respuesta:
         if not pide_whatsapp(entrada):

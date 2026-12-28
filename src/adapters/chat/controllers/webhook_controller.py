@@ -14,9 +14,10 @@ from typing import Any, cast
 import httpx
 from pydantic import ValidationError
 
-from src.application.chat.dtos.chatwoot_dto import EntradaChat, EventoChatwootDTO, interpretar
+from src.application.chat.dtos.chatwoot_dto import EntradaChat, EventoChatwootDTO, interpretar, interpretar_abierta
 from src.application.chat.use_cases.atender_falla import AtenderFalla
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
+from src.application.chat.use_cases.dar_whatsapp_tras_cierre import DarWhatsappTrasCierre
 from src.application.chat.use_cases.esperar_respuesta import EsperarRespuesta
 from src.application.chat.use_cases.pasar_por_inactividad import PasarPorInactividad
 
@@ -66,6 +67,7 @@ class ChatwootWebhookController:
         logger: logging.Logger,
         ahora: Callable[[], datetime] = lambda: datetime.now(UTC),
         esperar: EsperarRespuesta | None = None,
+        tras_cierre: DarWhatsappTrasCierre | None = None,
     ) -> None:
         self._secreto = secreto.encode()
         self._atender = atender
@@ -74,6 +76,7 @@ class ChatwootWebhookController:
         self._turnos: dict[int, _Turno] = {}
         self._ahora = ahora
         self._esperar = esperar
+        self._tras_cierre = tras_cierre
         self._derivadas: dict[int, datetime] = {}
 
     def firma_valida(self, cuerpo: bytes, marca_de_tiempo: str | None, firma: str | None, ahora: float) -> bool:
@@ -119,6 +122,19 @@ class ChatwootWebhookController:
             return turno.derivada
         return entrada.modificada <= derivada
 
+    async def _ya_la_lleva_una_persona(self, entrada: EntradaChat, motivo: str) -> str:
+        """Lo único que contesta el robot es el WhatsApp. Si no puede, se calla: la persona ya ve el mensaje."""
+        try:
+            if self._tras_cierre is not None and await self._tras_cierre.ejecutar(entrada):
+                return "whatsapp_tras_cierre"
+        except Exception as exc:  # noqa: BLE001
+            self._logger.warning(
+                "[Chat] Sin WhatsApp después del cierre, conversación %s: %s",
+                entrada.conversacion_id,
+                _tipo_de_error(exc),
+            )
+        return f"ignorado:{motivo}"
+
     async def procesar(self, cuerpo: bytes) -> str:
         datos: Any = None
         try:
@@ -134,10 +150,17 @@ class ChatwootWebhookController:
             return "payload_invalido"
         entrada = interpretar(evento)
         if not isinstance(entrada, EntradaChat):
-            return f"ignorado:{entrada}"
+            abierta = interpretar_abierta(evento)
+            if abierta is None:
+                return f"ignorado:{entrada}"
+            async with self._turno(abierta.conversacion_id):
+                return await self._ya_la_lleva_una_persona(abierta, entrada)
+        return await self._atender_en_su_turno(entrada)
+
+    async def _atender_en_su_turno(self, entrada: EntradaChat) -> str:
         async with self._turno(entrada.conversacion_id) as turno:
             if self._es_anterior_a_la_derivacion(turno, entrada):
-                return "ignorado:conversacion_derivada"
+                return await self._ya_la_lleva_una_persona(entrada, "conversacion_derivada")
             try:
                 resultado = await self._atender.ejecutar(entrada)
                 if resultado == "derivado":
