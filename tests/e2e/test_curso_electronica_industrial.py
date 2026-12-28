@@ -18,6 +18,7 @@ from src.application.lms.dtos.course_dto import (
     LessonModel,
     QuizModel,
 )
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 
 CURSO_SLUG = "electronica-industrial-inicial"
@@ -55,7 +56,7 @@ TITULOS_LECCIONES_ESPERADOS = [
 
 
 def _data_service() -> DataService:
-    return DataService(data_dir="data")
+    return crear_data_service(data_dir="data")
 
 
 def _curso() -> CourseModel | None:

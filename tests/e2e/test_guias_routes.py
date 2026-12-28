@@ -3,7 +3,7 @@
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 
 
@@ -65,7 +65,7 @@ async def test_guia_not_found_returns_404() -> None:
 
 def test_data_service_guias() -> None:
     """Verifica que DataService cargue y parse correctamente las guías."""
-    service = DataService()
+    service = crear_data_service()
     guias = service.get_guias()
     assert len(guias) >= 3
 

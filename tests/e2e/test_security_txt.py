@@ -11,8 +11,8 @@ from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 
 from src.adapters.seo.presenters.presentador import renderizar_security_txt
-from src.application.content.use_cases.data_service import DataService
 from src.application.seo.dtos.seo_dto import SecurityTxtModel
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 
 BASE = "https://datamaq.com.ar"
@@ -75,7 +75,7 @@ async def test_security_txt_expires_vigente_y_menor_a_un_anio() -> None:
 
 
 def test_security_txt_expires_en_utc_iso8601() -> None:
-    modelo: SecurityTxtModel = DataService().get_security_txt()
+    modelo: SecurityTxtModel = crear_data_service().get_security_txt()
     texto: str = renderizar_security_txt(modelo, f"{BASE}{RUTA}")
     valor = _campos(texto)["expires"][0]
     assert valor.endswith("Z")

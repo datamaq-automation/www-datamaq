@@ -19,6 +19,16 @@ def canonica_ruta(ruta: str) -> str:
     return canonical_url(f"{config.BASE_URL.rstrip('/')}{ruta_norm}")
 
 
+# index.html la comparten la portada, las industrias y los hubs geográficos: cada una completa su parte.
+PARTES_DE_INDEX: dict[str, Any] = {
+    "industria_nombre": None,
+    "hub_type": None,
+    "hero_title": None,
+    "hero_subtitle": None,
+    "cursos": [],
+}
+
+
 def contexto_home(contenido: ContenidoModel, service: DataService) -> tuple[str, dict[str, Any]]:
     """Contexto de la página principal `/`."""
     presented = present_contenido(contenido)
@@ -29,6 +39,7 @@ def contexto_home(contenido: ContenidoModel, service: DataService) -> tuple[str,
         "og_image_height": 630,
     }
     return "index.html", {
+        **PARTES_DE_INDEX,
         "brand": presented["brand"],
         "content": presented["content"],
         "seo": seo,

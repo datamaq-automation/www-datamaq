@@ -33,7 +33,7 @@
 {# Único formulario de una sola pantalla: las landings no escriben el suyo.
    texto: textos y campos propios (LandingFormTextoModel o LandingFormModel); sin él, el texto general. #}
 {% macro single_step_contact_form(title, subtitle, cta_button="Solicitar Diagnóstico Express", lead_source="landing_direct", lead_event="", lead_event_label="", texto=None, mostrar_factura=True, nivel_titulo="h2", localidad="Zona Norte GBA", form_id="") %}
-{% set t = texto or {} %}
+{% set t = textos_formulario(texto) %}
 <div class="tw:p-6 tw:md:p-8 tw:bg-dm-surface tw:border tw:border-dm-border-1 tw:rounded-2xl tw:shadow-xl">
     <div class="tw:mb-6">
         <span class="tw:inline-flex tw:items-center tw:gap-2 tw:px-3 tw:py-1 tw:rounded-full tw:text-xs tw:font-semibold tw:bg-cyan-900/30 tw:text-cyan-300 tw:border tw:border-cyan-700/40">
@@ -49,10 +49,10 @@
             <label for="website_url_hp_single">Dejá este campo vacío</label>
             <input id="website_url_hp_single" name="website_url_hp" type="text" tabindex="-1" autocomplete="off" value="">
         </div>
-        {% for nombre, valor in (t.ocultos or {}).items() %}
+        {% for nombre, valor in t.ocultos.items() %}
         <input type="hidden" name="{{ nombre }}" value="{{ valor }}">
         {% endfor %}
-        {% if 'ubicacion' not in (t.campos or []) | map(attribute='nombre') %}
+        {% if 'ubicacion' not in t.campos | map(attribute='nombre') %}
         <input type="hidden" name="ubicacion" value="Zona Norte GBA">
         {% endif %}
 
@@ -130,7 +130,7 @@
         </div>
         {% endif %}
 
-        {% if t.con_comentario is not defined or t.con_comentario %}
+        {% if t.con_comentario %}
         <div>
             <label class="tw:block tw:text-xs tw:font-semibold tw:text-dm-text-0 tw:mb-1" for="landing-comentario">{{ t.comentario_label or 'Detalle breve de lo que necesitás medir o resolver' }}</label>
             <textarea id="landing-comentario" name="comentario" rows="3"

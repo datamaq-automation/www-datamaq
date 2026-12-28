@@ -15,7 +15,7 @@ from collections import Counter
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from tests.unit.soporte.sitemap_datos import rutas_del_sitemap
 
@@ -52,7 +52,7 @@ async def test_cada_url_del_sitemap_es_indexable_y_unica() -> None:
 
 @pytest.mark.asyncio  # type: ignore
 async def test_cursos_de_alumnos_no_van_al_sitemap() -> None:
-    academicos: list[str] = [c.slug for c in DataService().get_cursos() if c.academic_only]
+    academicos: list[str] = [c.slug for c in crear_data_service().get_cursos() if c.academic_only]
     assert academicos, "se esperaba al menos un curso academic_only"
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:
         sitemap = (await ac.get("/sitemap.xml")).text

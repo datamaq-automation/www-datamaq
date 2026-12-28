@@ -45,10 +45,9 @@ class LandingWhatsappModel(BaseModel):
     evento_etiqueta: str
 
 
-class LandingFormModel(BaseModel):
-    title: str
-    subtitle: str
-    cta_button: str = "Solicitar Diagnóstico Express"
+class FormularioModel(BaseModel):
+    """Lo que una página puede cambiar del formulario de una pantalla. Vacío: se usa el texto general."""
+
     empresa_placeholder: str | None = None
     maquinas_label: str | None = None
     maquinas: list[str] = Field(default_factory=list[str])
@@ -64,6 +63,14 @@ class LandingFormModel(BaseModel):
     ocultos: dict[str, str] = Field(default_factory=dict[str, str])
     whatsapp: LandingWhatsappModel | None = None
     nota: str | None = None
+    distribuidoras: list[str] = Field(default_factory=list[str])
+    """Selectores de distribuidora y tarifa (GuiaFormularioModel)."""
+
+
+class LandingFormModel(FormularioModel):
+    title: str
+    subtitle: str
+    cta_button: str = "Solicitar Diagnóstico Express"
 
 
 class LandingProofItemModel(BaseModel):

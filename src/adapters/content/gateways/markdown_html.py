@@ -1,10 +1,12 @@
-"""src/application/content/use_cases/markdown_parser.py"""
+"""src/adapters/content/gateways/markdown_html.py — Markdown a HTML, solo con etiquetas permitidas."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import html
 import re
 
 import markdown  # type: ignore
+
+from src.domain.content.ports import HtmlGateway
 
 # Tags y atributos permitidos en el HTML de salida (whitelist mínimo)
 _ALLOWED_TAGS = {
@@ -98,12 +100,11 @@ def _renumerar_titulos(html_text: str, desde: int) -> str:
     return re.sub(r"(</?h)([1-6])>", lambda m: f"{m.group(1)}{nuevos[m.group(2)]}>", html_text)
 
 
-class MarkdownParser:
+class MarkdownHtmlGateway(HtmlGateway):
     def __init__(self, extensions: list[str] | None = None) -> None:
         self.extensions = extensions or ["fenced_code", "tables"]
 
     def to_html(self, text: str, titulos_desde: int | None = None) -> str:
-        """Convierte a HTML. `titulos_desde`: nivel del primer título cuando la página ya tiene los de arriba."""
         if not text:
             return ""
         raw_html = markdown.markdown(text, extensions=self.extensions)

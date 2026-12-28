@@ -10,7 +10,7 @@ from src.adapters.lms.presenters.presentador import present_course
 from src.adapters.seo.presenters.presentador import resolver_titulo_y_descripcion
 from src.application.content.dtos.content_dto import ContenidoModel
 from src.application.content.use_cases.data_service import DataService
-from src.application.lms.dtos.course_dto import LessonModel, QuizModel
+from src.application.lms.dtos.course_dto import CourseModel, LessonModel, QuizModel
 from src.infrastructure.plantillas.ctx_sitio import canonica_ruta
 
 
@@ -48,8 +48,6 @@ def contexto_listado_cursos(
         "og_image_width": 1200,
         "og_image_height": 630,
     }
-    if mostrar_todos:
-        seo["meta_robots"] = "noindex, nofollow"
     return "cursos/list.html", {
         "brand": brand_data,
         "content": content_data,
@@ -57,6 +55,7 @@ def contexto_listado_cursos(
         "cursos": cursos,
         "alumnos_por_anio": alumnos_por_anio,
         "mostrando_todos": mostrar_todos,
+        "page_robots": "noindex, nofollow" if mostrar_todos else "index,follow",
         "seo": seo,
         "footer": presented.get("footer"),
     }
@@ -92,6 +91,13 @@ def contexto_instructor(
     }
 
 
+def _lecciones_publicadas(curso: CourseModel) -> list[LessonModel | QuizModel]:
+    """En orden y sin las que se anuncian pero todavía no se escribieron."""
+    return [
+        item for section in curso.sections for chapter in section.chapters for item in chapter.items if item.disponible
+    ]
+
+
 def contexto_detalle_curso(
     contenido: ContenidoModel, service: DataService, curso_slug: str
 ) -> tuple[str, dict[str, Any]]:
@@ -119,13 +125,13 @@ def contexto_detalle_curso(
         "og_image_width": 1200,
         "og_image_height": 630,
     }
-    if curso.academic_only:
-        seo["meta_robots"] = "noindex, nofollow"
     return "cursos/detail.html", {
         "brand": brand_data,
         "content": content_data,
         "courses": content_data["courses"],
         "curso": presented_c,
+        "page_robots": "noindex, nofollow" if curso.academic_only else "index,follow",
+        "primera_leccion": next((item.slug for item in _lecciones_publicadas(curso)), None),
         "seo": seo,
         "footer": presented.get("footer"),
     }
@@ -143,10 +149,8 @@ def contexto_leccion(
     brand_data = presented["brand"]
     content_data = presented["content"]
     presented_c = present_course(curso)
-    meta_robots = "noindex, nofollow" if curso.academic_only else "noindex, follow"
-    all_lessons: list[LessonModel | QuizModel] = [
-        item for section in curso.sections for chapter in section.chapters for item in chapter.items
-    ]
+    page_robots = "noindex, nofollow" if curso.academic_only else "noindex, follow"
+    all_lessons = _lecciones_publicadas(curso)
     prev_lesson: LessonModel | QuizModel | None = None
     next_lesson: LessonModel | QuizModel | None = None
     for i, item in enumerate(all_lessons):
@@ -174,7 +178,7 @@ def contexto_leccion(
             "og_image": presented_c["og_image"] or presented["seo"]["og_image"],
             "og_image_width": 1200,
             "og_image_height": 630,
-            "meta_robots": meta_robots,
         },
+        "page_robots": page_robots,
         "footer": presented.get("footer"),
     }
