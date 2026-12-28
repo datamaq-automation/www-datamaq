@@ -140,3 +140,17 @@ def test_el_chat_de_la_aplicacion_tiene_su_propia_seccion() -> None:
     ):
         assert fragmento in app, fragmento
     assert "del chat de la aplicación app.datamaq.com.ar" in datos["privacy"]["introduction"]
+
+
+def test_describe_los_correos_que_llegan_a_la_casilla_publica() -> None:
+    """Quedan en el mismo sistema que el chat, y su borrado no es automático: no se promete."""
+    datos = yaml.safe_load((REPO_ROOT / "data/content/legal.yaml").read_text(encoding="utf-8"))
+    secciones = {s["title"][0]: s["paragraphs"] for s in datos["privacy"]["sections"]}
+    recibimos = next(p for p in secciones["2"] if p.startswith("Si nos escribís por correo"))
+    assert "los archivos que adjuntes" in recibimos
+    destino = next(p for p in secciones["4"] if p.startswith("Correos que nos mandás"))
+    for fragmento in ("nuestro servidor de correo", "mismo sistema propio que usamos para el chat", "cuenta aparte"):
+        assert fragmento in destino, fragmento
+    plazo = next(p for p in secciones["5"] if p.startswith("Los correos que nos mandás"))
+    for fragmento in ("24 meses", "10 años", "los borramos a mano"):
+        assert fragmento in plazo, fragmento
