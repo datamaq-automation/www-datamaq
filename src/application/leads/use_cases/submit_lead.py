@@ -68,7 +68,6 @@ class SubmitLeadInput:
     traffic_source: str | None = None
     user_agent: str | None = None
     geographic_location: str | None = None
-    captcha_token: str | None = None
     gclid: str | None = None
     gbraid: str | None = None
     wbraid: str | None = None
@@ -109,7 +108,6 @@ def _crear_entidad_lead(input_data: SubmitLeadInput) -> Lead:
         traffic_source=input_data.traffic_source,
         user_agent=input_data.user_agent,
         geographic_location=input_data.geographic_location,
-        captcha_token=input_data.captcha_token,
         gclid=input_data.gclid,
         gbraid=input_data.gbraid,
         wbraid=input_data.wbraid,

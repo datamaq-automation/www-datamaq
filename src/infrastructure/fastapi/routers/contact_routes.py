@@ -115,7 +115,6 @@ def _build_lead_input(payload: ContactSubmitPayload, request_id: str) -> SubmitL
         traffic_source=payload.trafficSource,
         user_agent=payload.userAgent,
         geographic_location=payload.geographicLocation,
-        captcha_token=payload.captchaToken,
         gclid=payload.gclid,
         gbraid=payload.gbraid,
         wbraid=payload.wbraid,
