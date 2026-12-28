@@ -164,6 +164,8 @@ class ConversacionLeida:
     ultimo_mensaje: datetime | None = None
     habla_el_visitante: bool = False
     """El último mensaje es del visitante: el robot todavía no le contestó."""
+    contesto_una_persona: bool | None = None
+    """Alguien del equipo ya le escribió, sin contar notas privadas. None si Chatwoot no lo dice."""
 
 
 @dataclass(frozen=True)

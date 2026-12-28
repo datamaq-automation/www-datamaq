@@ -113,6 +113,17 @@ def _de_seleccion(evento: EventoChatwootDTO, conversacion: ConversacionDTO) -> E
     )
 
 
+def interpretar_abierta(evento: EventoChatwootDTO) -> EntradaChat | None:
+    """Un mensaje escrito por el visitante en una conversación que ya pasó a una persona."""
+    conversacion = evento.conversation
+    if conversacion is None or evento.id is None or conversacion.status != "open":
+        return None
+    if evento.private or evento.event != "message_created":
+        return None
+    entrada = _de_mensaje(evento, conversacion, (evento.sender.type if evento.sender else None) or "")
+    return entrada if isinstance(entrada, EntradaChat) else None
+
+
 def interpretar(evento: EventoChatwootDTO) -> EntradaChat | str:
     """Devuelve la entrada a atender, o el motivo (texto) por el que se ignora el evento."""
     conversacion = evento.conversation

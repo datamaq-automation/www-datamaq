@@ -22,6 +22,8 @@ def _leer(datos: Any) -> ConversacionLeida:
     try:
         ultimo = cast("dict[str, Any]", datos["last_non_activity_message"] or {})
         cuando = ultimo.get("created_at")
+        # 0 si nadie del equipo contestó; lo que manda el robot no cuenta.
+        primera_respuesta = datos.get("first_reply_created_at")
         return ConversacionLeida(
             id=int(datos["id"]),
             bandeja_id=int(datos["inbox_id"]),
@@ -29,6 +31,7 @@ def _leer(datos: Any) -> ConversacionLeida:
             atributos=dict(datos["custom_attributes"] or {}),
             ultimo_mensaje=None if cuando is None else datetime.fromtimestamp(int(cuando), UTC),
             habla_el_visitante=ultimo.get("message_type") == _DEL_VISITANTE,
+            contesto_una_persona=primera_respuesta > 0 if isinstance(primera_respuesta, int) else None,
         )
     except (KeyError, TypeError, ValueError, AttributeError):
         # Sin el detalle: puede llevar datos de la persona.
