@@ -14,6 +14,13 @@ def test_require_devuelve_la_url_definida() -> None:
         assert config.require_database_url() == "mysql+aiomysql://u:p@127.0.0.1:3306/datamaq_leads"
 
 
+@pytest.mark.parametrize("ruta", ["/tmp/leads.db", ":memory:", "file:leads?mode=memory&uri=true", ""])  # noqa: S108
+def test_require_no_cambia_las_rutas_sqlite_que_no_son_relativas(ruta: str) -> None:
+    url = f"sqlite+aiosqlite:///{ruta}"
+    with patch.object(config, "DATABASE_URL", url):
+        assert config.require_database_url() == url
+
+
 def test_require_falla_si_falta_la_url() -> None:
     with patch.object(config, "DATABASE_URL", ""), pytest.raises(RuntimeError, match="DATABASE_URL no está definida"):
         config.require_database_url()

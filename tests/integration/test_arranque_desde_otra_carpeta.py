@@ -82,6 +82,19 @@ def test_alembic_migra_desde_otra_carpeta(proyecto: Path) -> None:
     assert (proyecto.parent / "prueba.db").is_file()
 
 
+def test_una_base_sqlite_relativa_es_la_del_proyecto(proyecto: Path) -> None:
+    """La de .env.example: con una carpeta data/ en el lugar actual, se creaba otra base sin avisar."""
+    (proyecto / "data").mkdir()
+    ajena = proyecto.parent / "otra" / "data"
+    ajena.mkdir(parents=True)
+    env = proyecto / ".env"
+    texto = env.read_text(encoding="utf-8").replace("ENVIRONMENT=staging", "ENVIRONMENT=development")
+    env.write_text(texto.replace(f"///{proyecto.parent}/prueba.db", "///data/leads.db"), encoding="utf-8")
+    _migrar(proyecto)
+    assert (proyecto / "data" / "leads.db").is_file()
+    assert not list(ajena.iterdir())
+
+
 def test_la_purga_de_cloudflare_encuentra_el_env(proyecto: Path) -> None:
     orden = "import os, runpy, sys; runpy.run_path(sys.argv[1]); print(os.environ.get('CF_ZONE_ID'))"
     assert "zona-de-prueba" in _correr(proyecto, "-c", orden, str(proyecto / "scripts/purge_cloudflare.py"))

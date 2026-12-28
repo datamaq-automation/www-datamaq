@@ -21,6 +21,7 @@ CLAVES_OBLIGATORIAS = ("DATABASE_URL", "TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_K
 MARCAS_DE_EJEMPLO = ("change-this", "x0000000000000000000", ":PASSWORD@", "sqlite+aiosqlite:///data/leads.db")
 # Ruta fija: un timer o una consola pueden ejecutar el código desde otra carpeta.
 ARCHIVO_ENV = Path(__file__).resolve().parents[3] / ".env"
+_SQLITE = "sqlite+aiosqlite:///"
 _ESQUEMAS_WEB = ("https://", "http://")
 
 _logger = logging.getLogger("app")
@@ -107,6 +108,14 @@ def _commit_actual(definido: str) -> str:
     except (OSError, subprocess.SubprocessError) as exc:
         _logger.debug("No se pudo obtener el SHA de git: %s", exc)
     return "dev"
+
+
+def _sqlite_del_proyecto(url: str) -> str:
+    """Una ruta SQLite relativa parte del proyecto: desde otra carpeta se usaría otra base sin avisar."""
+    ruta = url.removeprefix(_SQLITE)
+    if ruta == url or not ruta or ruta.startswith(("/", ":memory:", "file:")):
+        return url
+    return f"{_SQLITE}{ARCHIVO_ENV.parent / ruta}"
 
 
 class Settings(BaseSettings):
@@ -337,7 +346,7 @@ class Settings(BaseSettings):
                 "DATABASE_URL no está definida. Definila en .env: mysql+aiomysql://... en producción "
                 "o sqlite+aiosqlite:///data/leads.db en desarrollo."
             )
-        return self.DATABASE_URL
+        return _sqlite_del_proyecto(self.DATABASE_URL)
 
     def require_public_dir(self) -> Path:
         """Verifica que el sitio estático esté generado en PUBLIC_DIR antes de arrancar."""
