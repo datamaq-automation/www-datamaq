@@ -57,6 +57,11 @@ def test_apagado_por_defecto_y_sin_crear_su_base() -> None:
         "assert config.ASISTENTE_HABILITADO is False;"
         "assert 'src.infrastructure.composicion.asistente' not in sys.modules"
     )
-    entorno = {"PATH": "/usr/bin:/bin", "DATABASE_URL": "sqlite+aiosqlite:///:memory:", "ASISTENTE_HABILITADO": ""}
+    entorno = {
+        "PATH": "/usr/bin:/bin",
+        "ENVIRONMENT": "test",
+        "DATABASE_URL": "sqlite+aiosqlite:///:memory:",
+        "ASISTENTE_HABILITADO": "",
+    }
     proceso = subprocess.run([sys.executable, "-c", codigo], env=entorno, capture_output=True, text=True, check=False)
     assert proceso.returncode == 0, proceso.stderr
