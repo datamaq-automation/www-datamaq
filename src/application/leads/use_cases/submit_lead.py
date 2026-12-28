@@ -128,7 +128,7 @@ def _crear_entidad_lead(input_data: SubmitLeadInput) -> Lead:
     )
 
 
-def _construir_payload_notificacion(lead: Lead, cookie_consent: str | None) -> dict[str, Any]:
+def _construir_payload_notificacion(lead: Lead, cookie_consent: str | None) -> dict[str, object]:
     """Serializa el payload que se guarda en outbox y se despacha al gateway de alertas."""
     return {
         "lead_id": str(lead.id),
@@ -233,7 +233,7 @@ class SubmitLeadUseCase:
     async def _persistir_con_outbox(
         self,
         lead: Lead,
-        payload: dict[str, Any],
+        payload: dict[str, object],
         input_data: SubmitLeadInput,
     ) -> tuple[int | None, bool, LeadSubmissionResult | None]:
         """Persiste lead + outbox en una transacción (ISO 9001 §8.2.3); ante fallo, permite notificar igual."""
@@ -266,7 +266,7 @@ class SubmitLeadUseCase:
 
     async def _notificar_y_actualizar_outbox(
         self,
-        payload: dict[str, Any],
+        payload: dict[str, object],
         outbox_id: int | None,
     ) -> tuple[list[str], list[str]]:
         """Despacha la alerta al gateway y actualiza el estado del outbox si existe."""

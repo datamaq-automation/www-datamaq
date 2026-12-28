@@ -1,7 +1,7 @@
 """src/application/lms/use_cases/lms_loader.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-from typing import Any
+from typing import cast
 
 from src.application.lms.dtos.course_dto import (
     CourseModel,
@@ -26,6 +26,10 @@ def agrupar_cursos_academicos_por_anio(cursos: list[CourseModel]) -> dict[int, l
     return grupos
 
 
+def _lista(datos: dict[str, object], campo: str) -> list[dict[str, object]]:
+    return cast(list[dict[str, object]], datos.get(campo, []))
+
+
 class LmsLoader:
     """Lee cursos, lecciones e instructores."""
 
@@ -45,10 +49,10 @@ class LmsLoader:
         return self._cached_cursos
 
     def _cargar_curso(self, carpeta: str) -> CourseModel:
-        curso_data: dict[str, Any] = self.datos.leer(f"{carpeta}/curso.yaml")
-        for seccion in curso_data.get("sections", []):
-            for capitulo in seccion.get("chapters", []):
-                for item in capitulo.get("items", []):
+        curso_data = self.datos.leer(f"{carpeta}/curso.yaml")
+        for seccion in _lista(curso_data, "sections"):
+            for capitulo in _lista(seccion, "chapters"):
+                for item in _lista(capitulo, "items"):
                     if item.get("type") == "lesson" and item.get("content_file"):
                         item["content"] = self._contenido_de_leccion(f"{carpeta}/lecciones/{item['content_file']}")
         return to_course_model(curso_data, self.get_instructores_dict())
@@ -60,9 +64,8 @@ class LmsLoader:
 
     def get_instructores_dict(self) -> dict[str, InstructorModel]:
         if self._cached_instructores is None:
-            raw_data: dict[str, Any] = self.datos.leer(self.instructors_path) or {"instructores": []}
-
-            container = InstructoresContainerModel(**raw_data)
+            raw_data = self.datos.leer(self.instructors_path) or {"instructores": []}
+            container = InstructoresContainerModel.model_validate(raw_data)
             self._cached_instructores = {inst.id: inst for inst in container.instructores}
         return self._cached_instructores
 

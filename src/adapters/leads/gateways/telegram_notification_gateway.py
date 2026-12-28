@@ -3,7 +3,6 @@
 
 import html
 import logging
-from typing import Any
 
 import httpx
 
@@ -48,15 +47,20 @@ def _linea(rotulo: str, valor: object, sin_dato: tuple[str, ...]) -> list[str]:
     return [f"{rotulo} {html.escape(texto.strip())}"]
 
 
-def _origen(data: dict[str, Any]) -> str:
+def _dato(data: dict[str, object], campo: str) -> str | None:
+    valor = data.get(campo)
+    return valor if isinstance(valor, str) else None
+
+
+def _origen(data: dict[str, object]) -> str:
     return describe_origin(
-        traffic_source=data.get("traffic_source"),
-        raw_referrer=data.get("raw_referrer"),
-        user_agent=data.get("user_agent"),
-        utm_source=data.get("utm_source"),
-        utm_medium=data.get("utm_medium"),
-        utm_campaign=data.get("utm_campaign"),
-        gclid=data.get("gclid"),
+        traffic_source=_dato(data, "traffic_source"),
+        raw_referrer=_dato(data, "raw_referrer"),
+        user_agent=_dato(data, "user_agent"),
+        utm_source=_dato(data, "utm_source"),
+        utm_medium=_dato(data, "utm_medium"),
+        utm_campaign=_dato(data, "utm_campaign"),
+        gclid=_dato(data, "gclid"),
     )
 
 
@@ -72,8 +76,8 @@ class TelegramNotificationGateway(NotificationGateway):
         self._chat_id = chat_id
         self._api_url = f"https://api.telegram.org/bot{self._bot_token}/sendMessage"
 
-    async def _send_telegram_message(self, message: str) -> dict[str, Any]:
-        payload: dict[str, Any] = {
+    async def _send_telegram_message(self, message: str) -> dict[str, object]:
+        payload: dict[str, object] = {
             "chat_id": self._chat_id,
             "text": message,
             "parse_mode": "HTML",
@@ -93,7 +97,7 @@ class TelegramNotificationGateway(NotificationGateway):
                 raise
 
     @staticmethod
-    def _lineas_de_contexto(data: dict[str, Any]) -> list[str]:
+    def _lineas_de_contexto(data: dict[str, object]) -> list[str]:
         """Arma las líneas compartidas por las alertas de evento (CTA y contacto directo).
 
         Cada línea tiene que poder cambiar una decisión: de dónde vino, qué estaba mirando
@@ -102,17 +106,17 @@ class TelegramNotificationGateway(NotificationGateway):
         """
         lineas: list[str] = [
             f"📍 {html.escape(_origen(data))}",
-            f"🌐 {html.escape(shorten_page(data.get('page_location')))}",
+            f"🌐 {html.escape(shorten_page(_dato(data, 'page_location')))}",
         ]
 
         elemento = data.get("element")
         if _tiene_dato(elemento) and str(elemento).strip() not in _ELEMENTOS_POR_DEFECTO:
             lineas.append(f"🏷️ {html.escape(str(elemento).strip())}")
 
-        lineas.append(f"📱 {html.escape(parse_device_info(data.get('user_agent')))}")
+        lineas.append(f"📱 {html.escape(parse_device_info(_dato(data, 'user_agent')))}")
         return lineas
 
-    async def notify_lead(self, lead_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
         """Formatea y envía una notificación limpia de nuevo lead (formulario de contacto)."""
         self._logger.info(
             "[TelegramNotificationGateway] Enviando notificación de lead a chat Telegram %s",
@@ -132,12 +136,12 @@ class TelegramNotificationGateway(NotificationGateway):
             lineas.append(f'📲 <b>Contacto rápido:</b> <a href="https://wa.me/{whatsapp}">Abrir Chat WhatsApp</a>')
         return await self._send_telegram_message("\n".join(lineas))
 
-    async def notify_whatsapp_click(self, click_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_whatsapp_click(self, click_data: dict[str, object]) -> dict[str, object]:
         """Formatea y envía una alerta de clic en el CTA de WhatsApp con el origen real."""
         self._logger.info(
             "[TelegramNotificationGateway] Enviando notificación de clic en WhatsApp a Telegram %s (cookies=%s)",
             self._chat_id,
-            format_cookie_status(click_data.get("cookie_consent")),
+            format_cookie_status(_dato(click_data, "cookie_consent")),
         )
 
         message_lines = [f"⚡ <b>CLIC EN WHATSAPP (CTA)</b> · {format_local_time()}\n"]
@@ -146,14 +150,14 @@ class TelegramNotificationGateway(NotificationGateway):
         message = "\n".join(message_lines)
         return await self._send_telegram_message(message)
 
-    async def notify_direct_contact(self, contact_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_direct_contact(self, contact_data: dict[str, object]) -> dict[str, object]:
         """Formatea y envía una alerta instantánea cuando un usuario clickea o copia email/teléfono."""
         self._logger.info(
             "[TelegramNotificationGateway] Enviando notificación de contacto directo a Telegram %s (cookies=%s)",
             self._chat_id,
-            format_cookie_status(contact_data.get("cookie_consent")),
+            format_cookie_status(_dato(contact_data, "cookie_consent")),
         )
-        action = contact_data.get("action") or "direct_contact"
+        action = _dato(contact_data, "action") or "direct_contact"
         target_value = contact_data.get("target_value") or self._notification_email
 
         action_labels: dict[str, str] = {

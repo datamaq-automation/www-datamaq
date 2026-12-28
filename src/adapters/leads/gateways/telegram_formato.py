@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from datetime import UTC, datetime, timedelta, timezone
-from typing import Any
 from urllib.parse import urlparse
 
 # Argentina no aplica horario de verano: un offset fijo alcanza y evita depender
@@ -28,7 +27,7 @@ _NAVEGADORES = (
 )
 
 
-def _tiene_dato(valor: Any) -> bool:
+def _tiene_dato(valor: object) -> bool:
     """Indica si un campo del payload trae información aprovechable."""
     return bool(valor) and str(valor).strip().lower() not in _SIN_DATO
 

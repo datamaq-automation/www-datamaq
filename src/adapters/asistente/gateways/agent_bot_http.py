@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any, cast
+from typing import cast
 
 import httpx
 
@@ -38,7 +38,7 @@ class AgentBotHttpGateway(ResponderAgentBotGateway):
                     json={"content": contenido, "message_type": "outgoing"},
                 )
                 res.raise_for_status()
-                data: dict[str, Any] = res.json()
+                data: dict[str, object] = res.json()
                 return str(data.get("id", "")) or None
         except Exception as exc:  # pragma: no cover - red externa
             log.warning("Error respondiendo Agent Bot (%s): %s", conversacion_remota_id, exc)
@@ -67,10 +67,10 @@ class AgentBotHttpGateway(ResponderAgentBotGateway):
                 )
                 if not res.is_success:
                     return None
-                data: dict[str, Any] = res.json()
+                data: dict[str, object] = res.json()
                 payload = data.get("payload", [])
                 if isinstance(payload, list):
-                    return frozenset(str(x) for x in cast(list[Any], payload))
+                    return frozenset(str(x) for x in cast(list[object], payload))
         except Exception as exc:  # pragma: no cover - red externa
             log.warning("Error leyendo etiquetas Agent Bot (%s): %s", conversacion_remota_id, exc)
         return None

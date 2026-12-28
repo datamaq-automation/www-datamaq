@@ -15,7 +15,7 @@ from src.application.leads.dtos.lead_dto import (
     WhatsAppClickPayload,
 )
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput
-from src.domain.leads.entities import Lead
+from src.domain.leads.entities import AtribucionDelLead, Lead
 from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.domain.leads.value_objects import ContactInfo, LeadSubmissionResult
 from src.infrastructure.composicion.leads import crear_submit_lead
@@ -216,7 +216,7 @@ async def submit_contact(
         raise HTTPException(status_code=500, detail="Error interno del servidor")
 
 
-def _atribucion(payload: WhatsAppClickPayload | DirectContactPayload) -> dict[str, str | None]:
+def _atribucion(payload: WhatsAppClickPayload | DirectContactPayload) -> AtribucionDelLead:
     """Campaña y referrer del clic, con los nombres que usan el lead y el aviso."""
     return {
         "gclid": payload.gclid,

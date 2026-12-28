@@ -3,10 +3,47 @@
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import TypedDict, Unpack
 from uuid import UUID, uuid4
 
 from src.domain.leads.value_objects import ContactInfo
+
+
+class AtribucionDelLead(TypedDict, total=False):
+    """De dónde vino la persona."""
+
+    gclid: str | None
+    gbraid: str | None
+    wbraid: str | None
+    utm_source: str | None
+    utm_medium: str | None
+    utm_campaign: str | None
+    raw_referrer: str | None
+
+
+class DatosDelLead(AtribucionDelLead, total=False):
+    """Campos opcionales de `Lead.create`."""
+
+    page_location: str | None
+    traffic_source: str | None
+    user_agent: str | None
+    geographic_location: str | None
+    created_at: datetime
+    captcha_token: str | None
+    fbclid: str | None
+    lead_source: str | None
+    landing_slug: str | None
+    cta_element: str | None
+    distribuidora: str | None
+    potencia_kw: str | None
+    servicio_interes: str | None
+    utm_term: str | None
+    utm_content: str | None
+    status: str
+    contacted_at: datetime | None
+    quoted_at: datetime | None
+    closed_at: datetime | None
+    rejection_reason: str | None
 
 
 @dataclass
@@ -51,7 +88,7 @@ class Lead:
         contact: ContactInfo,
         comment: str,
         preferred_contact_channel: str = "whatsapp",
-        **kwargs: Any,
+        **datos: Unpack[DatosDelLead],
     ) -> "Lead":
         """Crea una instancia de Lead con un id nuevo."""
         return cls(
@@ -59,5 +96,5 @@ class Lead:
             contact=contact,
             comment=comment,
             preferred_contact_channel=preferred_contact_channel,
-            **kwargs,
+            **datos,
         )

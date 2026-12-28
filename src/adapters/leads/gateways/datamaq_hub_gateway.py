@@ -2,18 +2,17 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging
-from typing import Any
 
 import httpx
 
 from src.domain.leads.ports import NotificationGateway
 
 
-def _texto(data: dict[str, Any], campo: str) -> str:
+def _texto(data: dict[str, object], campo: str) -> str:
     return str(data.get(campo) or "")
 
 
-def _datos_para_el_hub(nombre: str, lead_data: dict[str, Any]) -> dict[str, str]:
+def _datos_para_el_hub(nombre: str, lead_data: dict[str, object]) -> dict[str, str]:
     """Las claves son las de `IngestLeadDTO` en datamaq-hub (src/application/dtos/leads_dto.py), en español.
 
     Enviarlas en inglés hacía que el hub respondiera 422 y descartara todos los leads.
@@ -43,7 +42,7 @@ class DatamaqHubGateway(NotificationGateway):
         self._timeout = timeout
         self._endpoint = f"{self._hub_url}/api/v1/leads/ingest"
 
-    async def notify_lead(self, lead_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
         """Inyecta el lead estructurado en Datamaq Hub."""
         headers: dict[str, str] = {
             "Content-Type": "application/json",

@@ -13,6 +13,7 @@ from src.adapters.seo.presenters.presentador import (
     seo_de_plantilla,
 )
 from src.application.content.dtos.content_dto import ContenidoModel
+from src.application.content.dtos.datos_dto import Geografia
 from src.application.content.use_cases.data_service import DataService
 from src.application.seo.dtos.seo_dto import LandingContentModel, PlantillasGeoModel
 from src.infrastructure.plantillas.ctx_sitio import PARTES_DE_INDEX, canonica_ruta
@@ -69,7 +70,7 @@ def contexto_industria(
 def contexto_provincia(
     contenido: ContenidoModel,
     service: DataService,
-    geografia: dict[str, Any],
+    geografia: Geografia,
     plantillas_geo: PlantillasGeoModel,
     provincia: str,
 ) -> tuple[str, dict[str, Any]]:
@@ -117,7 +118,7 @@ def contexto_provincia(
 def contexto_municipio(
     contenido: ContenidoModel,
     service: DataService,
-    geografia: dict[str, Any],
+    geografia: Geografia,
     plantillas_geo: PlantillasGeoModel,
     provincia: str,
     municipio: str,
@@ -168,7 +169,7 @@ def contexto_municipio(
 def contexto_localidad(
     contenido: ContenidoModel,
     service: DataService,
-    geografia: dict[str, Any],
+    geografia: Geografia,
     plantillas_geo: PlantillasGeoModel,
     landing_content: LandingContentModel,
     provincia: str,
