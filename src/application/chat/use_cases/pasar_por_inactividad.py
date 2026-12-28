@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from src.application.chat.mappers.chat_mapper import estado_desde_atributos
 from src.application.chat.use_cases.avisar_pase import AvisarPase
 from src.domain.chat.entities import ConversacionLeida, Espera, EstadoChat, Paso, titulo_de_linea
-from src.domain.chat.ports import ConversacionesGateway, EsperasRepository, SeguimientoGateway
+from src.domain.chat.ports import ConversacionesGateway, EsperasRepository
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +59,6 @@ class PasarPorInactividad:
     def __init__(
         self,
         conversaciones: ConversacionesGateway,
-        seguimiento: SeguimientoGateway,
         esperas: EsperasRepository,
         avisos: AvisarPase,
         ahora: Callable[[], datetime],
@@ -68,7 +67,6 @@ class PasarPorInactividad:
         bandeja_id: int,
     ) -> None:
         self._conversaciones = conversaciones
-        self._seguimiento = seguimiento
         self._esperas = esperas
         self._avisos = avisos
         self._ahora = ahora
@@ -90,7 +88,7 @@ class PasarPorInactividad:
         y la espera queda tomada: se reintenta al vencer el plazo.
 
         `hay_mensaje`: entró uno que espera su turno. La nota puede taparlo en Chatwoot, que la cuenta como mensaje."""
-        leida = await self._seguimiento.leer(espera.conversacion_id)
+        leida = await self._conversaciones.leer(espera.conversacion_id)
         if leida is None:
             return await self._soltar(espera)
         if leida.bandeja_id != self._bandeja_id:
@@ -138,7 +136,7 @@ class PasarPorInactividad:
     async def _anotar(self, conversacion_id: int, estado: EstadoChat) -> None:
         """Que falle la nota o la marca no puede dejar a la persona sin atención."""
         try:
-            await self._seguimiento.anotar(conversacion_id, nota_de_pase(estado, self._minutos))
+            await self._conversaciones.anotar(conversacion_id, nota_de_pase(estado, self._minutos))
         except Exception as exc:  # noqa: BLE001
             logger.warning("[Chat] Sin nota en la conversación %s: %s", conversacion_id, type(exc).__name__)
         try:
@@ -148,7 +146,7 @@ class PasarPorInactividad:
 
     async def _sigue_igual(self, antes: ConversacionLeida) -> bool:
         """Justo antes de abrirla: pudo tomarla una persona, o el visitante pudo contestar."""
-        ahora = await self._seguimiento.leer(antes.id)
+        ahora = await self._conversaciones.leer(antes.id)
         if ahora is None or ahora.estado != "pending":
             return False
         return not ahora.habla_el_visitante or ahora.ultimo_mensaje == antes.ultimo_mensaje

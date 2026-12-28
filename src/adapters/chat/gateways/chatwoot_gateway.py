@@ -11,7 +11,7 @@ import httpx
 
 from src.adapters.chat.gateways.reintentos import Esperar, pedir_con_reintentos
 from src.domain.chat.entities import ConversacionLeida, MensajeBot, Prioridad
-from src.domain.chat.ports import ConversacionesGateway, SeguimientoGateway
+from src.domain.chat.ports import ConversacionesGateway
 
 _DEL_VISITANTE = 0
 """`message_type` de un mensaje entrante."""
@@ -35,7 +35,7 @@ def _leer(datos: Any) -> ConversacionLeida:
         raise httpx.DecodingError("respuesta inesperada") from None
 
 
-class ChatwootGateway(ConversacionesGateway, SeguimientoGateway):
+class ChatwootGateway(ConversacionesGateway):
     """Un bot puede enviar mensajes, cambiar el estado, guardar atributos y etiquetar; no puede editar contactos."""
 
     def __init__(

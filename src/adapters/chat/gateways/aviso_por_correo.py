@@ -5,7 +5,7 @@ import asyncio
 
 from src.adapters.chat.gateways.reintentos import PAUSAS_S, Esperar
 from src.adapters.leads.gateways.email_notification_gateway import EmailNotificationGateway
-from src.domain.chat.ports import AvisosDePaseGateway, AvisosGateway
+from src.domain.chat.ports import AvisosGateway
 
 _QUE_REVISAR = {
     "HTTP 401": "Revisá CHATWOOT_BOT_TOKEN y CHATWOOT_ACCOUNT_ID: Chatwoot no acepta al robot.",
@@ -34,7 +34,7 @@ def _cuerpo(conversacion_id: int, error: str, *, abierta: bool) -> str:
     return "\n".join(lineas)
 
 
-class AvisoPorCorreo(AvisosGateway, AvisosDePaseGateway):
+class AvisoPorCorreo(AvisosGateway):
     def __init__(self, correo: EmailNotificationGateway | None, *, esperar: Esperar = asyncio.sleep) -> None:
         self._correo = correo
         self._esperar = esperar

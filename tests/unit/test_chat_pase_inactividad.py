@@ -27,6 +27,8 @@ from src.application.chat.use_cases.avisar_pase import AvisarPase
 from src.application.chat.use_cases.esperar_respuesta import EsperarRespuesta
 from src.application.chat.use_cases.medir_contencion import medir_contencion
 from src.application.chat.use_cases.pasar_por_inactividad import MARCA_DE_PASE, PLAZO_DE_TOMA, PasarPorInactividad
+from src.domain.chat.entities import Espera
+from src.domain.chat.ports import EsperasRepository
 from src.infrastructure.composicion import chat as composicion
 from src.infrastructure.fastapi import app as modulo_app
 from src.infrastructure.persistence.models.chat import ChatEsperaModel
@@ -104,10 +106,29 @@ class Correo(EmailNotificationGateway):
         self.enviados.append((asunto, cuerpo))
 
 
+class EsperasCaidas(EsperasRepository):
+    """La base no responde."""
+
+    async def anotar(self, conversacion_id: int, vence: datetime) -> None:
+        raise OSError("clave de la base")
+
+    async def tomar_vencida(self, ahora: datetime, plazo: timedelta) -> Espera | None:
+        raise OSError
+
+    async def postergar(self, espera: Espera, vence: datetime) -> None:
+        raise OSError
+
+    async def borrar(self, espera: Espera) -> None:
+        raise OSError
+
+    async def descartar_anteriores(self, limite: datetime) -> int:
+        raise OSError
+
+
 class Escena:
     """El robot completo sobre una base SQLite, con Chatwoot y el correo simulados."""
 
-    def __init__(self, esperas: EsperasRepositorySQL) -> None:
+    def __init__(self, esperas: EsperasRepository) -> None:
         self.reloj = [INICIO]
         self.crm = Chatwoot(self.reloj)
         self.correo = Correo()
@@ -141,7 +162,6 @@ class Escena:
         falla = AtenderFalla(self.pasarela, avisos, self.ahora)
         robot = ChatwootWebhookController("x", atender, falla, logging.getLogger("prueba.chat"), self.ahora)
         pase = PasarPorInactividad(
-            self.pasarela,
             self.pasarela,
             self.esperas,
             AvisarPase(avisos),
@@ -397,9 +417,7 @@ async def test_una_conversacion_borrada_en_chatwoot_deja_de_seguirse(escena: Esc
 
 
 async def test_con_la_base_caida_el_robot_contesta_igual(escena: Escena, caplog: pytest.LogCaptureFixture) -> None:
-    roto = AsyncMock()
-    roto.anotar.side_effect = OSError("clave de la base")
-    escena.esperas = roto
+    escena.esperas = EsperasCaidas()
     escena.robot, _ = escena.proceso()
     assert await escena.escribe("hola") == "saludado"
     assert escena.crm.mensajes[-1]["message_type"] == 1

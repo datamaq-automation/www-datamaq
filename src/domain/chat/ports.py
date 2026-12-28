@@ -25,7 +25,7 @@ class ResponderGateway(ABC):
 
 
 class ConversacionesGateway(ABC):
-    """Puerto de salida hacia el chat (Chatwoot): enviar, guardar datos y pasar a una persona."""
+    """Puerto de salida hacia el chat (Chatwoot): leer, enviar, guardar datos y pasar a una persona."""
 
     @abstractmethod
     async def enviar(self, conversacion_id: int, mensaje: MensajeBot) -> None:
@@ -40,32 +40,6 @@ class ConversacionesGateway(ABC):
         """Pasa la conversación a una persona (estado `open`), la etiqueta y le pone prioridad."""
         raise NotImplementedError
 
-
-class AvisosGateway(ABC):
-    """Aviso al equipo por un camino que no pasa por el chat."""
-
-    @abstractmethod
-    async def avisar_falla(self, conversacion_id: int, error: str, *, abierta: bool) -> None:
-        """`error` es el tipo de falla. Nunca lleva datos del visitante."""
-        raise NotImplementedError
-
-
-class AvisosDePaseGateway(ABC):
-    """Avisa al equipo que ahora le toca contestar. Solo con el número de conversación."""
-
-    @abstractmethod
-    async def avisar_inactividad(self, conversacion_id: int, minutos: int) -> None:
-        raise NotImplementedError
-
-    @abstractmethod
-    async def avisar_pedido(self, conversacion_id: int) -> None:
-        """Pidió una persona sin dejar contacto: no hubo aviso de consulta nueva."""
-        raise NotImplementedError
-
-
-class SeguimientoGateway(ABC):
-    """Volver a mirar una conversación y dejarle una nota al equipo."""
-
     @abstractmethod
     async def leer(self, conversacion_id: int) -> ConversacionLeida | None:
         """None si ya no existe."""
@@ -74,6 +48,24 @@ class SeguimientoGateway(ABC):
     @abstractmethod
     async def anotar(self, conversacion_id: int, texto: str) -> None:
         """Nota privada: el visitante no la ve."""
+        raise NotImplementedError
+
+
+class AvisosGateway(ABC):
+    """Aviso al equipo por un camino que no pasa por el chat. Solo con el número de conversación."""
+
+    @abstractmethod
+    async def avisar_falla(self, conversacion_id: int, error: str, *, abierta: bool) -> None:
+        """`error` es el tipo de falla. Nunca lleva datos del visitante."""
+        raise NotImplementedError
+
+    @abstractmethod
+    async def avisar_inactividad(self, conversacion_id: int, minutos: int) -> None:
+        raise NotImplementedError
+
+    @abstractmethod
+    async def avisar_pedido(self, conversacion_id: int) -> None:
+        """Pidió una persona sin dejar contacto: no hubo aviso de consulta nueva."""
         raise NotImplementedError
 
 

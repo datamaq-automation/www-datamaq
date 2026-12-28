@@ -4,7 +4,7 @@
 import logging
 from collections.abc import Awaitable
 
-from src.domain.chat.ports import AvisosDePaseGateway
+from src.domain.chat.ports import AvisosGateway
 
 logger = logging.getLogger(__name__)
 
@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 class AvisarPase:
     """Nunca lanza: la conversación ya está abierta, y si el correo no sale queda en el registro."""
 
-    def __init__(self, avisos: AvisosDePaseGateway) -> None:
+    def __init__(self, avisos: AvisosGateway) -> None:
         self._avisos = avisos
 
     async def inactividad(self, conversacion_id: int, minutos: int) -> None:
