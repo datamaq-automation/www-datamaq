@@ -187,7 +187,7 @@ class ConsoleNotificationGateway(NotificationGateway):
         self._logger = logger or logging.getLogger(__name__)
 
     async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
-        self._logger.info("[ConsoleNotificationGateway] Lead recibido en modo local: %s", lead_data.get("name"))
+        self._logger.info("[ConsoleNotificationGateway] Consulta recibida en modo local: %s", lead_data.get("lead_id"))
         return {"status": "simulated", "to": "console"}
 
     async def notify_whatsapp_click(self, click_data: dict[str, object]) -> dict[str, object]:

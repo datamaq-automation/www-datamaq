@@ -160,6 +160,18 @@ def test_describe_los_correos_que_llegan_a_la_casilla_publica() -> None:
         assert fragmento in plazo, fragmento
 
 
+def test_describe_la_conversacion_que_abre_el_formulario() -> None:
+    """Textos aprobados por el dueño (2026-12-28): quién la lee, qué ve quien atiende el chat y cómo se borra."""
+    datos = yaml.safe_load((REPO_ROOT / "data/content/legal.yaml").read_text(encoding="utf-8"))
+    secciones = {s["title"][0]: s["paragraphs"] for s in datos["privacy"]["sections"]}
+    destino = next(p for p in secciones["4"] if p.startswith("Formularios del sitio:"))
+    assert "La lee el responsable del sitio" in destino
+    assert "pero no lo que escribiste en el formulario, ni el teléfono que dejaste ahí" in destino
+    assert "borramos a mano, el mismo día, la conversación que abrió" in " ".join(secciones["5"])
+    acceso = next(p for p in secciones["8"] if "electricistas de confianza" in p)
+    assert acceso.startswith("A las conversaciones del chat del sitio acceden")
+
+
 def test_el_borrado_se_describe_como_se_hace() -> None:
     """El proceso mensual solo avisa y borra una persona; y los correos ya no van a una cuenta aparte."""
     texto = _texto_privacidad()

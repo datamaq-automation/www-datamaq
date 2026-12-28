@@ -55,9 +55,9 @@ class DatamaqHubGateway(NotificationGateway):
         nombre = str(lead_data.get("name") or "").strip()
         if len(nombre) < 2:
             self._logger.warning(
-                "[DatamaqHubGateway] Lead sin nombre utilizable (%r): el hub exige al menos "
+                "[DatamaqHubGateway] Consulta %s sin nombre utilizable: el hub exige al menos "
                 "2 caracteres. Se omite la inyección.",
-                nombre,
+                lead_data.get("lead_id"),
             )
             return {"status": "skipped", "channel": "datamaq_hub", "reason": "nombre_invalido"}
 
