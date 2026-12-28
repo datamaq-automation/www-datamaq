@@ -1,6 +1,7 @@
 """tests/e2e/navegador/test_chat_propio.py — El panel de chat como lo usa una persona, primero en celular."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import re
 import time
 from collections.abc import Generator
 
@@ -278,6 +279,8 @@ def test_con_el_teclado_abierto_el_saludo_se_lee_entero(chatwoot: ChatwootFalso,
     pagina = _abrir_chat(abrir, 390)
     expect(pagina.locator(".c-chat__opcion")).to_have_count(len(LINEAS))
     pagina.set_viewport_size({"width": 360, "height": 440})
+    # El panel se acomoda con el evento `resize`, que llega después: desplazar o medir antes toma el tamaño viejo.
+    expect(pagina.locator("#dm-chat")).to_have_attribute("style", re.compile(r"--chat-alto: 440px"))
     pagina.locator("[data-chat-mensajes]").evaluate("e => { e.scrollTop = e.scrollHeight; }")
     lista = pagina.locator("[data-chat-mensajes]").bounding_box()
     saludo = pagina.locator("[data-chat-saludo]").bounding_box()
