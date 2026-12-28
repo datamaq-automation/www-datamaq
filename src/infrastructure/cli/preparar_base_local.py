@@ -11,6 +11,7 @@ from sqlalchemy import inspect
 from sqlalchemy.engine import Connection, make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from src.infrastructure.persistence.models.chat import ChatEsperaModel
 from src.infrastructure.persistence.models.leads import Base
 from src.infrastructure.persistence.models.precios import PrecioVentaModel
 from src.infrastructure.settings import config
@@ -20,7 +21,7 @@ from src.infrastructure.settings.logger import setup_logger
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
 
 # Nombrar el modelo registra su tabla en Base.metadata.
-MODELOS = (PrecioVentaModel,)
+MODELOS = (PrecioVentaModel, ChatEsperaModel)
 
 
 class BaseNoLocalError(ValueError):
