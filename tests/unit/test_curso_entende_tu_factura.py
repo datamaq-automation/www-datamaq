@@ -3,7 +3,7 @@
 Validan el contenido de datos (data/core/cursos/entende-tu-factura-energia/) contra el
 modelo de dominio (CourseModel) y el loader DataService, y las reglas de redacción de la
 spec cursos-economicos-clientes (D5 y "sin precios inventados", AGENTS §7.4).
-Siguen el patrón de tests/test_curso_electronica_industrial.py.
+Siguen el patrón de tests/e2e/test_curso_electronica_industrial.py.
 """
 
 import os
@@ -12,6 +12,7 @@ from typing import cast
 
 from src.application.content.use_cases.data_service import DataService
 from src.application.lms.dtos.course_dto import CourseModel, LessonModel
+from src.infrastructure.composicion.content import crear_data_service
 
 CURSO_SLUG = "entende-tu-factura-energia"
 CURSO_TITLE = "Entendé tu factura de energía"
@@ -30,7 +31,7 @@ MONTO = re.compile(r"\$\s?\d|\d[\d.]*\s?(ARS|USD|pesos)", re.IGNORECASE)
 
 
 def _data_service() -> DataService:
-    return DataService(data_dir="data")
+    return crear_data_service(data_dir="data")
 
 
 def _curso() -> CourseModel | None:

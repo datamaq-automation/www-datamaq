@@ -16,7 +16,7 @@ from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.middleware import _rate_store, get_client_ip  # type: ignore[reportPrivateUsage]
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 _EXTERNO = ("203.0.113.9", 5555)
 

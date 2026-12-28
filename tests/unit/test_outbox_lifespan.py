@@ -7,7 +7,7 @@ import pytest
 from fastapi import FastAPI
 
 from src.infrastructure.fastapi.app import _outbox_worker_loop, lifespan
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 @pytest.mark.asyncio
@@ -56,3 +56,12 @@ async def test_outbox_worker_loop_ejecuta_ciclo_y_cancela_gracefully(monkeypatch
 
     assert task.done()
     assert mock_processor.process_pending.called
+
+
+@pytest.mark.asyncio
+async def test_al_arrancar_queda_registrado_el_entorno(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(config, "OUTBOX_WORKER_ENABLED", False)
+    with patch("src.infrastructure.fastapi.app.logger.info") as registrar:
+        async with lifespan(FastAPI()):
+            pass
+    registrar.assert_any_call("[Config] Entorno: %s", "test")

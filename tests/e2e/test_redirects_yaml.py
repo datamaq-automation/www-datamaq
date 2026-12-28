@@ -11,10 +11,10 @@ from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
 from src.adapters.lms.presenters.presentador import present_course
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 
-REDIRECTS = DataService().get_redirects()
+REDIRECTS = crear_data_service().get_redirects()
 
 # 404 que recibían bots verificados según la auditoría de logs de Nginx (2026-11).
 BOTS_404 = {
@@ -88,7 +88,7 @@ def test_redirect_de_imagenes_retiradas_o_renombradas(origen: str) -> None:
 
 def test_cursos_presentados_apuntan_a_og_image_existente() -> None:
     """Ningún curso presentado por present_course debe fabricar una ruta og_image inexistente en static/."""
-    for curso in DataService().get_cursos():
+    for curso in crear_data_service().get_cursos():
         presented = present_course(curso)
         og_image = str(presented.get("og_image") or "")
         assert og_image.startswith("/static/"), f"{curso.slug}: og_image inesperada {og_image}"

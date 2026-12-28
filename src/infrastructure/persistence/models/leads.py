@@ -61,6 +61,7 @@ class LeadModel(Base):
     geographic_location: Mapped[str] = mapped_column(String(200), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=func.now(), nullable=False, index=True)
     captcha_token: Mapped[str] = mapped_column(String(255), nullable=True)
+    """Ya no se escribe: el control antispam se verifica al recibir la consulta y su valor es de un solo uso."""
     gclid: Mapped[str] = mapped_column(String(255), nullable=True)
     gbraid: Mapped[str] = mapped_column(String(255), nullable=True)
     wbraid: Mapped[str] = mapped_column(String(255), nullable=True)

@@ -2,8 +2,8 @@
 
 Validan el contenido de datos (data/core/cursos/electronica-industrial-inicial/)
 contra el modelo de dominio existente (CourseModel) y el loader DataService,
-sin modificar src/. Siguen el patrón de tests/test_cursos.py y
-tests/test_yaml_integrity.py.
+sin modificar src/. Siguen el patrón de tests/e2e/test_cursos.py y
+tests/unit/test_yaml_integrity.py.
 """
 
 import os
@@ -18,6 +18,7 @@ from src.application.lms.dtos.course_dto import (
     LessonModel,
     QuizModel,
 )
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 
 CURSO_SLUG = "electronica-industrial-inicial"
@@ -55,7 +56,7 @@ TITULOS_LECCIONES_ESPERADOS = [
 
 
 def _data_service() -> DataService:
-    return DataService(data_dir="data")
+    return crear_data_service(data_dir="data")
 
 
 def _curso() -> CourseModel | None:

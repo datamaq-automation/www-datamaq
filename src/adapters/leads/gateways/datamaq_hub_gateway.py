@@ -2,11 +2,30 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging
-from typing import Any
 
 import httpx
 
 from src.domain.leads.ports import NotificationGateway
+
+
+def _texto(data: dict[str, object], campo: str) -> str:
+    return str(data.get(campo) or "")
+
+
+def _datos_para_el_hub(nombre: str, lead_data: dict[str, object]) -> dict[str, str]:
+    """Las claves son las de `IngestLeadDTO` en datamaq-hub (src/application/dtos/leads_dto.py), en español.
+
+    Enviarlas en inglés hacía que el hub respondiera 422 y descartara todos los leads.
+    """
+    return {
+        "nombre": nombre,
+        "email": _texto(lead_data, "email"),
+        "telefono": _texto(lead_data, "phone"),
+        "empresa": _texto(lead_data, "company"),
+        "mensaje": _texto(lead_data, "comment"),
+        "fuente": _texto(lead_data, "traffic_source") or _texto(lead_data, "lead_source") or "web_form",
+        "utm_campaign": _texto(lead_data, "utm_campaign"),
+    }
 
 
 class DatamaqHubGateway(NotificationGateway):
@@ -23,7 +42,7 @@ class DatamaqHubGateway(NotificationGateway):
         self._timeout = timeout
         self._endpoint = f"{self._hub_url}/api/v1/leads/ingest"
 
-    async def notify_lead(self, lead_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
         """Inyecta el lead estructurado en Datamaq Hub."""
         headers: dict[str, str] = {
             "Content-Type": "application/json",
@@ -32,9 +51,6 @@ class DatamaqHubGateway(NotificationGateway):
         if self._api_key:
             headers["X-Api-Key"] = self._api_key
 
-        # Las claves son las de `IngestLeadDTO` en datamaq-hub
-        # (src/application/dtos/leads_dto.py), que están en español. Enviarlas en
-        # inglés hacía que el hub respondiera 422 y descartara todos los leads.
         nombre = str(lead_data.get("name") or "").strip()
         if len(nombre) < 2:
             self._logger.warning(
@@ -44,15 +60,7 @@ class DatamaqHubGateway(NotificationGateway):
             )
             return {"status": "skipped", "channel": "datamaq_hub", "reason": "nombre_invalido"}
 
-        payload: dict[str, Any] = {
-            "nombre": nombre,
-            "email": str(lead_data.get("email") or ""),
-            "telefono": str(lead_data.get("phone") or ""),
-            "empresa": str(lead_data.get("company") or ""),
-            "mensaje": str(lead_data.get("comment") or ""),
-            "fuente": str(lead_data.get("traffic_source") or lead_data.get("lead_source") or "web_form"),
-            "utm_campaign": str(lead_data.get("utm_campaign") or ""),
-        }
+        payload = _datos_para_el_hub(nombre, lead_data)
 
         async with httpx.AsyncClient(timeout=self._timeout) as client:
             try:

@@ -22,7 +22,7 @@ from src.domain.leads.value_objects import ContactInfo
 from src.infrastructure.persistence.models.leads import LeadModel
 from src.infrastructure.persistence.repositories import lead_repository_mysql
 from src.infrastructure.persistence.repositories.lead_repository_mysql import LeadRepositorySQL
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 AHORA = datetime(2026, 12, 20, 12, 0)
 LIMITE = sumar_meses(AHORA, -24)

@@ -15,7 +15,7 @@ from playwright.sync_api import Browser, BrowserContext, Page, sync_playwright
 
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.generador import generar_sitio_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 CHROME = os.getenv("CHROME_BIN") or shutil.which("google-chrome") or shutil.which("chromium")
 

@@ -14,6 +14,7 @@ from httpx import ASGITransport, AsyncClient
 
 from src.application.content.use_cases.data_service import DataService
 from src.application.lms.dtos.course_dto import CourseModel, LessonModel
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 
 BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -42,7 +43,7 @@ CURSOS_NUEVOS: list[dict[str, str | list[str]]] = [
 
 
 def _data_service() -> DataService:
-    return DataService(data_dir="data")
+    return crear_data_service(data_dir="data")
 
 
 def _lessons(curso: CourseModel) -> list[LessonModel]:

@@ -11,7 +11,7 @@ from httpx import ASGITransport, AsyncClient
 from src.application.leads.use_cases.submit_lead import SubmitLeadInput, SubmitLeadUseCase
 from src.domain.leads.entities import Lead
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from tests.unit.soporte.arbol_js import url_modulo
 
 
@@ -34,6 +34,8 @@ class _RepoStub:
         notification_payload: dict[str, Any],
         channel: str = "telegram",
         submission_key: str | None = None,
+        *,
+        abrir_conversacion: bool = False,
     ) -> int:
         self.outbox_leads.append(lead)
         return 1

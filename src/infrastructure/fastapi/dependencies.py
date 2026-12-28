@@ -9,12 +9,13 @@ from starlette.types import Scope
 from src.application.content.dtos.content_dto import ContenidoModel
 from src.application.content.use_cases.data_service import DataService
 from src.application.seo.dtos.seo_dto import LandingContentModel, PlantillasGeoModel
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.composicion.leads import get_lead_repository as get_lead_repository
 from src.infrastructure.composicion.leads import get_notification_gateway as get_notification_gateway
 from src.infrastructure.composicion.leads import get_outbox_processor as get_outbox_processor
 from src.infrastructure.plantillas.motor import get_static_version as get_static_version
 from src.infrastructure.plantillas.motor import leer_pagina_publica
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
@@ -46,7 +47,7 @@ class CachedStaticFiles(StaticFiles):
 
 
 # --- Configuración del Servicio de Datos ---
-data_service = DataService(data_dir=config.DATA_DIR)
+data_service = crear_data_service()
 
 
 def respuesta_publica(ruta_web: str, status_code: int = 200, media_type: str = "text/html; charset=utf-8") -> Response:

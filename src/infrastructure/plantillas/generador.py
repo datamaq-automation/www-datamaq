@@ -9,6 +9,7 @@ from typing import Any
 
 from src.application.content.dtos.content_dto import ContenidoModel
 from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.plantillas.ctx_cursos import (
     contexto_detalle_curso,
     contexto_instructor,
@@ -38,7 +39,7 @@ from src.infrastructure.plantillas.ctx_sitio import (
 )
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
 from src.infrastructure.plantillas.sitemap import contexto_sitemap
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 LANDINGS_PLANTILLAS: tuple[tuple[str, str], ...] = (
     ("calidad-energia", "landings/calidad_energia.html"),
@@ -106,7 +107,7 @@ def _generar_cursos(contenido: ContenidoModel, service: DataService, public_dir:
         _emitir(f"/cursos/{curso.slug}", contexto_detalle_curso(contenido, service, curso.slug), public_dir, generados)
         for section in curso.sections:
             for chapter in section.chapters:
-                for item in chapter.items:
+                for item in (i for i in chapter.items if i.disponible):
                     _emitir(
                         f"/cursos/{curso.slug}/{item.slug}",
                         contexto_leccion(contenido, service, curso.slug, item.slug),
@@ -164,7 +165,7 @@ def generar_sitio_publico(
         shutil.rmtree(destino_raiz)
     destino_raiz.mkdir(parents=True, exist_ok=True)
 
-    service = DataService(data_dir=str(data_dir or config.DATA_DIR))
+    service = crear_data_service(data_dir)
     contenido = service.get_contenido()
     generados: list[Path] = []
     _generar_paginas_base(contenido, service, destino_raiz, generados)

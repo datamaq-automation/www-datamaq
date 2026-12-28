@@ -8,7 +8,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.application.content.dtos.content_dto import ContentModel
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 
 ORDEN_TARJETAS = [
@@ -20,7 +20,7 @@ ORDEN_TARJETAS = [
 
 
 def _contenido() -> ContentModel:
-    return DataService().get_contenido().content
+    return crear_data_service().get_contenido().content
 
 
 # --- Q1: el hero no promete Xubio ---

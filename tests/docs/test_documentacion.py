@@ -1,4 +1,5 @@
 """tests/docs/test_documentacion.py — Validación determinística de documentación Markdown."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -9,6 +10,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from tests.test_architecture import (
+    _descartar_exentos,
     _expired_exception_errors,
     _load_exceptions,
     _match_exception,
@@ -23,8 +25,23 @@ NOMBRE_SPEC = re.compile(r"^SPEC-\d+-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 LINK_MD = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 ANCLA_LINEA = re.compile(r"#L\d+")
 HEADING_MD = re.compile(r"^#{1,6}\s+(.+?)\s*$", re.MULTILINE)
-BACKTICK_PATH = re.compile(r"`((?:src|tests|docs|data|scripts|deploy|templates|static|public)/[A-Za-z0-9_.\-/]+)`")
+BACKTICK_PATH = re.compile(
+    r"`((?:src|tests|docs|data|scripts|deploy|templates|static|public|alembic|\.github)/[A-Za-z0-9_.\-/]+)`"
+)
+DOC_CITADO = re.compile(r"(?<![\w/.\-])(?:docs|specs)/[\w./\-]+\.md\b")
+SUFIJOS_CON_CITAS = frozenset(
+    {".py", ".js", ".ts", ".css", ".html", ".sh", ".yml", ".yaml", ".md", ".toml", ".ejemplo"}
+)
+# Citan rutas inventadas a propósito, para probar estas mismas reglas.
+SIN_REVISAR_CITAS = (
+    "tests/docs/",
+    "tests/unit/test_architecture_rules.py",
+    "tests/unit/test_documentacion_rules.py",
+)
 PREFIJOS_RUTA_MARCADOR = ("{", "*", "<")
+RUTA_DE_MAQUINA = re.compile(r"^/(?:home|Users|root|tmp|etc|var|opt|usr|srv|mnt|media|private)(?:/|$)")
+# Los copia init.sh: describen la plantilla con ejemplos, no el proyecto.
+DOCUMENTOS_DE_LA_PLANTILLA = frozenset({"docs/srs-spec-backend-fastapi.md", "docs/guia-andamiaje-proyectos.md"})
 MAX_LINEAS_DOC = 400
 MIN_LEN_TEXTO_DATA = 30
 
@@ -50,6 +67,17 @@ def _del_repo(root: Path, rutas: Iterable[Path]) -> list[Path]:
         return lista
     propias = set(_git_ls_files(root, "--cached", "--others", "--exclude-standard"))
     return [p for p in lista if p.relative_to(root).as_posix() in propias]
+
+
+def _existe(root: Path, ruta: Path) -> bool:
+    """Un archivo ignorado por git no cuenta: existe en esta PC, pero no en el repo que ven los demás."""
+    if not ruta.exists():
+        return False
+    if not (root / ".git").exists() or ruta == root:
+        return True
+    return ruta.is_relative_to(root) and bool(
+        _git_ls_files(root, "--cached", "--others", "--exclude-standard", "--", ruta.relative_to(root).as_posix())
+    )
 
 
 def _slugify_heading(text: str) -> str:
@@ -83,6 +111,8 @@ def verify_docs_ubicacion_y_nombres(root_dir: Path | None = None) -> list[str]:
 
     errors: list[str] = []
     for path in _del_repo(root, docs_dir.rglob("*.md")):
+        if path.relative_to(root).as_posix() in DOCUMENTOS_DE_LA_PLANTILLA:
+            continue
         rel = path.relative_to(docs_dir)
         parts = rel.parts
         if len(parts) == 1:
@@ -107,11 +137,11 @@ def verify_docs_ubicacion_y_nombres(root_dir: Path | None = None) -> list[str]:
     return errors
 
 
-def verify_indice_docs_readme(root_dir: Path | None = None) -> list[str]:
-    """Verifica que docs/README.md enlace a todos los documentos de docs/ y ninguno roto."""
+def verify_indice_de_documentos(root_dir: Path | None = None) -> list[str]:
+    """El README.md de la raíz es el índice: enlaza a todos los documentos de docs/."""
     root = root_dir or find_project_root()
     docs_dir = root / "docs"
-    readme = docs_dir / "README.md"
+    readme = root / "README.md"
     if not docs_dir.exists() or not readme.exists():
         return []
 
@@ -121,23 +151,18 @@ def verify_indice_docs_readme(root_dir: Path | None = None) -> list[str]:
         destino = match.group(1).split("#", 1)[0].strip()
         if not destino or destino.startswith(("http://", "https://", "mailto:")):
             continue
-        resuelto = (readme.parent / destino).resolve()
-        if not resuelto.exists():
-            errors.append(f"[DOCS ÍNDICE] Enlace roto en docs/README.md: '{destino}'.")
-            continue
-        enlazados.add(resuelto.relative_to(root).as_posix())
+        enlazados.add(Path(destino).as_posix())
 
-    vigentes = {p.relative_to(root).as_posix() for p in _del_repo(root, docs_dir.rglob("*.md"))} - {"docs/README.md"}
+    vigentes = {p.relative_to(root).as_posix() for p in _del_repo(root, docs_dir.rglob("*.md"))}
     for faltante in sorted(vigentes - enlazados):
-        errors.append(f"[DOCS ÍNDICE] '{faltante}' no está enlazado en docs/README.md.")
+        errors.append(f"[DOCS ÍNDICE] '{faltante}' no está enlazado en README.md.")
     return errors
 
 
 def verify_links_y_anclas(root_dir: Path | None = None) -> list[str]:
     """Verifica links relativos, ausencia de file:/// o #L, y validez de anclas #seccion."""
     root = root_dir or find_project_root()
-    exceptions, errors = _load_exceptions(root, "test_links_relativos_existen_sin_file_ni_anclas_de_linea")
-    used: set[tuple[str, str]] = set()
+    errors: list[str] = []
     md_files = [
         p
         for p in _del_repo(root, root.rglob("*.md"))
@@ -146,7 +171,7 @@ def verify_links_y_anclas(root_dir: Path | None = None) -> list[str]:
 
     for archivo in md_files:
         rel = archivo.relative_to(root).as_posix()
-        if _match_exception(rel, exceptions, used):
+        if rel in DOCUMENTOS_DE_LA_PLANTILLA:
             continue
         texto = archivo.read_text(encoding="utf-8")
         if "file:///" in texto:
@@ -159,8 +184,13 @@ def verify_links_y_anclas(root_dir: Path | None = None) -> list[str]:
             if not raw or raw.startswith(("http://", "https://", "mailto:")):
                 continue
             destino, _, anchor = raw.partition("#")
+            if destino.startswith("/"):
+                # `/contact` es una página del sitio: no se puede comprobar contra el repo
+                if RUTA_DE_MAQUINA.match(destino):
+                    errors.append(f"[DOCS LINK] Ruta absoluta de una máquina en '{rel}': '{raw}'.")
+                continue
             target = archivo if not destino else (archivo.parent / destino).resolve()
-            if not target.exists():
+            if not _existe(root, target):
                 errors.append(f"[DOCS LINK] Enlace relativo roto en '{rel}': '{raw}'.")
                 continue
             if anchor and target.suffix == ".md":
@@ -168,35 +198,54 @@ def verify_links_y_anclas(root_dir: Path | None = None) -> list[str]:
                 if _slugify_heading(anchor) not in anchors:
                     errors.append(f"[DOCS ANCLA] Ancla '#{anchor}' no existe en '{destino or rel}' (desde '{rel}').")
 
-    errors.extend(_expired_exception_errors(exceptions, used))
     return errors
 
 
 def verify_rutas_en_backticks(root_dir: Path | None = None) -> list[str]:
-    """Verifica que las rutas entre backticks en docs/ y README.md existan en el repo."""
+    """Verifica que las rutas entre backticks de la documentación existan en el repo."""
     root = root_dir or find_project_root()
     exceptions, errors = _load_exceptions(root, "test_rutas_en_backticks_existen")
     used: set[tuple[str, str]] = set()
 
-    candidatos: list[Path] = []
-    if (root / "README.md").exists():
-        candidatos.append(root / "README.md")
-    if (root / "docs").exists():
-        candidatos.extend(_del_repo(root, (root / "docs").rglob("*.md")))
+    candidatos = _del_repo(root, root.glob("*.md"))
+    for carpeta in ("docs", "deploy"):
+        if (root / carpeta).exists():
+            candidatos.extend(_del_repo(root, (root / carpeta).rglob("*.md")))
 
     for archivo in candidatos:
         rel = archivo.relative_to(root).as_posix()
-        if _match_exception(rel, exceptions, used):
+        if rel in DOCUMENTOS_DE_LA_PLANTILLA:
             continue
+        previos = len(errors)
         texto = archivo.read_text(encoding="utf-8")
         for match in BACKTICK_PATH.finditer(texto):
             ruta = match.group(1).rstrip("/")
             if any(token in ruta for token in PREFIJOS_RUTA_MARCADOR):
                 continue
-            if not (root / ruta).exists() and not _match_exception(ruta, exceptions, used):
+            if not _existe(root, root / ruta) and not _match_exception(ruta, exceptions, used):
                 errors.append(f"[DOCS RUTA] '{rel}' referencia `{match.group(1)}` que no existe en el repo.")
 
+        _descartar_exentos(errors, previos, rel, exceptions, used)
+
     errors.extend(_expired_exception_errors(exceptions, used))
+    return errors
+
+
+def verify_documentos_citados(root_dir: Path | None = None) -> list[str]:
+    """Los documentos que nombran el código y la configuración tienen que existir en el repo."""
+    root = root_dir or find_project_root()
+    if (root / ".git").exists():
+        rutas = [root / r for r in _git_ls_files(root)]
+    else:
+        rutas = [p for p in root.rglob("*") if p.is_file()]
+    errors: list[str] = []
+    for archivo in rutas:
+        rel = archivo.relative_to(root).as_posix()
+        if archivo.suffix not in SUFIJOS_CON_CITAS or rel.startswith(SIN_REVISAR_CITAS) or not archivo.is_file():
+            continue
+        for cita in sorted(set(DOC_CITADO.findall(archivo.read_text(encoding="utf-8")))):
+            if not _existe(root, root / cita):
+                errors.append(f"[DOCS CITA] '{rel}' nombra '{cita}', que no existe en el repo.")
     return errors
 
 
@@ -212,6 +261,8 @@ def verify_limite_400_lineas(root_dir: Path | None = None) -> list[str]:
             continue
         for archivo in _del_repo(root, base.rglob("*.md")):
             rel = archivo.relative_to(root).as_posix()
+            if rel in DOCUMENTOS_DE_LA_PLANTILLA:
+                continue
             texto = archivo.read_text(encoding="utf-8")
             if "<!-- GENERADO por " in texto:
                 continue
@@ -280,9 +331,9 @@ def test_docs_ubicacion_y_nombres() -> None:
     assert not errors, "\n".join(errors)
 
 
-def test_indice_docs_readme_completo_y_valido() -> None:
-    """docs/README.md debe enlazar a todos los documentos de docs/ sin links rotos."""
-    errors = verify_indice_docs_readme()
+def test_indice_de_documentos_completo() -> None:
+    """README.md debe enlazar a todos los documentos de docs/."""
+    errors = verify_indice_de_documentos()
     assert not errors, "\n".join(errors)
 
 
@@ -293,8 +344,14 @@ def test_links_relativos_existen_sin_file_ni_anclas_de_linea() -> None:
 
 
 def test_rutas_en_backticks_existen() -> None:
-    """Rutas entre backticks en docs/ y README.md deben existir en el repo."""
+    """Las rutas entre backticks de la documentación deben existir en el repo."""
     errors = verify_rutas_en_backticks()
+    assert not errors, "\n".join(errors)
+
+
+def test_documentos_citados_existen() -> None:
+    """Un comentario no puede mandar a leer un documento que no está."""
+    errors = verify_documentos_citados()
     assert not errors, "\n".join(errors)
 
 

@@ -18,7 +18,7 @@ from src.adapters.leads.gateways.ga4_measurement_gateway import GA4MeasurementGa
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_notification_gateway
 from src.infrastructure.plantillas.generador import generar_sitio_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 ANALYTICS_SCRIPT_MARKERS = (
     "googletagmanager.com/gtag/js",

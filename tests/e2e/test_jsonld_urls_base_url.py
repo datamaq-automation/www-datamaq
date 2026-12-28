@@ -22,7 +22,7 @@ from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.generador import generar_sitio_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from tests.unit.soporte.sitemap_datos import rutas_del_sitemap
 
 _HOST_INTERNO = "http://127.0.0.1:8005"

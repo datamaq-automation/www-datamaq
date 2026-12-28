@@ -8,7 +8,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.infrastructure.fastapi.app import app
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 @pytest.mark.asyncio

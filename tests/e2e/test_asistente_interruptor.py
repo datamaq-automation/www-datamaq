@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from src.infrastructure.fastapi.app import app, registrar_asistente
 from src.infrastructure.plantillas.generador import generar_sitio_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 def _html(destino: Path) -> list[str]:
@@ -53,10 +53,15 @@ def test_encendido_la_api_se_registra(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_apagado_por_defecto_y_sin_crear_su_base() -> None:
     """Proceso aparte: la app ya está importada en este y no diría nada del arranque."""
     codigo = (
-        "import sys; import src.infrastructure.fastapi.app; from src.infrastructure.settings import config;"
+        "import sys; import src.infrastructure.fastapi.app; from src.infrastructure.settings.config import config;"
         "assert config.ASISTENTE_HABILITADO is False;"
         "assert 'src.infrastructure.composicion.asistente' not in sys.modules"
     )
-    entorno = {"PATH": "/usr/bin:/bin", "DATABASE_URL": "sqlite+aiosqlite:///:memory:", "ASISTENTE_HABILITADO": ""}
+    entorno = {
+        "PATH": "/usr/bin:/bin",
+        "ENVIRONMENT": "test",
+        "DATABASE_URL": "sqlite+aiosqlite:///:memory:",
+        "ASISTENTE_HABILITADO": "",
+    }
     proceso = subprocess.run([sys.executable, "-c", codigo], env=entorno, capture_output=True, text=True, check=False)
     assert proceso.returncode == 0, proceso.stderr

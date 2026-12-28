@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 
 from src.infrastructure.composicion import leads
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 _VALORES: dict[str, Any] = {
     "BASE_URL": "https://ejemplo.test",

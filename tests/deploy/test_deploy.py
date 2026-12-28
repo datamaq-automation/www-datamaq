@@ -1,4 +1,5 @@
 """tests/deploy/test_deploy.py — Validación de configuraciones de despliegue y ausencia de secretos."""
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -6,9 +7,9 @@ import re
 from pathlib import Path
 
 from tests.test_architecture import (
+    _descartar_exentos,
     _expired_exception_errors,
     _load_exceptions,
-    _match_exception,
     find_project_root,
 )
 
@@ -39,8 +40,7 @@ def verify_deploy_sin_config_real_ni_secretos(root_dir: Path | None = None) -> l
         if not item.is_file():
             continue
         rel = item.relative_to(root).as_posix()
-        if _match_exception(rel, exceptions, used):
-            continue
+        previos = len(errors)
 
         is_ejemplo = item.name.endswith(".ejemplo")
         is_script = item.suffix == ".sh"
@@ -57,6 +57,7 @@ def verify_deploy_sin_config_real_ni_secretos(root_dir: Path | None = None) -> l
             errors.append(
                 f"[DEPLOY SECRETO] '{rel}' parece contener un secreto o credencial real (usar marcadores __NOMBRE__)."
             )
+        _descartar_exentos(errors, previos, rel, exceptions, used)
 
     errors.extend(_expired_exception_errors(exceptions, used))
     return errors

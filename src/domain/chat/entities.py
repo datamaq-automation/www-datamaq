@@ -4,7 +4,6 @@
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from enum import StrEnum
-from typing import Any
 
 
 class Paso(StrEnum):
@@ -71,7 +70,7 @@ class EstadoChat:
         """Todo lo que la persona contó."""
         return "\n".join(filter(None, (self.descripcion, self.aclaracion)))
 
-    def con(self, **cambios: Any) -> "EstadoChat":
+    def con(self, **cambios: object) -> "EstadoChat":
         return replace(self, **cambios)
 
 
@@ -131,6 +130,8 @@ class ContextoChat:
     """El mensaje trae un archivo."""
     ya_saludo: bool = False
     """El panel del sitio ya mostró el saludo: el primer mensaje es la consulta."""
+    vio_la_pregunta: bool = True
+    """Falso si escribió varios mensajes seguidos y este salió antes de que le llegara la pregunta de este paso."""
 
 
 @dataclass(frozen=True)
@@ -160,7 +161,7 @@ class ConversacionLeida:
     id: int
     bandeja_id: int
     estado: str
-    atributos: dict[str, Any]
+    atributos: dict[str, object]
     ultimo_mensaje: datetime | None = None
     habla_el_visitante: bool = False
     """El último mensaje es del visitante: el robot todavía no le contestó."""

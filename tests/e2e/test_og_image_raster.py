@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.urls_seo import OG_POR_DEFECTO, og_raster
 
@@ -44,7 +44,7 @@ def _dimensiones(archivo: Path) -> tuple[int, int]:
 async def _rutas(ac: AsyncClient) -> list[str]:
     locs: list[str] = re.findall(r"<loc>(.*?)</loc>", (await ac.get("/sitemap.xml")).text)
     rutas: list[str] = [urlsplit(u).path or "/" for u in locs]
-    rutas += [f"/cursos/{c.slug}" for c in DataService().get_cursos() if c.academic_only]
+    rutas += [f"/cursos/{c.slug}" for c in crear_data_service().get_cursos() if c.academic_only]
     return rutas
 
 

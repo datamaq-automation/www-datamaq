@@ -3,9 +3,8 @@
 
 from abc import ABC, abstractmethod
 from datetime import datetime
-from typing import Any
 
-from src.domain.leads.entities import Lead
+from src.domain.leads.entities import AvisoPendiente, ConsultaParaCrm, EstadoCrm, Lead, VinculoCrm
 from src.domain.leads.services.retencion import RegistroRetencion
 
 
@@ -16,15 +15,15 @@ class NotificationGateway(ABC):
     """False en canales de medición o integración: que entreguen no significa que el equipo se enteró."""
 
     @abstractmethod
-    async def notify_lead(self, lead_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
         """Notifica un nuevo lead completo de formulario al equipo comercial."""
         raise NotImplementedError
 
-    async def notify_whatsapp_click(self, click_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_whatsapp_click(self, click_data: dict[str, object]) -> dict[str, object]:
         """Notifica un evento de clic en botón o CTA de WhatsApp."""
         return {"status": "skipped", "reason": "unsupported_channel"}
 
-    async def notify_direct_contact(self, contact_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_direct_contact(self, contact_data: dict[str, object]) -> dict[str, object]:
         """Notifica un evento de clic o copia de email/teléfono de contacto directo."""
         return {"status": "skipped", "reason": "unsupported_channel"}
 
@@ -40,7 +39,7 @@ class LeadRepository(ABC):
     async def enqueue_outbox(
         self,
         lead_id: str,
-        notification_payload: dict[str, Any],
+        notification_payload: dict[str, object],
         channel: str = "telegram",
     ) -> int | None:
         """Encola una notificación en el outbox transaccional."""
@@ -49,11 +48,15 @@ class LeadRepository(ABC):
     async def save_with_outbox(
         self,
         lead: Lead,
-        notification_payload: dict[str, Any],
+        notification_payload: dict[str, object],
         channel: str = "telegram",
         submission_key: str | None = None,
+        *,
+        abrir_conversacion: bool = False,
     ) -> int | None:
         """Persiste el lead y su notificación pendiente en una única transacción atómica.
+
+        Con `abrir_conversacion` deja además pendiente su conversación en el CRM (ConsultasCrmRepository).
 
         Las implementaciones DEBEN ser atómicas: si la confirmación falla, no queda ni el lead
         ni la fila del outbox ni la clave de envío. Si `submission_key` ya existe, lanza
@@ -84,7 +87,7 @@ class LeadRepository(ABC):
 
     async def get_pending_outbox(
         self, limit: int = 10, max_attempts: int = 5, min_age_s: int = 0
-    ) -> list[dict[str, Any]]:
+    ) -> list[AvisoPendiente]:
         """Recupera notificaciones pendientes de despacho del outbox."""
         return []
 
@@ -103,3 +106,39 @@ class LeadRepository(ABC):
     async def purge_submission_keys(self, older_than: datetime) -> int:
         """Borra las claves de envío anteriores a `older_than`. Devuelve la cantidad borrada."""
         return 0
+
+
+class ConsultasCrmRepository(ABC):
+    """Consultas del formulario que esperan su conversación en el CRM."""
+
+    @abstractmethod
+    async def tomar(self) -> ConsultaParaCrm | None:
+        """La más vieja que ya se puede intentar. Nadie más la recibe hasta que pase la espera entre intentos."""
+        raise NotImplementedError
+
+    @abstractmethod
+    async def pasar_a(
+        self, consulta: ConsultaParaCrm, estado: EstadoCrm, motivo: str = "", vinculo: VinculoCrm | None = None
+    ) -> bool:
+        """False si la fila ya no es de este intento. `motivo` nunca lleva datos de la persona. Sin `vinculo`, queda
+        el que tenía."""
+        raise NotImplementedError
+
+    @abstractmethod
+    async def cerrar_vencida(self) -> tuple[str, EstadoCrm] | None:
+        """Cierra una que quedó a mitad de camino o agotó el plazo. Devuelve su lead y su estado."""
+        raise NotImplementedError
+
+
+class CrmGateway(ABC):
+    """El CRM donde se contestan las consultas del formulario."""
+
+    @abstractmethod
+    async def crear_contacto(self, consulta: ConsultaParaCrm) -> VinculoCrm:
+        """Repetirlo devuelve el mismo contacto. Lanza CrmNoDisponibleError o CrmRechazoError."""
+        raise NotImplementedError
+
+    @abstractmethod
+    async def crear_conversacion(self, vinculo: VinculoCrm, consulta: ConsultaParaCrm) -> VinculoCrm:
+        """No le escribe a la persona. Repetirlo crea otra: con CrmInciertoError no hay que reintentar."""
+        raise NotImplementedError

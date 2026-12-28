@@ -3,19 +3,20 @@
 
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, cast
 
 from sqlalchemy import bindparam, inspect, text
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
-from src.domain.leads.entities import Lead
+from src.domain.leads.entities import AvisoPendiente, Lead
 from src.domain.leads.ports import LeadRepository
 from src.domain.leads.services.retencion import RegistroRetencion
 from src.domain.leads.value_objects import DuplicateSubmissionError
 from src.infrastructure.persistence.models.leads import Base
+from src.infrastructure.persistence.repositories.consultas_crm_repository import encolar_consulta
 from src.infrastructure.persistence.repositories.largos import ajustar_a_columnas, clave_que_entra, serializar_aviso
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
@@ -23,14 +24,14 @@ logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
 _INSERT_SQL = text("""
     INSERT INTO leads (id, name, first_name, last_name, email, phone, company, comment,
                        preferred_contact_channel, page_location, traffic_source, user_agent,
-                       geographic_location, created_at, captcha_token,
+                       geographic_location, created_at,
                        gclid, gbraid, wbraid, fbclid, utm_source, utm_medium, utm_campaign, lead_source, raw_referrer,
                        landing_slug, cta_element, distribuidora, potencia_kw, servicio_interes,
                        utm_term, utm_content, status, contacted_at, quoted_at, closed_at,
                        rejection_reason)
     VALUES (:id, :name, :first_name, :last_name, :email, :phone, :company, :comment,
             :preferred_contact_channel, :page_location, :traffic_source, :user_agent,
-            :geographic_location, :created_at, :captcha_token,
+            :geographic_location, :created_at,
             :gclid, :gbraid, :wbraid, :fbclid, :utm_source, :utm_medium, :utm_campaign, :lead_source, :raw_referrer,
             :landing_slug, :cta_element, :distribuidora, :potencia_kw, :servicio_interes,
             :utm_term, :utm_content, :status, :contacted_at, :quoted_at, :closed_at,
@@ -131,9 +132,11 @@ _ANONIMIZAR_LEADS_SQL = text("""
     WHERE id IN :ids AND anonymized_at IS NULL
 """).bindparams(bindparam("ids", expanding=True))
 
-# El payload del outbox repite nombre, teléfono, correo y mensaje del lead.
+# El payload del outbox repite nombre, teléfono, correo y mensaje del lead. El de Chatwoot no: guarda qué
+# conversación abrió la consulta, y hace falta justo ahora, para borrarla en el CRM.
 _ANONIMIZAR_OUTBOX_SQL = text("""
-    UPDATE lead_notifications_outbox SET payload = '{}', error_message = NULL WHERE lead_id IN :ids
+    UPDATE lead_notifications_outbox SET payload = '{}', error_message = NULL
+    WHERE lead_id IN :ids AND channel <> 'chatwoot'
 """).bindparams(bindparam("ids", expanding=True))
 
 _MARCAR_CONVERTIDA_SQL = text("""
@@ -197,7 +200,6 @@ def _extract_lead_dict(lead: Lead) -> dict[str, Any]:
     data["user_agent"] = lead.user_agent
     data["geographic_location"] = lead.geographic_location
     data["created_at"] = _utc_naive(lead.created_at)
-    data["captcha_token"] = lead.captcha_token
     data["gclid"] = lead.gclid
     data["gbraid"] = lead.gbraid
     data["wbraid"] = lead.wbraid
@@ -232,6 +234,12 @@ def _outbox_params(lead_id: str, notification_payload: dict[str, Any], channel: 
         "channel": channel,
         "payload": serializar_aviso(notification_payload),
     }
+
+
+async def _rechazar_repetida(conn: AsyncConnection, submission_key: str) -> None:
+    previa = (await conn.execute(_SELECT_SUBMISSION_SQL, {"submission_key": submission_key})).first()
+    if previa is not None:
+        raise DuplicateSubmissionError(str(previa[0]))
 
 
 class LeadRepositorySQL(LeadRepository):
@@ -269,6 +277,8 @@ class LeadRepositorySQL(LeadRepository):
         notification_payload: dict[str, Any],
         channel: str = "telegram",
         submission_key: str | None = None,
+        *,
+        abrir_conversacion: bool = False,
     ) -> int | None:
         """Inserta el lead, su fila de outbox y la clave de envío en una única transacción (ISO 9001 §8.2.3).
 
@@ -287,12 +297,12 @@ class LeadRepositorySQL(LeadRepository):
         try:
             async with self._engine.begin() as conn:
                 if submission_key is not None:
-                    previa = (await conn.execute(_SELECT_SUBMISSION_SQL, {"submission_key": submission_key})).first()
-                    if previa is not None:
-                        raise DuplicateSubmissionError(str(previa[0]))
+                    await _rechazar_repetida(conn, submission_key)
                 await conn.execute(_INSERT_SQL, data)
                 result = await conn.execute(_INSERT_OUTBOX_SQL, outbox_data)
                 outbox_id = result.lastrowid
+                if abrir_conversacion:
+                    await conn.execute(encolar_consulta(str(lead.id)))
                 if submission_key is not None:
                     await conn.execute(
                         _INSERT_SUBMISSION_SQL,
@@ -383,7 +393,7 @@ class LeadRepositorySQL(LeadRepository):
 
     async def get_pending_outbox(
         self, limit: int = 10, max_attempts: int = 5, min_age_s: int = 0
-    ) -> list[dict[str, Any]]:
+    ) -> list[AvisoPendiente]:
         """Recupera registros pendientes del outbox.
 
         Con `min_age_s`, una fila sin intentos solo se devuelve pasada esa antigüedad: antes puede
@@ -399,14 +409,14 @@ class LeadRepositorySQL(LeadRepository):
             parametros: dict[str, Any] = {"limit": limit, "max_attempts": max_attempts, "cutoff": cutoff}
             result = await conn.execute(_SELECT_PENDING_OUTBOX_SQL, parametros)
             rows = result.mappings().all()
-            return [dict(row) for row in rows]
+            return [cast(AvisoPendiente, dict(row)) for row in rows]
 
     async def is_healthy(self) -> bool:
         """Verifica la conectividad y que `leads` tenga todas las columnas que usa el INSERT.
 
-        En 2026-09 el INSERT falló durante un mes por columnas que faltaban en producción
-        (docs/remediacion-leads-migraciones.md). Con este chequeo, /ready da 503 si una
-        migración no se aplicó, y el deploy lo detecta antes de que se pierdan leads.
+        En 2026-09 el INSERT falló durante un mes por columnas que faltaban en producción.
+        Con este chequeo, /ready da 503 si una migración no se aplicó, y el deploy lo
+        detecta antes de que se pierdan leads.
         """
         try:
             async with self._engine.connect() as conn:

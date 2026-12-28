@@ -1,10 +1,7 @@
 """src/application/content/use_cases/data_service.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import os
-from typing import Any
-
-import yaml
+from typing import cast
 
 from src.application.content.dtos.content_dto import (
     ContenidoModel,
@@ -13,133 +10,92 @@ from src.application.content.dtos.content_dto import (
     LandingCampaignsContainerModel,
     TelemetryPlanModel,
 )
+from src.application.content.dtos.datos_dto import CanalContacto, Geografia
 from src.application.content.use_cases.editorial_loader import EditorialLoader
-from src.application.content.use_cases.pricing_service import PricingService
 from src.application.lms.use_cases.lms_loader import LmsLoader
 from src.application.seo.use_cases.seo_loader import SeoLoader
+from src.domain.content.ports import DatosGateway, HtmlGateway
+
+_NAVEGACION_POR_DEFECTO: dict[str, object] = {
+    "title": "Navegación",
+    "links": [
+        {"label": "Inicio", "href": "/"},
+        {"label": "Casos", "href": "/casos"},
+        {"label": "Cursos", "href": "/cursos"},
+        {"label": "Contacto", "href": "/contact"},
+    ],
+}
 
 
 class DataService(SeoLoader, LmsLoader, EditorialLoader):
     """Contenido del sitio. SEO, cursos, casos y guías se heredan de su cargador."""
 
-    def get_canal_contacto(self) -> dict[str, Any]:
+    def get_canal_contacto(self) -> CanalContacto:
         """Textos y mapa de líneas para los botones de contacto (data/config/canal_contacto.yaml)."""
-        with open(os.path.join(self.data_dir, "config", "canal_contacto.yaml"), encoding="utf-8") as f:
-            return yaml.safe_load(f) or {}
+        return cast(CanalContacto, self.datos.leer("config/canal_contacto.yaml"))
 
-    def __init__(self, data_dir: str | None = None) -> None:
-        SeoLoader.__init__(self, data_dir)
-        LmsLoader.__init__(self, data_dir)
-        EditorialLoader.__init__(self, data_dir)
-        self.pricing_service = PricingService(data_dir=self.data_dir)
+    def __init__(self, datos: DatosGateway, html: HtmlGateway) -> None:
+        SeoLoader.__init__(self, datos)
+        LmsLoader.__init__(self, datos, html)
+        EditorialLoader.__init__(self, datos, html)
 
         # Deducir rutas según la arquitectura física por Bounded Contexts
-        self.brand_path = os.path.join(self.data_dir, "config", "brand.yaml")
-        self.footer_path = os.path.join(self.data_dir, "config", "footer.yaml")
+        self.brand_path = "config/brand.yaml"
+        self.footer_path = "config/footer.yaml"
 
-        self.home_sections_path = os.path.join(self.data_dir, "content", "home_sections.yaml")
-        self.legal_path = os.path.join(self.data_dir, "content", "legal.yaml")
-        self.planes_path = os.path.join(self.data_dir, "content", "planes.yaml")
-        self.landings_path = os.path.join(self.data_dir, "content", "landings.yaml")
+        self.home_sections_path = "content/home_sections.yaml"
+        self.legal_path = "content/legal.yaml"
+        self.planes_path = "content/planes.yaml"
+        self.landings_path = "content/landings.yaml"
 
-        self.seo_path = os.path.join(self.data_dir, "seo", "seo.yaml")
+        self.seo_path = "seo/seo.yaml"
 
-        self.geography_path = os.path.join(self.data_dir, "meta", "geografia.yaml")
-        self.industry_path = os.path.join(self.data_dir, "meta", "industrias.yaml")
+        self.geography_path = "meta/geografia.yaml"
+        self.industry_path = "meta/industrias.yaml"
 
         self._cached_contenido: ContenidoModel | None = None
-        self._cached_geografia: dict[str, Any] | None = None
+        self._cached_geografia: Geografia | None = None
         self._cached_industrias: IndustriaModel | None = None
         self._cached_landings: LandingCampaignsContainerModel | None = None
         self._cached_planes: list[TelemetryPlanModel] | None = None
 
     def get_contenido(self) -> ContenidoModel:
         if self._cached_contenido is None:
-            # Leer los archivos separados del CMS
-            with open(self.brand_path, encoding="utf-8") as f:
-                brand_data: dict[str, Any] = yaml.safe_load(f) or {}
-
-            with open(self.home_sections_path, encoding="utf-8") as f:
-                home_sections_data: dict[str, Any] = yaml.safe_load(f) or {}
-
-            with open(self.legal_path, encoding="utf-8") as f:
-                legal_data: dict[str, Any] = yaml.safe_load(f) or {}
-
-            with open(self.seo_path, encoding="utf-8") as f:
-                seo_data: dict[str, Any] = yaml.safe_load(f) or {}
-
-            with open(self.footer_path, encoding="utf-8") as f:
-                footer_data: dict[str, Any] = yaml.safe_load(f) or {}
-
-            # Reconstruir el diccionario compatible con ContenidoModel
-            raw_data: dict[str, Any] = {
-                "brand": brand_data,
-                "content": home_sections_data,
-                "seo": seo_data,
-                "legal_pages": legal_data,
-                "footer": footer_data,
+            pie = self.datos.leer(self.footer_path)
+            grupos = cast(list[dict[str, object]], pie.get("navigation_groups", []))
+            contenido: dict[str, object] = {
+                "brand": self.datos.leer(self.brand_path),
+                "content": self.datos.leer(self.home_sections_path),
+                "seo": self.datos.leer(self.seo_path),
+                "legal_pages": self.datos.leer(self.legal_path),
+                "footer": {**pie, "navigation_groups": self._grupos_del_pie(grupos)},
             }
-
-            # --- Generar Footer Dinámico ---
-            if "navigation_groups" not in raw_data["footer"]:
-                raw_data["footer"]["navigation_groups"] = []
-
-            # 1. Grupo de Navegación (mantener o definir por defecto)
-            nav_group: dict[str, Any] | None = None
-            for group in raw_data["footer"].get("navigation_groups", []):
-                if group.get("title") == "Navegación":
-                    nav_group = group
-                    break
-
-            if not nav_group:
-                nav_group = {
-                    "title": "Navegación",
-                    "links": [
-                        {"label": "Inicio", "href": "/"},
-                        {"label": "Casos", "href": "/casos"},
-                        {"label": "Cursos", "href": "/cursos"},
-                        {"label": "Contacto", "href": "/contact"},
-                    ],
-                }
-
-            # 2. Grupo de Cobertura dinámica
-            geografia_data = self.get_geografia()
-            cobertura_links: list[dict[str, str]] = []
-            localidades: dict[str, Any] = geografia_data.get("localidades", {})
-            for provincia_key, provincia in localidades.items():
-                for municipio_key, municipio in provincia.items():
-                    for localidad_key, nombre_localidad in municipio.items():
-                        cobertura_links.append(
-                            {
-                                "label": nombre_localidad,
-                                "href": f"/{provincia_key}/{municipio_key}/{localidad_key}",
-                            }
-                        )
-
-            cobertura_group: dict[str, Any] = {"title": "Cobertura", "links": cobertura_links}
-
-            # 3. Grupo de Industrias dinámica
-            industrias_data = self.get_industrias()
-            industrias_links: list[dict[str, str]] = []
-            for industria_key, nombre_industria in industrias_data.industrias.items():
-                label = nombre_industria.removeprefix("Industria ").removeprefix("de ")
-                industrias_links.append({"label": label, "href": f"/industria/{industria_key}"})
-
-            industrias_group: dict[str, Any] = {"title": "Industrias", "links": industrias_links}
-
-            # Preservar grupos configurados en footer.yaml (Navegación, Servicios Industriales, etc.)
-            custom_groups: list[dict[str, Any]] = [
-                group
-                for group in raw_data["footer"].get("navigation_groups", [])
-                if group.get("title") not in ("Cobertura", "Industrias")
-            ]
-            if not any(group.get("title") == "Navegación" for group in custom_groups):
-                custom_groups.insert(0, nav_group)
-
-            raw_data["footer"]["navigation_groups"] = [*custom_groups, cobertura_group, industrias_group]
-
-            self._cached_contenido = ContenidoModel.model_validate(raw_data)
+            self._cached_contenido = ContenidoModel.model_validate(contenido)
         return self._cached_contenido
+
+    def _grupos_del_pie(self, configurados: list[dict[str, object]]) -> list[dict[str, object]]:
+        """Los de footer.yaml, más Cobertura e Industrias, que salen de sus propios datos."""
+        propios = [grupo for grupo in configurados if grupo.get("title") not in ("Cobertura", "Industrias")]
+        if not any(grupo.get("title") == "Navegación" for grupo in propios):
+            propios.insert(0, _NAVEGACION_POR_DEFECTO)
+        cobertura: dict[str, object] = {"title": "Cobertura", "links": self._enlaces_de_cobertura()}
+        industrias: dict[str, object] = {"title": "Industrias", "links": self._enlaces_de_industrias()}
+        return [*propios, cobertura, industrias]
+
+    def _enlaces_de_cobertura(self) -> list[dict[str, str]]:
+        provincias = self.get_geografia().get("localidades", {})
+        return [
+            {"label": nombre, "href": f"/{provincia}/{municipio}/{localidad}"}
+            for provincia, municipios in provincias.items()
+            for municipio, localidades in municipios.items()
+            for localidad, nombre in localidades.items()
+        ]
+
+    def _enlaces_de_industrias(self) -> list[dict[str, str]]:
+        return [
+            {"label": nombre.removeprefix("Industria ").removeprefix("de "), "href": f"/industria/{clave}"}
+            for clave, nombre in self.get_industrias().industrias.items()
+        ]
 
     def get_lugares_atendidos(self) -> list[str]:
         """Municipios y localidades de la cobertura en campo (data/meta/geografia.yaml)."""
@@ -152,45 +108,29 @@ class DataService(SeoLoader, LmsLoader, EditorialLoader):
 
     def get_lugares_lejanos(self) -> list[str]:
         """Lugares donde el bot avisa que no hay trabajo en campo (data/asistente/zonas.yaml)."""
-        with open(os.path.join(self.data_dir, "asistente", "zonas.yaml"), encoding="utf-8") as f:
-            return list(yaml.safe_load(f)["fuera"])
+        zonas = self.datos.leer("asistente/zonas.yaml")
+        return list(cast(list[str], zonas["fuera"]))
 
-    def get_geografia(self) -> dict[str, Any]:
+    def get_geografia(self) -> Geografia:
         if self._cached_geografia is None:
-            with open(self.geography_path, encoding="utf-8") as f:
-                loaded: dict[str, Any] = yaml.safe_load(f) or {}
-                self._cached_geografia = loaded
-        return self._cached_geografia or {}
+            self._cached_geografia = cast(Geografia, self.datos.leer(self.geography_path) or {})
+        return self._cached_geografia
 
     def get_industrias(self) -> IndustriaModel:
         if self._cached_industrias is None:
-            with open(self.industry_path, encoding="utf-8") as f:
-                raw_data: dict[str, Any] = yaml.safe_load(f) or {}
-            self._cached_industrias = IndustriaModel(**raw_data)
+            self._cached_industrias = IndustriaModel.model_validate(self.datos.leer(self.industry_path))
         return self._cached_industrias
-
-    def get_pricing_service(self) -> PricingService:
-        return self.pricing_service
 
     def get_planes(self) -> list[TelemetryPlanModel]:
         if self._cached_planes is None:
-            with open(self.planes_path, encoding="utf-8") as f:
-                raw_data: dict[str, Any] = yaml.safe_load(f) or {}
-            planes: list[TelemetryPlanModel] = []
-            for plan in raw_data.get("planes", []):
-                plan_model = TelemetryPlanModel.model_validate(plan)
-                plan_model.price = self.pricing_service.get_plan_display_price(
-                    plan_model.id, default_price=plan_model.price
-                )
-                planes.append(plan_model)
-            self._cached_planes = planes
+            planes = cast(list[object], self.datos.leer(self.planes_path).get("planes", []))
+            self._cached_planes = [TelemetryPlanModel.model_validate(plan) for plan in planes]
         return self._cached_planes
 
     def get_landing_campaigns(self) -> LandingCampaignsContainerModel:
         if self._cached_landings is None:
-            if os.path.exists(self.landings_path):
-                with open(self.landings_path, encoding="utf-8") as f:
-                    raw_data: dict[str, Any] = yaml.safe_load(f) or {}
+            if self.datos.existe(self.landings_path):
+                raw_data: dict[str, object] = self.datos.leer(self.landings_path)
                 self._cached_landings = LandingCampaignsContainerModel.model_validate(raw_data)
             else:
                 raise FileNotFoundError(f"No se encontró el archivo de landings en {self.landings_path}")

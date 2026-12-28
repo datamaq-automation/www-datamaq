@@ -10,13 +10,23 @@ from src.adapters.seo.presenters.presentador import resolver_titulo_y_descripcio
 from src.application.content.dtos.content_dto import ContenidoModel
 from src.application.content.use_cases.data_service import DataService
 from src.infrastructure.plantillas.urls_seo import canonical_url
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 def canonica_ruta(ruta: str) -> str:
     """Calcula la URL canónica a partir de una ruta relativa del sitio."""
     ruta_norm = ruta if ruta.startswith("/") else f"/{ruta}"
     return canonical_url(f"{config.BASE_URL.rstrip('/')}{ruta_norm}")
+
+
+# index.html la comparten la portada, las industrias y los hubs geográficos: cada una completa su parte.
+PARTES_DE_INDEX: dict[str, Any] = {
+    "industria_nombre": None,
+    "hub_type": None,
+    "hero_title": None,
+    "hero_subtitle": None,
+    "cursos": [],
+}
 
 
 def contexto_home(contenido: ContenidoModel, service: DataService) -> tuple[str, dict[str, Any]]:
@@ -29,6 +39,7 @@ def contexto_home(contenido: ContenidoModel, service: DataService) -> tuple[str,
         "og_image_height": 630,
     }
     return "index.html", {
+        **PARTES_DE_INDEX,
         "brand": presented["brand"],
         "content": presented["content"],
         "seo": seo,

@@ -10,11 +10,11 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient, Response
 
-from src.application.content.use_cases.data_service import DataService
 from src.domain.chat.entities import LINEAS
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.generador import generar_sitio_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config, leer_es_whatsapp
 
 JS_DIR = Path(__file__).resolve().parent.parent.parent / "static" / "js"
 
@@ -68,19 +68,19 @@ async def test_en_modo_chat_cambian_el_boton_flotante_contacto_y_llms(
     [({}, True), ({"ES_WHATSAPP": ""}, True), ({"ES_WHATSAPP": "true"}, True), ({"ES_WHATSAPP": "false"}, False)],
 )
 def test_valores_admitidos_de_es_whatsapp(entorno: dict[str, str], esperado: bool) -> None:
-    assert config.leer_es_whatsapp(entorno) is esperado
+    assert leer_es_whatsapp(entorno) is esperado
 
 
 @pytest.mark.parametrize("valor", ["False", "TRUE", "0", "no", "chat", " false"])
 def test_cualquier_otro_valor_impide_arrancar(valor: str) -> None:
     with pytest.raises(RuntimeError, match="ES_WHATSAPP"):
-        config.leer_es_whatsapp({"ES_WHATSAPP": valor})
+        leer_es_whatsapp({"ES_WHATSAPP": valor})
 
 
 @pytest.mark.parametrize("valor", ["", "whatsapp", "chat"])
 def test_cta_canal_definida_impide_arrancar_y_nombra_la_nueva(valor: str) -> None:
     with pytest.raises(RuntimeError, match="ES_WHATSAPP"):
-        config.leer_es_whatsapp({"CTA_CANAL": valor, "ES_WHATSAPP": "true"})
+        leer_es_whatsapp({"CTA_CANAL": valor, "ES_WHATSAPP": "true"})
 
 
 @pytest.mark.asyncio  # type: ignore
@@ -89,7 +89,7 @@ async def test_en_modo_chat_los_textos_junto_a_los_botones_no_dicen_por_whatsapp
 ) -> None:
     _configurar(monkeypatch, tmp_path, False)
     paginas = [f.read_text(encoding="utf-8") for f in tmp_path.rglob("*.html")]
-    canal = DataService(data_dir=str(config.DATA_DIR)).get_canal_contacto()
+    canal = crear_data_service(config.DATA_DIR).get_canal_contacto()
     for cambio in canal["paginas"]:
         # Si el texto de origen cambia, el reemplazo deja de aplicarse sin avisar.
         assert not any(cambio["buscar"] in html for html in paginas), cambio["buscar"]
@@ -99,7 +99,7 @@ async def test_en_modo_chat_los_textos_junto_a_los_botones_no_dicen_por_whatsapp
 
 
 def test_el_mapa_de_lineas_usa_valores_del_bot() -> None:
-    mapa = DataService(data_dir=str(config.DATA_DIR)).get_canal_contacto()["lineas_por_pagina"]
+    mapa = crear_data_service(config.DATA_DIR).get_canal_contacto()["lineas_por_pagina"]
     assert set(mapa.values()) <= {o.valor for o in LINEAS}
 
 

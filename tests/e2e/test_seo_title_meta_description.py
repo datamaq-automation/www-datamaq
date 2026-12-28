@@ -15,6 +15,7 @@ from httpx import ASGITransport, AsyncClient  # type: ignore
 from src.adapters.seo.presenters.presentador import resolver_titulo_y_descripcion
 from src.application.content.dtos.content_dto import CasoModel, GuiaModel, LandingCampaignModel
 from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.ctx_editorial import (
     contexto_detalle_caso,
@@ -23,7 +24,7 @@ from src.infrastructure.plantillas.ctx_editorial import (
 )
 from src.infrastructure.plantillas.generador import LANDINGS_PLANTILLAS
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 TITLE_CORTO = "Title corto de prueba | DataMaq"
 DESCRIPCION_CORTA = "Descripción corta de prueba para el snippet de búsqueda."
@@ -84,11 +85,11 @@ def test_modelos_aceptan_campos_opcionales() -> None:
 
 
 def _primera_guia() -> GuiaModel:
-    return DataService().get_guias()[0]
+    return crear_data_service().get_guias()[0]
 
 
 def _primer_caso() -> CasoModel:
-    return DataService().get_casos()[0]
+    return crear_data_service().get_casos()[0]
 
 
 @pytest.mark.asyncio  # type: ignore
@@ -103,7 +104,7 @@ async def test_guia_sin_campos_mantiene_snippet_actual() -> None:
 async def test_guia_con_campos_usa_override(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     guia = _primera_guia().model_copy(update={"seo_title": TITLE_CORTO, "meta_description": DESCRIPCION_CORTA})
     monkeypatch.setattr(DataService, "get_guia_por_slug", lambda _self, _slug: guia)  # type: ignore
-    service = DataService(data_dir=config.DATA_DIR)
+    service = crear_data_service(data_dir=config.DATA_DIR)
     plantilla, ctx = contexto_detalle_guia(service.get_contenido(), service, guia.slug)
     destino = ruta_archivo_publico(f"/guias/{guia.slug}", public_dir=tmp_path)
     destino.parent.mkdir(parents=True, exist_ok=True)
@@ -120,7 +121,7 @@ async def test_guia_con_campos_usa_override(monkeypatch: pytest.MonkeyPatch, tmp
 async def test_caso_con_campos_usa_override(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     caso = _primer_caso().model_copy(update={"seo_title": TITLE_CORTO, "meta_description": DESCRIPCION_CORTA})
     monkeypatch.setattr(DataService, "get_caso_por_slug", lambda _self, _slug: caso)  # type: ignore
-    service = DataService(data_dir=config.DATA_DIR)
+    service = crear_data_service(data_dir=config.DATA_DIR)
     plantilla, ctx = contexto_detalle_caso(service.get_contenido(), service, caso.slug)
     destino = ruta_archivo_publico(f"/casos/{caso.slug}", public_dir=tmp_path)
     destino.parent.mkdir(parents=True, exist_ok=True)
@@ -151,7 +152,7 @@ async def test_landings_con_campos_usan_override(monkeypatch: pytest.MonkeyPatch
         return campaign.model_copy(update={"seo_title": TITLE_CORTO, "meta_description": DESCRIPCION_CORTA})
 
     monkeypatch.setattr(DataService, "get_landing_campaign", fake)
-    service = DataService(data_dir=config.DATA_DIR)
+    service = crear_data_service(data_dir=config.DATA_DIR)
     plantilla_landing = dict(LANDINGS_PLANTILLAS)[slug]
     plantilla, ctx = contexto_landing(service.get_contenido(), service, slug, plantilla_landing)
     destino = ruta_archivo_publico(f"/landing/{slug}", public_dir=tmp_path)
@@ -175,7 +176,7 @@ async def test_landings_sin_campos_mantienen_hero(monkeypatch: pytest.MonkeyPatc
         return campaign.model_copy(update={"seo_title": None, "meta_description": None})
 
     monkeypatch.setattr(DataService, "get_landing_campaign", sin_campos)
-    service = DataService(data_dir=config.DATA_DIR)
+    service = crear_data_service(data_dir=config.DATA_DIR)
     campaign = service.get_landing_campaign(slug)
     assert campaign is not None
     plantilla_landing = dict(LANDINGS_PLANTILLAS)[slug]
