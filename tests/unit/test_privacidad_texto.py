@@ -149,7 +149,7 @@ def test_describe_los_correos_que_llegan_a_la_casilla_publica() -> None:
     recibimos = next(p for p in secciones["2"] if p.startswith("Si nos escribís por correo"))
     assert "los archivos que adjuntes" in recibimos
     destino = next(p for p in secciones["4"] if p.startswith("Correos que nos mandás"))
-    for fragmento in ("nuestro servidor de correo", "mismo sistema propio que usamos para el chat", "sección 8"):
+    for fragmento in ("nuestro servidor de correo", "mismo sistema propio que usamos para el chat", "cuenta aparte"):
         assert fragmento in destino, fragmento
     plazo = next(p for p in secciones["5"] if p.startswith("Los correos que nos mandás"))
     for fragmento in ("24 meses", "10 años", "los borramos a mano"):
