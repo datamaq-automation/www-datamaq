@@ -16,6 +16,7 @@ from src.domain.chat.entities import (
     titulo_de_linea,
 )
 from src.domain.chat.ports import ResponderGateway
+from src.domain.leads.telefono import telefono_en
 
 PIDE_PERSONA = re.compile(r"\b(humano|persona|agente|asesor|operador)\b", re.IGNORECASE)
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -134,6 +135,11 @@ def contacto_sin_robot(texto: str) -> str:
     limpio = texto.strip()
     suelto = re.fullmatch(r"[\d\s()+.-]+", limpio) and _puede_ser_telefono(limpio) and not _DNI.fullmatch(limpio)
     return limpio if suelto else ""
+
+
+def _telefono_sin_dudas(texto: str) -> str:
+    numero = telefono_en(texto)
+    return "" if _ROTULA_OTRO_NUMERO.search(texto[: texto.find(numero)]) else numero
 
 
 def _sumar(descripcion: str, texto: str) -> str:
@@ -281,17 +287,18 @@ class ResponderPorReglas(ResponderGateway):
         )
 
     def _con_contacto(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
-        """De una frase con un email se guarda el email, y la frase va a la consulta. Un teléfono queda con su frase:
-        recortarla podría cambiarlo."""
+        """De una frase se guarda el email o el teléfono, y la frase va a la consulta. Un teléfono que admite otra
+        lectura («11 5555-1234 de 9 a 17») queda con su frase: recortarla podría cambiarlo."""
         email = _email_en(texto)
-        resto = texto.replace(email, "", 1).strip(" .,;:")
-        if not email or not resto:
-            return self._contacto(estado, email or texto, contexto)
+        dato = email or _telefono_sin_dudas(texto)
+        resto = texto.replace(dato, "", 1).strip(" .,;:")
+        if not dato or not resto:
+            return self._contacto(estado, dato or texto, contexto)
         estado = estado.con(aclaracion=_sumar(estado.aclaracion, texto))
-        if PIDE_PERSONA.search(resto):
+        if email and PIDE_PERSONA.search(resto):
             conocido = _con_lo_conocido(estado.con(contacto=email), contexto)
             return self._derivar(conocido, "Te paso con una persona del equipo.")
-        return self._contacto(estado, email, contexto)
+        return self._contacto(estado, dato, contexto)
 
     def _contacto(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
         """Con el contacto ya se registra el lead: quien cierre el chat después no se pierde."""

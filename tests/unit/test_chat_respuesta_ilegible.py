@@ -27,10 +27,17 @@ def _responder(estado: EstadoChat, texto: str) -> Respuesta:
         ("info@datamaq.com.ar", "info@datamaq.com.ar"),
         ("persona@example.com", "persona@example.com"),
         ("5555-1234", "5555-1234"),
-        # Con un teléfono solo va la frase entera: recortarla podría cambiar el número.
+        ("llamame al 11 5555 1234 por favor", "11 5555 1234"),
+        ("mi cel es +54 9 11 5555-1234.", "+54 9 11 5555-1234"),
+        ("soy la persona de mantenimiento, 11 5555 1234", "11 5555 1234"),
+        # Si el número admite otra lectura va la frase entera: recortarla podría cambiarlo.
+        ("11 5555-1234 de 9 a 17", "11 5555-1234 de 9 a 17"),
+        ("11 5555 1234 o 11 4444 1234", "11 5555 1234 o 11 4444 1234"),
+        ("mi CUIT es 20-12345678-3", "mi CUIT es 20-12345678-3"),
+        ("mi DNI es 12.345.678", "mi DNI es 12.345.678"),
+        ("el NIS es 2345678901", "el NIS es 2345678901"),
         ("11 5555 1234 8 a 17 hs", "11 5555 1234 8 a 17 hs"),
         ("Es por un medidor. 11 5555 1234", "Es por un medidor. 11 5555 1234"),
-        ("soy la persona de mantenimiento, 11 5555 1234", "soy la persona de mantenimiento, 11 5555 1234"),
         ("11 5555 1234 o ana@example.com", "ana@example.com"),
         ("mi mail es ana@example.com, DNI 30.123.456", "ana@example.com"),
     ],
@@ -91,9 +98,10 @@ def test_si_pide_una_persona_y_deja_el_email_se_pasa_con_lo_que_se_sabe() -> Non
         "11 5555 1234 o ana@example.com",
         "ana@gmial.example.com, perdón, ana@gmail.example.com",
         "¿Cuánto cuesta la visita? mi mail es ana@example.com",
+        "se quemó el tablero, llamame al 11 5555 1234",
     ],
 )
-def test_lo_que_acompaña_al_email_llega_al_equipo_y_se_pregunta_igual(texto: str) -> None:
+def test_lo_que_acompaña_al_contacto_llega_al_equipo_y_se_pregunta_igual(texto: str) -> None:
     respuesta = _responder(EstadoChat(paso=Paso.CONTACTO), texto)
     assert respuesta.lead is not None
     assert respuesta.lead.descripcion == texto

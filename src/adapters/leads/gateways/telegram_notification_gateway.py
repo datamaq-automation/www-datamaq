@@ -19,6 +19,7 @@ from src.adapters.leads.gateways.telegram_formato import (
     shorten_page,
 )
 from src.domain.leads.ports import NotificationGateway
+from src.domain.leads.telefono import para_whatsapp
 
 CONSULTA_MAXIMA = 3000
 """Telegram rechaza mensajes de más de 4096 caracteres. La consulta completa queda en la base."""
@@ -105,8 +106,8 @@ class TelegramNotificationGateway(NotificationGateway):
         comment = lead_data.get("comment", "")
         page_location = lead_data.get("page_location")
 
-        phone_clean = "".join(c for c in str(phone) if c.isdigit()) if phone else ""
-        wa_link = f"https://wa.me/{phone_clean}" if phone_clean else None
+        whatsapp = para_whatsapp(str(phone or ""))
+        wa_link = f"https://wa.me/{whatsapp}" if whatsapp else None
 
         message_lines = [f"🔔 <b>NUEVO LEAD</b> (Formulario Web) · {format_local_time()}\n"]
         if name and str(name).strip() and str(name) not in {"No proporcionado", "Sin nombre"}:
