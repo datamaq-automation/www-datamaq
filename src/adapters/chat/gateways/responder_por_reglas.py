@@ -4,6 +4,7 @@
 import re
 from dataclasses import replace
 
+from src.adapters.chat.gateways.negativas import no_deja_datos
 from src.domain.chat.entities import (
     LINEAS,
     ContextoChat,
@@ -241,6 +242,8 @@ class ResponderPorReglas(ResponderGateway):
         if PIDE_PERSONA.search(texto):
             return self._derivar(estado, "Te paso con una persona del equipo.")
         if estado.paso is Paso.CONTACTO:
+            if no_deja_datos(texto):
+                return self._derivar(estado, "Te paso con una persona del equipo.")
             return self._repreguntar(estado, MensajeBot(_CONTACTO_ILEGIBLE))
         if estado.paso is Paso.DESCRIPCION:
             return self._descripcion(estado, texto)
