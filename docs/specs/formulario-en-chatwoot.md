@@ -1,6 +1,6 @@
 # Spec: cada consulta del formulario abre una conversación en Chatwoot
 
-Estado: implementada y apagada. El dueño aprobó los textos y el asunto el 2026-12-28, para publicarlos cuando la prueba en staging salga bien. Falta esa prueba.
+Estado: implementada y apagada. El dueño aprobó los textos y el asunto el 2026-12-28. La prueba en staging se hizo ese día (resultado más abajo).
 
 ## Objetivo
 
@@ -10,7 +10,7 @@ Fuera de alcance: las consultas del chat (ya tienen conversación), los clics en
 
 ## Lo que permite Chatwoot 4.21.0
 
-Leído en su código público, etiqueta `v4.21.0`. Falta comprobarlo en staging.
+Leído en su código público, etiqueta `v4.21.0`.
 
 | Pregunta | Respuesta | Fuente |
 |---|---|---|
@@ -18,7 +18,7 @@ Leído en su código público, etiqueta `v4.21.0`. Falta comprobarlo en staging.
 | ¿Conversación y nota juntas? | Sí, en una transacción: quedan las dos o ninguna | `conversations_controller.rb#create` |
 | ¿Puede figurar como mensaje del cliente? | No: `incoming` solo se admite en bandejas de tipo API. La consulta va en la nota | `message_builder.rb#message_type` |
 | ¿La respuesta sale por correo? | Sí, al correo del contacto y desde la bandeja, si tiene SMTP configurado | `send_on_email_service.rb`, `conversation_reply_mailer.rb#to_emails` |
-| ¿Con qué asunto? | El de `additional_attributes.mail_subject`. Desde la segunda respuesta agrega «Re:» | `conversation_reply_mailer.rb#mail_subject` |
+| ¿Con qué asunto? | El de `additional_attributes.mail_subject`, con «Re:» adelante: la pantalla de Chatwoot lo completa así ya en la primera respuesta | `conversation_reply_mailer.rb#mail_subject` |
 | ¿La contestación del cliente vuelve a la misma conversación? | Sí: Chatwoot guarda el `Message-ID` que envió y lo busca en `In-Reply-To` y `References` | `imap_mailbox.rb` |
 | ¿Sale una respuesta automática? | No: el saludo y el aviso de fuera de horario exigen un mensaje entrante | `hook_execution_service.rb` |
 
@@ -37,7 +37,7 @@ La conversación lleva además el atributo `consulta_id`, con el número de la c
 
 La nota lleva nombre, empresa, correo, teléfono, servicio, página, origen y mensaje. No lleva identificadores de clic.
 
-**Solo teléfono:** se crea en la misma bandeja, con un contacto sin correo y un `source_id` estable que solo conoce el servidor, porque sin correo Chatwoot exige ese dato. La nota empieza con «Contestar por teléfono». Si alguien contesta igual desde ahí, el envío debería figurar como fallido: se comprueba en staging.
+**Solo teléfono:** se crea en la misma bandeja, con un contacto sin correo y un `source_id` estable que solo conoce el servidor, porque sin correo Chatwoot exige ese dato. La nota empieza con «Contestar por teléfono». Si alguien contesta igual desde ahí, el envío figura como «Error al enviar».
 
 **Texto del visitante:** Chatwoot procesa plantillas Liquid (`{{ }}`, `{% %}`) y menciones (`mention://`) también en las notas privadas. Se neutralizan antes de enviarlo, y el Markdown se muestra como texto.
 
@@ -88,7 +88,9 @@ Los textos aprobados se publican antes de encender esto. Dicen:
 - **Sección 5:** que al anonimizar una consulta se borra a mano, el mismo día, lo que creó en Chatwoot: la conversación y, si no tiene otras, el contacto.
 - **Sección 8:** aclarar que los electricistas acceden a las conversaciones del chat, no a las demás.
 
-El asunto que ve el cliente es «Tu consulta a DataMaq».
+El asunto que ve el cliente es «Re: Tu consulta a DataMaq».
+
+**Para quien atiende:** en la primera respuesta el campo «Para» aparece vacío. Se deja así: el correo sale igual, a la dirección de la consulta.
 
 ## Pruebas
 
@@ -120,7 +122,7 @@ Con datos inventados, salvo la casilla de correo con la que se prueba.
 |---|---|---|---|
 | 1 | Dueño | Envía el formulario de `www-dev` con su nombre de prueba, una casilla propia, un teléfono inventado y un mensaje | El sitio confirma el envío. A la casilla no le llega nada |
 | 2 | Dueño | Abre la conversación nueva en Chatwoot | Una sola, en la bandeja de prueba. Los datos y el mensaje están en una nota privada |
-| 3 | Dueño | Contesta desde ahí | Llega a la casilla, con el asunto «Tu consulta a DataMaq» y sin la nota |
+| 3 | Dueño | Contesta desde ahí | Llega a la casilla, con el asunto «Re: Tu consulta a DataMaq» y sin la nota |
 | 4 | Dueño | Contesta ese correo | Entra en la misma conversación |
 | 5 | Dueño | Entra con el agente de prueba y busca a la persona en contactos, en su ficha y en el buscador, por nombre, teléfono y una palabra del mensaje. La sesión de la web mira con él | Ve el nombre y el correo. **No** ve la nota, el teléfono ni el mensaje |
 | 6 | Dueño | Envía otro formulario, solo con teléfono, y contesta desde Chatwoot | La nota empieza con «Contestar por teléfono». El envío figura como fallido |
@@ -130,6 +132,11 @@ Con datos inventados, salvo la casilla de correo con la que se prueba.
 En el paso 7 no se apaga Chatwoot: también atiende producción.
 
 En el paso 8, la fila `telegram` de cada consulta termina en `failed` (`gateway_not_sent`). Es lo esperado: staging no tiene canales de aviso configurados. Los avisos se comprueban en producción.
+
+**Resultado, 2026-12-28**
+
+- Pasos 1 a 7: bien. Una conversación por consulta. La enviada durante el corte se abrió sola unos 5 minutos después, y no se repitió.
+- Paso 8: el registro tenía el nombre de la persona, porque staging no tiene canales de aviso. Se corrigió: ahora lleva el número de consulta. Falta confirmarlo con un envío más, con la corrección ya en staging.
 
 **La sesión de la web** guía cada paso, anota hora y resultado, corrige lo que falle y repite los pasos afectados.
 
