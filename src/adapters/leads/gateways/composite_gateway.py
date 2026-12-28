@@ -7,15 +7,22 @@ from collections.abc import Collection
 from src.domain.leads.ports import NotificationGateway
 from src.domain.leads.services.avisos import CANALES_LISTOS, EQUIPO_AVISADO, listos
 
-SIN_CONEXION = frozenset({"ConnectError", "ConnectTimeout"})
-"""El pedido no llegó a salir: repetirlo no puede duplicar nada."""
+SIN_ENTREGAR = frozenset({"ConnectError", "ConnectTimeout", "HTTP 429", "HTTP 503"})
+"""Es seguro que no se procesó: repetirlo no puede duplicar nada."""
 
 
 def _no_hay_que_repetirlo(gateway: NotificationGateway, estado: str) -> bool:
     """Un aviso repetido molesta menos que uno perdido; una medición repetida ensucia los datos."""
     if not gateway.nombre:
         return False
-    return estado == "sent" if gateway.es_alerta_al_equipo else estado not in SIN_CONEXION
+    return estado == "sent" if gateway.es_alerta_al_equipo else estado not in SIN_ENTREGAR
+
+
+def _con_estado(entrega: dict[str, object], *, completo: bool) -> dict[str, object]:
+    """Con "failed", el outbox reintenta."""
+    if completo:
+        return {"status": "completed", **entrega}
+    return {"status": "failed", "reason": "ningun_canal_de_alerta_entrego", **entrega}
 
 
 class CompositeNotificationGateway(NotificationGateway):
@@ -29,7 +36,7 @@ class CompositeNotificationGateway(NotificationGateway):
         results: list[dict[str, object]] = []
         ya = set(listos(lead_data))
         avisado = bool(lead_data.get(EQUIPO_AVISADO))
-        entrego = False
+        entrego = bool(ya)
         faltan: dict[str, str] = {}
         for gateway in self._gateways:
             if gateway.nombre in ya:
@@ -43,18 +50,13 @@ class CompositeNotificationGateway(NotificationGateway):
             elif gateway.es_alerta_al_equipo:
                 faltan[gateway.nombre] = estado
         faltan.pop("", None)
-        resultado: dict[str, object] = {
-            "results": results,
-            "faltan": faltan,
-            CANALES_LISTOS: sorted(ya),
-            EQUIPO_AVISADO: avisado,
-        }
-        if avisado or (entrego and self._alcanza_con_medir(lead_data)):
-            return {"status": "completed", **resultado}
-        return {"status": "failed", "reason": "ningun_canal_de_alerta_entrego", **resultado}
+        entrega: dict[str, object] = {"results": results, "faltan": faltan, CANALES_LISTOS: sorted(ya)}
+        if self._solo_mide(lead_data):
+            return _con_estado(entrega, completo=entrego)
+        return _con_estado({**entrega, EQUIPO_AVISADO: avisado}, completo=avisado)
 
-    def _alcanza_con_medir(self, lead_data: dict[str, object]) -> bool:
-        """Sin canales de aviso no hay nada que reintentar, salvo que falten desde un intento anterior."""
+    def _solo_mide(self, lead_data: dict[str, object]) -> bool:
+        """Sin canales de aviso, ni ahora ni en un intento anterior, alcanza con que entregue la medición."""
         return EQUIPO_AVISADO not in lead_data and not any(g.es_alerta_al_equipo for g in self._gateways)
 
     async def _entregar(
@@ -69,6 +71,8 @@ class CompositeNotificationGateway(NotificationGateway):
             )
             return type(e).__name__
         results.append(res)
+        if res.get("status") == "failed" and "status_code" in res:
+            return f"HTTP {res['status_code']}"
         return str(res.get("error") or res.get("status"))
 
     async def avisar_al_equipo(self, asunto: str, cuerpo: str, salvo: Collection[str] = ()) -> bool:

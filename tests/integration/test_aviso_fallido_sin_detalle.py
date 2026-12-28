@@ -104,22 +104,25 @@ async def test_la_medicion_registra_solo_el_tipo_de_error(caplog: pytest.LogCapt
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("camino", ["envio", "reintento"])
-async def test_si_tambien_falla_la_base_el_traceback_no_arrastra_la_del_aviso(
-    caplog: pytest.LogCaptureFixture, camino: str
-) -> None:
+async def test_si_tambien_falla_la_base_el_traceback_no_arrastra_la_del_aviso(caplog: pytest.LogCaptureFixture) -> None:
     repo = LeadRepositorySQL()
-    if camino == "reintento":
-        await _enviar(repo)
-        await _paso_un_minuto(repo)
+    await _enviar(repo)
+    await _paso_un_minuto(repo)
     base_caida = patch.object(repo, "mark_outbox_failed", side_effect=RuntimeError("base caída"))
     with base_caida, pytest.raises(RuntimeError) as falla:
-        if camino == "envio":
-            await _enviar(repo)
-        else:
-            await OutboxNotificationProcessor(repo, _telegram()).process_pending()
+        await OutboxNotificationProcessor(repo, _telegram()).process_pending()
     logging.getLogger("prueba").error("falla", exc_info=falla.value)
     assert "base caída" in caplog.text
+    assert CLAVE not in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_si_tambien_falla_la_base_el_visitante_no_ve_un_error(caplog: pytest.LogCaptureFixture) -> None:
+    repo = LeadRepositorySQL()
+    with patch.object(repo, "mark_outbox_failed", side_effect=RuntimeError("base caída")):
+        await _enviar(repo)
+    assert "No se pudo anotar el aviso pendiente" in caplog.text
+    assert "base caída" not in caplog.text
     assert CLAVE not in caplog.text
 
 

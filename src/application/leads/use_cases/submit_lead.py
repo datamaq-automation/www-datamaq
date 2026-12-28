@@ -300,8 +300,19 @@ class SubmitLeadUseCase:
             errors.append(motivo)
         # Fuera del except: si la base también falla, su traceback no arrastra la excepción del aviso.
         if outbox_id is not None:
-            await self._repository.mark_outbox_failed(outbox_id, motivo, payload=guardado)
+            await self._anotar_falla(outbox_id, motivo, guardado)
         return notifications, errors
+
+    async def _anotar_falla(self, outbox_id: int, motivo: str, guardado: dict[str, object] | None) -> None:
+        """Si no se puede, el visitante no ve un error: la consulta está guardada y el aviso sigue pendiente."""
+        try:
+            await self._repository.mark_outbox_failed(outbox_id, motivo, payload=guardado)
+        except Exception as exc:  # noqa: BLE001
+            logger.error(  # noqa: TRY400  # sin traceback: el mensaje del driver puede traer datos
+                "[SubmitLead] No se pudo anotar el aviso pendiente: outbox_id=%s error=%s",
+                outbox_id,
+                type(exc).__name__,
+            )
 
     async def completar(self, input: SubmitLeadInput) -> None:
         """Completa el lead ya registrado con la misma clave de envío (el chat junta datos de a poco)."""

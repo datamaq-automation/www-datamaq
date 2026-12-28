@@ -7,10 +7,12 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
+import httpx
 import pytest
 from sqlalchemy import text
 
 from src.adapters.leads.gateways.composite_gateway import CompositeNotificationGateway
+from src.adapters.leads.gateways.datamaq_hub_gateway import DatamaqHubGateway
 from src.adapters.leads.gateways.email_notification_gateway import EmailNotificationGateway
 from src.adapters.leads.gateways.telegram_notification_gateway import TelegramNotificationGateway
 from src.application.leads.use_cases.outbox_processor import OutboxNotificationProcessor
@@ -165,6 +167,27 @@ async def test_la_medicion_sola_no_cierra_el_aviso_aunque_cambie_la_configuracio
     escena.canales = CompositeNotificationGateway([Canal("hub", alerta=False)])
     await escena.reintentar()
     assert (await escena.fila())["status"] == "pending"
+
+
+@pytest.mark.asyncio
+async def test_con_solo_medicion_el_aviso_se_cierra_al_entregar(escena: Escena) -> None:
+    escena.medicion.anda = False
+    escena.canales = CompositeNotificationGateway([escena.medicion])
+    await escena.enviar()
+    assert (await escena.fila())["status"] == "pending"
+    escena.medicion.anda = True
+    await escena.reintentar()
+    assert ((await escena.fila())["status"], escena.medicion.consultas) == ("sent", 2)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("codigo", "pedidos"), [(503, 2), (429, 2), (500, 1), (422, 1)])
+async def test_el_hub_se_repite_solo_si_es_seguro_que_no_la_guardo(escena: Escena, codigo: int, pedidos: int) -> None:
+    escena.canales = CompositeNotificationGateway([escena.telegram, DatamaqHubGateway("https://hub.prueba")])
+    with patch.object(httpx.AsyncClient, "post", return_value=httpx.Response(codigo)) as post:
+        await escena.enviar()
+        await escena.reintentar()
+    assert post.call_count == pedidos
 
 
 @pytest.mark.asyncio
