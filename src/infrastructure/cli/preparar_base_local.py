@@ -12,11 +12,15 @@ from sqlalchemy.engine import Connection, make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from src.infrastructure.persistence.models.leads import Base
+from src.infrastructure.persistence.models.precios import PrecioVentaModel
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
 
 # Solo para la máquina de quien desarrolla: en staging y producción el esquema lo maneja Alembic.
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
+
+# Nombrar el modelo registra su tabla en Base.metadata.
+MODELOS = (PrecioVentaModel,)
 
 
 class BaseNoLocalError(ValueError):
