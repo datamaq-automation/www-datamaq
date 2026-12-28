@@ -70,14 +70,18 @@ def obtener_controlador_chat() -> ChatwootWebhookController | None:
     if not config.CHAT_BOT_HABILITADO:
         return None
     conversaciones = _crear_conversaciones()
+    correo = AvisoPorCorreo(crear_correo())
+    avisar = AvisarPase(correo)
     atender = AtenderMensaje(
         responder=crear_responder(),
         conversaciones=conversaciones,
         submit_lead=crear_submit_lead(get_lead_repository(), get_notification_gateway(), segundo_plano.lanzar),
         ahora=_ahora,
         esperar=_crear_esperar(),
+        # En segundo plano: el correo puede demorar y el turno de la conversación no lo espera.
+        avisar_pedido=lambda numero: segundo_plano.lanzar(avisar.pedido(numero)),
     )
-    falla = AtenderFalla(conversaciones, AvisoPorCorreo(crear_correo()), ahora=_ahora)
+    falla = AtenderFalla(conversaciones, correo, ahora=_ahora)
     return ChatwootWebhookController(config.CHATWOOT_WEBHOOK_SECRET, atender, falla, logger)
 
 

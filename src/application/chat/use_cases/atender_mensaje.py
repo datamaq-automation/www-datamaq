@@ -96,12 +96,14 @@ class AtenderMensaje:
         submit_lead: SubmitLeadUseCase,
         ahora: Callable[[], datetime],
         esperar: EsperarRespuesta | None = None,
+        avisar_pedido: Callable[[int], None] | None = None,
     ) -> None:
         self._responder = responder
         self._conversaciones = conversaciones
         self._submit_lead = submit_lead
         self._ahora = ahora
         self._esperar = esperar
+        self._avisar_pedido = avisar_pedido
         self._recientes: dict[int, _Reciente] = {}
 
     async def ejecutar(self, entrada: EntradaChat) -> str:
@@ -166,11 +168,17 @@ class AtenderMensaje:
             await self._conversaciones.enviar(entrada.conversacion_id, mensaje)
         if respuesta.derivar:
             await self._conversaciones.derivar(entrada.conversacion_id, etiquetas_de(nuevo), respuesta.prioridad)
+            self._avisar_sin_contacto(entrada, nuevo)
 
     async def _anotar_espera(self, entrada: EntradaChat, respuesta: Respuesta) -> None:
         """Antes de preguntar: si el proceso se corta después de enviar, la espera ya está anotada."""
         if self._esperar is not None and not respuesta.derivar:
             await self._esperar.ejecutar(entrada.conversacion_id)
+
+    def _avisar_sin_contacto(self, entrada: EntradaChat, nuevo: EstadoChat) -> None:
+        """Con contacto ya salió el aviso de consulta nueva; sin él, nadie se entera fuera del CRM."""
+        if self._avisar_pedido is not None and not nuevo.contacto:
+            self._avisar_pedido(entrada.conversacion_id)
 
     async def _registrar(self, solicitud: SolicitudLead, entrada: EntradaChat) -> bool:
         """Registra el lead, o completa el ya registrado. True solo si es un registro nuevo y quedó guardado."""
