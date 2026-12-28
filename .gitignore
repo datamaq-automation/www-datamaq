@@ -19,3 +19,5 @@ data/content/pricing_structure.yaml
 data/ads/
 public/
 data/asistente.db*
+.vscode/*
+!.vscode/settings.json

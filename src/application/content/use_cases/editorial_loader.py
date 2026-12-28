@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import logging
-from typing import Any
+from typing import cast
 
 from pydantic import ValidationError
 
@@ -30,9 +30,9 @@ class EditorialLoader:
         campos y tipo de error, nunca los valores del archivo.
         """
         try:
-            caso_data: dict[str, Any] = self.datos.leer(ruta)
+            caso_data: dict[str, object] = self.datos.leer(ruta)
             if caso_data.get("content"):
-                caso_data["content"] = self.html.to_html(caso_data["content"])
+                caso_data["content"] = self.html.to_html(cast(str, caso_data["content"]))
             return CasoModel.model_validate(caso_data)
         except ValidationError as e:
             motivo = "; ".join(
@@ -74,9 +74,9 @@ class EditorialLoader:
             for carpeta in self.datos.carpetas(self.guias_dir):
                 ruta = f"{self.guias_dir}/{carpeta}/guia.yaml"
                 if self.datos.existe(ruta):
-                    guia_data: dict[str, Any] = self.datos.leer(ruta)
+                    guia_data: dict[str, object] = self.datos.leer(ruta)
                     if guia_data.get("content"):
-                        guia_data["content"] = self.html.to_html(guia_data["content"])
+                        guia_data["content"] = self.html.to_html(cast(str, guia_data["content"]))
                     guias_list.append(GuiaModel.model_validate(guia_data))
 
             self._cached_guias = GuiasContainerModel(guias=guias_list)

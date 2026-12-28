@@ -24,7 +24,7 @@ from src.infrastructure.plantillas.ctx_editorial import (
 )
 from src.infrastructure.plantillas.generador import LANDINGS_PLANTILLAS
 from src.infrastructure.plantillas.motor import renderizar, ruta_archivo_publico
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 TITLE_CORTO = "Title corto de prueba | DataMaq"
 DESCRIPCION_CORTA = "Descripción corta de prueba para el snippet de búsqueda."

@@ -3,9 +3,8 @@
 
 from abc import ABC, abstractmethod
 from datetime import datetime
-from typing import Any
 
-from src.domain.leads.entities import Lead
+from src.domain.leads.entities import AvisoPendiente, Lead
 from src.domain.leads.services.retencion import RegistroRetencion
 
 
@@ -16,15 +15,15 @@ class NotificationGateway(ABC):
     """False en canales de medición o integración: que entreguen no significa que el equipo se enteró."""
 
     @abstractmethod
-    async def notify_lead(self, lead_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
         """Notifica un nuevo lead completo de formulario al equipo comercial."""
         raise NotImplementedError
 
-    async def notify_whatsapp_click(self, click_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_whatsapp_click(self, click_data: dict[str, object]) -> dict[str, object]:
         """Notifica un evento de clic en botón o CTA de WhatsApp."""
         return {"status": "skipped", "reason": "unsupported_channel"}
 
-    async def notify_direct_contact(self, contact_data: dict[str, Any]) -> dict[str, Any]:
+    async def notify_direct_contact(self, contact_data: dict[str, object]) -> dict[str, object]:
         """Notifica un evento de clic o copia de email/teléfono de contacto directo."""
         return {"status": "skipped", "reason": "unsupported_channel"}
 
@@ -40,7 +39,7 @@ class LeadRepository(ABC):
     async def enqueue_outbox(
         self,
         lead_id: str,
-        notification_payload: dict[str, Any],
+        notification_payload: dict[str, object],
         channel: str = "telegram",
     ) -> int | None:
         """Encola una notificación en el outbox transaccional."""
@@ -49,7 +48,7 @@ class LeadRepository(ABC):
     async def save_with_outbox(
         self,
         lead: Lead,
-        notification_payload: dict[str, Any],
+        notification_payload: dict[str, object],
         channel: str = "telegram",
         submission_key: str | None = None,
     ) -> int | None:
@@ -84,7 +83,7 @@ class LeadRepository(ABC):
 
     async def get_pending_outbox(
         self, limit: int = 10, max_attempts: int = 5, min_age_s: int = 0
-    ) -> list[dict[str, Any]]:
+    ) -> list[AvisoPendiente]:
         """Recupera notificaciones pendientes de despacho del outbox."""
         return []
 

@@ -3,7 +3,6 @@
 
 from abc import ABC, abstractmethod
 from datetime import datetime, timedelta
-from typing import Any
 
 from src.domain.chat.entities import (
     ContextoChat,
@@ -32,7 +31,7 @@ class ConversacionesGateway(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def guardar_atributos(self, conversacion_id: int, atributos: dict[str, Any]) -> None:
+    async def guardar_atributos(self, conversacion_id: int, atributos: dict[str, object]) -> None:
         raise NotImplementedError
 
     @abstractmethod

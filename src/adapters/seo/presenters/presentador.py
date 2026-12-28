@@ -2,8 +2,8 @@
 
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from datetime import UTC
-from typing import Any
 
+from src.application.content.dtos.datos_dto import Geografia
 from src.application.seo.dtos.seo_dto import PlantillaGeoModel, RobotsModel, SecurityTxtModel
 
 
@@ -44,7 +44,7 @@ def renderizar_plantilla_geo(plantilla: PlantillaGeoModel, slug: str = "", **val
     }
 
 
-def seo_de_plantilla(textos: dict[str, str], *, canonical: str, site_name: str, og_image: str) -> dict[str, Any]:
+def seo_de_plantilla(textos: dict[str, str], *, canonical: str, site_name: str, og_image: str) -> dict[str, object]:
     """Arma el bloque `seo` de una página generada a partir de sus textos de plantilla."""
     return {
         "title": textos["title"],
@@ -57,12 +57,12 @@ def seo_de_plantilla(textos: dict[str, str], *, canonical: str, site_name: str, 
     }
 
 
-def nombre_geo(geografia: dict[str, Any], tipo: str, slug: str) -> str:
+def nombre_geo(geografia: Geografia, tipo: str, slug: str) -> str:
     """Nombre para mostrar de una provincia o municipio (`tipo`: "provincias" o "municipios").
 
     Sale de `nombres` en data/meta/geografia.yaml. Si falta, se arma desde el slug.
     """
-    nombres: dict[str, Any] = geografia.get("nombres", {}).get(tipo, {})
+    nombres = geografia.get("nombres", {}).get(tipo, {})
     nombre = nombres.get(slug)
     return str(nombre) if nombre else slug.replace("-", " ").title()
 

@@ -1,12 +1,15 @@
 """src/adapters/content/presenters/presentador.py"""
 
 # SPDX-License-Identifier: AGPL-3.0-or-later
+
 from typing import Any
 
 from src.application.content.dtos.content_dto import ContenidoModel
 
 
-def present_contenido(contenido: ContenidoModel) -> dict[str, Any]:
+def present_contenido(
+    contenido: ContenidoModel,
+) -> dict[str, Any]:  # any-justified: contexto de Jinja, sale de model_dump()
     """Prepara el modelo de contenido general para su presentación, inyectando CTAs dinámicos."""
     data = contenido.model_dump()
     if "content" in data and "services" in data["content"] and "cards" in data["content"]["services"]:

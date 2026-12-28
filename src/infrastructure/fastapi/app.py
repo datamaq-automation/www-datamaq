@@ -27,7 +27,7 @@ from src.infrastructure.fastapi.middleware import (
 )
 from src.infrastructure.plantillas.motor import leer_pagina_publica
 from src.infrastructure.plantillas.urls_seo import destino_redireccion
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
@@ -112,6 +112,7 @@ async def _pase_loop_chat() -> None:
 @contextlib.asynccontextmanager
 async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
     """Gestiona el inicio y parada ordenada de tareas en segundo plano."""
+    logger.info("[Config] Entorno: %s", config.describir_entorno())
     config.require_public_dir()
     worker_task: asyncio.Task[None] | None = None
     if config.OUTBOX_WORKER_ENABLED:

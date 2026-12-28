@@ -1,4 +1,4 @@
-"""tests/unit/test_god_components.py — Detector Determinístico de Componentes Dios (God Objects).
+"""tests/test_god_components.py — Detector Determinístico de Componentes Dios (God Objects).
 
 Analiza el código fuente en src/ utilizando el Árbol de Sintaxis Abstracta (AST) de Python
 y la librería estándar (cero dependencias externas obligatorias).
@@ -13,9 +13,10 @@ Produce:
   - Salida JSON estructurada (--json) para auditoría automática o consumo por LLMs.
 
 Uso:
-  - Con Pytest:  pytest tests/unit/test_god_components.py -v
-  - Como Script: python3 tests/unit/test_god_components.py [--json] [--top 5]
+  - Con Pytest:  pytest tests/test_god_components.py -v
+  - Como Script: python3 tests/test_god_components.py [--json] [--top 5]
 """
+# SPDX-License-Identifier: AGPL-3.0-or-later
 
 from __future__ import annotations
 
@@ -289,34 +290,18 @@ def test_no_critical_god_files():
     assert not god_files, f"Se detectaron {len(god_files)} archivos Dios: {god_files}"
 
 
-# Componentes consolidados del dominio actual autorizados bajo refactor progresivo
-GOD_CLASSES_ALLOWLIST: set[str] = {
-    "DataService",  # Orquestador central de carga de contenido estático YAML
-}
-
-GOD_FUNCTIONS_ALLOWLIST: set[str] = {
-    "sitemap",  # rastreo_routes.py
-    "get_contenido",  # data_service.py
-    "execute",  # submit_lead.py
-    "notify_lead",  # email/telegram/datamaq_hub gateways
-    "vista_leccion",  # course_routes.py
-    "get_notification_gateway",  # dependencies.py
-    "get_cursos_container",  # lms_loader.py
-}
-
-
 def test_no_critical_god_classes():
-    """Pytest: Verifica que ninguna clase nueva supere el umbral crítico de God Class."""
+    """Pytest: Verifica que ninguna clase supere el umbral crítico de God Class."""
     results = scan_directory()
-    god_classes = [c for c in results["god_components"]["classes"] if c["name"] not in GOD_CLASSES_ALLOWLIST]
-    assert not god_classes, f"Se detectaron {len(god_classes)} clases Dios no autorizadas: {god_classes}"
+    god_classes = results["god_components"]["classes"]
+    assert not god_classes, f"Se detectaron {len(god_classes)} clases Dios: {god_classes}"
 
 
 def test_no_critical_god_functions():
-    """Pytest: Verifica que ninguna función nueva supere el umbral crítico de God Function."""
+    """Pytest: Verifica que ninguna función supere el umbral crítico de God Function."""
     results = scan_directory()
-    god_funcs = [fn for fn in results["god_components"]["functions"] if fn["name"] not in GOD_FUNCTIONS_ALLOWLIST]
-    assert not god_funcs, f"Se detectaron {len(god_funcs)} funciones Dios no autorizadas: {god_funcs}"
+    god_funcs = results["god_components"]["functions"]
+    assert not god_funcs, f"Se detectaron {len(god_funcs)} funciones Dios: {god_funcs}"
 
 
 # ==============================================================================

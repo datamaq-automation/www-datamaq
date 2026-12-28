@@ -19,7 +19,7 @@ from src.application.leads.use_cases.outbox_processor import OutboxNotificationP
 from src.application.leads.use_cases.submit_lead import Diferir, SubmitLeadUseCase
 from src.domain.leads.ports import LeadRepository, NotificationGateway
 from src.infrastructure.persistence.repositories.lead_repository_mysql import LeadRepositorySQL, cerrar_engine
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
@@ -49,53 +49,46 @@ def crear_correo() -> EmailNotificationGateway | None:
     )
 
 
+def _crear_telegram() -> TelegramNotificationGateway | None:
+    if not (config.TELEGRAM_BOT_TOKEN and config.TELEGRAM_CHAT_ID):
+        return None
+    return TelegramNotificationGateway(
+        bot_token=config.TELEGRAM_BOT_TOKEN,
+        chat_id=config.TELEGRAM_CHAT_ID,
+        notification_email=config.NOTIFICATION_EMAIL,
+        logger=logger,
+    )
+
+
+def _crear_medicion() -> GA4MeasurementGateway | None:
+    if config.IS_STAGING or config.NOINDEX_ALL or not (config.GA4_MEASUREMENT_ID and config.GA4_API_SECRET):
+        return None
+    return GA4MeasurementGateway(
+        measurement_id=config.GA4_MEASUREMENT_ID,
+        api_secret=config.GA4_API_SECRET,
+        base_url=config.BASE_URL,
+        logger=logger,
+    )
+
+
+def _crear_hub() -> DatamaqHubGateway | None:
+    if not config.DATAMAQ_HUB_URL:
+        return None
+    return DatamaqHubGateway(hub_url=config.DATAMAQ_HUB_URL, api_key=config.DATAMAQ_HUB_API_KEY, logger=logger)
+
+
 def get_notification_gateway() -> NotificationGateway:
-    active_gateways: list[NotificationGateway] = []
-
-    correo = crear_correo()
-    if correo is not None:
-        active_gateways.append(correo)
-
-    if config.TELEGRAM_BOT_TOKEN and config.TELEGRAM_CHAT_ID:
-        active_gateways.append(
-            TelegramNotificationGateway(
-                bot_token=config.TELEGRAM_BOT_TOKEN,
-                chat_id=config.TELEGRAM_CHAT_ID,
-                notification_email=config.NOTIFICATION_EMAIL,
-                logger=logger,
-            )
-        )
-
-    if config.GA4_MEASUREMENT_ID and config.GA4_API_SECRET and not (config.IS_STAGING or config.NOINDEX_ALL):
-        active_gateways.append(
-            GA4MeasurementGateway(
-                measurement_id=config.GA4_MEASUREMENT_ID,
-                api_secret=config.GA4_API_SECRET,
-                base_url=config.BASE_URL,
-                logger=logger,
-            )
-        )
-
-    if config.DATAMAQ_HUB_URL:
-        active_gateways.append(
-            DatamaqHubGateway(
-                hub_url=config.DATAMAQ_HUB_URL,
-                api_key=config.DATAMAQ_HUB_API_KEY,
-                logger=logger,
-            )
-        )
-
-    if not active_gateways:
+    candidatos = (crear_correo(), _crear_telegram(), _crear_medicion(), _crear_hub())
+    activos: list[NotificationGateway] = [canal for canal in candidatos if canal is not None]
+    if not activos:
         logger.info(
             "[dependencies] Ningún canal de notificación configurado (SMTP/Telegram/GA4/Hub) — "
             "usando ConsoleNotificationGateway para desarrollo local."
         )
         return ConsoleNotificationGateway(logger=logger)
-
-    if len(active_gateways) == 1:
-        return active_gateways[0]
-
-    return CompositeNotificationGateway(active_gateways, logger=logger)
+    if len(activos) == 1:
+        return activos[0]
+    return CompositeNotificationGateway(activos, logger=logger)
 
 
 def crear_submit_lead(

@@ -42,6 +42,8 @@ else
   PYTHON="python3"
 fi
 : "${PYTHONPATH:=.}"; export PYTHONPATH
+# Settings acepta claves de ejemplo solo en development y test.
+export ENVIRONMENT="${ENVIRONMENT:-test}"
 
 # 1️⃣ CSS crítico (solo en modo full)
 if ! $FAST; then
@@ -66,6 +68,10 @@ _time_step "Validar templates" $PYTHON scripts/validate_templates.py
 if ! $FAST; then
   _time_step "Verificar Clean Architecture" $PYTHON scripts/verify_architecture.py
 fi
+# Las baterías de la plantilla de datamaq-automation/spec tardan segundos: van también en --fast.
+_time_step "Baterías de arquitectura" $PYTHON tests/test_architecture.py
+_time_step "Diseño limpio" $PYTHON tests/test_clean_design.py --strict
+_time_step "Componentes Dios" $PYTHON tests/test_god_components.py --strict
 
 # Selección de binarios de venv con fallback al PATH global
 RUFF_BIN="ruff"

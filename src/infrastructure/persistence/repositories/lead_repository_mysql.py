@@ -3,19 +3,19 @@
 
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, cast
 
 from sqlalchemy import bindparam, inspect, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
-from src.domain.leads.entities import Lead
+from src.domain.leads.entities import AvisoPendiente, Lead
 from src.domain.leads.ports import LeadRepository
 from src.domain.leads.services.retencion import RegistroRetencion
 from src.domain.leads.value_objects import DuplicateSubmissionError
 from src.infrastructure.persistence.models.leads import Base
 from src.infrastructure.persistence.repositories.largos import ajustar_a_columnas, clave_que_entra, serializar_aviso
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
 logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
@@ -383,7 +383,7 @@ class LeadRepositorySQL(LeadRepository):
 
     async def get_pending_outbox(
         self, limit: int = 10, max_attempts: int = 5, min_age_s: int = 0
-    ) -> list[dict[str, Any]]:
+    ) -> list[AvisoPendiente]:
         """Recupera registros pendientes del outbox.
 
         Con `min_age_s`, una fila sin intentos solo se devuelve pasada esa antigüedad: antes puede
@@ -399,7 +399,7 @@ class LeadRepositorySQL(LeadRepository):
             parametros: dict[str, Any] = {"limit": limit, "max_attempts": max_attempts, "cutoff": cutoff}
             result = await conn.execute(_SELECT_PENDING_OUTBOX_SQL, parametros)
             rows = result.mappings().all()
-            return [dict(row) for row in rows]
+            return [cast(AvisoPendiente, dict(row)) for row in rows]
 
     async def is_healthy(self) -> bool:
         """Verifica la conectividad y que `leads` tenga todas las columnas que usa el INSERT.

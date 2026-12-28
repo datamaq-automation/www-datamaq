@@ -35,7 +35,7 @@ from src.infrastructure.fastapi import app as modulo_app
 from src.infrastructure.persistence.models.chat import ChatEsperaModel
 from src.infrastructure.persistence.models.leads import Base
 from src.infrastructure.persistence.repositories.esperas_repository import EsperasRepositorySQL
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 pytestmark = pytest.mark.asyncio
 

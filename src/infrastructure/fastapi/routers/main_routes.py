@@ -18,7 +18,7 @@ from src.infrastructure.fastapi.dependencies import (
     respuesta_publica,
 )
 from src.infrastructure.plantillas.motor import renderizar
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 logger = logging.getLogger(config.LOGGER_NAME)
 

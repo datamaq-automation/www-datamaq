@@ -21,7 +21,7 @@ from src.infrastructure.composicion.leads import crear_submit_lead
 from src.infrastructure.composicion.segundo_plano import SegundoPlano, segundo_plano
 from src.infrastructure.persistence.repositories import lead_repository_mysql
 from src.infrastructure.persistence.repositories.lead_repository_mysql import LeadRepositorySQL
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 pytestmark = pytest.mark.asyncio
 

@@ -33,6 +33,11 @@ class RegistrarLeadAsistenteResult:
     mensaje: str
 
 
+def _limpio(valor: str | None) -> str | None:
+    """Sin espacios alrededor. Un dato ausente o vacío queda en None."""
+    return valor.strip() if valor else None
+
+
 class RegistrarLeadAsistenteUseCase:
     """Conecta el cierre del asistente con SubmitLeadUseCase y Chatwoot."""
 
@@ -57,9 +62,9 @@ class RegistrarLeadAsistenteUseCase:
         lead_input = SubmitLeadInput(
             name=datos.nombre.strip(),
             comment=comentario,
-            email=datos.email.strip() if datos.email else None,
-            phone=datos.celular.strip() if datos.celular else None,
-            company=datos.empresa.strip() if datos.empresa else None,
+            email=_limpio(datos.email),
+            phone=_limpio(datos.celular),
+            company=_limpio(datos.empresa),
             geographic_location=conv.slots.zona,
             servicio_interes=conv.slots.servicio,
             page_location=datos.pagina,
@@ -70,25 +75,28 @@ class RegistrarLeadAsistenteUseCase:
         paso = contacto_recibido(conv)
         self._repo.guardar(datos.sesion_id, paso.conversacion, self._ahora())
 
-        if self._chatwoot is not None:
-            self._chatwoot.actualizar_contacto(
-                datos.sesion_id,
-                nombre=datos.nombre.strip(),
-                email=datos.email.strip() if datos.email else "",
-                celular=datos.celular.strip() if datos.celular else "",
-                atributos={
-                    "servicio_interes": conv.slots.servicio or "",
-                    "tarifa": conv.slots.tarifa or "",
-                    "zona": conv.slots.zona or "",
-                },
-            )
-            self._chatwoot.enviar_mensaje(
-                datos.sesion_id,
-                f"[Asistente] Contacto registrado: {datos.nombre.strip()} ({resumen_txt})",
-            )
-
+        self._avisar_a_chatwoot(datos, conv, resumen_txt)
         return RegistrarLeadAsistenteResult(
             registrado=resultado.status in {"queued", "sent", "ok", "accepted", "saved"} or bool(resultado.lead_id),
             estado=paso.conversacion.estado,
             mensaje=f"Lead registrado ({resultado.lead_id})",
+        )
+
+    def _avisar_a_chatwoot(self, datos: RegistrarLeadAsistenteInput, conv: Conversacion, resumen_txt: str) -> None:
+        if self._chatwoot is None:
+            return
+        self._chatwoot.actualizar_contacto(
+            datos.sesion_id,
+            nombre=datos.nombre.strip(),
+            email=_limpio(datos.email) or "",
+            celular=_limpio(datos.celular) or "",
+            atributos={
+                "servicio_interes": conv.slots.servicio or "",
+                "tarifa": conv.slots.tarifa or "",
+                "zona": conv.slots.zona or "",
+            },
+        )
+        self._chatwoot.enviar_mensaje(
+            datos.sesion_id,
+            f"[Asistente] Contacto registrado: {datos.nombre.strip()} ({resumen_txt})",
         )

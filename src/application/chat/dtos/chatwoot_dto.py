@@ -3,7 +3,7 @@
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, cast
+from typing import cast
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -22,10 +22,10 @@ class ConversacionDTO(_Base):
 
     id: int
     status: str | None = None
-    custom_attributes: dict[str, Any] = Field(default_factory=dict[str, Any])
-    updated_at: Any = None
+    custom_attributes: dict[str, object] = Field(default_factory=dict[str, object])
+    updated_at: object = None
     """Segundos. Sin tipo a propósito: otro formato no puede volver ilegible el mensaje."""
-    created_at: Any = None
+    created_at: object = None
 
 
 class EventoChatwootDTO(_Base):
@@ -34,8 +34,8 @@ class EventoChatwootDTO(_Base):
     message_type: str | None = None
     content: str | None = None
     content_type: str | None = None
-    content_attributes: dict[str, Any] = Field(default_factory=dict[str, Any])
-    attachments: list[Any] | None = None
+    content_attributes: dict[str, object] = Field(default_factory=dict[str, object])
+    attachments: list[object] | None = None
     """Archivos del mensaje (`Message#webhook_data` de Chatwoot v4.21.0); solo importa si hay alguno."""
     private: bool | None = False
     sender: RemitenteDTO | None = None
@@ -49,7 +49,7 @@ class EntradaChat:
     conversacion_id: int
     mensaje_id: str
     texto: str
-    atributos: dict[str, Any]
+    atributos: dict[str, object]
     desde_seleccion: bool
     con_adjunto: bool = False
     modificada: datetime | None = None
@@ -57,20 +57,20 @@ class EntradaChat:
     creada: datetime | None = None
 
 
-def _fecha(segundos: Any) -> datetime | None:
+def _fecha(segundos: object) -> datetime | None:
     try:
-        return datetime.fromtimestamp(segundos, UTC)
+        return datetime.fromtimestamp(cast(float, segundos), UTC)
     except (TypeError, ValueError, OverflowError, OSError):
         return None
 
 
-def _valor_elegido(content_attributes: dict[str, Any]) -> str:
+def _valor_elegido(content_attributes: dict[str, object]) -> str:
     """La opción que eligió el visitante: `submitted_values` trae un objeto o una lista de objetos."""
-    elegido: Any = content_attributes.get("submitted_values")
+    elegido: object = content_attributes.get("submitted_values")
     if isinstance(elegido, list) and elegido:
-        elegido = cast("list[Any]", elegido)[0]
+        elegido = cast("list[object]", elegido)[0]
     if isinstance(elegido, dict):
-        datos = cast("dict[str, Any]", elegido)
+        datos = cast("dict[str, object]", elegido)
         return str(datos.get("value") or datos.get("title") or "")
     return ""
 

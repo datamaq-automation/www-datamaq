@@ -27,7 +27,7 @@ from src.infrastructure.persistence.repositories.asistente_repository import (
     SqliteConversacionesRepository,
     SqliteEstadoChatwootRepository,
 )
-from src.infrastructure.settings import config
+from src.infrastructure.settings.config import config
 
 
 def _construir_chatwoot(
