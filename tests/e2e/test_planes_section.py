@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.motor import obtener_entorno
 
@@ -40,12 +40,13 @@ async def test_pricing_endpoint_redirects_301_to_home():
 def test_planes_template_renders_tiers():
     """Verifica que el componente de planes renderice correctamente el catálogo de planes.yaml."""
     template = obtener_entorno().get_template("partials/components/planes.html")
-    planes = DataService().get_planes()
+    planes = crear_data_service().get_planes()
     data: dict[str, Any] = {
         "eyebrow": "Servicios",
         "title": "Servicios de Ingeniería",
         "subtitle": "Subtítulo",
         "plans": planes,
+        "note": None,
     }
     modulo: Any = template.module
     html = str(modulo.planes(data, WHATSAPP_PHONE, show_header=True))

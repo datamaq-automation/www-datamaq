@@ -16,8 +16,8 @@ import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
 from src.adapters.seo.presenters.presentador import renderizar_plantilla_geo
-from src.application.content.use_cases.data_service import DataService
 from src.application.seo.dtos.seo_dto import PlantillaGeoModel
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 
 MARCA = "DataMaq"
@@ -140,7 +140,7 @@ NOMBRES_MUNICIPIOS = {
 
 def _casos() -> list[tuple[str, dict[str, str]]]:
     """(ruta, textos esperados) para todas las páginas generadas del sitio."""
-    service = DataService()
+    service = crear_data_service()
     casos: list[tuple[str, dict[str, str]]] = []
     localidades: dict[str, Any] = service.get_geografia()["localidades"]
     for prov_slug, municipios in localidades.items():
@@ -194,7 +194,7 @@ def test_renderizar_plantilla_completa_los_cuatro_campos() -> None:
 
 
 def test_plantillas_geo_cargan_desde_data() -> None:
-    plantillas = DataService().get_plantillas_geo()
+    plantillas = crear_data_service().get_plantillas_geo()
     for tipo in ("provincia", "municipio", "localidad", "industria"):
         plantilla: PlantillaGeoModel = getattr(plantillas, tipo)
         assert "{marca}" in plantilla.title
@@ -220,7 +220,7 @@ def test_localidad_y_municipio(localidad: str, municipio: str, esperado: str) ->
 
 
 def test_todos_los_municipios_tienen_nombre_en_data() -> None:
-    geografia = DataService().get_geografia()
+    geografia = crear_data_service().get_geografia()
     municipios = {m for prov in geografia["localidades"].values() for m in prov}
     assert municipios <= set(geografia["nombres"]["municipios"])
 
@@ -235,7 +235,7 @@ def test_industria_en_archivo_propio() -> None:
         industria: dict[str, Any] = yaml.safe_load(f)
     assert "industria" not in geo
     assert set(industria) == {"industria"}
-    assert DataService().get_plantillas_geo().industria.title == industria["industria"]["title"]
+    assert crear_data_service().get_plantillas_geo().industria.title == industria["industria"]["title"]
 
 
 def test_renderizar_plantilla_geo_con_sobreescrituras_slug() -> None:

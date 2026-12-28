@@ -15,7 +15,7 @@ from src.adapters.seo.presenters.presentador import (
 from src.application.content.dtos.content_dto import ContenidoModel
 from src.application.content.use_cases.data_service import DataService
 from src.application.seo.dtos.seo_dto import LandingContentModel, PlantillasGeoModel
-from src.infrastructure.plantillas.ctx_sitio import canonica_ruta
+from src.infrastructure.plantillas.ctx_sitio import PARTES_DE_INDEX, canonica_ruta
 
 CAMPANIA_FOCO = "electronica-industrial-grafica-papelera"
 
@@ -43,6 +43,7 @@ def contexto_industria(
         og_image=presented["seo"]["og_image"],
     )
     context: dict[str, Any] = {
+        **PARTES_DE_INDEX,
         "brand": brand_data,
         "content": content_data,
         "servicios": content_data["services"]["cards"],
@@ -97,6 +98,7 @@ def contexto_provincia(
         og_image=presented["seo"]["og_image"],
     )
     return "index.html", {
+        **PARTES_DE_INDEX,
         "brand": brand_data,
         "content": presented["content"],
         "seo": seo,
@@ -145,6 +147,7 @@ def contexto_municipio(
         og_image=presented["seo"]["og_image"],
     )
     return "index.html", {
+        **PARTES_DE_INDEX,
         "brand": brand_data,
         "content": presented["content"],
         "seo": seo,

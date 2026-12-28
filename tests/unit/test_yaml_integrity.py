@@ -2,7 +2,7 @@
 
 import os
 
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 
 
 def test_yaml_files_integrity():
@@ -13,7 +13,7 @@ def test_yaml_files_integrity():
     """
     base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     data_dir = os.path.join(base_dir, "data")
-    service = DataService(data_dir=data_dir)
+    service = crear_data_service(data_dir=data_dir)
 
     # 1. Validar Contenido general
     contenido = service.get_contenido()

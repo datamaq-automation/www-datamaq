@@ -79,11 +79,11 @@
 {% endblock %}
 
 {% block dock %}
-{{ dock_macro.dock() }}
+{{ dock_macro.dock([{'href': '/', 'icon_name': 'house-door-fill', 'label': 'Inicio'}, {'href': '/guias', 'icon_name': 'journal-bookmark-fill', 'label': 'Guías'}, {'href': '/cursos', 'icon_name': 'journal-bookmark-fill', 'label': 'Cursos'}, {'href': '/contact', 'icon_name': 'telephone-forward-fill', 'label': 'Contacto'}]) }}
 {% endblock %}
 
 {% block footer %}
-{{ footer_macro.footer(brand=brand, footer=footer) }}
+{{ footer_macro.footer(brand, content.legal.text, footer, content.cookie_banner) }}
 {% endblock %}
 
 {% block cookie_banner %}

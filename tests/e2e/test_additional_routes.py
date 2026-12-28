@@ -7,8 +7,8 @@ import pytest
 from httpx import ASGITransport, AsyncClient  # type: ignore
 
 from src.application.content.dtos.content_dto import ContenidoModel
-from src.application.content.use_cases.data_service import DataService
 from src.domain.leads.ports import LeadRepository, NotificationGateway
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_contenido, get_lead_repository, get_notification_gateway
 from src.infrastructure.plantillas.ctx_editorial import contexto_listado_casos
@@ -260,7 +260,7 @@ async def test_industria_plastica_page_rendered():
 @pytest.mark.asyncio  # type: ignore
 async def test_casos_list_rendered(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     contenido = await override_get_contenido()
-    plantilla, ctx = contexto_listado_casos(contenido, DataService(data_dir=config.DATA_DIR))
+    plantilla, ctx = contexto_listado_casos(contenido, crear_data_service(data_dir=config.DATA_DIR))
     destino = ruta_archivo_publico("/casos", public_dir=tmp_path)
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(renderizar(plantilla, ctx), encoding="utf-8")

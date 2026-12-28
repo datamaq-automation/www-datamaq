@@ -51,7 +51,7 @@
             {% elif 'cookie_banner' in partial_name %}
                 {{ cookie_banner_macro.cookie_banner(content.cookie_banner) }}
             {% elif 'dock' in partial_name %}
-                {{ dock_macro.dock(content.navbar.links) }}
+                {{ dock_macro.dock([{'href': '/', 'icon_name': 'house-door-fill', 'label': 'Inicio'}, {'href': '/contact', 'icon_name': 'telephone-forward-fill', 'label': 'Contacto'}]) }}
             {% elif 'faq_item' in partial_name %}
                 {% set faq_sample = content.faq.questions[0] if content.faq.questions else {'question': 'Ejemplo de pregunta', 'answer': 'Respuesta de ejemplo'} %}
                 {{ faq_item_macro.faq_item(faq_sample.question, faq_sample.answer, true) }}

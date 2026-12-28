@@ -10,8 +10,8 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient, Response
 
-from src.application.content.use_cases.data_service import DataService
 from src.domain.chat.entities import LINEAS
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.generador import generar_sitio_publico
 from src.infrastructure.settings import config
@@ -89,7 +89,7 @@ async def test_en_modo_chat_los_textos_junto_a_los_botones_no_dicen_por_whatsapp
 ) -> None:
     _configurar(monkeypatch, tmp_path, False)
     paginas = [f.read_text(encoding="utf-8") for f in tmp_path.rglob("*.html")]
-    canal = DataService(data_dir=str(config.DATA_DIR)).get_canal_contacto()
+    canal = crear_data_service(config.DATA_DIR).get_canal_contacto()
     for cambio in canal["paginas"]:
         # Si el texto de origen cambia, el reemplazo deja de aplicarse sin avisar.
         assert not any(cambio["buscar"] in html for html in paginas), cambio["buscar"]
@@ -99,7 +99,7 @@ async def test_en_modo_chat_los_textos_junto_a_los_botones_no_dicen_por_whatsapp
 
 
 def test_el_mapa_de_lineas_usa_valores_del_bot() -> None:
-    mapa = DataService(data_dir=str(config.DATA_DIR)).get_canal_contacto()["lineas_por_pagina"]
+    mapa = crear_data_service(config.DATA_DIR).get_canal_contacto()["lineas_por_pagina"]
     assert set(mapa.values()) <= {o.valor for o in LINEAS}
 
 

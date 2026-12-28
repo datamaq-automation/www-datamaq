@@ -1,10 +1,7 @@
 """src/application/content/use_cases/data_service.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import os
 from typing import Any
-
-import yaml
 
 from src.application.content.dtos.content_dto import (
     ContenidoModel,
@@ -16,6 +13,7 @@ from src.application.content.dtos.content_dto import (
 from src.application.content.use_cases.editorial_loader import EditorialLoader
 from src.application.lms.use_cases.lms_loader import LmsLoader
 from src.application.seo.use_cases.seo_loader import SeoLoader
+from src.domain.content.ports import DatosGateway, HtmlGateway
 
 
 class DataService(SeoLoader, LmsLoader, EditorialLoader):
@@ -23,27 +21,26 @@ class DataService(SeoLoader, LmsLoader, EditorialLoader):
 
     def get_canal_contacto(self) -> dict[str, Any]:
         """Textos y mapa de líneas para los botones de contacto (data/config/canal_contacto.yaml)."""
-        with open(os.path.join(self.data_dir, "config", "canal_contacto.yaml"), encoding="utf-8") as f:
-            return yaml.safe_load(f) or {}
+        return self.datos.leer("config/canal_contacto.yaml")
 
-    def __init__(self, data_dir: str | None = None) -> None:
-        SeoLoader.__init__(self, data_dir)
-        LmsLoader.__init__(self, data_dir)
-        EditorialLoader.__init__(self, data_dir)
+    def __init__(self, datos: DatosGateway, html: HtmlGateway) -> None:
+        SeoLoader.__init__(self, datos)
+        LmsLoader.__init__(self, datos, html)
+        EditorialLoader.__init__(self, datos, html)
 
         # Deducir rutas según la arquitectura física por Bounded Contexts
-        self.brand_path = os.path.join(self.data_dir, "config", "brand.yaml")
-        self.footer_path = os.path.join(self.data_dir, "config", "footer.yaml")
+        self.brand_path = "config/brand.yaml"
+        self.footer_path = "config/footer.yaml"
 
-        self.home_sections_path = os.path.join(self.data_dir, "content", "home_sections.yaml")
-        self.legal_path = os.path.join(self.data_dir, "content", "legal.yaml")
-        self.planes_path = os.path.join(self.data_dir, "content", "planes.yaml")
-        self.landings_path = os.path.join(self.data_dir, "content", "landings.yaml")
+        self.home_sections_path = "content/home_sections.yaml"
+        self.legal_path = "content/legal.yaml"
+        self.planes_path = "content/planes.yaml"
+        self.landings_path = "content/landings.yaml"
 
-        self.seo_path = os.path.join(self.data_dir, "seo", "seo.yaml")
+        self.seo_path = "seo/seo.yaml"
 
-        self.geography_path = os.path.join(self.data_dir, "meta", "geografia.yaml")
-        self.industry_path = os.path.join(self.data_dir, "meta", "industrias.yaml")
+        self.geography_path = "meta/geografia.yaml"
+        self.industry_path = "meta/industrias.yaml"
 
         self._cached_contenido: ContenidoModel | None = None
         self._cached_geografia: dict[str, Any] | None = None
@@ -54,20 +51,15 @@ class DataService(SeoLoader, LmsLoader, EditorialLoader):
     def get_contenido(self) -> ContenidoModel:
         if self._cached_contenido is None:
             # Leer los archivos separados del CMS
-            with open(self.brand_path, encoding="utf-8") as f:
-                brand_data: dict[str, Any] = yaml.safe_load(f) or {}
+            brand_data: dict[str, Any] = self.datos.leer(self.brand_path)
 
-            with open(self.home_sections_path, encoding="utf-8") as f:
-                home_sections_data: dict[str, Any] = yaml.safe_load(f) or {}
+            home_sections_data: dict[str, Any] = self.datos.leer(self.home_sections_path)
 
-            with open(self.legal_path, encoding="utf-8") as f:
-                legal_data: dict[str, Any] = yaml.safe_load(f) or {}
+            legal_data: dict[str, Any] = self.datos.leer(self.legal_path)
 
-            with open(self.seo_path, encoding="utf-8") as f:
-                seo_data: dict[str, Any] = yaml.safe_load(f) or {}
+            seo_data: dict[str, Any] = self.datos.leer(self.seo_path)
 
-            with open(self.footer_path, encoding="utf-8") as f:
-                footer_data: dict[str, Any] = yaml.safe_load(f) or {}
+            footer_data: dict[str, Any] = self.datos.leer(self.footer_path)
 
             # Reconstruir el diccionario compatible con ContenidoModel
             raw_data: dict[str, Any] = {
@@ -150,35 +142,30 @@ class DataService(SeoLoader, LmsLoader, EditorialLoader):
 
     def get_lugares_lejanos(self) -> list[str]:
         """Lugares donde el bot avisa que no hay trabajo en campo (data/asistente/zonas.yaml)."""
-        with open(os.path.join(self.data_dir, "asistente", "zonas.yaml"), encoding="utf-8") as f:
-            return list(yaml.safe_load(f)["fuera"])
+        zonas: dict[str, Any] = self.datos.leer("asistente/zonas.yaml")
+        return list(zonas["fuera"])
 
     def get_geografia(self) -> dict[str, Any]:
         if self._cached_geografia is None:
-            with open(self.geography_path, encoding="utf-8") as f:
-                loaded: dict[str, Any] = yaml.safe_load(f) or {}
-                self._cached_geografia = loaded
+            self._cached_geografia = self.datos.leer(self.geography_path)
         return self._cached_geografia or {}
 
     def get_industrias(self) -> IndustriaModel:
         if self._cached_industrias is None:
-            with open(self.industry_path, encoding="utf-8") as f:
-                raw_data: dict[str, Any] = yaml.safe_load(f) or {}
+            raw_data: dict[str, Any] = self.datos.leer(self.industry_path)
             self._cached_industrias = IndustriaModel(**raw_data)
         return self._cached_industrias
 
     def get_planes(self) -> list[TelemetryPlanModel]:
         if self._cached_planes is None:
-            with open(self.planes_path, encoding="utf-8") as f:
-                raw_data: dict[str, Any] = yaml.safe_load(f) or {}
+            raw_data: dict[str, Any] = self.datos.leer(self.planes_path)
             self._cached_planes = [TelemetryPlanModel.model_validate(plan) for plan in raw_data.get("planes", [])]
         return self._cached_planes
 
     def get_landing_campaigns(self) -> LandingCampaignsContainerModel:
         if self._cached_landings is None:
-            if os.path.exists(self.landings_path):
-                with open(self.landings_path, encoding="utf-8") as f:
-                    raw_data: dict[str, Any] = yaml.safe_load(f) or {}
+            if self.datos.existe(self.landings_path):
+                raw_data: dict[str, Any] = self.datos.leer(self.landings_path)
                 self._cached_landings = LandingCampaignsContainerModel.model_validate(raw_data)
             else:
                 raise FileNotFoundError(f"No se encontró el archivo de landings en {self.landings_path}")
