@@ -70,9 +70,9 @@ class DatamaqHubGateway(NotificationGateway):
                     return {"status": "sent", "channel": "datamaq_hub", "status_code": response.status_code}
                 else:
                     self._logger.error(
-                        "[DatamaqHubGateway] Datamaq Hub rechazó el lead con status=%s: %s",
+                        # Sin el cuerpo: una respuesta de validación puede repetir los datos de la consulta.
+                        "[DatamaqHubGateway] Datamaq Hub rechazó el lead con status=%s",
                         response.status_code,
-                        response.text,
                     )
                     return {"status": "failed", "channel": "datamaq_hub", "status_code": response.status_code}
             except Exception as e:

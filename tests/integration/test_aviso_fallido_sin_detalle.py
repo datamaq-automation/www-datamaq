@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import logging
+import smtplib
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, cast
@@ -12,6 +13,8 @@ from unittest.mock import patch
 import httpx
 import pytest
 
+from src.adapters.leads.gateways.datamaq_hub_gateway import DatamaqHubGateway
+from src.adapters.leads.gateways.email_notification_gateway import EmailNotificationGateway
 from src.adapters.leads.gateways.ga4_measurement_gateway import GA4MeasurementGateway
 from src.adapters.leads.gateways.telegram_notification_gateway import TelegramNotificationGateway
 from src.application.leads.use_cases.outbox_processor import OutboxNotificationProcessor
@@ -90,4 +93,43 @@ async def test_la_medicion_registra_solo_el_tipo_de_error(caplog: pytest.LogCapt
     with patch.object(httpx.AsyncClient, "post", side_effect=falla):
         resultado = await getattr(medicion, metodo)({"name": "Prueba", "cookie_consent": "accepted"})
     assert resultado["error"] == "ConnectError"
+    assert CLAVE not in caplog.text
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("camino", ["envio", "reintento"])
+async def test_si_tambien_falla_la_base_el_traceback_no_arrastra_la_del_aviso(
+    caplog: pytest.LogCaptureFixture, camino: str
+) -> None:
+    repo = LeadRepositorySQL()
+    if camino == "reintento":
+        await _enviar(repo)
+    base_caida = patch.object(repo, "mark_outbox_failed", side_effect=RuntimeError("base caída"))
+    with base_caida, pytest.raises(RuntimeError) as falla:
+        if camino == "envio":
+            await _enviar(repo)
+        else:
+            await OutboxNotificationProcessor(repo, _telegram()).process_pending()
+    logging.getLogger("prueba").error("falla", exc_info=falla.value)
+    assert "base caída" in caplog.text
+    assert CLAVE not in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_el_correo_registra_solo_el_tipo_de_error(caplog: pytest.LogCaptureFixture) -> None:
+    correo = EmailNotificationGateway("smtp.prueba", 465, "u", "c", "equipo@planta.com.ar")
+    falla = smtplib.SMTPAuthenticationError(535, CLAVE.encode())
+    with patch.object(correo, "_send_email", side_effect=falla), pytest.raises(smtplib.SMTPAuthenticationError):
+        await correo.notify_lead({"name": "Prueba"})
+    assert "Error al enviar email: SMTPAuthenticationError" in caplog.text
+    assert CLAVE not in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_un_rechazo_del_hub_no_registra_la_respuesta(caplog: pytest.LogCaptureFixture) -> None:
+    rechazo = httpx.Response(422, text=f"entrada: {CLAVE}")
+    with patch.object(httpx.AsyncClient, "post", return_value=rechazo):
+        resultado = await DatamaqHubGateway("https://hub.prueba").notify_lead({"name": "Prueba"})
+    assert resultado["status"] == "failed"
+    assert "status=422" in caplog.text
     assert CLAVE not in caplog.text
