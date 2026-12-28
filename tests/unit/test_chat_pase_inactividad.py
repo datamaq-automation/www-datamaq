@@ -29,6 +29,7 @@ from src.application.chat.use_cases.medir_contencion import medir_contencion
 from src.application.chat.use_cases.pasar_por_inactividad import MARCA_DE_PASE, PLAZO_DE_TOMA, PasarPorInactividad
 from src.domain.chat.entities import Espera
 from src.domain.chat.ports import EsperasRepository
+from src.domain.leads.value_objects import LeadSubmissionResult
 from src.infrastructure.composicion import chat as composicion
 from src.infrastructure.fastapi import app as modulo_app
 from src.infrastructure.persistence.models.chat import ChatEsperaModel
@@ -133,6 +134,10 @@ class Escena:
         self.crm = Chatwoot(self.reloj)
         self.correo = Correo()
         self.esperas = esperas
+        self.leads = AsyncMock()
+        self.registros = ["success"]
+        """Cómo termina cada registro; después, la clave ya está: repetido."""
+        self.leads.execute.side_effect = self._registrar
         self._numero = 100
         self.pedidos: list[asyncio.Task[None]] = []
         self.pasarela = ChatwootGateway(
@@ -145,6 +150,9 @@ class Escena:
         )
         self.robot, self.pase = self.proceso()
 
+    async def _registrar(self, _: object) -> LeadSubmissionResult:
+        return LeadSubmissionResult(self.registros.pop(0) if self.registros else "duplicate", "lead_1")
+
     def ahora(self) -> datetime:
         return self.reloj[0]
 
@@ -155,11 +163,14 @@ class Escena:
         atender = AtenderMensaje(
             ResponderPorReglas(),
             self.pasarela,
-            AsyncMock(),
+            self.leads,
             self.ahora,
             esperar,
-            lambda numero: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).sin_contacto(numero))),
+            lambda numero, datos: self.pedidos.append(
+                asyncio.create_task(AvisarPase(avisos).sin_contacto(numero, datos))
+            ),
             lambda numero: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).reapertura(numero))),
+            lambda numero, datos: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).completa(numero, datos))),
             cuenta="1",
         )
         falla = AtenderFalla(self.pasarela, avisos, self.ahora)
@@ -228,7 +239,8 @@ async def test_a_los_diez_minutos_pasa_con_una_nota_y_un_solo_correo(
     assert escena.correo.enviados == [
         (
             "[Chat] Conversación 12: quedó a medias, contestá vos",
-            "El visitante no contestó en 10 minutos. La conversación 12 quedó abierta en la bandeja.",
+            "El visitante no contestó en 10 minutos. La conversación 12 quedó abierta en la bandeja.\n\n"
+            "Lo que dejó el visitante:\n- Consulta: Hola, no enfría la cámara de Ana Pérez",
         )
     ]
     assert "Ana" not in caplog.text
@@ -522,11 +534,90 @@ async def test_a_la_segunda_que_no_se_entiende_el_contacto_pasa_y_avisa(escena: 
     assert [asunto for asunto, _ in escena.correo.enviados] == ["[Chat] Conversación 12: sin contacto, contestá vos"]
 
 
-async def test_con_contacto_no_se_agrega_un_segundo_correo(escena: Escena) -> None:
-    for texto in ("hola", "11 5555 1234", "quiero una persona"):
+RECORRIDO = ("hola", "11 5555 1234", "Banco de capacitores", "Pilar", "Ana Inventada", "Planta Inventada")
+
+
+async def test_al_terminar_sale_un_solo_correo_con_todos_los_datos(
+    escena: Escena, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO)
+    for texto in RECORRIDO:
         await escena.escribe(texto)
-    assert escena.crm.estado == "open"
+    assert escena.pedidos == [], "todavía falta contestar"
+    assert await escena.escribe("Nos cobran reactiva") == "derivado"
+    # Chatwoot repite el último aviso, todavía con el estado viejo.
+    escena.crm.estado = "pending"
+    escena._numero -= 1
+    assert (await escena.escribe("Nos cobran reactiva")).startswith("ignorado")
+    escena.robot, escena.pase = escena.proceso()
+    escena.crm.estado = "pending"
+    escena._numero -= 1
+    assert await escena.escribe("Nos cobran reactiva") == "duplicado", "tampoco después de un reinicio"
+    escena.crm.estado = "open"
+    await escena.pasan(30)
+    await asyncio.gather(*escena.pedidos)
+    assert escena.correo.enviados == [
+        (
+            "[Chat] Conversación 12: consulta completa, contestá vos",
+            "El robot terminó. La conversación 12 quedó abierta en la bandeja.\n\nLo que dejó el visitante:\n"
+            "- Consulta: Nos cobran reactiva\n- Contacto: 11 5555 1234\n- Servicio: Banco de capacitores\n"
+            "- Localidad: Pilar\n- Nombre: Ana Inventada\n- Empresa: Planta Inventada",
+        )
+    ]
+    assert not [dato for dato in ("Inventada", "5555", "reactiva") if dato in caplog.text]
+
+
+async def test_si_pide_una_persona_con_contacto_sale_uno_con_lo_que_dejo(escena: Escena) -> None:
+    for texto in (*RECORRIDO[:4], "quiero una persona"):
+        await escena.escribe(texto)
+    await asyncio.gather(*escena.pedidos)
+    [(asunto, cuerpo)] = escena.correo.enviados
+    assert "consulta completa" in asunto
+    assert "- Localidad: Pilar" in cuerpo
+
+
+async def test_si_deja_el_contacto_y_pide_una_persona_junto_alcanza_el_aviso_de_consulta(escena: Escena) -> None:
+    await escena.escribe("hola")
+    assert await escena.escribe("ana@example.com, quiero hablar con una persona") == "derivado"
     assert escena.pedidos == []
+
+
+@pytest.mark.parametrize("estado", ["retry_required", "duplicate"], ids=["base_caida", "tomada_por_repetida"])
+async def test_si_ese_registro_no_quedo_como_nuevo_sale_el_correo_con_los_datos(escena: Escena, estado: str) -> None:
+    escena.registros = [estado]
+    await escena.escribe("hola")
+    assert await escena.escribe("ana@example.com, quiero hablar con una persona") == "derivado"
+    await asyncio.gather(*escena.pedidos)
+    [(asunto, cuerpo)] = escena.correo.enviados
+    assert "consulta completa" in asunto
+    assert "- Contacto: ana@example.com" in cuerpo
+
+
+async def test_si_recien_se_registra_al_terminar_alcanza_el_aviso_de_consulta(escena: Escena) -> None:
+    """La base falló al dejar el contacto y volvió: el aviso de consulta nueva sale al final, con todo."""
+    escena.registros = ["retry_required", "success"]
+    for texto in (*RECORRIDO, "Nos cobran reactiva"):
+        await escena.escribe(texto)
+    assert (escena.crm.estado, escena.pedidos) == ("open", [])
+
+
+async def test_si_abandona_los_datos_van_en_el_correo_de_a_medias(escena: Escena) -> None:
+    for texto in RECORRIDO[:4]:
+        await escena.escribe(texto)
+    await escena.pasan(11)
+    [(asunto, cuerpo)] = escena.correo.enviados
+    assert "quedó a medias" in asunto
+    assert "- Servicio: Banco de capacitores\n- Localidad: Pilar" in cuerpo
+    assert escena.pedidos == []
+
+
+async def test_sin_contacto_el_correo_lleva_lo_que_conto(escena: Escena) -> None:
+    for texto in ("Hola, no enfría la cámara", "quiero una persona"):
+        await escena.escribe(texto)
+    await asyncio.gather(*escena.pedidos)
+    [(asunto, cuerpo)] = escena.correo.enviados
+    assert "sin contacto" in asunto
+    assert cuerpo.endswith("Lo que dejó el visitante:\n- Consulta: Hola, no enfría la cámara")
 
 
 @pytest.mark.parametrize("contacto", ["11 5555 1234", ""])
@@ -550,9 +641,13 @@ async def test_si_vuelve_a_escribir_despues_del_cierre_sale_un_correo_por_reaper
         assert escena.correo.enviados == [reapertura] * veces
 
 
-async def test_si_ese_correo_falla_la_conversacion_pasa_igual(escena: Escena, caplog: pytest.LogCaptureFixture) -> None:
+@pytest.mark.parametrize("contacto", ["11 5555 1234", ""])
+async def test_si_ese_correo_falla_la_conversacion_pasa_igual(
+    escena: Escena, caplog: pytest.LogCaptureFixture, contacto: str
+) -> None:
     escena.correo.caido = True
-    await escena.escribe("hola")
+    for texto in filter(None, ("hola", contacto)):
+        await escena.escribe(texto)
     assert await escena.escribe("quiero una persona") == "derivado"
     await asyncio.gather(*escena.pedidos)
     assert escena.crm.estado == "open"
