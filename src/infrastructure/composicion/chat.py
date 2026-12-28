@@ -15,10 +15,16 @@ from src.adapters.chat.gateways.chatwoot_gateway import ChatwootGateway
 from src.adapters.chat.gateways.comprobacion import POR_COMPROBAR, ComprobacionChatwoot
 from src.adapters.chat.gateways.conocimiento_faq import ConocimientoFaq
 from src.adapters.chat.gateways.responder_con_preguntas import ResponderConPreguntas
+from src.adapters.chat.gateways.responder_con_whatsapp import (
+    ResponderConWhatsapp,
+    mensaje_con_whatsapp,
+    pide_whatsapp,
+)
 from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas, contacto_sin_robot
 from src.application.chat.use_cases.atender_falla import AtenderFalla
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.chat.use_cases.avisar_pase import AvisarPase
+from src.application.chat.use_cases.dar_whatsapp_tras_cierre import DarWhatsappTrasCierre
 from src.application.chat.use_cases.esperar_respuesta import EsperarRespuesta
 from src.application.chat.use_cases.pasar_por_inactividad import PasarPorInactividad
 from src.application.chat.use_cases.registrar_sin_chat import RegistrarSinChat
@@ -41,12 +47,13 @@ logger = setup_logger(config.LOGGER_NAME, debug=config.DEBUG)
 
 
 def crear_responder() -> ResponderGateway:
-    """Flujo guiado, con las preguntas frecuentes de data/asistente/."""
+    """Flujo guiado, con las preguntas frecuentes de data/asistente/. Cierra con el correo; el WhatsApp, si lo piden."""
     carpeta = Path(config.DATA_DIR) / "asistente"
     conocimiento = ConocimientoFaq(cargar_faq(carpeta / "faq.yaml"), cargar_textos(carpeta / "texts.yaml"))
     datos = DataService(data_dir=str(config.DATA_DIR))
     cobertura = Cobertura(tuple(datos.get_lugares_atendidos()), tuple(datos.get_lugares_lejanos()))
-    return ResponderConPreguntas(ResponderPorReglas(config.WHATSAPP_PHONE), conocimiento, cobertura)
+    guiado = ResponderPorReglas(datos.get_contenido().brand.contactEmail)
+    return ResponderConWhatsapp(ResponderConPreguntas(guiado, conocimiento, cobertura), config.WHATSAPP_PHONE)
 
 
 def _ahora() -> datetime:
@@ -86,7 +93,10 @@ def obtener_controlador_chat() -> ChatwootWebhookController | None:
         cuenta=config.CHATWOOT_ACCOUNT_ID,
     )
     falla = AtenderFalla(conversaciones, correo, ahora=_ahora)
-    return ChatwootWebhookController(config.CHATWOOT_WEBHOOK_SECRET, atender, falla, logger, esperar=esperar)
+    tras_cierre = DarWhatsappTrasCierre(conversaciones, pide_whatsapp, mensaje_con_whatsapp(config.WHATSAPP_PHONE))
+    return ChatwootWebhookController(
+        config.CHATWOOT_WEBHOOK_SECRET, atender, falla, logger, esperar=esperar, tras_cierre=tras_cierre
+    )
 
 
 def crear_pase_por_inactividad() -> Callable[[], Awaitable[None]] | None:

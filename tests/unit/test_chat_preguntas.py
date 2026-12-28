@@ -12,7 +12,6 @@ import httpx
 import pytest
 
 from src.adapters.chat.gateways.chatwoot_gateway import ChatwootGateway
-from src.adapters.chat.gateways.responder_por_reglas import ResponderPorReglas
 from src.application.chat.dtos.chatwoot_dto import EntradaChat
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
 from src.application.chat.use_cases.medir_contencion import medir_contencion
@@ -241,11 +240,11 @@ def test_empezar_por_una_opcion_o_pidiendo_una_persona() -> None:
     assert BOT.responder(EstadoChat(), "Quiero hablar con una persona", SALUDADO).derivar
 
 
-def test_el_cierre_pasa_el_whatsapp() -> None:
-    respuesta = ResponderPorReglas("541156297160").responder(
-        DATOS.con(paso=Paso.DESCRIPCION), "No arranca la guillotina", ContextoChat()
-    )
-    assert "+54 11 5629-7160: https://wa.me/541156297160" in respuesta.mensajes[-1].texto
+def test_el_cierre_ofrece_el_correo_y_no_el_whatsapp() -> None:
+    respuesta = _decir(DATOS.con(paso=Paso.DESCRIPCION), "No arranca la guillotina")
+    assert respuesta.derivar
+    assert respuesta.mensajes[-1].texto.endswith("También podés escribirnos por correo a info@datamaq.com.ar.")
+    assert "whatsapp" not in respuesta.mensajes[-1].texto.lower()
 
 
 @pytest.mark.parametrize("lugar", ["Tandil", "Es en Tandil, Buenos Aires", "cordoba capital"])
