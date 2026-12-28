@@ -3,7 +3,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, computed_field, model_validator
 
 
 class InstructorSocialLinksModel(BaseModel):
@@ -39,6 +39,12 @@ class LessonModel(BaseModel):
     content: str | None = None
     content_file: str | None = None
 
+    @computed_field
+    @property
+    def disponible(self) -> bool:
+        """Falso si todavía no se escribió: se anuncia en el temario, sin enlace ni página."""
+        return bool(self.content or self.video_url)
+
 
 class QuestionModel(BaseModel):
     id: str
@@ -56,6 +62,7 @@ class QuizModel(BaseModel):
     title: str = Field(..., min_length=1)
     duration: str
     questions: list[QuestionModel]
+    disponible: bool = True
 
 
 class CourseChapterModel(BaseModel):

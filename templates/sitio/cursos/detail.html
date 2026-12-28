@@ -46,13 +46,8 @@
                         <img src="{{ curso.og_image }}" alt="{{ curso.title }}" class="c-curso-detalle-card__img" decoding="async" fetchpriority="high"
                              width="{{ curso.og_image_width or 1200 }}" height="{{ curso.og_image_height or 630 }}">
                         <div class="c-curso-detalle-card__content">
-                            {% set first_section = curso.sections | first %}
-                            {% if first_section and first_section.chapters %}
-                                {% set first_chapter = first_section.chapters | first %}
-                                {% if first_chapter and first_chapter['items'] %}
-                                    {% set first_lesson = first_chapter['items'] | first %}
-                                    <a href="{{ url_for('vista_leccion', curso_slug=curso.slug, leccion_slug=first_lesson.slug) }}" class="c-curso-detalle-card__btn">Comenzar Curso</a>
-                                {% endif %}
+                            {% if primera_leccion %}
+                                <a href="{{ url_for('vista_leccion', curso_slug=curso.slug, leccion_slug=primera_leccion) }}" class="c-curso-detalle-card__btn">Comenzar Curso</a>
                             {% endif %}
                         </div>
                     </div>
@@ -102,7 +97,7 @@
                                             <ul class="c-curriculum-lecciones">
                                                 {% for item in chapter['items'] %}
                                                     <li class="c-curriculum-leccion-item">
-                                                        <a href="{{ url_for('vista_leccion', curso_slug=curso.slug, leccion_slug=item.slug) }}" class="c-curriculum-leccion-link">
+                                                        <{% if item.disponible %}a href="{{ url_for('vista_leccion', curso_slug=curso.slug, leccion_slug=item.slug) }}"{% else %}div{% endif %} class="c-curriculum-leccion-link">
                                                             <span class="c-curriculum-leccion-title">
                                                                 {% if item.type == 'quiz' %}
                                                                     {{ icon_macro.bootstrap_icon('question-circle-fill') }}
@@ -113,8 +108,8 @@
                                                                 {% endif %}
                                                                 {{ item.title }}
                                                             </span>
-                                                            <span class="c-curriculum-leccion-duration">{{ item.duration }}</span>
-                                                        </a>
+                                                            <span class="c-curriculum-leccion-duration">{{ item.duration if item.disponible else 'Próximamente' }}</span>
+                                                        </{{ 'a' if item.disponible else 'div' }}>
                                                     </li>
                                                 {% endfor %}
                                             </ul>

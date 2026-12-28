@@ -61,6 +61,7 @@
                             </summary>
                             <ul class="c-lesson-sidebar-lessons">
                                 {% for item in chapter['items'] %}
+                                    {% if item.disponible %}
                                     <li class="c-lesson-sidebar-lesson-item {% if item.slug == leccion.slug %}is-active{% endif %}" data-lesson-id="{{ item.id }}">
                                         <a href="{{ url_for('vista_leccion', curso_slug=curso.slug, leccion_slug=item.slug) }}" class="c-lesson-sidebar-lesson-link">
                                             <span class="c-lesson-sidebar-lesson-status">
@@ -70,6 +71,11 @@
                                             <span class="c-lesson-sidebar-lesson-title-text">{{ item.title }}</span>
                                         </a>
                                     </li>
+                                    {% else %}
+                                    <li class="c-lesson-sidebar-lesson-link">
+                                        <span class="c-lesson-sidebar-lesson-title-text">{{ item.title }} · Próximamente</span>
+                                    </li>
+                                    {% endif %}
                                 {% endfor %}
                             </ul>
                         </details>

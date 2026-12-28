@@ -71,10 +71,6 @@ class LmsLoader:
                                                                     item["content"] = self.markdown_parser.to_html(
                                                                         raw_markdown, titulos_desde=2
                                                                     )
-                                                            else:
-                                                                item["content"] = (
-                                                                    f"<p class='error'>Error: No se encontró el archivo de contenido en {file_path}</p>"
-                                                                )
 
                                 # Delegar la hidratación/resolución del instructor al mapper
                                 course_model = to_course_model(curso_data, instructores)
