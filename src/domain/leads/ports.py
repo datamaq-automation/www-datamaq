@@ -3,18 +3,9 @@
 
 from abc import ABC, abstractmethod
 from datetime import datetime
-from typing import TypedDict
 
-from src.domain.leads.entities import Lead
+from src.domain.leads.entities import AvisoPendiente, Lead
 from src.domain.leads.services.retencion import RegistroRetencion
-
-
-class AvisoPendiente(TypedDict):
-    """Un aviso guardado en el outbox que todavía no salió."""
-
-    id: int
-    lead_id: str
-    payload: str
 
 
 class NotificationGateway(ABC):

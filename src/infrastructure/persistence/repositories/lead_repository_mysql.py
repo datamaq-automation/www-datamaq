@@ -9,8 +9,8 @@ from sqlalchemy import bindparam, inspect, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
-from src.domain.leads.entities import Lead
-from src.domain.leads.ports import AvisoPendiente, LeadRepository
+from src.domain.leads.entities import AvisoPendiente, Lead
+from src.domain.leads.ports import LeadRepository
 from src.domain.leads.services.retencion import RegistroRetencion
 from src.domain.leads.value_objects import DuplicateSubmissionError
 from src.infrastructure.persistence.models.leads import Base

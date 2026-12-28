@@ -98,3 +98,11 @@ class Lead:
             preferred_contact_channel=preferred_contact_channel,
             **datos,
         )
+
+
+class AvisoPendiente(TypedDict):
+    """Un aviso guardado en el outbox que todavía no salió."""
+
+    id: int
+    lead_id: str
+    payload: str
