@@ -93,7 +93,7 @@ class AvisosEnMemoria(AvisosGateway):
     async def avisar_inactividad(self, conversacion_id: int, minutos: int) -> None:
         raise AssertionError("no es una falla")
 
-    async def avisar_pedido(self, conversacion_id: int) -> None:
+    async def avisar_sin_contacto(self, conversacion_id: int) -> None:
         raise AssertionError("no es una falla")
 
     async def avisar_reapertura(self, conversacion_id: int) -> None:

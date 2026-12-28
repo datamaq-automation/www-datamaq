@@ -157,7 +157,7 @@ class Escena:
             AsyncMock(),
             self.ahora,
             EsperarRespuesta(self.esperas, self.ahora, MINUTOS),
-            lambda numero: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).pedido(numero))),
+            lambda numero: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).sin_contacto(numero))),
             lambda numero: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).reapertura(numero))),
         )
         falla = AtenderFalla(self.pasarela, avisos, self.ahora)
@@ -443,11 +443,19 @@ async def test_si_pide_una_persona_sin_dejar_contacto_sale_un_correo(escena: Esc
     assert escena.crm.estado == "open"
     assert escena.correo.enviados == [
         (
-            "[Chat] Conversación 12: pide hablar con una persona",
-            "El visitante pidió hablar con una persona y no dejó contacto. "
-            "La conversación 12 quedó abierta en la bandeja.",
+            "[Chat] Conversación 12: sin contacto, contestá vos",
+            "El visitante no dejó contacto. La conversación 12 quedó abierta en la bandeja.",
         )
     ]
+
+
+async def test_a_la_segunda_que_no_se_entiende_el_contacto_pasa_y_avisa(escena: Escena) -> None:
+    await escena.escribe("hola")
+    assert await escena.escribe("después te paso") == "saludado"
+    assert await escena.escribe("5555 123") == "derivado"
+    await asyncio.gather(*escena.pedidos)
+    assert escena.crm.estado == "open"
+    assert [asunto for asunto, _ in escena.correo.enviados] == ["[Chat] Conversación 12: sin contacto, contestá vos"]
 
 
 async def test_con_contacto_no_se_agrega_un_segundo_correo(escena: Escena) -> None:

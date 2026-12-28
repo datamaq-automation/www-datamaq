@@ -32,7 +32,7 @@ _FALTABA = {
 def nota_de_pase(estado: EstadoChat, minutos: int) -> str:
     """Nota privada: la ve el equipo, nunca el visitante."""
     datos = (
-        ("Consulta", estado.descripcion),
+        ("Consulta", estado.consulta),
         ("Contacto", estado.contacto),
         ("Servicio", titulo_de_linea(estado.linea) if estado.linea else ""),
         ("Localidad", estado.localidad),

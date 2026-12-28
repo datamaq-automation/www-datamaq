@@ -39,15 +39,28 @@ _SALUDO = re.compile(
     r"^(?:[\s,.!¡¿?]*(?:hola|buen[oa]?s?|d[ií]as?|tardes|noches|qu[eé] tal|c[oó]mo (?:est[aá]s?|est[aá]n|and[aá]s?|va)))+[\s,.!?]*",
     re.IGNORECASE,
 )
-_EMAIL_EN_TEXTO = re.compile(r"[^@\s<>(),;:]+@[^@\s<>(),;:]+\.[a-z]{2,}", re.IGNORECASE)
+_EMAIL_EN_TEXTO = re.compile(r"\w[^@\s<>(),;:\"«»“”*\[\]/\\]*@[^@\s<>(),;:\"«»“”*\[\]/\\]+\.[a-z]{2,}", re.IGNORECASE)
+_CASILLA_PROPIA = "@datamaq.com.ar"
 _CUIT = re.compile(r"\b\d{2}-?\d{8}-?\d\b")
 _TELEFONO_EN_TEXTO = re.compile(r"\+?\(?\d[\d\s().-]{7,}\d")
 _CONSULTA_MINIMA = 12
 _PEDIDO_CORTO = 60
 
 
+def _email_en(texto: str) -> str:
+    """Sin la casilla de DataMaq, que se nombra al preguntar por ella, salvo que sea todo el mensaje."""
+    encontrados: list[str] = _EMAIL_EN_TEXTO.findall(texto)
+    propios = "" if _EMAIL.match(texto.strip()) else _CASILLA_PROPIA
+    return next((e for e in encontrados if not propios or not e.lower().endswith(propios)), "")
+
+
+def _con_telefono(texto: str) -> bool:
+    return len(re.sub(r"\D", "", texto)) >= 8
+
+
 def es_contacto(texto: str) -> bool:
-    return bool(_EMAIL.match(texto)) or len(re.sub(r"\D", "", texto)) >= 8
+    """También si el email viene dentro de una frase: «mi mail es ana@example.com»."""
+    return bool(_EMAIL.match(texto) or _email_en(texto)) or _con_telefono(texto)
 
 
 def _elegida(texto: str, opciones: tuple[Opcion, ...]) -> Opcion | None:
@@ -64,9 +77,9 @@ def _consulta_en(texto: str) -> str:
 
 def contacto_en(texto: str) -> str:
     """El email o el teléfono con característica que venga dentro de un mensaje. Vacío si no hay."""
-    email = _EMAIL_EN_TEXTO.search(texto)
+    email = _email_en(texto)
     if email:
-        return email[0]
+        return email
     for posible in _TELEFONO_EN_TEXTO.finditer(texto):
         numero = posible[0].strip()
         if 10 <= len(re.sub(r"\D", "", numero)) <= 13 and not _CUIT.fullmatch(numero):
@@ -158,8 +171,25 @@ def _solicitud(estado: EstadoChat) -> SolicitudLead:
         contacto=estado.contacto,
         linea=titulo_de_linea(estado.linea) if estado.linea else "",
         localidad=estado.localidad,
-        descripcion=estado.descripcion or "Consulta por chat",
+        descripcion=estado.consulta or "Consulta por chat",
     )
+
+
+def _con_lo_conocido(estado: EstadoChat, contexto: ContextoChat) -> EstadoChat:
+    """Suma el servicio y la localidad que trae la página."""
+    conocida = contexto.linea_conocida if any(o.valor == contexto.linea_conocida for o in LINEAS) else ""
+    return estado.con(linea=estado.linea or conocida, localidad=estado.localidad or contexto.localidad_conocida)
+
+
+def _al_volver(estado: EstadoChat, texto: str, contexto: ContextoChat) -> EstadoChat:
+    """Volvió a escribir sin haber dejado contacto: si ahora lo deja, se registra con lo que cuenta."""
+    contacto = "" if estado.contacto else contacto_sin_robot(texto)
+    if not contacto or _ROTULA_OTRO_NUMERO.search(texto[: texto.find(contacto)]):
+        return estado
+    con_dato = estado.con(contacto=contacto)
+    if texto != contacto:
+        con_dato = con_dato.con(aclaracion=_sumar(estado.aclaracion, texto))
+    return _con_lo_conocido(con_dato, contexto)
 
 
 class ResponderPorReglas(ResponderGateway):
@@ -170,22 +200,24 @@ class ResponderPorReglas(ResponderGateway):
 
     def responder(self, estado: EstadoChat, entrada: str, contexto: ContextoChat) -> Respuesta:
         texto = entrada.strip()
-        if contexto.con_adjunto:
-            return self._con_archivo(estado, texto, contexto)
-        return self._por_texto(estado, texto, contexto)
+        responder = self._con_archivo if contexto.con_adjunto else self._por_texto
+        respuesta = responder(estado, texto, contexto)
+        if respuesta.estado.paso is estado.paso:
+            return respuesta
+        return replace(respuesta, estado=respuesta.estado.con(ilegible=""))
 
     def _con_archivo(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
         """Se acusa recibo siempre; sin texto, además se pide lo que falta, para que no quede sin respuesta."""
         if estado.paso is Paso.DESCRIPCION and len(texto) < 5:
             respuesta = self._derivar(estado.con(descripcion=_SOLO_ARCHIVO), "¡Gracias! Ya tengo todo.")
         elif estado.paso is Paso.LISTO:
-            respuesta = self._derivar(estado, "Te paso con una persona del equipo.")
+            respuesta = self._derivar(_al_volver(estado, texto, contexto), "Te paso con una persona del equipo.")
         elif texto or estado.paso is Paso.INICIO:
             respuesta = self._por_texto(estado, texto, contexto)
         elif estado.paso is Paso.LINEA:
-            respuesta = Respuesta(estado, (_pregunta_linea(),))
+            respuesta = Respuesta(estado.con(ilegible=""), (_pregunta_linea(),))
         else:
-            respuesta = Respuesta(estado, (MensajeBot(_PREGUNTAS[estado.paso]),))
+            respuesta = Respuesta(estado.con(ilegible=""), (MensajeBot(_PREGUNTAS[estado.paso]),))
         # Al empezar, primero el saludo.
         mensajes = list(respuesta.mensajes)
         mensajes.insert(1 if saluda_ahora(estado, contexto) else 0, _ACUSE_ARCHIVO)
@@ -195,18 +227,18 @@ class ResponderPorReglas(ResponderGateway):
         if estado.paso is Paso.INICIO:
             return self._inicio(estado, texto, contexto)
         if estado.paso is Paso.CONTACTO and es_contacto(texto):
-            return self._contacto(estado, texto, contexto)
+            return self._con_contacto(estado, texto, contexto)
         if estado.paso is Paso.LINEA:
             return self._linea(estado, texto, contexto)
         if PIDE_PERSONA.search(texto):
             return self._derivar(estado, "Te paso con una persona del equipo.")
         if estado.paso is Paso.CONTACTO:
-            return Respuesta(estado, (MensajeBot(_CONTACTO_ILEGIBLE),))
+            return self._repreguntar(estado, MensajeBot(_CONTACTO_ILEGIBLE))
         if estado.paso is Paso.DESCRIPCION:
             return self._descripcion(estado, texto)
         if estado.paso is Paso.LISTO:
             # Volvió a escribir después del cierre: el robot no tiene más preguntas y callarse la dejaría sin atender.
-            return self._derivar(estado, "Te paso con una persona del equipo.")
+            return self._derivar(_al_volver(estado, texto, contexto), "Te paso con una persona del equipo.")
         return self._ficha(estado, texto)
 
     def _inicio(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
@@ -248,14 +280,22 @@ class ResponderPorReglas(ResponderGateway):
             (MensajeBot("Contanos en pocas palabras qué necesitás resolver."),),
         )
 
+    def _con_contacto(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
+        """De una frase con un email se guarda el email, y la frase va a la consulta. Un teléfono queda con su frase:
+        recortarla podría cambiarlo."""
+        email = _email_en(texto)
+        resto = texto.replace(email, "", 1).strip(" .,;:")
+        if not email or not resto:
+            return self._contacto(estado, email or texto, contexto)
+        estado = estado.con(aclaracion=_sumar(estado.aclaracion, texto))
+        if PIDE_PERSONA.search(resto):
+            conocido = _con_lo_conocido(estado.con(contacto=email), contexto)
+            return self._derivar(conocido, "Te paso con una persona del equipo.")
+        return self._contacto(estado, email, contexto)
+
     def _contacto(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
         """Con el contacto ya se registra el lead: quien cierre el chat después no se pierde."""
-        conocida = contexto.linea_conocida if any(o.valor == contexto.linea_conocida for o in LINEAS) else ""
-        nuevo = estado.con(
-            contacto=texto,
-            linea=estado.linea or conocida,
-            localidad=estado.localidad or contexto.localidad_conocida,
-        )
+        nuevo = _con_lo_conocido(estado.con(contacto=texto), contexto)
         if not nuevo.linea:
             return Respuesta(nuevo.con(paso=Paso.LINEA), (_pregunta_linea("¡Gracias! "),), lead=_solicitud(nuevo))
         siguiente = self._despues_de_linea(nuevo, "¡Gracias!")
@@ -268,8 +308,8 @@ class ResponderPorReglas(ResponderGateway):
 
     def _descripcion(self, estado: EstadoChat, texto: str) -> Respuesta:
         if len(texto) < 5:
-            return Respuesta(
-                estado, (MensajeBot("Escribí una breve descripción del problema, así el técnico llega preparado."),)
+            return self._repreguntar(
+                estado, MensajeBot("Escribí una breve descripción del problema, así el técnico llega preparado.")
             )
         completa = _sumar(estado.descripcion, texto)
         return self._derivar(estado.con(descripcion=completa), "¡Gracias! Ya tengo todo.")
@@ -279,7 +319,10 @@ class ResponderPorReglas(ResponderGateway):
             return self._derivar(estado, "Te paso con una persona del equipo.")
         opcion = _elegida(texto, LINEAS)
         if opcion is None:
-            return Respuesta(estado, (_pregunta_linea("No te entendí. "),))
+            if _consulta_en(texto):
+                # En vez de elegir, contó el problema: es la consulta, y de ahí sale la prioridad.
+                estado = estado.con(aclaracion=_sumar(estado.aclaracion, texto))
+            return self._repreguntar(estado, _pregunta_linea("No te entendí. "))
         localidad = estado.localidad or contexto.localidad_conocida
         return self._despues_de_linea(estado.con(linea=opcion.valor, localidad=localidad), "Perfecto.")
 
@@ -287,8 +330,14 @@ class ResponderPorReglas(ResponderGateway):
         self, estado: EstadoChat, texto: str, campo: str, siguiente: Paso, pregunta: str, minimo: int
     ) -> Respuesta:
         if len(texto) < minimo:
-            return Respuesta(estado, (MensajeBot("Necesito un dato un poco más completo. ¿Me lo repetís?"),))
+            return self._repreguntar(estado, MensajeBot("Necesito un dato un poco más completo. ¿Me lo repetís?"))
         return Respuesta(estado.con(paso=siguiente, **{campo: texto}), (MensajeBot(pregunta),))
+
+    def _repreguntar(self, estado: EstadoChat, mensaje: MensajeBot) -> Respuesta:
+        """Una sola vez por dato: a la segunda respuesta que no se entiende, sigue una persona."""
+        if estado.ilegible:
+            return self._derivar(estado, "Te paso con una persona del equipo.")
+        return Respuesta(estado.con(ilegible="si"), (mensaje,))
 
     def _derivar(self, estado: EstadoChat, apertura: str) -> Respuesta:
         cierre = f"{apertura} Un técnico de DataMaq te responde {PLAZO_DE_RESPUESTA}."
