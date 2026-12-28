@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from abc import ABC, abstractmethod
+from collections.abc import Collection, Sequence
 from datetime import datetime
 
 from src.domain.leads.entities import AvisoPendiente, ConsultaParaCrm, EstadoCrm, Lead, VinculoCrm
@@ -13,6 +14,8 @@ class NotificationGateway(ABC):
 
     es_alerta_al_equipo: bool = True
     """False en canales de medición o integración: que entreguen no significa que el equipo se enteró."""
+    nombre: str = ""
+    """Identifica al canal para reintentar solo ese. Vacío: no se reintenta por separado."""
 
     @abstractmethod
     async def notify_lead(self, lead_data: dict[str, object]) -> dict[str, object]:
@@ -26,6 +29,10 @@ class NotificationGateway(ABC):
     async def notify_direct_contact(self, contact_data: dict[str, object]) -> dict[str, object]:
         """Notifica un evento de clic o copia de email/teléfono de contacto directo."""
         return {"status": "skipped", "reason": "unsupported_channel"}
+
+    async def avisar_al_equipo(self, asunto: str, cuerpo: str, salvo: Collection[str] = ()) -> bool:
+        """Manda un texto interno que no es una consulta, menos por los canales de `salvo`. False si no salió."""
+        return False
 
 
 class LeadRepository(ABC):
@@ -81,14 +88,20 @@ class LeadRepository(ABC):
         """Marca una notificación del outbox como enviada exitosamente."""
         pass
 
-    async def mark_outbox_failed(self, outbox_id: int, error_message: str, max_attempts: int = 5) -> None:
-        """Registra un fallo de despacho e incrementa el contador de intentos."""
+    async def mark_outbox_failed(
+        self,
+        outbox_id: int,
+        error_message: str,
+        max_attempts: int = 5,
+        payload: dict[str, object] | None = None,
+    ) -> None:
+        """Registra un fallo de despacho e incrementa el contador de intentos. `payload` reemplaza al guardado."""
         pass
 
     async def get_pending_outbox(
-        self, limit: int = 10, max_attempts: int = 5, min_age_s: int = 0
+        self, limit: int = 10, max_attempts: int = 5, min_age_s: int = 0, esperas_min: Sequence[int] = ()
     ) -> list[AvisoPendiente]:
-        """Recupera notificaciones pendientes de despacho del outbox."""
+        """Recupera notificaciones pendientes. `esperas_min`: minutos desde el último intento, según cuántos hubo."""
         return []
 
     async def is_healthy(self) -> bool:

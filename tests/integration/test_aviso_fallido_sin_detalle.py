@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import httpx
 import pytest
+from sqlalchemy import text
 
 from src.adapters.leads.gateways.datamaq_hub_gateway import DatamaqHubGateway
 from src.adapters.leads.gateways.email_notification_gateway import EmailNotificationGateway
@@ -49,6 +50,11 @@ async def _enviar(repo: LeadRepositorySQL) -> list[str]:
     return (await SubmitLeadUseCase(repo, _telegram()).execute(entrada)).errors
 
 
+async def _paso_un_minuto(repo: LeadRepositorySQL) -> None:
+    async with repo._engine.begin() as conn:  # type: ignore[reportPrivateUsage]
+        await conn.execute(text("UPDATE lead_notifications_outbox SET last_attempt_at = datetime('now', '-1 minutes')"))
+
+
 async def _fila(repo: LeadRepositorySQL) -> dict[str, Any]:
     (fila,) = await repo.get_pending_outbox()
     return cast(dict[str, Any], fila)
@@ -70,6 +76,7 @@ async def test_el_reintento_guarda_solo_el_tipo_de_error(caplog: pytest.LogCaptu
     repo = LeadRepositorySQL()
     await _enviar(repo)
     caplog.clear()
+    await _paso_un_minuto(repo)
     resultado = await OutboxNotificationProcessor(repo, _telegram()).process_pending()
     assert resultado["failed"] == 1
     fila = await _fila(repo)
@@ -104,6 +111,7 @@ async def test_si_tambien_falla_la_base_el_traceback_no_arrastra_la_del_aviso(
     repo = LeadRepositorySQL()
     if camino == "reintento":
         await _enviar(repo)
+        await _paso_un_minuto(repo)
     base_caida = patch.object(repo, "mark_outbox_failed", side_effect=RuntimeError("base caída"))
     with base_caida, pytest.raises(RuntimeError) as falla:
         if camino == "envio":

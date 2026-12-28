@@ -4,6 +4,7 @@
 import asyncio
 import logging
 import smtplib
+from collections.abc import Collection
 from email.message import EmailMessage
 
 from src.domain.leads.ports import NotificationGateway
@@ -110,6 +111,8 @@ def _construir_mensaje_lead(
 class EmailNotificationGateway(NotificationGateway):
     """Envía notificaciones de nuevos leads por email usando SMTP."""
 
+    nombre = "correo"
+
     def __init__(
         self,
         host: str,
@@ -150,6 +153,10 @@ class EmailNotificationGateway(NotificationGateway):
         msg["To"] = self._to_email
         msg.set_content(cuerpo)
         await asyncio.get_running_loop().run_in_executor(None, self._send_email, msg)
+
+    async def avisar_al_equipo(self, asunto: str, cuerpo: str, salvo: Collection[str] = ()) -> bool:
+        await self.enviar_texto(asunto, cuerpo)
+        return True
 
     async def notify_whatsapp_click(self, click_data: dict[str, object]) -> dict[str, object]:
         """Los clics en WhatsApp no generan envío de correo electrónico."""

@@ -10,6 +10,7 @@ from typing import Any
 
 from src.domain.leads.entities import Lead
 from src.domain.leads.ports import LeadRepository, NotificationGateway
+from src.domain.leads.services.avisos import con_pendientes, faltantes
 from src.domain.leads.value_objects import ContactInfo, DuplicateSubmissionError, LeadSubmissionResult
 
 logger = logging.getLogger(__name__)
@@ -282,10 +283,8 @@ class SubmitLeadUseCase:
             result = await self._notification_gateway.notify_lead(payload)
             if result and result.get("status") in {"sent", "completed"}:
                 notifications.append(str(result.get("channel", "telegram")))
-                if outbox_id is not None:
-                    await self._repository.mark_outbox_sent(outbox_id)
-            elif outbox_id is not None:
-                await self._repository.mark_outbox_failed(outbox_id, "gateway_dispatch_incomplete")
+            if outbox_id is not None:
+                await self._anotar_envio(outbox_id, payload, result)
         except Exception as exc:  # noqa: BLE001
             # Solo el tipo: el mensaje de la excepción puede traer datos del pedido.
             tipo = type(exc).__name__
@@ -294,6 +293,16 @@ class SubmitLeadUseCase:
         if tipo and outbox_id is not None:
             await self._repository.mark_outbox_failed(outbox_id, tipo)
         return notifications, errors
+
+    async def _anotar_envio(self, outbox_id: int, payload: dict[str, object], resultado: dict[str, object]) -> None:
+        """Lo que no salió queda pendiente, solo por los canales que faltan."""
+        if faltan := faltantes(resultado):
+            motivo = f"falta: {', '.join(faltan)}"
+            await self._repository.mark_outbox_failed(outbox_id, motivo, payload=con_pendientes(payload, faltan))
+        elif resultado.get("status") in {"sent", "completed"}:
+            await self._repository.mark_outbox_sent(outbox_id)
+        else:
+            await self._repository.mark_outbox_failed(outbox_id, "gateway_dispatch_incomplete")
 
     async def completar(self, input: SubmitLeadInput) -> None:
         """Completa el lead ya registrado con la misma clave de envío (el chat junta datos de a poco)."""

@@ -3,6 +3,7 @@
 
 import html
 import logging
+from collections.abc import Collection
 
 import httpx
 
@@ -66,6 +67,8 @@ def _origen(data: dict[str, object]) -> str:
 
 class TelegramNotificationGateway(NotificationGateway):
     """Envía notificaciones de nuevos leads y clics de WhatsApp mediante el Bot API de Telegram."""
+
+    nombre = "telegram"
 
     def __init__(
         self, bot_token: str, chat_id: str, notification_email: str = "", logger: logging.Logger | None = None
@@ -135,6 +138,10 @@ class TelegramNotificationGateway(NotificationGateway):
         if whatsapp:
             lineas.append(f'📲 <b>Contacto rápido:</b> <a href="https://wa.me/{whatsapp}">Abrir Chat WhatsApp</a>')
         return await self._send_telegram_message("\n".join(lineas))
+
+    async def avisar_al_equipo(self, asunto: str, cuerpo: str, salvo: Collection[str] = ()) -> bool:
+        await self._send_telegram_message(f"⚠️ <b>{html.escape(asunto)}</b>\n{html.escape(cuerpo)}")
+        return True
 
     async def notify_whatsapp_click(self, click_data: dict[str, object]) -> dict[str, object]:
         """Formatea y envía una alerta de clic en el CTA de WhatsApp con el origen real."""

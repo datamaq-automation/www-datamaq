@@ -1,0 +1,11 @@
+# Avisos de consultas
+
+Cada consulta avisa al equipo por correo y Telegram. El aviso queda guardado en `lead_notifications_outbox` hasta que sale por todos los canales configurados.
+
+- **Reintentos:** solo por el canal que falló, a los 1, 2, 5, 15, 30 y 60 minutos del intento anterior, y después cada hora hasta las 24 horas.
+- **Medición (GA4) y hub:** se intentan una sola vez, con el primer envío.
+- **Alarma:** si a los 53 minutos un canal sigue sin salir, llega un aviso por el que funciona, con el número de consulta y sin datos de la persona. Se repite una vez, al abandonar.
+- **Si no funciona ningún canal,** la alarma queda solo en el registro, como error.
+- **Qué falta:** `error_message` dice, por ejemplo, `falta: telegram`.
+
+Los plazos están en `src/domain/leads/services/avisos.py`.

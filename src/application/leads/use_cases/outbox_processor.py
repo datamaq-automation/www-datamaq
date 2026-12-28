@@ -5,6 +5,14 @@ import json
 import logging
 
 from src.domain.leads.ports import LeadRepository, NotificationGateway
+from src.domain.leads.services.avisos import (
+    ESPERAS_MIN,
+    con_pendientes,
+    faltantes,
+    pendientes,
+    texto_de_alarma,
+    toca_alarma,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +40,7 @@ class OutboxNotificationProcessor:
     ) -> dict[str, int]:
         """Recupera registros pendientes y reintenta el despacho con auditoría."""
         pending_records = await self._repository.get_pending_outbox(
-            limit=limit, max_attempts=max_attempts, min_age_s=min_age_s
+            limit=limit, max_attempts=max_attempts, min_age_s=min_age_s, esperas_min=ESPERAS_MIN
         )
         sent_count = 0
         failed_count = 0
@@ -42,14 +50,28 @@ class OutboxNotificationProcessor:
             lead_id: str = record.get("lead_id", "unknown")
             raw_payload: str = record.get("payload", "{}")
             tipo = ""
+            intento = record["attempts"] + 1
+            faltan: list[str] = []
 
             try:
                 payload: dict[str, object] = json.loads(raw_payload) if isinstance(raw_payload, str) else raw_payload
+                faltan = pendientes(payload) or []
                 result = await self._notification_gateway.notify_lead(payload)
+                faltan = faltantes(result)
 
-                if result and result.get("status") in {"sent", "completed"}:
+                if faltan:
+                    motivo = f"falta: {', '.join(faltan)}"
+                    await self._repository.mark_outbox_failed(
+                        outbox_id, motivo, max_attempts=max_attempts, payload=con_pendientes(payload, faltan)
+                    )
+                    failed_count += 1
+                    logger.warning(
+                        "[OutboxProcessor] Despacho incompleto: outbox_id=%s lead_id=%s %s", outbox_id, lead_id, motivo
+                    )
+                elif result and result.get("status") in {"sent", "completed"}:
                     await self._repository.mark_outbox_sent(outbox_id)
                     sent_count += 1
+                    intento = 0
                     logger.info(
                         "[OutboxProcessor] Notificación enviada con éxito: outbox_id=%s lead_id=%s", outbox_id, lead_id
                     )
@@ -75,9 +97,19 @@ class OutboxNotificationProcessor:
             if tipo:
                 failed_count += 1
                 await self._repository.mark_outbox_failed(outbox_id, tipo, max_attempts=max_attempts)
+            if toca_alarma(intento, max_attempts):
+                await self._dar_la_alarma(lead_id, faltan, ultimo=intento >= max_attempts)
 
         return {
             "processed": len(pending_records),
             "sent": sent_count,
             "failed": failed_count,
         }
+
+    async def _dar_la_alarma(self, lead_id: str, faltan: list[str], *, ultimo: bool) -> None:
+        """Avisa por un canal que funcione. Sin ninguno, queda en el registro."""
+        if faltan:
+            asunto, cuerpo = texto_de_alarma(lead_id, faltan, ultimo=ultimo)
+            if await self._notification_gateway.avisar_al_equipo(asunto, cuerpo, salvo=faltan):
+                return
+        logger.error("[OutboxProcessor] El aviso de lead_id=%s no salió y no hay otro canal para avisarlo", lead_id)

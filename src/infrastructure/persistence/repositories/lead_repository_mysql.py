@@ -1,6 +1,7 @@
 """src/infrastructure/persistence/repositories/lead_repository_mysql.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+from collections.abc import Sequence
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
@@ -64,23 +65,44 @@ _MARK_OUTBOX_SENT_SQL = text("""
     WHERE id = :id
 """)
 
+# `status` va antes que `attempts`: MySQL asigna en orden y, al revés, contaría un intento de más.
 _MARK_OUTBOX_FAILED_SQL = text("""
     UPDATE lead_notifications_outbox
-    SET attempts = attempts + 1,
+    SET status = CASE WHEN attempts + 1 >= :max_attempts THEN 'failed' ELSE 'pending' END,
+        attempts = attempts + 1,
         last_attempt_at = CURRENT_TIMESTAMP,
         error_message = :error_message,
-        status = CASE WHEN attempts + 1 >= :max_attempts THEN 'failed' ELSE 'pending' END
+        payload = COALESCE(:payload, payload)
     WHERE id = :id
 """)
 
-_SELECT_PENDING_OUTBOX_SQL = text("""
+_SELECT_PENDING_OUTBOX_SQL = """
     SELECT id, lead_id, channel, payload, status, attempts, error_message, last_attempt_at, sent_at, created_at
     FROM lead_notifications_outbox
     WHERE status = 'pending' AND attempts < :max_attempts
       AND (attempts > 0 OR :cutoff IS NULL OR created_at <= :cutoff)
-    ORDER BY created_at ASC
+      {esperas}
+    ORDER BY attempts, created_at
     LIMIT :limit
-""")
+"""
+
+
+def _filtro_de_esperas(esperas_min: Sequence[int], ahora: datetime) -> tuple[str, dict[str, str]]:
+    """Condición SQL y sus parámetros: la fila con N intentos espera el valor N; pasado el último, ese se repite."""
+    if not esperas_min:
+        return "", {}
+    ultimo = len(esperas_min)
+    casos = [
+        f"(attempts {'>=' if n == ultimo else '='} {n} AND last_attempt_at <= :espera_{n})"
+        for n in range(1, ultimo + 1)
+    ]
+    cortes = {f"espera_{n}": _hora_sql(ahora - timedelta(minutes=m)) for n, m in enumerate(esperas_min, start=1)}
+    return f"AND (attempts = 0 OR last_attempt_at IS NULL OR {' OR '.join(casos)})", cortes
+
+
+def _hora_sql(hora: datetime) -> str:
+    return hora.strftime("%Y-%m-%d %H:%M:%S")
+
 
 # Debe quedar por debajo del wait_timeout de MySQL (300 s en producción).
 MYSQL_POOL_RECYCLE_S = 240
@@ -382,17 +404,28 @@ class LeadRepositorySQL(LeadRepository):
             await conn.execute(_MARK_OUTBOX_SENT_SQL, {"id": outbox_id})
         logger.debug("[LeadRepositorySQL] Outbox id=%s marcado como enviado", outbox_id)
 
-    async def mark_outbox_failed(self, outbox_id: int, error_message: str, max_attempts: int = 5) -> None:
+    async def mark_outbox_failed(
+        self,
+        outbox_id: int,
+        error_message: str,
+        max_attempts: int = 5,
+        payload: dict[str, object] | None = None,
+    ) -> None:
         """Registra un intento fallido en outbox."""
         async with self._engine.begin() as conn:
             await conn.execute(
                 _MARK_OUTBOX_FAILED_SQL,
-                {"id": outbox_id, "error_message": error_message[:1000], "max_attempts": max_attempts},
+                {
+                    "id": outbox_id,
+                    "error_message": error_message[:1000],
+                    "max_attempts": max_attempts,
+                    "payload": None if payload is None else serializar_aviso(payload),
+                },
             )
         logger.warning("[LeadRepositorySQL] Outbox id=%s falló: %s", outbox_id, error_message)
 
     async def get_pending_outbox(
-        self, limit: int = 10, max_attempts: int = 5, min_age_s: int = 0
+        self, limit: int = 10, max_attempts: int = 5, min_age_s: int = 0, esperas_min: Sequence[int] = ()
     ) -> list[AvisoPendiente]:
         """Recupera registros pendientes del outbox.
 
@@ -400,14 +433,13 @@ class LeadRepositorySQL(LeadRepository):
         estar despachándola el propio request que la creó y la alerta saldría duplicada.
         """
         async with self._engine.connect() as conn:
-            cutoff: str | None = None
-            if min_age_s > 0:
-                # La hora se toma de la base, que es la que escribe created_at (CURRENT_TIMESTAMP).
-                valor: Any = (await conn.execute(text("SELECT CURRENT_TIMESTAMP"))).scalar_one()
-                ahora: datetime = datetime.fromisoformat(valor) if isinstance(valor, str) else valor
-                cutoff = (ahora - timedelta(seconds=min_age_s)).strftime("%Y-%m-%d %H:%M:%S")
-            parametros: dict[str, Any] = {"limit": limit, "max_attempts": max_attempts, "cutoff": cutoff}
-            result = await conn.execute(_SELECT_PENDING_OUTBOX_SQL, parametros)
+            # La hora se toma de la base, que es la que escribe created_at (CURRENT_TIMESTAMP).
+            valor: Any = (await conn.execute(text("SELECT CURRENT_TIMESTAMP"))).scalar_one()
+            ahora: datetime = datetime.fromisoformat(valor) if isinstance(valor, str) else valor
+            cutoff = _hora_sql(ahora - timedelta(seconds=min_age_s)) if min_age_s > 0 else None
+            filtro, cortes = _filtro_de_esperas(esperas_min, ahora)
+            parametros: dict[str, Any] = {"limit": limit, "max_attempts": max_attempts, "cutoff": cutoff, **cortes}
+            result = await conn.execute(text(_SELECT_PENDING_OUTBOX_SQL.format(esperas=filtro)), parametros)
             rows = result.mappings().all()
             return [cast(AvisoPendiente, dict(row)) for row in rows]
 
