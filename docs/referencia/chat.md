@@ -144,7 +144,7 @@ Con `CHATWOOT_FORMULARIO_INBOX_ID`, cada consulta del formulario abre una conver
 - **Demora** hasta un minuto. El visitante no espera, y los avisos por correo y Telegram salen igual.
 - **Si Chatwoot no responde**, reintenta cada 5 minutos durante 24 horas. Si se corta justo al crearla, no repite, para no duplicarla.
 - **Lo que no se pudo confirmar** queda en el registro como error: `[CRM] Consulta <número> sin conversación confirmada`. No llega por Telegram.
-- **Vínculo:** la conversación tiene el atributo `consulta_id`, y la fila de la consulta en `lead_notifications_outbox` (canal `chatwoot`) guarda la cuenta y el número de la conversación.
+- **Vínculo:** la conversación tiene el atributo `consulta_id`, y la fila de la consulta en `lead_notifications_outbox` (canal `chatwoot`) guarda la cuenta, el contacto y la conversación, para [borrarlos](conservacion-de-datos.md).
 
 ## Si algo falla
 

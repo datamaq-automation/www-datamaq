@@ -47,7 +47,7 @@ La tabla `lead_notifications_outbox` ya tiene la columna `channel`. En la misma 
 
 - **Por qué estados propios:** el proceso de avisos toma toda fila `pending`, sin mirar el canal. Con ese estado, reenviaría el correo y el Telegram. Además, si se vuelve a una versión anterior, esa versión las ignora.
 - **Sin datos de la persona:** la fila guarda solo el número de la consulta, y el proceso lee lo demás de `leads`. No hay una copia que anonimizar.
-- **Vínculo:** al crearse la conversación, la fila guarda su cuenta y su número. La anonimización no toca estas filas, porque hacen falta justo entonces para borrar la conversación. Se borran solo si se borra la consulta (`ON DELETE CASCADE`).
+- **Vínculo:** la fila guarda la cuenta, el contacto y la conversación, cada uno apenas se crea. La anonimización no toca estas filas, porque hacen falta justo entonces para borrar lo que quedó en Chatwoot. Se borran solo si se borra la consulta (`ON DELETE CASCADE`).
 - **El visitante no espera:** la petición solo guarda la fila. Un proceso aparte la toma cada 60 segundos.
 
 | Estado | Significa | Sigue |
@@ -85,7 +85,7 @@ Con `Reply-To` del visitante, Chatwoot la mostraría como mensaje suyo, sin toke
 `/privacidad` hoy no dice que el formulario llega al sistema del chat. El texto lo aprueba el dueño, y se publica antes de encender esto.
 
 - **Sección 4:** un punto nuevo que diga que cada formulario abre una conversación ahí, quién la lee y qué ven en la lista de contactos quienes atienden el chat (nombre y correo; ni el mensaje ni el teléfono).
-- **Sección 5:** que al anonimizar una consulta se borra a mano, el mismo día, la conversación que abrió.
+- **Sección 5:** que al anonimizar una consulta se borra a mano, el mismo día, lo que creó en Chatwoot: la conversación y, si no tiene otras, el contacto.
 - **Sección 8:** aclarar que los electricistas acceden a las conversaciones del chat, no a las demás.
 
 El asunto que ve el cliente también lo aprueba el dueño.
@@ -102,7 +102,7 @@ Automáticas, con Chatwoot simulado:
 - El proceso de avisos no toma estas filas, y la falla de Chatwoot no cambia la respuesta al visitante.
 - Liquid, menciones y Markdown en cada campo llegan como texto.
 - Una consulta del chat, un duplicado y un descarte no crean la fila.
-- Ni la fila, en cualquier estado, ni el registro llevan datos personales. Al anonimizar se conserva el número de la conversación.
+- Ni la fila, en cualquier estado, ni el registro llevan datos personales. Al anonimizar se conservan los números del contacto y de la conversación.
 
 En staging, con una bandeja de correo de prueba, antes de producción:
 
