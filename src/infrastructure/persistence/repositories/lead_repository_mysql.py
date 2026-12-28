@@ -6,7 +6,7 @@ from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
 
-from sqlalchemy import bindparam, inspect, text
+from sqlalchemy import ColumnElement, and_, bindparam, func, inspect, or_, select, text, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
@@ -15,6 +15,7 @@ from src.domain.leads.ports import LeadRepository
 from src.domain.leads.services.retencion import RegistroRetencion
 from src.domain.leads.value_objects import DuplicateSubmissionError
 from src.infrastructure.persistence.models.leads import Base
+from src.infrastructure.persistence.models.leads import LeadNotificationOutboxModel as Fila
 from src.infrastructure.persistence.repositories.consultas_crm_repository import encolar_consulta
 from src.infrastructure.persistence.repositories.largos import ajustar_a_columnas, clave_que_entra, serializar_aviso
 from src.infrastructure.settings.config import config
@@ -76,32 +77,17 @@ _MARK_OUTBOX_FAILED_SQL = text("""
     WHERE id = :id
 """)
 
-_SELECT_PENDING_OUTBOX_SQL = """
-    SELECT id, lead_id, channel, payload, status, attempts, error_message, last_attempt_at, sent_at, created_at
-    FROM lead_notifications_outbox
-    WHERE status = 'pending' AND attempts < :max_attempts
-      AND (attempts > 0 OR :cutoff IS NULL OR created_at <= :cutoff)
-      {esperas}
-    ORDER BY attempts, created_at
-    LIMIT :limit
-"""
 
-
-def _filtro_de_esperas(esperas_min: Sequence[int], ahora: datetime) -> tuple[str, dict[str, str]]:
-    """Condición SQL y sus parámetros: la fila con N intentos espera el valor N; pasado el último, ese se repite."""
+def _paso_la_espera(esperas_min: Sequence[int], ahora: datetime) -> ColumnElement[bool]:
+    """La fila con N intentos espera el valor N; pasado el último, ese se repite."""
     if not esperas_min:
-        return "", {}
-    ultimo = len(esperas_min)
+        return true()
     casos = [
-        f"(attempts {'>=' if n == ultimo else '='} {n} AND last_attempt_at <= :espera_{n})"
-        for n in range(1, ultimo + 1)
+        and_(Fila.attempts == n, Fila.last_attempt_at <= ahora - timedelta(minutes=minutos))
+        for n, minutos in enumerate(esperas_min, start=1)
     ]
-    cortes = {f"espera_{n}": _hora_sql(ahora - timedelta(minutes=m)) for n, m in enumerate(esperas_min, start=1)}
-    return f"AND (attempts = 0 OR last_attempt_at IS NULL OR {' OR '.join(casos)})", cortes
-
-
-def _hora_sql(hora: datetime) -> str:
-    return hora.strftime("%Y-%m-%d %H:%M:%S")
+    ultima = and_(Fila.attempts > len(esperas_min), Fila.last_attempt_at <= ahora - timedelta(minutes=esperas_min[-1]))
+    return or_(Fila.attempts == 0, Fila.last_attempt_at.is_(None), ultima, *casos)
 
 
 # Debe quedar por debajo del wait_timeout de MySQL (300 s en producción).
@@ -434,12 +420,20 @@ class LeadRepositorySQL(LeadRepository):
         """
         async with self._engine.connect() as conn:
             # La hora se toma de la base, que es la que escribe created_at (CURRENT_TIMESTAMP).
-            valor: Any = (await conn.execute(text("SELECT CURRENT_TIMESTAMP"))).scalar_one()
-            ahora: datetime = datetime.fromisoformat(valor) if isinstance(valor, str) else valor
-            cutoff = _hora_sql(ahora - timedelta(seconds=min_age_s)) if min_age_s > 0 else None
-            filtro, cortes = _filtro_de_esperas(esperas_min, ahora)
-            parametros: dict[str, Any] = {"limit": limit, "max_attempts": max_attempts, "cutoff": cutoff, **cortes}
-            result = await conn.execute(text(_SELECT_PENDING_OUTBOX_SQL.format(esperas=filtro)), parametros)
+            ahora: datetime = (await conn.execute(select(func.now()))).scalar_one()
+            con_edad = Fila.created_at <= ahora - timedelta(seconds=min_age_s) if min_age_s > 0 else true()
+            pendientes = (
+                select(*Fila.__table__.columns)
+                .where(
+                    Fila.status == "pending",
+                    Fila.attempts < max_attempts,
+                    or_(Fila.attempts > 0, con_edad),
+                    _paso_la_espera(esperas_min, ahora),
+                )
+                .order_by(Fila.attempts, Fila.created_at)
+                .limit(limit)
+            )
+            result = await conn.execute(pendientes)
             rows = result.mappings().all()
             return [cast(AvisoPendiente, dict(row)) for row in rows]
 
