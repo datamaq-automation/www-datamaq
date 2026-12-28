@@ -283,6 +283,14 @@ def test_no_se_reinicia_si_falla_una_comprobacion_previa(tmp_path: Path, falla: 
     assert REINICIO not in llamadas
 
 
+def test_la_configuracion_se_comprueba_antes_de_tocar_la_base(tmp_path: Path) -> None:
+    """Sin una variable obligatoria: no migra, no reinicia y el código vuelve a la versión que está andando."""
+    _, llamadas = _desplegar(tmp_path, importar="sí")
+    assert not [llamada for llamada in llamadas if llamada.startswith("alembic")]
+    assert ROLLBACK in llamadas
+    assert REINICIO not in llamadas
+
+
 def test_deploy_yml_defines_health_url_explicitly() -> None:
     """DEPLOY_HEALTH_URL debe estar activo en el env del step 'Deploy to VPS' (parseado como YAML)."""
     content = DEPLOY_YML.read_text(encoding="utf-8")

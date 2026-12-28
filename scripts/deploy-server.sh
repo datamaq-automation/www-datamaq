@@ -91,10 +91,8 @@ if ssh -T -p "$DEPLOY_SSH_PORT" "$DEPLOY_SSH_USER@$DEPLOY_SSH_HOST" \
     echo "==> Instalando dependencias..."
     ./.venv/bin/pip install -r requirements.txt
 
-    echo "==> Aplicando migraciones de base de datos..."
-    ./.venv/bin/alembic upgrade head
-
-    # 4. Verificación de importación previa al reinicio (evita bucles si faltan dependencias o sintaxis)
+    # 4. Importar la aplicación también comprueba la configuración: si falta una variable obligatoria, se corta
+    # acá, antes de migrar la base y de reiniciar, y el código vuelve al commit que está andando.
     echo "==> Verificando importación de la aplicación antes de reiniciar..."
     if ! comprobar importar; then
         echo "ERROR: Falló la importación de src.infrastructure.fastapi.app."
@@ -103,6 +101,9 @@ if ssh -T -p "$DEPLOY_SSH_PORT" "$DEPLOY_SSH_USER@$DEPLOY_SSH_HOST" \
         exit 1
     fi
     echo "✅ Importación de la aplicación exitosa."
+
+    echo "==> Aplicando migraciones de base de datos..."
+    ./.venv/bin/alembic upgrade head
 
     IS_STAGING_ENV="false"
     if [ "$DEPLOY_BRANCH" = "develop" ] || [ "$DEPLOY_SERVICE_NAME" = "datamaq-www-dev" ]; then
