@@ -21,7 +21,7 @@ VALORES_REALES = {
 @pytest.fixture(autouse=True)
 def _sin_configuracion_externa(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Aísla la prueba del .env y de las variables de quien la ejecuta."""
-    monkeypatch.chdir(tmp_path)
+    monkeypatch.setitem(Settings.model_config, "env_file", tmp_path / ".env")
     for nombre in Settings.model_fields:
         monkeypatch.delenv(nombre, raising=False)
 
@@ -103,10 +103,10 @@ def test_el_error_no_muestra_secretos(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "claveprivada" not in str(error.value)
 
 
-def test_el_ejemplo_arranca_en_desarrollo(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_el_ejemplo_arranca_en_desarrollo(tmp_path: Path) -> None:
     """Copiar .env.example a .env alcanza para trabajar en local."""
     ejemplo = (find_project_root() / ".env.example").read_text(encoding="utf-8")
-    Path(".env").write_text(ejemplo, encoding="utf-8")
+    (tmp_path / ".env").write_text(ejemplo, encoding="utf-8")
     assert Settings().ENVIRONMENT == "development"
 
 

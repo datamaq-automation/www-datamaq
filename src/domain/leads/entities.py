@@ -30,7 +30,6 @@ class DatosDelLead(AtribucionDelLead, total=False):
     user_agent: str | None
     geographic_location: str | None
     created_at: datetime
-    captcha_token: str | None
     fbclid: str | None
     lead_source: str | None
     landing_slug: str | None
@@ -60,7 +59,6 @@ class Lead:
     user_agent: str | None = None
     geographic_location: str | None = None
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
-    captcha_token: str | None = None
     gclid: str | None = None
     gbraid: str | None = None
     wbraid: str | None = None
