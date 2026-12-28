@@ -35,7 +35,8 @@ def _nombre_de(url: str) -> str:
 def leer_mensaje(datos: dict[str, Any]) -> MensajeVisible | None:
     """Solo los campos que se muestran: el resto (remitente, atributos internos) no sale del servidor."""
     autor = _VISIBLES.get(datos.get("message_type", -1))
-    if autor is None:
+    # Chatwoot ya no manda las notas privadas a la bandeja pública: que un cambio suyo no las muestre.
+    if autor is None or datos.get("private"):
         return None
     atributos = cast("dict[str, Any]", datos.get("content_attributes") or {})
     items = cast("list[dict[str, Any]]", atributos.get("items") or [])

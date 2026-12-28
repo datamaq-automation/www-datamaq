@@ -3,7 +3,7 @@
 
 import asyncio
 import contextlib
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -13,7 +13,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException
 
 from src.application.leads.use_cases.outbox_processor import MARGEN_ENVIO_EN_CURSO_S
-from src.infrastructure.composicion.chat import comprobar_chat
+from src.infrastructure.composicion.chat import comprobar_chat, crear_pase_por_inactividad
 from src.infrastructure.composicion.segundo_plano import segundo_plano
 from src.infrastructure.fastapi.dependencies import CachedStaticFiles, data_service
 from src.infrastructure.fastapi.metrics import metrics_middleware
@@ -77,6 +77,36 @@ async def _purge_loop_claves_envio() -> None:
             logger.exception("[SubmissionPurge] Excepción en purga de claves: %s", type(exc).__name__)
 
 
+PASE_CADA_S = 30
+PASE_AL_APAGAR_S = 30
+"""Sumado a lo que esperan los avisos, menos que los 90 s que da systemd."""
+
+
+async def _terminar_antes_de_apagar(trabajo: Awaitable[None]) -> None:
+    """Cortar un pase entre el correo y el borrado de la espera repetiría el correo al volver."""
+    tarea = asyncio.ensure_future(trabajo)
+    try:
+        await asyncio.shield(tarea)
+    except asyncio.CancelledError:
+        await asyncio.wait({tarea}, timeout=PASE_AL_APAGAR_S)
+        raise
+
+
+async def _pase_loop_chat() -> None:
+    """Pasa a una persona las conversaciones del chat en las que el visitante dejó de contestar (#353)."""
+    pasar = crear_pase_por_inactividad()
+    if pasar is None:
+        return
+    logger.info("[Chat] Pase por inactividad a los %s minutos", config.CHAT_PASE_INACTIVIDAD_MIN)
+    while True:
+        await asyncio.sleep(PASE_CADA_S)
+        try:
+            await _terminar_antes_de_apagar(pasar())
+        except Exception as exc:  # noqa: BLE001
+            # Sin la traza: la consulta a la base lleva el número de conversación.
+            logger.error("[Chat] Falló una pasada del pase por inactividad: %s", type(exc).__name__)  # noqa: TRY400
+
+
 @contextlib.asynccontextmanager
 async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
     """Gestiona el inicio y parada ordenada de tareas en segundo plano."""
@@ -86,11 +116,12 @@ async def lifespan(app_instance: FastAPI) -> AsyncIterator[None]:
         worker_task = asyncio.create_task(_outbox_worker_loop(), name="outbox_worker_loop")
     purge_task = asyncio.create_task(_purge_loop_claves_envio(), name="submission_purge_loop")
     chat_task = asyncio.create_task(comprobar_chat(), name="comprobar_chat")
+    pase_task = asyncio.create_task(_pase_loop_chat(), name="chat_pase_loop")
     try:
         yield
     finally:
         await segundo_plano.esperar()
-        for tarea in (worker_task, purge_task, chat_task):
+        for tarea in (worker_task, purge_task, chat_task, pase_task):
             if tarea and not tarea.done():
                 tarea.cancel()
                 with contextlib.suppress(asyncio.CancelledError):

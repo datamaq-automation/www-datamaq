@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from src.application.chat.dtos.chatwoot_dto import EntradaChat, EventoChatwootDTO, interpretar
 from src.application.chat.use_cases.atender_falla import AtenderFalla
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
+from src.application.chat.use_cases.pasar_por_inactividad import PasarPorInactividad
 
 VENTANA_FIRMA_SEGUNDOS = 300
 MEMORIA_DE_DERIVADAS = timedelta(seconds=VENTANA_FIRMA_SEGUNDOS)
@@ -145,3 +146,18 @@ class ChatwootWebhookController:
                 # Chatwoot ya recibió el 202 y no va a reintentar: sin esto, nadie se entera.
                 await self._derivar_por_falla(turno, entrada.conversacion_id, error)
                 return "error"
+
+    async def pasar_inactivas(self, pase: PasarPorInactividad) -> None:
+        """Las que esperan una respuesta hace demasiado, de a una y en su turno: no se cruza con un mensaje que entra."""
+        await pase.descartar_viejas()
+        while (espera := await pase.tomar()) is not None:
+            numero = espera.conversacion_id
+            async with self._turno(numero) as turno:
+                try:
+                    abierta = await pase.ejecutar(espera)
+                except Exception as exc:  # noqa: BLE001
+                    # Queda tomada: se reintenta sola más tarde.
+                    self._logger.error("[Chat] No se pudo pasar la conversación %s: %s", numero, _tipo_de_error(exc))  # noqa: TRY400
+                    continue
+                if abierta is not None:
+                    self._recordar_derivada(turno, numero, abierta)
