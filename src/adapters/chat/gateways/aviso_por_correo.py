@@ -50,11 +50,10 @@ class AvisoPorCorreo(AvisosGateway):
             f"La conversación {conversacion_id} quedó abierta en la bandeja.",
         )
 
-    async def avisar_pedido(self, conversacion_id: int) -> None:
+    async def avisar_sin_contacto(self, conversacion_id: int) -> None:
         await self._enviar(
-            f"[Chat] Conversación {conversacion_id}: pide hablar con una persona",
-            "El visitante pidió hablar con una persona y no dejó contacto. "
-            f"La conversación {conversacion_id} quedó abierta en la bandeja.",
+            f"[Chat] Conversación {conversacion_id}: sin contacto, contestá vos",
+            f"El visitante no dejó contacto. La conversación {conversacion_id} quedó abierta en la bandeja.",
         )
 
     async def avisar_reapertura(self, conversacion_id: int) -> None:
