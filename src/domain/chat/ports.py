@@ -68,6 +68,11 @@ class AvisosGateway(ABC):
         """Pidió una persona sin dejar contacto: no hubo aviso de consulta nueva."""
         raise NotImplementedError
 
+    @abstractmethod
+    async def avisar_reapertura(self, conversacion_id: int) -> None:
+        """Volvió a escribir con el recorrido terminado."""
+        raise NotImplementedError
+
 
 class EsperasRepository(ABC):
     """Conversaciones en las que el robot espera una respuesta. Sobrevive a un reinicio."""

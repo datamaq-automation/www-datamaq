@@ -57,6 +57,13 @@ class AvisoPorCorreo(AvisosGateway):
             f"La conversación {conversacion_id} quedó abierta en la bandeja.",
         )
 
+    async def avisar_reapertura(self, conversacion_id: int) -> None:
+        await self._enviar(
+            f"[Chat] Conversación {conversacion_id}: volvió a escribir, contestá vos",
+            "El visitante volvió a escribir en una conversación terminada. "
+            f"La conversación {conversacion_id} quedó abierta en la bandeja.",
+        )
+
     async def _enviar(self, asunto: str, cuerpo: str) -> None:
         if self._correo is None:
             raise CorreoNoConfiguradoError
