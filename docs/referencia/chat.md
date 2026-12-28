@@ -66,7 +66,7 @@ El webhook es `/integraciones/chatwoot/webhook`. Responde 202 y atiende en segun
 
 **Registro en dos tiempos:** con el teléfono o el email ya se guarda la consulta y sale el aviso interno, sin que la respuesta lo espere. Si el proceso se reinicia antes de mandarlo, lo manda el reintento de avisos pendientes. Al derivar se completan los demás datos en la misma consulta, y sale un correo con todo (ver «Avisos al equipo»).
 
-**Al derivar**, la conversación pasa a «abierta», con la etiqueta de la línea y una prioridad: alta si habla de una parada, un corte o una multa; baja si está fuera de alcance; media en el resto. El cierre promete una respuesta dentro de un día hábil, a cualquier hora.
+**Al derivar**, la conversación pasa a «abierta», con la etiqueta de la línea, sin quitar las que haya puesto una persona, y una prioridad: alta si habla de una parada, un corte o una multa; baja si está fuera de alcance; media en el resto. El cierre promete una respuesta dentro de un día hábil, a cualquier hora.
 
 **Preguntas frecuentes:** contesta con los textos de `data/asistente/` y repite la pregunta que había quedado pendiente. Si no sabe la respuesta mientras pide la localidad, el nombre o la empresa, deriva. A las consultas residenciales, de tarifa T1 o de lugares lejanos les avisa, pero nunca las descarta.
 

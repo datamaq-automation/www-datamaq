@@ -188,6 +188,8 @@ async def test_la_prioridad_llega_a_chatwoot_y_su_falla_no_frena(estado_priorida
 
     def _servidor(pedido: httpx.Request) -> httpx.Response:
         ruta = pedido.url.path.rsplit("/", 1)[-1]
+        if pedido.method == "GET":
+            return httpx.Response(200, json={"payload": []})
         pedidos.append((ruta, json.loads(pedido.content)))
         return httpx.Response(estado_prioridad if ruta == "toggle_priority" else 200, json={})
 
