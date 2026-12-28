@@ -96,7 +96,7 @@ class AtenderMensaje:
         submit_lead: SubmitLeadUseCase,
         ahora: Callable[[], datetime],
         esperar: EsperarRespuesta | None = None,
-        avisar_pedido: Callable[[int], None] | None = None,
+        avisar_sin_contacto: Callable[[int], None] | None = None,
         avisar_reapertura: Callable[[int], None] | None = None,
     ) -> None:
         self._responder = responder
@@ -104,7 +104,7 @@ class AtenderMensaje:
         self._submit_lead = submit_lead
         self._ahora = ahora
         self._esperar = esperar
-        self._avisar_pedido = avisar_pedido
+        self._avisar_sin_contacto = avisar_sin_contacto
         self._avisar_reapertura = avisar_reapertura
         self._recientes: dict[int, _Reciente] = {}
 
@@ -181,7 +181,7 @@ class AtenderMensaje:
     def _avisar_derivacion(self, entrada: EntradaChat, nuevo: EstadoChat, *, terminada: bool) -> None:
         """Al terminar el recorrido con contacto ya salió el aviso de consulta nueva. Sin contacto, o si vuelve a
         escribir después, nadie se entera fuera del CRM."""
-        avisar = self._avisar_pedido if not nuevo.contacto else None
+        avisar = self._avisar_sin_contacto if not nuevo.contacto else None
         if terminada:
             avisar = self._avisar_reapertura
         if avisar is not None:

@@ -64,8 +64,8 @@ class AvisosGateway(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def avisar_pedido(self, conversacion_id: int) -> None:
-        """Pidió una persona sin dejar contacto: no hubo aviso de consulta nueva."""
+    async def avisar_sin_contacto(self, conversacion_id: int) -> None:
+        """Pasó a una persona sin dejar contacto: no hubo aviso de consulta nueva."""
         raise NotImplementedError
 
     @abstractmethod

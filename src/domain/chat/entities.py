@@ -60,6 +60,9 @@ class EstadoChat:
     alcance: str = ""
     """`FUERA_DE_ALCANCE` si la consulta es de algo que DataMaq no toma."""
 
+    ilegible: str = ""
+    """`si` cuando la última respuesta a este paso no se entendió. Vacío al avanzar."""
+
     def con(self, **cambios: Any) -> "EstadoChat":
         return replace(self, **cambios)
 

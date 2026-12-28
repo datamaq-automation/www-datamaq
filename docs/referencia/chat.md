@@ -62,7 +62,7 @@ No se usan campañas ni `setUser()`, que crearían otras cookies. `/privacidad` 
 
 El webhook es `/integraciones/chatwoot/webhook`. Responde 202 y atiende en segundo plano. El estado de cada conversación vive en sus propios atributos de Chatwoot (`bot_*`), no en la base de la web.
 
-**Recorrido:** contacto → línea de servicio → localidad → nombre → empresa → descripción → una persona. Omite lo que ya sabe: la línea y la localidad si las trae la página, y la descripción si el primer mensaje ya contaba la consulta. Las líneas están en `src/domain/chat/entities.py`. Si alguien pide una persona, deriva enseguida.
+**Recorrido:** contacto → línea de servicio → localidad → nombre → empresa → descripción → una persona. Omite lo que ya sabe: la línea y la localidad si las trae la página, y la descripción si el primer mensaje ya contaba la consulta. Las líneas están en `src/domain/chat/entities.py`. Si alguien pide una persona, deriva enseguida. Si no entiende una respuesta, la vuelve a pedir una sola vez; a la segunda, deriva.
 
 **Registro en dos tiempos:** con el teléfono o el email ya se guarda la consulta y sale el aviso interno, sin que la respuesta lo espere. Si el proceso se reinicia antes de mandarlo, lo manda el reintento de avisos pendientes. Al derivar se completan los demás datos en la misma consulta, sin un segundo aviso.
 
@@ -97,7 +97,7 @@ Chatwoot no avisa fuera del CRM. Estos correos van a `NOTIFICATION_EMAIL`, solo 
 | Cuándo | Asunto |
 |---|---|
 | El visitante dejó de contestar | `[Chat] Conversación N: quedó a medias, contestá vos` |
-| Pide una persona y no dejó contacto | `[Chat] Conversación N: pide hablar con una persona` |
+| Pasó a una persona sin haber dejado contacto | `[Chat] Conversación N: sin contacto, contestá vos` |
 | Volvió a escribir con el recorrido terminado (uno por reapertura, aunque haya dejado contacto) | `[Chat] Conversación N: volvió a escribir, contestá vos` |
 | Falló el bot | `[Chat] Conversación N: falló el robot, contestá vos` |
 
