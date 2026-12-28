@@ -45,10 +45,18 @@ def servir() -> Generator[Servir, None, None]:
         servidor.server_close()
 
 
-def test_salud_exige_200_y_el_commit(servir: Servir) -> None:
-    url, _ = servir(x_commit_sha=SHA[:7])
+@pytest.mark.parametrize("largo", [7, 8, 40])
+def test_salud_exige_200_y_el_commit(servir: Servir, largo: int) -> None:
+    """git abrevia con más letras a medida que crece el repositorio."""
+    url, _ = servir(x_commit_sha=SHA[:largo])
     assert main(["salud", url, SHA]) == 0
     assert main(["salud", url, "a" * 40]) == 2
+
+
+@pytest.mark.parametrize("cabecera", ["", "dev", SHA[:6], SHA[:7] + "f"])
+def test_salud_no_acepta_un_commit_dudoso(servir: Servir, cabecera: str) -> None:
+    url, _ = servir(x_commit_sha=cabecera)
+    assert main(["salud", url, SHA]) == 2
 
 
 def test_salud_falla_con_error_http_o_sin_servicio(servir: Servir, capsys: pytest.CaptureFixture[str]) -> None:

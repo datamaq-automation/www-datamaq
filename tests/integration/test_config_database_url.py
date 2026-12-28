@@ -1,5 +1,6 @@
 """tests/integration/test_config_database_url.py — DATABASE_URL es obligatoria: sin fallback silencioso a SQLite."""
 
+import subprocess
 from unittest.mock import patch
 
 import pytest
@@ -41,3 +42,17 @@ def test_git_commit_sha_fallo_subprocess_devuelve_dev(monkeypatch: pytest.Monkey
 
     monkeypatch.setattr(config.subprocess, "run", _falla)
     assert config._get_git_commit_sha() == "dev"
+
+
+def test_git_commit_sha_tiene_siempre_7_letras(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`--short` pasó a dar 8 en el servidor y un despliegue sano se tomó por fallido."""
+    completo = "f8d6bae3e1ecbdcc5c9b4ff4c87edbc5e5efa4d2"
+    monkeypatch.delenv("GIT_COMMIT_SHA", raising=False)
+    monkeypatch.delenv("GITHUB_SHA", raising=False)
+    monkeypatch.setattr(config.shutil, "which", lambda _cmd: "/usr/bin/git")
+
+    def _git(orden: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(orden, 0, stdout=completo[:8] if "--short" in orden else completo, stderr="")
+
+    monkeypatch.setattr(config.subprocess, "run", _git)
+    assert config._get_git_commit_sha() == completo[:7]
