@@ -559,7 +559,7 @@
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.c-curriculum-leccion-link:hover {
+a.c-curriculum-leccion-link:hover {
     background-color: rgba(var(--dm-text-0-rgb), 0.03);
     color: var(--dm-data-cyan);
 }
@@ -579,7 +579,7 @@
     color: var(--dm-text-muted);
 }
 
-.c-curriculum-leccion-link:hover .c-curriculum-leccion-title i {
+a.c-curriculum-leccion-link:hover .c-curriculum-leccion-title i {
     color: var(--dm-data-cyan);
 }
 
@@ -875,7 +875,7 @@
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.c-lesson-sidebar-lesson-link:hover {
+a.c-lesson-sidebar-lesson-link:hover {
     background-color: rgba(var(--dm-text-0-rgb), 0.02);
     color: var(--dm-text-0);
 }

@@ -107,7 +107,7 @@ def _generar_cursos(contenido: ContenidoModel, service: DataService, public_dir:
         _emitir(f"/cursos/{curso.slug}", contexto_detalle_curso(contenido, service, curso.slug), public_dir, generados)
         for section in curso.sections:
             for chapter in section.chapters:
-                for item in chapter.items:
+                for item in (i for i in chapter.items if i.disponible):
                     _emitir(
                         f"/cursos/{curso.slug}/{item.slug}",
                         contexto_leccion(contenido, service, curso.slug, item.slug),
