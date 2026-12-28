@@ -1,4 +1,4 @@
-"""src/adapters/chat/gateways/aviso_por_correo.py — Avisa por correo que el bot falló en una conversación."""
+"""src/adapters/chat/gateways/aviso_por_correo.py — Avisa por correo que una conversación del chat espera a una persona."""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import asyncio
@@ -40,10 +40,33 @@ class AvisoPorCorreo(AvisosGateway):
         self._esperar = esperar
 
     async def avisar_falla(self, conversacion_id: int, error: str, *, abierta: bool) -> None:
+        asunto = f"[Chat] Conversación {conversacion_id}: falló el robot, contestá vos"
+        await self._enviar(asunto, _cuerpo(conversacion_id, error, abierta=abierta))
+
+    async def avisar_inactividad(self, conversacion_id: int, minutos: int) -> None:
+        await self._enviar(
+            f"[Chat] Conversación {conversacion_id}: quedó a medias, contestá vos",
+            f"El visitante no contestó en {minutos} minutos. "
+            f"La conversación {conversacion_id} quedó abierta en la bandeja.",
+        )
+
+    async def avisar_pedido(self, conversacion_id: int) -> None:
+        await self._enviar(
+            f"[Chat] Conversación {conversacion_id}: pide hablar con una persona",
+            "El visitante pidió hablar con una persona y no dejó contacto. "
+            f"La conversación {conversacion_id} quedó abierta en la bandeja.",
+        )
+
+    async def avisar_reapertura(self, conversacion_id: int) -> None:
+        await self._enviar(
+            f"[Chat] Conversación {conversacion_id}: volvió a escribir, contestá vos",
+            "El visitante volvió a escribir en una conversación terminada. "
+            f"La conversación {conversacion_id} quedó abierta en la bandeja.",
+        )
+
+    async def _enviar(self, asunto: str, cuerpo: str) -> None:
         if self._correo is None:
             raise CorreoNoConfiguradoError
-        asunto = f"[Chat] Conversación {conversacion_id}: falló el robot, contestá vos"
-        cuerpo = _cuerpo(conversacion_id, error, abierta=abierta)
         for pausa in PAUSAS_S:
             try:
                 return await self._correo.enviar_texto(asunto, cuerpo)

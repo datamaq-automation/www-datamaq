@@ -3,13 +3,36 @@
 
 import asyncio
 import logging
-from typing import Any
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
+from typing import Any, cast
 
 import httpx
 
 from src.adapters.chat.gateways.reintentos import Esperar, pedir_con_reintentos
-from src.domain.chat.entities import MensajeBot, Prioridad
+from src.domain.chat.entities import ConversacionLeida, MensajeBot, Prioridad
 from src.domain.chat.ports import ConversacionesGateway
+
+_DEL_VISITANTE = 0
+"""`message_type` de un mensaje entrante."""
+
+
+def _leer(datos: Any) -> ConversacionLeida:
+    """`last_non_activity_message` es el último mensaje, notas privadas incluidas."""
+    try:
+        ultimo = cast("dict[str, Any]", datos["last_non_activity_message"] or {})
+        cuando = ultimo.get("created_at")
+        return ConversacionLeida(
+            id=int(datos["id"]),
+            bandeja_id=int(datos["inbox_id"]),
+            estado=str(datos["status"]),
+            atributos=dict(datos["custom_attributes"] or {}),
+            ultimo_mensaje=None if cuando is None else datetime.fromtimestamp(int(cuando), UTC),
+            habla_el_visitante=ultimo.get("message_type") == _DEL_VISITANTE,
+        )
+    except (KeyError, TypeError, ValueError, AttributeError):
+        # Sin el detalle: puede llevar datos de la persona.
+        raise httpx.DecodingError("respuesta inesperada") from None
 
 
 class ChatwootGateway(ConversacionesGateway):
@@ -33,16 +56,21 @@ class ChatwootGateway(ConversacionesGateway):
         self._esperar = esperar
         self._transporte = transporte
 
-    async def _post(self, conversacion_id: int, ruta: str, cuerpo: dict[str, Any]) -> None:
-        url = f"{self._base}/{conversacion_id}/{ruta}"
+    async def _pedir(
+        self,
+        conversacion_id: int,
+        ruta: str,
+        pedir: Callable[[httpx.AsyncClient], Awaitable[httpx.Response]],
+    ) -> httpx.Response:
         try:
-            async with httpx.AsyncClient(timeout=self._timeout, transport=self._transporte) as cliente:
+            async with httpx.AsyncClient(
+                timeout=self._timeout, transport=self._transporte, headers={"api_access_token": self._token}
+            ) as cliente:
                 respuesta = await pedir_con_reintentos(
-                    lambda: cliente.post(url, json=cuerpo, headers={"api_access_token": self._token}),
-                    repetible=ruta != "messages",
-                    esperar=self._esperar,
+                    lambda: pedir(cliente), repetible=ruta != "messages", esperar=self._esperar
                 )
                 respuesta.raise_for_status()
+                return respuesta
         except httpx.HTTPStatusError as exc:
             # Sin la URL ni el cuerpo: pueden llevar datos de la persona.
             self._logger.error(  # noqa: TRY400
@@ -52,6 +80,26 @@ class ChatwootGateway(ConversacionesGateway):
         except httpx.HTTPError as exc:
             self._logger.error("[Chatwoot] %s falló: %s (conversación %s)", ruta, type(exc).__name__, conversacion_id)  # noqa: TRY400
             raise
+
+    async def _post(self, conversacion_id: int, ruta: str, cuerpo: dict[str, Any]) -> None:
+        url = f"{self._base}/{conversacion_id}/{ruta}"
+        await self._pedir(conversacion_id, ruta, lambda cliente: cliente.post(url, json=cuerpo))
+
+    async def leer(self, conversacion_id: int) -> ConversacionLeida | None:
+        url = f"{self._base}/{conversacion_id}"
+        try:
+            respuesta = await self._pedir(conversacion_id, "leer", lambda cliente: cliente.get(url))
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code == httpx.codes.NOT_FOUND:
+                return None
+            raise
+        try:
+            return _leer(respuesta.json())
+        except ValueError:
+            raise httpx.DecodingError("respuesta ilegible") from None
+
+    async def anotar(self, conversacion_id: int, texto: str) -> None:
+        await self._post(conversacion_id, "messages", {"content": texto, "message_type": "outgoing", "private": True})
 
     async def enviar(self, conversacion_id: int, mensaje: MensajeBot) -> None:
         cuerpo: dict[str, Any] = {"content": mensaje.texto, "message_type": "outgoing", "private": False}

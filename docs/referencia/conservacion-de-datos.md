@@ -20,6 +20,8 @@ La tabla no guarda la dirección IP. Si alguien agrega una columna, `tests/integ
 
 **No alcanza a** los avisos que ya salieron por correo y Telegram, las copias de respaldo (vencen solas) ni las conversaciones de Chatwoot (las trata DevOps en el servidor).
 
+La tabla `chat_esperas` no entra en estos plazos: guarda números de conversación y horas, sin datos de la persona ([chat](chat.md)).
+
 ## Cómo se calcula
 
 - El último contacto es la fecha más reciente entre el alta, el contacto, el presupuesto, el cierre y la conversión. Los meses son de calendario.

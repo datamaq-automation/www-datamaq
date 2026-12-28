@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from src.application.chat.dtos.chatwoot_dto import EntradaChat, EventoChatwootDTO, interpretar
 from src.application.chat.use_cases.atender_falla import AtenderFalla
 from src.application.chat.use_cases.atender_mensaje import AtenderMensaje
+from src.application.chat.use_cases.pasar_por_inactividad import PasarPorInactividad
 
 VENTANA_FIRMA_SEGUNDOS = 300
 MEMORIA_DE_DERIVADAS = timedelta(seconds=VENTANA_FIRMA_SEGUNDOS)
@@ -45,7 +46,7 @@ def _conversacion_sin_leer(datos: Any) -> int | None:
 
 
 class _Turno:
-    """`derivada`: el robot falló y la conversación pasó a una persona mientras otros mensajes esperaban."""
+    """`derivada`: la conversación pasó a una persona mientras otros mensajes esperaban."""
 
     def __init__(self) -> None:
         self.candado = asyncio.Lock()
@@ -96,11 +97,14 @@ class ChatwootWebhookController:
             if not turno.usos:
                 self._turnos.pop(conversacion_id, None)
 
+    def _recordar_derivada(self, turno: _Turno, conversacion_id: int, cuando: datetime) -> None:
+        turno.derivada = True
+        self._derivadas[conversacion_id] = cuando
+
     async def _derivar_por_falla(self, turno: _Turno, conversacion_id: int, error: str) -> None:
         derivada = await self._falla.ejecutar(conversacion_id, error)
-        turno.derivada = derivada is not None
         if derivada is not None:
-            self._derivadas[conversacion_id] = derivada
+            self._recordar_derivada(turno, conversacion_id, derivada)
 
     def _es_anterior_a_la_derivacion(self, turno: _Turno, entrada: EntradaChat) -> bool:
         """Un aviso atrasado trae el estado viejo (`pending`). Si la conversación cambió después de derivarla y está
@@ -132,10 +136,28 @@ class ChatwootWebhookController:
             if self._es_anterior_a_la_derivacion(turno, entrada):
                 return "ignorado:conversacion_derivada"
             try:
-                return await self._atender.ejecutar(entrada)
+                resultado = await self._atender.ejecutar(entrada)
+                if resultado == "derivado":
+                    self._recordar_derivada(turno, entrada.conversacion_id, self._ahora())
+                return resultado
             except Exception as exc:  # noqa: BLE001
                 error = _tipo_de_error(exc)
                 self._logger.error("[Chat] Fallo atendiendo conversación %s: %s", entrada.conversacion_id, error)  # noqa: TRY400
                 # Chatwoot ya recibió el 202 y no va a reintentar: sin esto, nadie se entera.
                 await self._derivar_por_falla(turno, entrada.conversacion_id, error)
                 return "error"
+
+    async def pasar_inactivas(self, pase: PasarPorInactividad) -> None:
+        """Las que esperan una respuesta hace demasiado, de a una y en su turno: no se cruza con un mensaje que entra."""
+        await pase.descartar_viejas()
+        while (espera := await pase.tomar()) is not None:
+            numero = espera.conversacion_id
+            async with self._turno(numero) as turno:
+                try:
+                    abierta = await pase.ejecutar(espera, lambda: turno.usos > 1)
+                except Exception as exc:  # noqa: BLE001
+                    # Queda tomada: se reintenta sola más tarde.
+                    self._logger.error("[Chat] No se pudo pasar la conversación %s: %s", numero, _tipo_de_error(exc))  # noqa: TRY400
+                    continue
+                if abierta is not None:
+                    self._recordar_derivada(turno, numero, abierta)

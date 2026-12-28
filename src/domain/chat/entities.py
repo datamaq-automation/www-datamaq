@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
@@ -131,6 +132,27 @@ class Respuesta:
     lead: SolicitudLead | None = None
     prioridad: Prioridad | None = None
     """Solo al derivar."""
+
+
+@dataclass(frozen=True)
+class Espera:
+    """El robot preguntó algo. Al vencer sin respuesta, la conversación pasa a una persona."""
+
+    conversacion_id: int
+    vence: datetime
+
+
+@dataclass(frozen=True)
+class ConversacionLeida:
+    """Cómo está una conversación en Chatwoot, sin el texto de los mensajes."""
+
+    id: int
+    bandeja_id: int
+    estado: str
+    atributos: dict[str, Any]
+    ultimo_mensaje: datetime | None = None
+    habla_el_visitante: bool = False
+    """El último mensaje es del visitante: el robot todavía no le contestó."""
 
 
 @dataclass(frozen=True)

@@ -28,6 +28,7 @@ REVISION_08 = "a7d3e9f1c2b8"
 REVISION_09 = "b8e4f2a6c1d9"
 REVISION_10 = "c9f1a3d7e2b5"
 REVISION_11 = "d1a7c4e9b3f6"
+REVISION_12 = "e2b8d5f0c4a7"
 
 
 def _alembic_config(url: str, monkeypatch: pytest.MonkeyPatch) -> Config:
@@ -92,7 +93,7 @@ def test_base_vacia_con_upgrade_head_no_tiene_drift(tmp_path: Path, monkeypatch:
     for nombre, esperado in modelo_outbox.items():
         assert real_outbox[nombre] == esperado, f"drift en outbox.{nombre}: db={real_outbox[nombre]} modelo={esperado}"
 
-    assert _version(destino) == REVISION_11
+    assert _version(destino) == REVISION_12
 
 
 def test_upgrade_05_sobre_base_que_ya_tiene_lead_source_es_no_op(
@@ -261,3 +262,22 @@ def test_upgrade_10_agrega_la_conservacion_sin_marcar_nada_existente(
 
     command.downgrade(cfg, REVISION_09)
     assert "converted_at" not in _columnas_sqlite(destino) and "anonymized_at" not in _columnas_sqlite(destino)
+
+
+def test_la_12_crea_las_esperas_del_chat_como_el_modelo_y_el_downgrade_la_quita(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Solo el número de conversación y las horas: ninguna columna para textos o datos de la persona (#353)."""
+    destino = tmp_path / "rev12.db"
+    cfg = _alembic_config(f"sqlite+aiosqlite:///{destino}", monkeypatch)
+    command.upgrade(cfg, REVISION_12)
+    with sqlite3.connect(destino) as conn:
+        filas = conn.execute("PRAGMA table_info(chat_esperas)").fetchall()
+    reales = {f[1]: (f[2], not bool(f[3])) for f in filas}
+    tabla = Base.metadata.tables["chat_esperas"]
+    assert reales == {c.name: (str(c.type), bool(c.nullable)) for c in tabla.columns}
+    assert set(reales) == {"conversacion_id", "vence_en", "tomada_hasta"}
+
+    command.downgrade(cfg, REVISION_11)
+    with sqlite3.connect(destino) as conn:
+        assert conn.execute("PRAGMA table_info(chat_esperas)").fetchall() == []
