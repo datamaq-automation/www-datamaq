@@ -52,7 +52,7 @@ def base(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 async def test_contesta_sin_esperar_un_correo_lento_y_lo_manda_una_sola_vez() -> None:
     repo, correo, plano, chat = LeadRepositorySQL(), CorreoLento(), SegundoPlano(), AsyncMock()
     robot = AtenderMensaje(
-        ResponderPorReglas(), chat, crear_submit_lead(repo, correo, plano.lanzar), lambda: datetime.now(UTC)
+        ResponderPorReglas(), chat, crear_submit_lead(repo, correo, plano.lanzar), lambda: datetime.now(UTC), cuenta="1"
     )
     try:
         assert await robot.ejecutar(SALUDO) == "saludado"
