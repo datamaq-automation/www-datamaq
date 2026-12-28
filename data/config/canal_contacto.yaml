@@ -1,7 +1,6 @@
 # Canal de los botones de contacto (decisión 2026-12-22). El interruptor es la variable ES_WHATSAPP.
 # Los textos de este archivo solo se muestran con ES_WHATSAPP=false y el widget de Chatwoot configurado.
 texto_cta: "Consultar por chat"
-enlace_whatsapp_contacto: "¿Preferís WhatsApp? Escribinos"
 
 # Línea de servicio que se le pasa al bot según la página (valores de LINEAS en src/domain/chat/entities.py).
 lineas_por_pagina:

@@ -26,11 +26,13 @@ _PREGUNTA_CONTACTO = "¿A qué teléfono o email te contactamos? Así te podemos
 _PREGUNTA_LOCALIDAD = "¿En qué localidad está la planta o el lugar?"
 _PREGUNTA_NOMBRE = "¿Cómo te llamás?"
 _PREGUNTA_EMPRESA = "¿De qué empresa o planta nos escribís? (si es particular, escribí «no»)"
+_PREGUNTA_DESCRIPCION = "Contanos en pocas palabras qué necesitás resolver."
 _PREGUNTAS = {
     Paso.CONTACTO: _PREGUNTA_CONTACTO,
     Paso.LOCALIDAD: _PREGUNTA_LOCALIDAD,
     Paso.NOMBRE: _PREGUNTA_NOMBRE,
     Paso.EMPRESA: _PREGUNTA_EMPRESA,
+    Paso.DESCRIPCION: _PREGUNTA_DESCRIPCION,
 }
 # Plazo que el dueño se comprometió a cumplir (2026-12-23): el mismo a cualquier hora.
 PLAZO_DE_RESPUESTA = "dentro de un día hábil"
@@ -199,10 +201,10 @@ def _al_volver(estado: EstadoChat, texto: str, contexto: ContextoChat) -> Estado
 
 
 class ResponderPorReglas(ResponderGateway):
-    """Adaptador de reglas del puerto `ResponderGateway`. Con `whatsapp`, el cierre ofrece seguir por ahí."""
+    """Adaptador de reglas del puerto `ResponderGateway`. Con `correo`, el cierre lo ofrece."""
 
-    def __init__(self, whatsapp: str = "") -> None:
-        self._whatsapp = whatsapp
+    def __init__(self, correo: str = "") -> None:
+        self._correo = correo
 
     def responder(self, estado: EstadoChat, entrada: str, contexto: ContextoChat) -> Respuesta:
         texto = entrada.strip()
@@ -283,7 +285,7 @@ class ResponderPorReglas(ResponderGateway):
             return self._derivar(estado.con(empresa=empresa), "¡Gracias! Ya tengo todo.")
         return Respuesta(
             estado.con(paso=Paso.DESCRIPCION, empresa=empresa),
-            (MensajeBot("Contanos en pocas palabras qué necesitás resolver."),),
+            (MensajeBot(_PREGUNTA_DESCRIPCION),),
         )
 
     def _con_contacto(self, estado: EstadoChat, texto: str, contexto: ContextoChat) -> Respuesta:
@@ -348,10 +350,7 @@ class ResponderPorReglas(ResponderGateway):
 
     def _derivar(self, estado: EstadoChat, apertura: str) -> Respuesta:
         cierre = f"{apertura} Un técnico de DataMaq te responde {PLAZO_DE_RESPUESTA}."
-        if self._whatsapp:
-            cierre += (
-                f"\nSi es urgente, escribinos por WhatsApp al {telefono_legible(self._whatsapp)}: "
-                f"https://wa.me/{self._whatsapp}"
-            )
+        if self._correo:
+            cierre += f"\nTambién podés escribirnos por correo a {self._correo}."
         lead = _solicitud(estado) if estado.contacto else None
         return Respuesta(estado.con(paso=Paso.LISTO), (MensajeBot(cierre),), derivar=True, lead=lead)
