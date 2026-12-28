@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.plantillas.motor import obtener_entorno
 
@@ -87,7 +87,7 @@ async def test_error_404_tiene_etiqueta_propia():
 
 def test_planes_tienen_etiqueta_con_nombre_del_plan():
     template = obtener_entorno().get_template("partials/components/planes.html")
-    planes = DataService().get_planes()
+    planes = crear_data_service().get_planes()
     data: dict[str, Any] = {
         "eyebrow": "Servicios",
         "title": "Servicios de Ingeniería",

@@ -13,8 +13,8 @@ from urllib.parse import urlsplit
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from src.application.content.use_cases.data_service import DataService
 from src.domain.chat.entities import LINEAS
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.plantillas.urls_seo import canonical_url, con_version, og_raster, url_absoluta
 from src.infrastructure.settings import config
 from src.infrastructure.settings.logger import setup_logger
@@ -109,7 +109,7 @@ def crear_entorno(templates_dir: str | Path | None = None, data_dir: str | Path 
         trim_blocks=True,
         lstrip_blocks=True,
     )
-    data_service = DataService(data_dir=str(data_dir or config.DATA_DIR))
+    data_service = crear_data_service(data_dir)
     tarjetas_og = data_service.get_tarjetas_og().tarjetas
 
     def filtro_tarjeta_og(url: str) -> Any:
@@ -153,7 +153,7 @@ def renderizar(plantilla: str, contexto: dict[str, Any]) -> str:
 
 def _con_textos_de_chat(html: str) -> str:
     """En modo chat, los textos junto a los botones dejan de nombrar WhatsApp (data/config/canal_contacto.yaml)."""
-    for cambio in DataService(data_dir=str(config.DATA_DIR)).get_canal_contacto()["paginas"]:
+    for cambio in crear_data_service().get_canal_contacto()["paginas"]:
         html = html.replace(cambio["buscar"], cambio["reemplazar"])
     return html
 

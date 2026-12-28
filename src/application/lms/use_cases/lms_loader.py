@@ -1,12 +1,8 @@
 """src/application/lms/use_cases/lms_loader.py"""
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import os
 from typing import Any
 
-import yaml
-
-from src.application.content.use_cases.markdown_parser import MarkdownParser
 from src.application.lms.dtos.course_dto import (
     CourseModel,
     CursosContainerModel,
@@ -16,6 +12,7 @@ from src.application.lms.dtos.course_dto import (
     QuizModel,
 )
 from src.application.lms.mappers.course_mapper import to_course_model
+from src.domain.content.ports import DatosGateway, HtmlGateway
 
 ANIOS_ESCOLARES_ALUMNOS: tuple[int, ...] = (4, 5, 6)
 
@@ -32,61 +29,38 @@ def agrupar_cursos_academicos_por_anio(cursos: list[CourseModel]) -> dict[int, l
 class LmsLoader:
     """Lee cursos, lecciones e instructores."""
 
-    def __init__(self, data_dir: str | None = None) -> None:
-        self.data_dir: str = data_dir if data_dir is not None else "data"
-        self.instructors_path = os.path.join(self.data_dir, "core", "instructores.yaml")
-        self.courses_dir = os.path.join(self.data_dir, "core", "cursos")
-        self.markdown_parser = MarkdownParser()
+    def __init__(self, datos: DatosGateway, html: HtmlGateway) -> None:
+        self.datos = datos
+        self.html = html
+        self.instructors_path = "core/instructores.yaml"
+        self.courses_dir = "core/cursos"
         self._cached_cursos: CursosContainerModel | None = None
         self._cached_instructores: dict[str, InstructorModel] | None = None
 
     def get_cursos_container(self) -> CursosContainerModel:
         if self._cached_cursos is None:
-            cursos_list: list[CourseModel] = []
-            instructores = self.get_instructores_dict()
-
-            if os.path.exists(self.courses_dir):
-                for folder_name in sorted(os.listdir(self.courses_dir)):
-                    curso_folder_path = os.path.join(self.courses_dir, folder_name)
-                    if os.path.isdir(curso_folder_path):
-                        curso_yaml_path = os.path.join(curso_folder_path, "curso.yaml")
-                        if os.path.exists(curso_yaml_path):
-                            with open(curso_yaml_path, encoding="utf-8") as f:
-                                curso_data: dict[str, Any] = yaml.safe_load(f) or {}
-
-                                # Cargar lecciones markdown locales al curso
-                                if "sections" in curso_data:
-                                    for seccion in curso_data["sections"]:
-                                        if "chapters" in seccion:
-                                            for chapter in seccion["chapters"]:
-                                                if "items" in chapter:
-                                                    for item in chapter["items"]:
-                                                        if item.get("type") == "lesson" and item.get("content_file"):
-                                                            file_path = os.path.join(
-                                                                curso_folder_path, "lecciones", item["content_file"]
-                                                            )
-                                                            if os.path.exists(file_path):
-                                                                with open(file_path, encoding="utf-8") as cf:
-                                                                    raw_markdown = cf.read()
-                                                                    item["content"] = self.markdown_parser.to_html(
-                                                                        raw_markdown, titulos_desde=2
-                                                                    )
-                                                            else:
-                                                                item["content"] = (
-                                                                    f"<p class='error'>Error: No se encontró el archivo de contenido en {file_path}</p>"
-                                                                )
-
-                                # Delegar la hidratación/resolución del instructor al mapper
-                                course_model = to_course_model(curso_data, instructores)
-                                cursos_list.append(course_model)
-
-            self._cached_cursos = CursosContainerModel(cursos=cursos_list)
+            rutas = [f"{self.courses_dir}/{carpeta}" for carpeta in self.datos.carpetas(self.courses_dir)]
+            cursos = [self._cargar_curso(ruta) for ruta in rutas if self.datos.existe(f"{ruta}/curso.yaml")]
+            self._cached_cursos = CursosContainerModel(cursos=cursos)
         return self._cached_cursos
+
+    def _cargar_curso(self, carpeta: str) -> CourseModel:
+        curso_data: dict[str, Any] = self.datos.leer(f"{carpeta}/curso.yaml")
+        for seccion in curso_data.get("sections", []):
+            for capitulo in seccion.get("chapters", []):
+                for item in capitulo.get("items", []):
+                    if item.get("type") == "lesson" and item.get("content_file"):
+                        item["content"] = self._contenido_de_leccion(f"{carpeta}/lecciones/{item['content_file']}")
+        return to_course_model(curso_data, self.get_instructores_dict())
+
+    def _contenido_de_leccion(self, ruta: str) -> str:
+        if not self.datos.existe(ruta):
+            return f"<p class='error'>Error: No se encontró el archivo de contenido en data/{ruta}</p>"
+        return self.html.to_html(self.datos.leer_texto(ruta), titulos_desde=2)
 
     def get_instructores_dict(self) -> dict[str, InstructorModel]:
         if self._cached_instructores is None:
-            with open(self.instructors_path, encoding="utf-8") as f:
-                raw_data: dict[str, Any] = yaml.safe_load(f) or {"instructores": []}
+            raw_data: dict[str, Any] = self.datos.leer(self.instructors_path) or {"instructores": []}
 
             container = InstructoresContainerModel(**raw_data)
             self._cached_instructores = {inst.id: inst for inst in container.instructores}

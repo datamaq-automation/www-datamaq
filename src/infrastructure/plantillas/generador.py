@@ -9,6 +9,7 @@ from typing import Any
 
 from src.application.content.dtos.content_dto import ContenidoModel
 from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.plantillas.ctx_cursos import (
     contexto_detalle_curso,
     contexto_instructor,
@@ -164,7 +165,7 @@ def generar_sitio_publico(
         shutil.rmtree(destino_raiz)
     destino_raiz.mkdir(parents=True, exist_ok=True)
 
-    service = DataService(data_dir=str(data_dir or config.DATA_DIR))
+    service = crear_data_service(data_dir)
     contenido = service.get_contenido()
     generados: list[Path] = []
     _generar_paginas_base(contenido, service, destino_raiz, generados)

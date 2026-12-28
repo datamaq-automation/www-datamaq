@@ -12,9 +12,9 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
 
-from src.application.content.use_cases.data_service import DataService
 from src.application.lms.dtos.course_dto import CourseModel
 from src.application.lms.use_cases.lms_loader import agrupar_cursos_academicos_por_anio
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 
 
@@ -104,7 +104,7 @@ def test_agrupacion_mantiene_años_vacios_y_excluye_clientes() -> None:
 
 
 def test_agrupacion_sobre_cursos_reales() -> None:
-    grupos = DataService(data_dir="data").get_cursos_academicos_por_anio()
+    grupos = crear_data_service(data_dir="data").get_cursos_academicos_por_anio()
 
     assert sorted(c.slug for c in grupos[4]) == [
         "laboratorio-sistemas-operativos-avanzado",

@@ -12,6 +12,8 @@ from pydantic import ValidationError
 
 from src.application.content.dtos.content_dto import CAMPOS_SERIE, CasoModel
 from src.application.content.use_cases.data_service import DataService
+from src.domain.content.ports import DatosGateway, HtmlGateway
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 from src.infrastructure.fastapi.dependencies import get_cursos_service
 from src.infrastructure.plantillas.generador import generar_sitio_publico
@@ -31,12 +33,12 @@ def _datos() -> dict[str, Any]:
 def con_caso_de_serie(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[None]:
     orig_init = DataService.__init__
 
-    def fake_init(self: DataService, data_dir: str = "data") -> None:
-        orig_init(self, data_dir)
+    def fake_init(self: DataService, datos: DatosGateway, html: HtmlGateway) -> None:
+        orig_init(self, datos, html)
         self.cases_dir = str(FIXTURES)
 
     monkeypatch.setattr(DataService, "__init__", fake_init)
-    servicio = DataService()
+    servicio = crear_data_service()
     app.dependency_overrides[get_cursos_service] = lambda: servicio
     monkeypatch.setattr(config, "PUBLIC_DIR", str(tmp_path))
     generar_sitio_publico(public_dir=tmp_path)
@@ -105,8 +107,8 @@ async def test_un_caso_invalido_no_tira_la_seccion(
 ) -> None:
     orig_init = DataService.__init__
 
-    def fake_init(self: DataService, data_dir: str = "data") -> None:
-        orig_init(self, data_dir)
+    def fake_init(self: DataService, datos: DatosGateway, html: HtmlGateway) -> None:
+        orig_init(self, datos, html)
         self.cases_dir = str(FIXTURES)
 
     monkeypatch.setattr(DataService, "__init__", fake_init)
@@ -126,7 +128,7 @@ def test_todos_los_casos_publicados_cargan() -> None:
     """Como el cargador saltea los inválidos, se comprueba que no falte ninguno de data/."""
     carpetas = [p.parent.name for p in Path("data/core/casos").glob("*/caso.yaml")]
 
-    assert len(DataService().get_casos()) == len(carpetas)
+    assert len(crear_data_service().get_casos()) == len(carpetas)
 
 
 @pytest.mark.asyncio  # type: ignore

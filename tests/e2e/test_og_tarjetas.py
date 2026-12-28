@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from src.application.content.use_cases.data_service import DataService
+from src.infrastructure.composicion.content import crear_data_service
 from src.infrastructure.fastapi.app import app
 
 RUTAS = [
@@ -31,7 +31,7 @@ def _meta(pagina: str, clave: str) -> str:
 
 @pytest.mark.asyncio  # type: ignore
 async def test_cada_pagina_del_foco_emite_su_propia_imagen() -> None:
-    tarjetas = DataService().get_tarjetas_og().tarjetas
+    tarjetas = crear_data_service().get_tarjetas_og().tarjetas
     assert sorted(tarjetas) == sorted(RUTAS)
     imagenes: set[str] = set()
     async with AsyncClient(transport=ASGITransport(app=app), base_url="https://datamaq.com.ar") as ac:

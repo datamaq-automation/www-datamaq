@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from src.application.content.use_cases.markdown_parser import MarkdownParser
+from src.adapters.content.gateways.markdown_html import MarkdownHtmlGateway
 
 
 @pytest.mark.parametrize(
@@ -18,16 +18,16 @@ from src.application.content.use_cases.markdown_parser import MarkdownParser
     ],
 )
 def test_los_titulos_empiezan_en_h2_y_no_saltan(texto: str, niveles: list[str]) -> None:
-    html = MarkdownParser().to_html(texto, titulos_desde=2)
+    html = MarkdownHtmlGateway().to_html(texto, titulos_desde=2)
     assert re.findall(r"<h(\d)>", html) == niveles
     assert re.findall(r"</h(\d)>", html) == niveles
 
 
 def test_sin_pedirlo_los_niveles_no_cambian() -> None:
-    assert MarkdownParser().to_html("### A") == "<h3>A</h3>"
+    assert MarkdownHtmlGateway().to_html("### A") == "<h3>A</h3>"
 
 
 def test_la_esquina_vacia_de_una_tabla_no_es_un_encabezado() -> None:
-    html = MarkdownParser().to_html("| | A |\n|---|---|\n| B | 1 |")
+    html = MarkdownHtmlGateway().to_html("| | A |\n|---|---|\n| B | 1 |")
     assert "<th></th>" not in html
     assert "<th>A</th>" in html
