@@ -160,6 +160,7 @@ class Escena:
             esperar,
             lambda numero: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).sin_contacto(numero))),
             lambda numero: self.pedidos.append(asyncio.create_task(AvisarPase(avisos).reapertura(numero))),
+            cuenta="1",
         )
         falla = AtenderFalla(self.pasarela, avisos, self.ahora)
         robot = ChatwootWebhookController("x", atender, falla, logging.getLogger("prueba.chat"), self.ahora, esperar)

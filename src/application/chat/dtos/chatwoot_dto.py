@@ -25,6 +25,7 @@ class ConversacionDTO(_Base):
     custom_attributes: dict[str, Any] = Field(default_factory=dict[str, Any])
     updated_at: Any = None
     """Segundos. Sin tipo a propósito: otro formato no puede volver ilegible el mensaje."""
+    created_at: Any = None
 
 
 class EventoChatwootDTO(_Base):
@@ -53,6 +54,7 @@ class EntradaChat:
     con_adjunto: bool = False
     modificada: datetime | None = None
     """Cuándo cambió por última vez la conversación: dice de cuándo es el estado que trae el aviso."""
+    creada: datetime | None = None
 
 
 def _fecha(segundos: Any) -> datetime | None:
@@ -90,6 +92,7 @@ def _de_mensaje(evento: EventoChatwootDTO, conversacion: ConversacionDTO, remite
         False,
         con_adjunto,
         _fecha(conversacion.updated_at),
+        _fecha(conversacion.created_at),
     )
 
 
@@ -106,6 +109,7 @@ def _de_seleccion(evento: EventoChatwootDTO, conversacion: ConversacionDTO) -> E
         conversacion.custom_attributes,
         True,
         modificada=_fecha(conversacion.updated_at),
+        creada=_fecha(conversacion.created_at),
     )
 
 
