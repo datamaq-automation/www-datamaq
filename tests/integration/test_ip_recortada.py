@@ -6,7 +6,6 @@ from __future__ import annotations
 import logging
 from unittest.mock import AsyncMock, Mock
 
-import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -37,8 +36,7 @@ def test_un_rechazo_antispam_no_registra_la_ip_completa(
     monkeypatch.setattr(contact_routes, "verificar_token", verificar)
     monkeypatch.setattr(contact_routes, "get_client_ip", Mock(return_value="203.0.113.77"))
     cuerpo = {"name": "Prueba", "email": "prueba@example.com", "comment": "Hola", "captchaToken": "x"}
-    respuesta: httpx.Response = TestClient(app).post("/api/v1/contact", json=cuerpo)
-    assert respuesta.status_code == 400
+    assert TestClient(app).post("/api/v1/contact", json=cuerpo).status_code == 400
     verificar.assert_awaited_once_with("x", "203.0.113.77")  # Para verificar se usa entera.
     assert "Anti-bot inválido (red=203.0.113.0/24, request_id=" in caplog.text
     assert "203.0.113.77" not in caplog.text
