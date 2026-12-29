@@ -38,6 +38,8 @@ content: |
 
   Un controlador (Powermeter Automate) puede seguir la demanda dentro de la ventana de 15 minutos y, al acercarse a un umbral acordado (por ejemplo, 92 % de lo contratado), desconectar cargas definidas como no críticas y reconectarlas después. Qué cargas se pueden cortar se define con la planta.
 
+  Cómo lo hacemos en planta: [control de demanda y potencia contratada](/landing/control-demanda).
+
   ---
 
   ## 4. Antes de pedir el cambio
