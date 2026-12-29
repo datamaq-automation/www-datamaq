@@ -27,6 +27,7 @@ from src.infrastructure.fastapi.dependencies import (
 )
 from src.infrastructure.fastapi.metrics import registry
 from src.infrastructure.fastapi.middleware import get_client_ip
+from src.infrastructure.fastapi.utils.red import ip_recortada
 from src.infrastructure.settings.config import config
 from src.infrastructure.settings.logger import setup_logger
 
@@ -196,7 +197,9 @@ async def submit_contact(
 
     client_ip = get_client_ip(request)
     if not await verificar_token(payload.captchaToken, client_ip):
-        logger.warning("[submit_contact] Anti-bot inválido (ip=%s, request_id=%s)", client_ip, request_id)
+        logger.warning(
+            "[submit_contact] Anti-bot inválido (red=%s, request_id=%s)", ip_recortada(client_ip), request_id
+        )
         raise HTTPException(status_code=400, detail="Verificación anti-bot inválida o expirada")
 
     if _is_honeypot_triggered(payload):
