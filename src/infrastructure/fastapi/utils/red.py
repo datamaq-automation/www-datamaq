@@ -29,3 +29,14 @@ def es_nodo_cloudflare(ip: str) -> bool:
     except ValueError:
         return False
     return any(direccion in red for red in rangos_cloudflare() if red.version == direccion.version)
+
+
+def ip_recortada(ip: str) -> str:
+    """Para el registro: la red (`/24` en IPv4, `/48` en IPv6), que muestra un abuso sin señalar a una persona."""
+    try:
+        direccion = ipaddress.ip_address(ip)
+    except ValueError:
+        return "desconocida"
+    if isinstance(direccion, ipaddress.IPv6Address) and direccion.ipv4_mapped:
+        direccion = direccion.ipv4_mapped
+    return str(ipaddress.ip_network((direccion, 24 if direccion.version == 4 else 48), strict=False))
